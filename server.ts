@@ -21,7 +21,7 @@ import {
   FirebaseTokenVerifyResult,
   inspectJsonPayloadSafety,
   validateApiOriginAndCsrf,
-  verifyFirebaseIdToken,
+  verifyAppIdToken,
 } from './src/utils/backendSecurity.ts';
 import {
   buildContentSecurityPolicy,
@@ -103,7 +103,16 @@ export function createExpressApp(options: ExpressAppOptions = {}) {
   const app = express();
   const authGuard = new AuthRateLimitGuard();
   const endpointLimiter = new EndpointRateLimiter();
-  const verifyToken = options.tokenVerifier || ((headers) => verifyFirebaseIdToken(headers));
+  const verifyToken =
+    options.tokenVerifier ||
+    ((headers) =>
+      verifyAppIdToken(headers, {
+        supabaseUrl: process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
+        supabaseApiKey:
+          process.env.SUPABASE_PUBLISHABLE_KEY ||
+          process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+          process.env.VITE_SUPABASE_ANON_KEY,
+      }));
   const probeLive = options.probeFn || ((url) => probeYouTubeLiveStatus(url));
 
   app.disable('x-powered-by');

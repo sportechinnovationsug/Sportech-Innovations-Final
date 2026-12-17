@@ -8,8 +8,8 @@ import {
   query,
   where,
   runTransaction,
-} from 'firebase/firestore';
-import { auth, db } from '../../firebase/config';
+} from '../../backend/compat/firestore';
+import { auth, db } from '../../backend/compat/instances';
 import { assertAuthenticatedUidMatch } from '../../utils/rbac';
 import {
   ShopProduct,

@@ -3,7 +3,7 @@ import {
   RuntimeActionType,
   getActionableErrorDetails,
 } from '../firebase/errors';
-import { auth } from '../firebase/config';
+import { auth } from '../backend/compat/instances';
 import { RUNTIME_ALERT_EVENT } from './safeHelpers';
 import { redactSecretsInText } from './serverAuthGuard';
 import { registerRuntimeErrorReport } from '../services/errorReportService';

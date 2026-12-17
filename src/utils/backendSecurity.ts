@@ -1119,3 +1119,110 @@ export async function verifySignedWebhookRequest(params: {
   return { ok: true, status: 200, eventId, data: jsonRes.data };
 }
 
+
+// ---------------------------------------------------------------------------
+// Supabase access tokens (Supabase backend). The token is checked by asking
+// Supabase Auth itself (/auth/v1/user), which validates the signature with
+// whatever signing keys the project uses, then the result is cached briefly.
+// ---------------------------------------------------------------------------
+const SUPABASE_TOKEN_CACHE_MS = 60_000;
+const SUPABASE_TOKEN_CACHE_MAX = 500;
+const supabaseTokenCache = new Map<string, { expiresAt: number; result: FirebaseTokenVerifyResult }>();
+
+function normaliseSupabaseUrl(raw?: string | null): string {
+  return String(raw || '').trim().replace(/\/+$/, '');
+}
+
+/** True when the bearer token was issued by the given Supabase project. */
+export function isSupabaseIssuedToken(token: string, supabaseUrl?: string | null): boolean {
+  const base = normaliseSupabaseUrl(supabaseUrl);
+  if (!base) return false;
+  const payload = decodeBase64UrlJson<Record<string, unknown>>(token.split('.')[1] || '');
+  return Boolean(payload && payload.iss === `${base}/auth/v1`);
+}
+
+export async function verifySupabaseAccessToken(
+  tokenOrHeaders: string | Headers | Record<string, string | string[] | undefined> | null | undefined,
+  options: { supabaseUrl?: string | null; apiKey?: string | null; fetcher?: typeof fetch; nowSeconds?: number }
+): Promise<FirebaseTokenVerifyResult> {
+  const deny = (code: string): FirebaseTokenVerifyResult => ({
+    valid: false,
+    status: 401,
+    code,
+    error: 'Authentication required.',
+  });
+  const base = normaliseSupabaseUrl(options.supabaseUrl);
+  const apiKey = String(options.apiKey || '').trim();
+  if (!base || !apiKey) return deny('supabase_not_configured');
+
+  const token =
+    typeof tokenOrHeaders === 'string' && tokenOrHeaders.includes('.') && !tokenOrHeaders.includes(' ')
+      ? tokenOrHeaders.trim()
+      : extractBearerToken(tokenOrHeaders);
+  if (!token || token.length > MAX_JWT_LENGTH) return deny('missing_or_malformed_token');
+
+  const payload = decodeBase64UrlJson<Record<string, unknown>>(token.split('.')[1] || '');
+  const nowSec = options.nowSeconds ?? Math.floor(Date.now() / 1000);
+  if (!payload) return deny('invalid_token_encoding');
+  if (payload.iss !== `${base}/auth/v1`) return deny('invalid_token_audience_or_issuer');
+  if (payload.role !== 'authenticated' || payload.aud !== 'authenticated') return deny('invalid_token_audience_or_issuer');
+  if (typeof payload.exp !== 'number' || payload.exp <= nowSec) return deny('token_expired');
+
+  const cached = supabaseTokenCache.get(token);
+  if (cached && cached.expiresAt > Date.now()) return cached.result;
+
+  let user: Record<string, unknown> | null = null;
+  try {
+    const res = await (options.fetcher || fetch)(`${base}/auth/v1/user`, {
+      headers: { Authorization: `Bearer ${token}`, apikey: apiKey },
+    });
+    if (!res.ok) return deny('token_rejected');
+    user = (await res.json()) as Record<string, unknown>;
+  } catch {
+    return deny('token_verification_unavailable');
+  }
+  const id = typeof user?.id === 'string' ? user.id : '';
+  if (!id || id !== payload.sub) return deny('token_rejected');
+  const appMeta = (user?.app_metadata || {}) as Record<string, unknown>;
+  const legacyUid = typeof appMeta.legacy_firebase_uid === 'string' ? appMeta.legacy_firebase_uid.trim() : '';
+  const result: FirebaseTokenVerifyResult = {
+    valid: true,
+    uid: legacyUid || id,
+    email: typeof user?.email === 'string' ? user.email : undefined,
+    emailVerified: Boolean(user?.email_confirmed_at),
+    signInProvider: typeof appMeta.provider === 'string' ? appMeta.provider : undefined,
+    claims: payload,
+  };
+  if (supabaseTokenCache.size >= SUPABASE_TOKEN_CACHE_MAX) {
+    const oldest = supabaseTokenCache.keys().next().value;
+    if (oldest) supabaseTokenCache.delete(oldest);
+  }
+  supabaseTokenCache.set(token, {
+    expiresAt: Date.now() + Math.min(SUPABASE_TOKEN_CACHE_MS, Math.max(0, (payload.exp as number) * 1000 - Date.now())),
+    result,
+  });
+  return result;
+}
+
+/**
+ * Verifies the signed-in user's token from either backend: Supabase tokens
+ * when a Supabase project is configured and issued the token, otherwise the
+ * existing Firebase verification (unchanged).
+ */
+export async function verifyAppIdToken(
+  headers: string | Headers | Record<string, string | string[] | undefined> | null | undefined,
+  options: { projectId?: string; supabaseUrl?: string | null; supabaseApiKey?: string | null; fetcher?: typeof fetch } = {}
+): Promise<FirebaseTokenVerifyResult> {
+  const token =
+    typeof headers === 'string' && headers.includes('.') && !headers.includes(' ')
+      ? headers.trim()
+      : extractBearerToken(headers);
+  if (token && isSupabaseIssuedToken(token, options.supabaseUrl)) {
+    return verifySupabaseAccessToken(token, {
+      supabaseUrl: options.supabaseUrl,
+      apiKey: options.supabaseApiKey,
+      fetcher: options.fetcher,
+    });
+  }
+  return verifyFirebaseIdToken(headers, { projectId: options.projectId });
+}

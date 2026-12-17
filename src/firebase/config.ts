@@ -4,6 +4,10 @@ import { getAuth } from 'firebase/auth';
 import { getFirestore, initializeFirestore, doc, getDocFromServer } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import { dispatchRuntimeNotice } from '../utils/safeHelpers';
+import { BACKEND_PROVIDER } from '../backend/supabase/client';
+
+/** On the Supabase backend Firebase is idle: no App Check, no Firestore start-up probe. */
+const FIREBASE_ACTIVE = BACKEND_PROVIDER === 'firebase';
 
 const app = initializeApp(firebaseConfig);
 
@@ -25,7 +29,7 @@ export function resolveAppCheckSiteKey(
 
 export let appCheckInstance: AppCheck | null = null;
 
-if (isBrowser) {
+if (isBrowser && FIREBASE_ACTIVE) {
   const metaEnv = (import.meta as ImportMeta & { env?: Record<string, string | boolean | undefined> }).env;
   const isDevBuild = Boolean(metaEnv?.DEV);
   const debugToken = typeof metaEnv?.VITE_APPCHECK_DEBUG_TOKEN === 'string'
@@ -74,6 +78,7 @@ export const auth = getAuth(app);
 
 // Test Firestore connection on boot when browser is online
 export async function testConnection() {
+  if (!FIREBASE_ACTIVE) return;
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     dispatchRuntimeNotice({
       severity: 'warning',

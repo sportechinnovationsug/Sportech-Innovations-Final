@@ -7,8 +7,8 @@ import {
   setDoc,
   updateDoc,
   Unsubscribe,
-} from 'firebase/firestore';
-import { auth, db } from '../firebase/config';
+} from '../backend/compat/firestore';
+import { auth, db } from '../backend/compat/instances';
 import { getActionableErrorDetails, handleFirestoreError, OperationType } from '../firebase/errors';
 import {
   PodcastCategory,

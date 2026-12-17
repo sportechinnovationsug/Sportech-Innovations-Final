@@ -27,7 +27,7 @@ import {
   ShoppingBag,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { auth } from '../firebase/config';
+import { auth } from '../backend/compat/instances';
 import { getActionableErrorDetails } from '../firebase/errors';
 import { InnovationsServiceItem, ServiceId } from '../types';
 import { educationService } from '../services/educationService';

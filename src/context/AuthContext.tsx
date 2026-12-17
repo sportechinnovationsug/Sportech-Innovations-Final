@@ -23,11 +23,13 @@ import {
   MultiFactorResolver,
   onAuthStateChanged,
   getAuth,
-} from 'firebase/auth';
-import { initializeApp, getApps } from 'firebase/app';
-import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore';
+  getRedirectResult,
+  AUTH_USES_REDIRECT,
+} from '../backend/compat/auth';
+import { initializeApp, getApps } from '../backend/compat/app';
+import { deleteDoc, doc, getDoc, setDoc } from '../backend/compat/firestore';
 import QRCode from 'qrcode';
-import { auth, db } from '../firebase/config';
+import { auth, db } from '../backend/compat/instances';
 import firebaseConfig from '../../firebase-applet-config.json';
 import {
   UserProfile,
@@ -76,6 +78,8 @@ const ADMIN_EMAIL = 'sportechinnovationsug@gmail.com';
 const PROFILE_CACHE_PREFIX = 'sportech_user_profile_';
 const AUTH_SYNC_CHANNEL = 'sportech_auth_sync';
 const AUTH_SYNC_KEY = 'sportech_auth_sync_event';
+/** Supabase Google sign-in leaves the page; what the sign-in was for is kept here meanwhile. */
+const GOOGLE_REDIRECT_CONTEXT_KEY = 'sportech_google_redirect_context';
 
 function readCachedUserProfile(uid: string): UserProfile | null {
   try {
@@ -2069,6 +2073,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // runs synchronously inside the user's click gesture without browser popup blocking.
     void notifyServerSecurityCheck('signin', 'google-oauth', 'attempt').catch(() => {});
 
+    if (AUTH_USES_REDIRECT) {
+      // Supabase: the page goes to Google and comes back; remember what this sign-in was for.
+      const redirectCtx: PendingMfaAuthContext = {
+        service,
+        asAdmin,
+        adminPlatform,
+        targetPlatform,
+        allowRegisterForNewApp,
+        requestedPrivilege,
+        rawInput: 'google-oauth',
+      };
+      safeStorageSet(GOOGLE_REDIRECT_CONTEXT_KEY, JSON.stringify(redirectCtx));
+    }
+
     activeAuthFlowsRef.current += 1;
     try {
       let signedInUser: User | null = null;
@@ -2126,6 +2144,45 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       activeAuthFlowsRef.current = Math.max(0, activeAuthFlowsRef.current - 1);
     }
   };
+
+  // Supabase only: finish a Google sign-in when the browser returns from Google.
+  useEffect(() => {
+    if (!AUTH_USES_REDIRECT) return;
+    const rawCtx = safeStorageGet(GOOGLE_REDIRECT_CONTEXT_KEY);
+    if (!rawCtx) return;
+    const ctx = safeParseJson<PendingMfaAuthContext>(rawCtx, {
+      requestedPrivilege: 'learner',
+      rawInput: 'google-oauth',
+    });
+    activeAuthFlowsRef.current += 1;
+    getRedirectResult(auth)
+      .then(async (result) => {
+        safeStorageRemove(GOOGLE_REDIRECT_CONTEXT_KEY);
+        if (!result?.user) return;
+        await finalizeAuthenticatedSession(result.user, ctx);
+        await notifyServerSecurityCheck('signin', result.user.email || 'google-oauth', 'success').catch(() => {});
+      })
+      .catch((err: any) => {
+        safeStorageRemove(GOOGLE_REDIRECT_CONTEXT_KEY);
+        if (err?.code === 'auth/multi-factor-auth-required') {
+          const resolver = getMultiFactorResolver(auth, err);
+          pendingMfaResolverRef.current = resolver;
+          pendingMfaContextRef.current = ctx;
+          setMfaChallenge({
+            emailHint: undefined,
+            factorLabels: resolver.hints.map((h) => h.displayName || 'Authenticator App'),
+          });
+          return;
+        }
+        console.warn('Google sign-in could not be completed:', err?.code || 'redirect-error');
+        setLogoutReason(getReadableErrorMessage(err));
+      })
+      .finally(() => {
+        activeAuthFlowsRef.current = Math.max(0, activeAuthFlowsRef.current - 1);
+        setLoading(false);
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const signInWithEmail = async (
     emailOrUsername: string,

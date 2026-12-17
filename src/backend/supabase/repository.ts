@@ -150,22 +150,37 @@ export async function setDocument(
   const { spec, parentId } = resolveCollection(path);
   const { row, droppedKeys } = toRow(spec, data, { id, parentId, replace: !options.merge });
   warnDropped(spec, droppedKeys);
-  if (spec.table === 'profiles') {
-    if (options.authUserId) row.id = options.authUserId;
-    else delete row.id;
-  }
+  if (spec.table === 'profiles') delete row.id;
 
-  if (options.merge && spec.hasExtra && row.extra) {
-    // Merge `extra` keys into the stored ones instead of replacing them.
-    const existing = await getRawRow(spec, id, parentId);
-    if (existing && existing.extra && typeof existing.extra === 'object') {
+  // Firestore setDoc = "create, or overwrite/merge if it exists". A Postgres
+  // upsert would check the INSERT policy even for existing rows, so update
+  // and insert are done explicitly instead.
+  const existing = await getRawRow(spec, id, parentId);
+  if (existing) {
+    if (options.merge && spec.hasExtra && row.extra && existing.extra && typeof existing.extra === 'object') {
       row.extra = { ...(existing.extra as Record<string, unknown>), ...(row.extra as Record<string, unknown>) };
     }
+    delete row[spec.idColumn];
+    if (spec.parentColumn) delete row[spec.parentColumn];
+    if (Object.keys(row).length === 0) return;
+    let q = getSupabase().from(spec.table).update(row).eq(spec.idColumn, id);
+    if (parentId !== undefined && spec.parentColumn) q = q.eq(spec.parentColumn, parentId);
+    const { data: updated, error } = await q.select(spec.idColumn);
+    if (error) throw toAppError(error);
+    if (!updated || updated.length === 0) throw permissionDenied();
+    return;
   }
 
-  const onConflict = spec.parentColumn ? `${spec.parentColumn},${spec.idColumn}` : spec.idColumn;
-  const { error } = await getSupabase().from(spec.table).upsert(row, { onConflict });
-  if (error) throw toAppError(error);
+  if (spec.table === 'profiles') {
+    if (!options.authUserId) throw permissionDenied();
+    row.id = options.authUserId;
+  }
+  const { error } = await getSupabase().from(spec.table).insert(row);
+  if (error) {
+    // The row exists but this user cannot see it: Firestore reports permission-denied.
+    if (error.code === '23505') throw permissionDenied();
+    throw toAppError(error);
+  }
 }
 
 async function getRawRow(spec: TableSpec, id: string, parentId?: string): Promise<Record<string, unknown> | null> {

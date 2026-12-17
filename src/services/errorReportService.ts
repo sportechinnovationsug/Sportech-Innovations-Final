@@ -5,8 +5,8 @@ import {
   getDocs,
   setDoc,
   writeBatch,
-} from 'firebase/firestore';
-import { auth, db } from '../firebase/config';
+} from '../backend/compat/firestore';
+import { auth, db } from '../backend/compat/instances';
 import {
   ErrorReportSeverity,
   ErrorReportStatus,

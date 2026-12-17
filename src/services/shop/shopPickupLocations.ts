@@ -4,8 +4,8 @@ import {
   getDocs,
   setDoc,
   deleteDoc,
-} from 'firebase/firestore';
-import { db } from '../../firebase/config';
+} from '../../backend/compat/firestore';
+import { db } from '../../backend/compat/instances';
 import { PickupLocation } from '../../types';
 
 const PICKUP_COLLECTION = 'pickup_locations';

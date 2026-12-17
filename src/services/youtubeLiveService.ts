@@ -1,4 +1,4 @@
-import { auth } from '../firebase/config';
+import { auth } from '../backend/compat/instances';
 import { safeStorageGet, safeStorageSet } from '../utils/safeHelpers';
 import { extractYouTubeChannelId, normalizeYouTubeMonitorUrl } from '../utils/streamEmbed';
 import type { YouTubeLiveProbeResult } from '../utils/youtubeLiveProbe';

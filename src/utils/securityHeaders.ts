@@ -43,7 +43,10 @@ export function buildContentSecurityPolicy(options: { isDev?: boolean } = {}): s
     'https://meet.jit.si',
     'wss://*.firebaseio.com',
     'wss://meet.jit.si',
-    ...(isDev ? ['ws:', 'wss:'] : []),
+    // Supabase backend (hosted projects: data API, auth, storage, realtime).
+    'https://*.supabase.co',
+    'wss://*.supabase.co',
+    ...(isDev ? ['ws:', 'wss:', 'http://127.0.0.1:54321', 'http://localhost:54321'] : []),
   ].join(' ');
 
   const directives = [

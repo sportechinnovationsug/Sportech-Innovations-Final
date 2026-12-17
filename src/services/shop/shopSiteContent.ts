@@ -1,5 +1,5 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { db, auth } from '../../firebase/config';
+import { doc, getDoc, setDoc } from '../../backend/compat/firestore';
+import { db, auth } from '../../backend/compat/instances';
 
 export interface DisciplineItem {
   id: string;

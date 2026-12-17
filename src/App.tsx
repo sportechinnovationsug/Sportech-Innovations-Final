@@ -42,7 +42,9 @@ import { errorReportService, subscribeErrorReportChanges } from './services/erro
 import { Service, Sport, Course, CourseCategory, ServiceId } from './types';
 import { INITIAL_SERVICES } from './firebase/seed';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { auth, testConnection } from './firebase/config';
+import { testConnection } from './firebase/config';
+import { auth } from './backend/compat/instances';
+import PasswordRecoveryModal from './components/PasswordRecoveryModal';
 import {
   SIGNED_OUT_EVENT,
   clearSportechOfflineCaches,
@@ -2191,6 +2193,7 @@ export default function App() {
       <AuthProvider>
         <CartProvider>
           <AppContent />
+          <PasswordRecoveryModal />
         </CartProvider>
       </AuthProvider>
     </ErrorBoundary>

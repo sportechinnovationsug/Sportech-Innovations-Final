@@ -52,8 +52,10 @@ Nothing changes for users until the cutover steps in section 8 are done.
 
 | Area | Firebase today | Supabase | Notes |
 |---|---|---|---|
-| Google sign-in | Pop-up window | Full-page redirect to Google and back | A pop-up is possible later with Google's own sign-in button. |
-| Email confirmation | The app works before confirming; some actions check `emailVerified` | If **Confirm email** is ON, people must click the link before their **first** sign-in | Your decision: see question 6. |
+| Google sign-in | Pop-up window | Full-page redirect to Google and back | The app remembers which service and role the sign-in was for and finishes it on return, including the 2-step code. |
+| Password reset | Firebase's own web page | An in-app "Choose a new password" screen | The link works on any device (one-time token in the link, see `supabase/templates/`). |
+| Deleting your own account | Browser call | `delete_own_account()` database function | Same checks first (password or recent Google sign-in); the owner account can never be deleted. |
+| Email confirmation | The app works before confirming; some actions check `emailVerified` | Same, **if** "Allow unverified email sign-ins" is ON. Otherwise people must click the link before their first sign-in (the app explains this) | Your decision: see question 6. |
 | Two-step verification (TOTP) | Works | Works | Firebase does not export authenticator secrets, so existing users with 2-step verification turn it on again once. |
 | Existing passwords | — | Kept | Verified locally with Firebase's password format. |
 | Emails (verification, reset) | Sent by Firebase | Sent by Supabase | The free built-in sender only delivers a few emails per hour, so production needs your own SMTP (question 7). |
@@ -61,6 +63,42 @@ Nothing changes for users until the cutover steps in section 8 are done.
 Everything else (pages, roles, admin screens, prices, certificates, live classes) is intended to work exactly as now.
 
 ---
+
+### Sign-in step: status
+
+The app now reaches its backend through `src/backend/compat/`:
+- `auth.ts` is a Firebase-Auth-compatible layer;
+- `firestore.ts` is a Firestore-compatible layer;
+- `app.ts` and `instances.ts` provide the matching `initializeApp` and `auth`/`db` objects.
+
+With `VITE_BACKEND_PROVIDER=firebase` (the default) each export **is** the Firebase function, so nothing changes. With `supabase`, the same calls go to Supabase.
+
+**Tested in a real browser against the local Supabase:**
+- register;
+- sign out and sign in;
+- a wrong password shows the correct message;
+- the session survives a page reload;
+- password reset requested in one browser and completed in another;
+- a reused reset link is refused.
+
+**Tested through the app's own functions** (`tests/integration/supabaseAuthCompat.integration.test.ts`):
+- duplicate email;
+- profile create and merge;
+- self-promotion blocked;
+- 2-step verification enrol and sign-in with real authenticator codes;
+- re-authentication;
+- password change;
+- admin creating a staff account without being signed out;
+- deleting your own account.
+
+**Server and hosting changes:**
+- `server.ts` and `worker.ts` now accept Supabase sign-in tokens (`verifyAppIdToken`). This needs `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` on the server (or the `VITE_` versions for `server.ts`).
+- The Content Security Policy allows `*.supabase.co`.
+
+**Cloud project settings still to apply** (Authentication settings):
+- "Allow unverified email sign-ins" ON, to match Firebase;
+- the two email templates from `supabase/templates/`;
+- your live site address in Site URL and Redirect URLs.
 
 ## 3. Information I need from you
 

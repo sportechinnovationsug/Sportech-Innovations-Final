@@ -18,7 +18,7 @@ import {
   parseAndValidateJsonText,
   resolveFirebaseProjectId,
   validateApiOriginAndCsrf,
-  verifyFirebaseIdToken,
+  verifyAppIdToken,
 } from './src/utils/backendSecurity';
 import {
   buildContentSecurityPolicy,
@@ -56,6 +56,9 @@ export interface WorkerEnv {
   ASSETS?: AssetsBinding;
   FIREBASE_PROJECT_ID?: string;
   TRUSTED_API_ORIGINS?: string;
+  /** Supabase project URL and publishable key (to verify Supabase sign-in tokens). */
+  SUPABASE_URL?: string;
+  SUPABASE_PUBLISHABLE_KEY?: string;
   WEBHOOK_SIGNING_SECRET?: string;
 }
 
@@ -171,7 +174,13 @@ export async function handleWorkerRequest(
   const workerAuthGuard = deps.authGuard || defaultWorkerAuthGuard;
   const workerEndpointLimiter = deps.endpointLimiter || defaultWorkerEndpointLimiter;
   const verifyToken =
-    deps.tokenVerifier || ((headers) => verifyFirebaseIdToken(headers, { projectId }));
+    deps.tokenVerifier ||
+    ((headers) =>
+      verifyAppIdToken(headers, {
+        projectId,
+        supabaseUrl: env.SUPABASE_URL,
+        supabaseApiKey: env.SUPABASE_PUBLISHABLE_KEY,
+      }));
   const probeLive = deps.probeFn || ((targetUrl) => probeYouTubeLiveStatus(targetUrl));
 
   try {

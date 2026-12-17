@@ -1,4 +1,4 @@
-import { auth } from './config';
+import { auth } from '../backend/compat/instances';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 export enum OperationType {
@@ -411,6 +411,19 @@ export function getActionableErrorDetails(
       userTaskPrompt: 'User must enable site cookies/localStorage or exit strict private/iframe blocking.',
       severity: 'warning',
       dedupeKey: 'auth-web-storage-unsupported',
+    };
+  }
+
+  if (combined.includes('auth/email-not-verified')) {
+    return {
+      title: 'Confirm Your Email',
+      locationLabel: 'Account Security · Email Confirmation',
+      message:
+        'Please open the confirmation link we sent to your email address, then sign in. Check your spam folder if it has not arrived.',
+      technicalDetails: `Sign-in requires a confirmed email address (${rawMessage || code}).`,
+      userTaskPrompt: 'Open the confirmation email, then sign in again.',
+      severity: 'warning',
+      dedupeKey: 'auth-email-not-verified',
     };
   }
 

@@ -1,5 +1,5 @@
-import { doc, getDocs, deleteDoc, collection, writeBatch } from 'firebase/firestore';
-import { db } from './config';
+import { doc, getDocs, deleteDoc, collection, writeBatch } from '../backend/compat/firestore';
+import { db } from '../backend/compat/instances';
 import { Service, Sport, Course, CourseCategory, Lesson, LearningMaterial, Submission, EducatorAccount } from '../types';
 import { handleFirestoreError, OperationType } from './errors';
 import { clearAllSportechContentCaches } from '../utils/safeHelpers';
