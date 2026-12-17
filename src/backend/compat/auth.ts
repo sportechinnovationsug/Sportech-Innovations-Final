@@ -52,6 +52,45 @@ function base64UrlDecode(part: string): string {
 }
 
 // ---------------------------------------------------------------------------
+// Registration choices carried through e-mail confirmation
+// ---------------------------------------------------------------------------
+/**
+ * With e-mail confirmation required there is no session at sign-up, so the
+ * profile cannot be written yet. The choices made on the registration form
+ * travel with the account instead and are applied when the profile is
+ * created at the first sign-in, on whichever device that happens.
+ */
+export interface SignUpChoices {
+  name?: string;
+  service?: string;
+  category?: string;
+  targetPlatform?: string;
+}
+
+function sanitiseSignUpChoices(raw: unknown): SignUpChoices | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const src = raw as Record<string, unknown>;
+  const out: SignUpChoices = {};
+  for (const key of ['name', 'service', 'category', 'targetPlatform'] as const) {
+    const v = src[key];
+    if (typeof v === 'string' && v.trim()) out[key] = v.trim().slice(0, 120);
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+let nextSignUpChoices: SignUpChoices | null = null;
+
+/** Called by the app right before creating an account (no effect on Firebase). */
+export function setNextSignUpChoices(choices: SignUpChoices | null): void {
+  nextSignUpChoices = IS_SUPABASE ? sanitiseSignUpChoices(choices) : null;
+}
+
+/** The registration choices stored with this account, if any (always null on Firebase). */
+export function getSignUpChoices(user: unknown): SignUpChoices | null {
+  return IS_SUPABASE && user instanceof CompatUser ? user.signUpChoices : null;
+}
+
+// ---------------------------------------------------------------------------
 // User object shaped like firebase.User
 // ---------------------------------------------------------------------------
 interface ProviderInfo {
@@ -79,6 +118,8 @@ export class CompatUser {
   authUserId = '';
   /** Verified authenticator-app factors. */
   verifiedFactors: Factor[] = [];
+  /** Registration choices saved with the account at sign-up (see setNextSignUpChoices). */
+  signUpChoices: SignUpChoices | null = null;
 
   constructor(private readonly owner: SbAuth, sbUser: SbUser) {
     this.apply(sbUser);
@@ -108,6 +149,7 @@ export class CompatUser {
       };
     });
     this.verifiedFactors = (u.factors || []).filter((f) => f.status === 'verified');
+    this.signUpChoices = sanitiseSignUpChoices(meta.sportech_signup);
   }
 
   async getIdToken(forceRefresh = false): Promise<string> {
@@ -195,19 +237,18 @@ export class SbAuth {
     window.history.replaceState(window.history.state, '', url.toString());
     const allowed = ['recovery', 'email', 'signup', 'invite', 'magiclink', 'email_change'] as const;
     if (!(allowed as readonly string[]).includes(type)) return;
-    const { error } = await this.client.auth.verifyOtp({
+    const { data, error } = await this.client.auth.verifyOtp({
       token_hash: tokenHash,
       type: type as (typeof allowed)[number],
     });
     if (error) {
-      const { dispatchRuntimeNotice } = await import('../../utils/safeHelpers');
-      dispatchRuntimeNotice({
+      noticeOnceAppIsReady({
         severity: 'warning',
         title: type === 'recovery' ? 'Reset Link Expired' : 'Confirmation Link Expired',
         message:
           type === 'recovery'
             ? 'This password-reset link has expired or was already used. Please request a new one from "Forgot password?".'
-            : 'This confirmation link has expired or was already used. Sign in and request a new confirmation email.',
+            : 'This confirmation link has expired or was already used. Sign in with your email and password: if the address is still unconfirmed, you can request a new link there.',
         userTaskPrompt: 'Request a new link and open it within one hour.',
         source: 'supabase.auth',
         dedupeKey: 'auth-email-link-expired',
@@ -217,6 +258,20 @@ export class SbAuth {
     if (type === 'recovery') {
       safeSession()?.setItem(RECOVERY_PENDING_KEY, '1');
       window.dispatchEvent(new CustomEvent(PASSWORD_RECOVERY_EVENT));
+      return;
+    }
+    if (!data?.session && (type === 'email' || type === 'signup')) {
+      // Confirmed, but links opened on another device/browser do not sign in (PKCE): ask the person to sign in.
+      noticeOnceAppIsReady({
+        severity: 'info',
+        title: 'Email Confirmed',
+        message: 'Your email address is confirmed. Sign in with your email and password to enter your account.',
+        userTaskPrompt: 'Sign in to continue.',
+        actionType: 'signin',
+        actionLabel: 'Sign in',
+        source: 'supabase.auth',
+        dedupeKey: 'auth-email-confirmed',
+      });
     }
   }
 
@@ -491,10 +546,15 @@ async function sbSignInWithEmailAndPassword(authArg: unknown, email: string, pas
 
 async function sbCreateUserWithEmailAndPassword(authArg: unknown, email: string, password: string) {
   const sbAuth = asSbAuth(authArg);
+  const choices = sbAuth.isolated ? null : nextSignUpChoices;
+  nextSignUpChoices = null;
   const { data, error } = await sbAuth.client.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: redirectUrl() },
+    options: {
+      emailRedirectTo: redirectUrl(),
+      ...(choices ? { data: { sportech_signup: choices, ...(choices.name ? { display_name: choices.name } : {}) } } : {}),
+    },
   });
   if (error) throw toAppError(error);
   // Supabase hides existing accounts by returning a user without identities.
@@ -657,6 +717,34 @@ function sbGetAuth(app?: { name?: string }) {
     namedAuths.set(name, instance);
   }
   return instance;
+}
+
+/**
+ * E-mail links are handled while the page is still starting, before the app's
+ * notice banner is listening: show the notice once the page has loaded.
+ */
+function noticeOnceAppIsReady(detail: Parameters<typeof import('../../utils/safeHelpers').dispatchRuntimeNotice>[0]): void {
+  if (typeof window === 'undefined') return;
+  const show = () =>
+    window.setTimeout(() => {
+      void import('../../utils/safeHelpers').then(({ dispatchRuntimeNotice }) => dispatchRuntimeNotice(detail));
+    }, 1500);
+  if (document.readyState === 'complete') show();
+  else window.addEventListener('load', show, { once: true });
+}
+
+/** True when sign-in runs on Supabase (accounts may need e-mail confirmation before first sign-in). */
+export const AUTH_BACKEND_IS_SUPABASE = IS_SUPABASE;
+
+/** Sends a new sign-up confirmation e-mail to an address that is not signed in yet (Supabase only). */
+export async function resendSignUpConfirmation(email: string): Promise<void> {
+  if (!IS_SUPABASE) return;
+  const { error } = await getSupabaseAuth().client.auth.resend({
+    type: 'signup',
+    email,
+    options: { emailRedirectTo: redirectUrl() },
+  });
+  if (error) throw toAppError(error);
 }
 
 /** Is a password-reset link waiting for a new password? (Supabase only.) */

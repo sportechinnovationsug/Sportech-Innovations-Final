@@ -74,8 +74,27 @@ test('sign-in on Supabase through the app functions', { skip: !enabled && 'set S
   assert.deepEqual(seen, [null], 'starts signed out');
 
   let uid = '';
-  await t.test('create account (signed in at once, like Firebase)', async () => {
-    const cred = await A.createUserWithEmailAndPassword(auth, email, password);
+  await t.test('create account (confirm e-mail first, then sign in)', async () => {
+    A.setNextSignUpChoices({ name: 'Compat Learner', service: 'education', category: 'student', targetPlatform: 'education' });
+    let cred: Awaited<ReturnType<typeof A.signInWithEmailAndPassword>>;
+    try {
+      cred = await A.createUserWithEmailAndPassword(auth, email, password);
+    } catch (e) {
+      // Project requires e-mail confirmation: the account exists but has no session yet.
+      assert.equal(codeOf(e), 'auth/email-not-verified');
+      assert.equal(auth.currentUser, null, 'not signed in before confirming');
+      const { data } = await admin.auth.admin.listUsers({ perPage: 1000 });
+      const pending = data.users.find((u) => u.email === email);
+      assert.ok(pending, 'account was created');
+      assert.equal(pending.email_confirmed_at ?? null, null, 'not confirmed yet');
+      await admin.auth.admin.updateUserById(pending.id, { email_confirm: true });
+      cred = await A.signInWithEmailAndPassword(auth, email, password);
+    }
+    assert.deepEqual(
+      A.getSignUpChoices(cred.user)?.service,
+      'education',
+      'registration choices travel with the account',
+    );
     uid = cred.user.uid;
     cleanupIds.push((cred.user as unknown as { authUserId: string }).authUserId);
     assert.match(uid, /^[0-9a-f-]{36}$/);

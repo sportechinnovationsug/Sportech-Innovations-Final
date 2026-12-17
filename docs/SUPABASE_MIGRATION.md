@@ -55,7 +55,7 @@ Nothing changes for users until the cutover steps in section 8 are done.
 | Google sign-in | Pop-up window | Full-page redirect to Google and back | The app remembers which service and role the sign-in was for and finishes it on return, including the 2-step code. |
 | Password reset | Firebase's own web page | An in-app "Choose a new password" screen | With the templates in `supabase/templates/` the link works on any device. Without them (Supabase's default email) it must be opened in the same browser that asked for it. The free plan only allows custom templates once your own SMTP sender is set up. |
 | Deleting your own account | Browser call | `delete_own_account()` database function | Same checks first (password or recent Google sign-in); the owner account can never be deleted. |
-| Email confirmation | The app works before confirming; some actions check `emailVerified` | With **Confirm email** ON (current cloud setting) people must click the link before their first sign-in; the app explains this. With it OFF they sign in at once but every address counts as confirmed | Your decision: see question 6. Supabase's "Allow unverified email sign-ins" option was tried and does not cover password sign-in. |
+| Email confirmation | The app works before confirming; some actions check `emailVerified` | **Decided: confirmation required.** After registering, people see "Verify Your Email" and must open the link before their first sign-in. Their registration choices (name, academy, learner focus) are kept with the account and applied when the profile is created at that first sign-in. Signing in before confirming brings back the "Verify Your Email" screen with a Resend button. | Cloud already has **Confirm email** ON; local `supabase/config.jsonc` matches. |
 | Two-step verification (TOTP) | Works | Works | Firebase does not export authenticator secrets, so existing users with 2-step verification turn it on again once. |
 | Existing passwords | — | Kept | Verified locally with Firebase's password format. |
 | Emails (verification, reset) | Sent by Firebase | Sent by Supabase | The free built-in sender only delivers a few emails per hour, so production needs your own SMTP (question 7). |
@@ -65,6 +65,9 @@ Everything else (pages, roles, admin screens, prices, certificates, live classes
 ---
 
 ### Sign-in step: status
+
+**Email confirmation flow (tested in a browser against local Supabase with confirmation on):** register → "Verify Your Email" screen → Resend sends a new link → "I've Verified My Email" opens the sign-in form with the address filled in → signing in before confirming returns to the verify screen → opening the link (also on another browser) confirms and signs in → the profile is created with the chosen academy and learner focus.
+
 
 The app now reaches its backend through `src/backend/compat/`:
 - `auth.ts` is a Firebase-Auth-compatible layer;
@@ -99,7 +102,7 @@ With `VITE_BACKEND_PROVIDER=firebase` (the default) each export **is** the Fireb
 - the two email templates from `supabase/templates/`. Supabase only allows this after custom SMTP is set up (Authentication → Emails → SMTP Settings);
 - your live site address in Site URL and Redirect URLs.
 
-"Confirm email" stays ON (Supabase default) until you decide otherwise. Supabase's "Allow unverified email sign-ins" was tested on the cloud project: it does not let unconfirmed users sign in with a password, so it was switched back off.
+"Confirm email" stays ON: you chose to require confirmation. Supabase's "Allow unverified email sign-ins" was tested on the cloud project: it does not let unconfirmed users sign in with a password, so it was switched back off.
 
 ## 3. Information I need from you
 
@@ -113,7 +116,7 @@ Please collect these. The **public** items (1–3) you can paste into the chat.
 | 3 | Publishable key (`sb_publishable_...`), or the legacy `anon` key | No (protected by RLS) | App |
 | 4 | Secret key (`sb_secret_...`), or the legacy `service_role` key | **Yes** | Import script only |
 | 5 | Database password | **Yes** | Applying the schema |
-| 6 | Decision: keep **Confirm email** ON (safer) or OFF (same as today)? | — | Auth settings |
+| 6 | ~~Decision: Confirm email ON or OFF?~~ **Decided: ON (confirmation required).** | — | Auth settings |
 | 7 | SMTP details for your sending address (e.g. Google Workspace, Zoho, Brevo, Resend) | **Yes** | Production emails |
 | 8 | Google OAuth Client ID and Client secret | Secret is secret | Google sign-in |
 | 9 | Your live domain(s), e.g. `https://sportechinnovations.com` | No | Redirect URLs |
@@ -159,7 +162,7 @@ Dashboard layout as of late 2026. If a label has moved, use the search box (Ctrl
    - **Redirect URLs:** add every address the app runs on, e.g. `https://sportechinnovations.com/**`, `https://www.sportechinnovations.com/**`, `http://localhost:3000/**`.
 2. **Authentication → Sign In / Providers → Email**
    - Enable the Email provider.
-   - **Confirm email:** your choice (item 6).
+   - **Confirm email:** ON (decided).
    - **Secure email change:** ON.
    - Under password settings: minimum length 8 or more.
 3. **Authentication → Emails → SMTP Settings**

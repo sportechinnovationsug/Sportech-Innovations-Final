@@ -25,6 +25,10 @@ import {
   getAuth,
   getRedirectResult,
   AUTH_USES_REDIRECT,
+  setNextSignUpChoices,
+  getSignUpChoices,
+  AUTH_BACKEND_IS_SUPABASE,
+  resendSignUpConfirmation,
 } from '../backend/compat/auth';
 import { initializeApp, getApps } from '../backend/compat/app';
 import { deleteDoc, doc, getDoc, setDoc } from '../backend/compat/firestore';
@@ -411,7 +415,7 @@ interface AuthContextType {
     targetPlatform?: string,
     botGuard?: { honeypotValue?: string; formOpenedAtMs?: number }
   ) => Promise<{ email: string; emailVerified: boolean; verificationSent: boolean }>;
-  resendVerificationEmail: () => Promise<boolean>;
+  resendVerificationEmail: (emailHint?: string) => Promise<boolean>;
   checkEmailVerification: () => Promise<boolean>;
   registerForApp: (service: ServiceId, category?: string, targetPlatform?: string) => Promise<void>;
   isRegisteredForApp: (service: ServiceId, targetPlatform?: string) => boolean;
@@ -1007,6 +1011,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             : isEduDoc
             ? 'educator'
             : 'learner';
+
+          // Supabase with e-mail confirmation: the registration form's choices were saved with
+          // the account at sign-up and are applied now, when the profile is first created.
+          const registrationChoices = getSignUpChoices(firebaseUser);
+          if (registrationChoices) {
+            fallbackName = fallbackName || registrationChoices.name;
+            fallbackService = fallbackService || (registrationChoices.service as ServiceId | undefined);
+            fallbackCategory = fallbackCategory || registrationChoices.category;
+            fallbackPlatform = fallbackPlatform || registrationChoices.targetPlatform;
+          }
 
           const isStandalonePlatformSignup =
             fallbackPlatform === 'sportech-podcast' || fallbackPlatform === 'sportech-shop';
@@ -2379,6 +2393,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     activeAuthFlowsRef.current += 1;
     try {
       try {
+        setNextSignUpChoices({ name: cleanName, service, category, targetPlatform });
         const result = await withTimeout(
           createUserWithEmailAndPassword(auth, cleanEmail, pass),
           15000,
@@ -2602,6 +2617,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             };
           }
         }
+        if (authErr?.code === 'auth/email-not-verified' && AUTH_BACKEND_IS_SUPABASE) {
+          // Supabase with e-mail confirmation: the account exists and a confirmation e-mail was sent.
+          // The profile is created at the first sign-in, from the choices saved with the account.
+          clearAuthThrottleOnSuccess('signup', cleanEmail);
+          await notifyServerSecurityCheck('signup', cleanEmail, 'success').catch(() => {});
+          return { email: cleanEmail, emailVerified: false, verificationSent: true };
+        }
         throw authErr;
       }
     } finally {
@@ -2610,8 +2632,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   // Resend verification email to currently signed-in user (returns true if already verified)
-  const resendVerificationEmail = async (): Promise<boolean> => {
+  const resendVerificationEmail = async (emailHint?: string): Promise<boolean> => {
     const current = auth.currentUser;
+    if (!current && AUTH_BACKEND_IS_SUPABASE && emailHint && validateEmailAddress(emailHint.trim()).valid) {
+      // Supabase: the new account cannot sign in until its e-mail is confirmed.
+      await resendSignUpConfirmation(emailHint.trim().toLowerCase());
+      return false;
+    }
     if (!current) {
       throw new Error('Please sign in with your registered email and password first to resend the verification email.');
     }
