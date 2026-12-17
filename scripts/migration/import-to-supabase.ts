@@ -2,7 +2,11 @@
 /**
  * Step 2 of the data migration: load a Firebase export into Supabase.
  *
- *   npx tsx scripts/migration/import-to-supabase.ts [--in ./migration-data] [--dry-run]
+ *   npx tsx scripts/migration/import-to-supabase.ts [--in ./migration-data] [--dry-run] [--only platform]
+ *
+ *   --only platform   load ONLY the public Sportech Innovations content (page text,
+ *                     branding, menu, services, newsroom, company pages, logos).
+ *                     No accounts, no Education/Podcast/Shop data, no enquiries.
  *
  * Server-only environment (never VITE_ variables, never committed):
  *   SUPABASE_URL                  https://<project-ref>.supabase.co
@@ -52,6 +56,25 @@ const args = process.argv.slice(2);
 const inIndex = args.indexOf('--in');
 const inDir = path.resolve(inIndex >= 0 && args[inIndex + 1] ? args[inIndex + 1] : 'migration-data');
 const dryRun = args.includes('--dry-run');
+const onlyIndex = args.indexOf('--only');
+const only = onlyIndex >= 0 ? args[onlyIndex + 1] : '';
+/** Public parent-platform content: safe to move on its own (no accounts involved). */
+const PLATFORM_COLLECTIONS = new Set([
+  'site_content',
+  'site_branding',
+  'partner_logos',
+  'sport_logos',
+  'innovations_nav',
+  'innovations_services',
+  'news_categories',
+  'news_articles',
+  'company_categories',
+  'company_entries',
+]);
+if (only && only !== 'platform') {
+  console.error('--only accepts: platform');
+  process.exit(1);
+}
 
 const url = process.env.SUPABASE_URL || '';
 const secret = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
@@ -182,6 +205,7 @@ async function importDocuments(uidMap: Map<string, string>): Promise<void> {
     const buffers = new Map<string, { spec: TableSpec; rows: Record<string, unknown>[] }>();
     for await (const doc of readDocs()) {
       if (doc.path.length !== pass) continue;
+      if (only === 'platform' && !PLATFORM_COLLECTIONS.has(doc.path[0])) continue;
       let resolved;
       try {
         resolved = resolveCollection(doc.path);
@@ -218,12 +242,17 @@ async function importDocuments(uidMap: Map<string, string>): Promise<void> {
 }
 
 // ---------------------------------------------------------------- main
-const users: ExportedUser[] = JSON.parse(fs.readFileSync(path.join(inDir, 'auth-users.json'), 'utf8'));
-console.log(`${dryRun ? '[dry run] ' : ''}Importing ${users.length} users into ${url} ...`);
-if (!canImportPasswords) {
-  console.warn('Password hash parameters not set: email/password users will need "Forgot password".');
+let uidMap = new Map<string, string>();
+if (only === 'platform') {
+  console.log(`${dryRun ? '[dry run] ' : ''}Importing platform content only into ${url} (no accounts) ...`);
+} else {
+  const users: ExportedUser[] = JSON.parse(fs.readFileSync(path.join(inDir, 'auth-users.json'), 'utf8'));
+  console.log(`${dryRun ? '[dry run] ' : ''}Importing ${users.length} users into ${url} ...`);
+  if (!canImportPasswords) {
+    console.warn('Password hash parameters not set: email/password users will need "Forgot password".');
+  }
+  uidMap = await importUsers(users);
 }
-const uidMap = await importUsers(users);
 console.log('Importing documents ...');
 await importDocuments(uidMap);
 

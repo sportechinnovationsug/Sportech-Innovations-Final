@@ -253,6 +253,36 @@ npx supabase db push
 
 ---
 
+### Copying only the Sportech Innovations content
+
+You can move the public platform content on its own, before any accounts:
+
+```bash
+GOOGLE_APPLICATION_CREDENTIALS=/safe/place/service-account.json npm run migrate:export
+SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SECRET_KEY=sb_secret_... npm run migrate:import -- --only platform --dry-run
+SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SECRET_KEY=sb_secret_... npm run migrate:import -- --only platform
+```
+
+`--only platform` loads page text, branding, menu, Innovations services, newsroom, company pages and partner/sport logos. It loads **no** accounts, enquiries, error reports, or Education, Podcast or Shop data. Safe to re-run (rows are matched by id). Until it is run, the Supabase project is empty and the site shows its built-in default content, exactly as it did with an empty Firebase.
+
+### Platform content step: status
+
+No app code needed changing: the Innovations pages and admin screens already call the shared data layer, which on Supabase talks to the tables built for them. What was verified:
+
+- **Automated test** (`tests/integration/supabasePlatformContent.integration.test.ts`), using the app's own `educationService` functions, on the local stack **and on the cloud project** (6/6 local, 5/5 cloud; the company-pages check needs direct database access, so it runs locally only):
+  - a visitor reads all content and sends an enquiry; a visitor cannot change content;
+  - an Innovations admin saves page text, menu items, newsroom categories and articles, branding, partner and sport logos, restores the default menu and reads enquiries;
+  - an open page receives an edit live, without reloading;
+  - only the super admin can edit company pages;
+  - a Shop admin cannot change the Innovations menu, page text or branding.
+- **Browser** (local Supabase): the home page loads from Supabase with no errors; an edit saved by someone else appears on the open page by itself, and stays after reloading.
+- **Import** `--only platform` (local, sample data): content loaded; accounts, orders and enquiries skipped.
+- The test removes everything it creates; the cloud project was left with 0 users and 0 content rows.
+
+**Unchanged on purpose (fixed later in the roadmap, task S1-05):** as in Firebase today, Education admins can still edit the Innovations page text, branding, newsroom and logos.
+
+**Not checked in a browser:** the admin console itself. Its buttons call the same functions the automated test covers.
+
 ## 7. Local development and tests (for developers)
 
 ```bash
@@ -283,10 +313,10 @@ Rules for future schema changes: never edit an applied migration. Add a new file
 
 ## 8. Cutover plan (after your go-ahead)
 
-The app's own code has **not** been switched yet. Each step below is separate and can be reversed by setting `VITE_BACKEND_PROVIDER=firebase`.
+The live app still runs on Firebase. Each step below is separate and can be reversed by setting `VITE_BACKEND_PROVIDER=firebase`.
 
-1. **Authentication** (`AuthContext.tsx`, `AuthModal`). Everything depends on this.
-2. **Platform and CMS:** site content, branding, logos, news, company pages, enquiries, error reports.
+1. **Authentication** (`AuthContext.tsx`, `AuthModal`). Everything depends on this. **Done and tested** (see "Sign-in step: status").
+2. **Platform and CMS:** site content, branding, logos, news, company pages, enquiries, error reports. **Done and tested** (see "Platform content step: status").
 3. **Sportech Education** (`educationService.ts`, the largest part).
 4. **Sportech Podcast** (`sportechTalksService.ts`).
 5. **Sportech Shop:** checkout switches to `place_order`.
