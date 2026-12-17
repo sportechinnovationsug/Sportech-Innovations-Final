@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <!-- Turf Pattern / Gradient -->
+    <linearGradient id="turfGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b7a3e" />
+      <stop offset="50%" stop-color="#156e35" />
+      <stop offset="100%" stop-color="#0f5a2a" />
+    </linearGradient>
+    <!-- Board Metal Frame Gradient -->
+    <linearGradient id="metalFrame" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <!-- Stanchion Gradient -->
+    <linearGradient id="stanchionGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <!-- Marker Pen Gradient -->
+    <linearGradient id="markerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="50%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+    <!-- Blue Text Gradient -->
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0a369d" />
+      <stop offset="100%" stop-color="#0022cc" />
+    </linearGradient>
+    <!-- Power Button Red -->
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444" />
+      <stop offset="100%" stop-color="#dc2626" />
+    </linearGradient>
+  </defs>
+
+  <!-- ================= TOP: TACTICAL COACHING WHITEBOARD ================= -->
+  <g transform="translate(20.5, 58)">
+    <!-- Hanging Board Stanchion on Right -->
+    <g transform="translate(315, 0)">
+      <!-- Top Finial -->
+      <path d="M 0 0 C -4 -12, 10 -18, 5 -24 C 0 -18, 14 -12, 10 0 Z" fill="url(#stanchionGrad)" />
+      <!-- Vertical Support Rod -->
+      <rect x="3" y="-5" width="5" height="155" rx="2" fill="url(#stanchionGrad)" />
+      <!-- Bottom Finial -->
+      <path d="M 0 145 C -4 157, 10 163, 5 169 C 0 163, 14 157, 10 145 Z" fill="url(#stanchionGrad)" />
+      <!-- Attachment Mounts -->
+      <rect x="-10" y="20" width="15" height="6" rx="2" fill="url(#stanchionGrad)" />
+      <rect x="-10" y="115" width="15" height="6" rx="2" fill="url(#stanchionGrad)" />
+    </g>
+
+    <!-- Marker Pen on Left -->
+    <g transform="translate(130, 25)">
+      <!-- Pen Body -->
+      <rect x="0" y="0" width="10" height="85" rx="3" fill="url(#markerGrad)" />
+      <!-- Pen Clip -->
+      <path d="M 10 15 L 14 17 L 14 45 L 10 40 Z" fill="#0284c7" />
+      <!-- Pen Tip Cone -->
+      <polygon points="0,85 10,85 5,102" fill="url(#markerGrad)" />
+      <!-- Pen Tip Nib -->
+      <polygon points="3,98 7,98 5,106" fill="#0f172a" />
+      <!-- Grip lines -->
+      <line x1="2" y1="12" x2="8" y2="12" stroke="#ffffff" stroke-width="1" stroke-opacity="0.6" />
+      <line x1="2" y1="18" x2="8" y2="18" stroke="#ffffff" stroke-width="1" stroke-opacity="0.6" />
+    </g>
+
+    <!-- Whiteboard Frame -->
+    <rect x="150" y="10" width="160" height="120" rx="4" fill="#ffffff" stroke="url(#metalFrame)" stroke-width="5" />
+    <rect x="153" y="13" width="154" height="114" rx="2" fill="url(#turfGrad)" />
+
+    <!-- Football Pitch Markings (Crisp White) -->
+    <g stroke="#ffffff" stroke-width="2" fill="none" opacity="0.95">
+      <!-- Outer pitch line -->
+      <rect x="160" y="20" width="140" height="100" />
+      <!-- Halfway line -->
+      <line x1="230" y1="20" x2="230" y2="120" />
+      <!-- Center Circle -->
+      <circle cx="230" cy="70" r="18" />
+      <circle cx="230" cy="70" r="1.5" fill="#ffffff" />
+
+      <!-- Left Penalty Area -->
+      <rect x="160" y="38" width="24" height="64" />
+      <rect x="160" y="49" width="10" height="42" />
+      <!-- Left Penalty Spot -->
+      <circle cx="178" cy="70" r="1" fill="#ffffff" />
+      <!-- Left Penalty Arc -->
+      <path d="M 184 57 A 15 15 0 0 1 184 83" />
+
+      <!-- Right Penalty Area -->
+      <rect x="276" y="38" width="24" height="64" />
+      <rect x="290" y="49" width="10" height="42" />
+      <!-- Right Penalty Spot -->
+      <circle cx="282" cy="70" r="1" fill="#ffffff" />
+      <!-- Right Penalty Arc -->
+      <path d="M 276 57 A 15 15 0 0 0 276 83" />
+
+      <!-- Tactical Dashed Channels (Tactical Board) -->
+      <line x1="160" y1="42" x2="300" y2="42" stroke-dasharray="3,3" stroke-width="1.2" opacity="0.8" />
+      <line x1="160" y1="98" x2="300" y2="98" stroke-dasharray="3,3" stroke-width="1.2" opacity="0.8" />
+      <line x1="195" y1="20" x2="195" y2="120" stroke-dasharray="3,3" stroke-width="1.2" opacity="0.8" />
+      <line x1="265" y1="20" x2="265" y2="120" stroke-dasharray="3,3" stroke-width="1.2" opacity="0.8" />
+    </g>
+  </g>
+
+  <!-- ================= MIDDLE: SPORTECH TYPOGRAPHY ================= -->
+  <g transform="translate(8.5, 252)">
+    
+    <!-- Stylized Runner Silhouette on 'S' -->
+    <g transform="translate(42, 6) scale(0.75)" fill="#0022cc">
+      <!-- Head -->
+      <circle cx="22" cy="6" r="5" />
+      <!-- Torso & Arms -->
+      <path d="M 12 14 C 18 10, 28 10, 32 16 L 24 22 L 32 26 L 30 30 L 18 24 Z" />
+    </g>
+
+    <!-- 'S' Letter -->
+    <path d="M 85 24 C 85 10, 68 8, 52 8 C 38 8, 28 14, 25 24 L 38 27 C 40 20, 48 18, 56 18 C 66 18, 70 21, 70 26 C 70 31, 64 33, 50 36 C 26 41, 16 47, 16 63 C 16 78, 30 84, 52 84 C 70 84, 82 78, 87 67 L 73 63 C 71 70, 64 73, 53 73 C 41 73, 31 70, 31 63 C 31 56, 37 53, 52 50 C 72 45, 85 41, 85 24 Z" fill="#0022cc" />
+
+    <!-- 'P' Letter -->
+    <path d="M 94 10 L 126 10 C 142 10, 150 18, 150 32 C 150 46, 142 54, 126 54 L 109 54 L 109 82 L 94 82 Z M 109 42 L 124 42 C 132 42, 135 38, 135 32 C 135 26, 132 22, 124 22 L 109 22 Z" fill="#0022cc" />
+
+    <!-- 'O' Power Button (Vibrant Red) -->
+    <g transform="translate(153, 10)">
+      <!-- Outer Power Arc -->
+      <path d="M 27 7 C 42 7, 54 19, 54 36 C 54 53, 42 67, 27 67 C 12 67, 0 53, 0 36 C 0 19, 12 7, 27 7" fill="none" stroke="url(#redGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="145" stroke-dashoffset="25" />
+      <!-- Power Vertical Notch Line -->
+      <line x1="27" y1="-2" x2="27" y2="28" stroke="url(#redGrad)" stroke-width="10" stroke-linecap="round" />
+    </g>
+
+    <!-- 'R' Letter -->
+    <path d="M 218 10 L 250 10 C 266 10, 274 18, 274 31 C 274 41, 268 47, 258 50 L 277 82 L 260 82 L 243 52 L 233 52 L 233 82 L 218 82 Z M 233 40 L 248 40 C 255 40, 259 37, 259 31 C 259 25, 255 22, 248 22 L 233 22 Z" fill="#0022cc" />
+
+    <!-- 'T' Letter -->
+    <path d="M 280 10 L 324 10 L 324 23 L 309 23 L 309 82 L 295 82 L 295 23 L 280 23 Z" fill="#0022cc" />
+
+    <!-- 'E' Letter -->
+    <path d="M 330 10 L 368 10 L 368 23 L 345 23 L 345 39 L 364 39 L 364 52 L 345 52 L 345 69 L 369 69 L 369 82 L 330 82 Z" fill="#0022cc" />
+
+    <!-- 'C' Letter -->
+    <path d="M 408 26 C 404 15, 396 10, 385 10 C 372 10, 362 21, 362 46 C 362 71, 372 82, 385 82 C 396 82, 404 77, 408 66 L 395 62 C 393 68, 389 71, 385 71 C 379 71, 375 64, 375 46 C 375 28, 379 21, 385 21 C 389 21, 393 24, 395 30 Z" fill="#0022cc" />
+
+    <!-- 'H' Letter -->
+    <path d="M 416 10 L 431 10 L 431 39 L 452 39 L 452 10 L 467 10 L 467 82 L 452 82 L 452 52 L 431 52 L 431 82 L 416 82 Z" fill="#0022cc" />
+  </g>
+
+  <!-- ================= SUB-HEADER: COACH EDUCATION ================= -->
+  <g transform="translate(250, 382)">
+    <text x="0" y="0" text-anchor="middle" font-family="'Space Grotesk', 'Impact', 'Trebuchet MS', sans-serif" font-weight="900" font-size="34" letter-spacing="4" fill="#002288">
+      COACHES ACADEMY
+    </text>
+  </g>
+
+  <!-- ================= TAGLINE: "Lets Transform Players Together" ================= -->
+  <g transform="translate(250, 432)">
+    <text x="0" y="0" text-anchor="middle" font-family="'Georgia', 'Times New Roman', serif" font-weight="bold" font-style="italic" font-size="25" fill="#d90429">
+      “Lets Transform Players Together”
+    </text>
+  </g>
+</svg>

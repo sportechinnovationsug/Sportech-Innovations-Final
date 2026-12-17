@@ -1,0 +1,170 @@
+rules_version = '2';
+
+// Firebase Storage Security Rules for Sportech Cloud Storage
+// Target Bucket: ai-studio-applet-webapp-540b4.firebasestorage.app
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Default-deny catch-all across every unlisted path
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedSignedIn() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isSuperAdmin() {
+      return isVerifiedSignedIn() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'sportechinnovationsug@gmail.com';
+    }
+
+    // Privileged Firebase Custom Claims (set strictly via trusted Firebase Admin SDK)
+    function hasStaffClaim() {
+      return isSuperAdmin() || (
+        isVerifiedSignedIn() && (
+          request.auth.token.admin == true ||
+          request.auth.token.role in ['super_admin', 'admin', 'educator']
+        )
+      );
+    }
+
+    function hasAdminClaim() {
+      return isSuperAdmin() || (
+        isVerifiedSignedIn() && (
+          request.auth.token.admin == true ||
+          request.auth.token.role in ['super_admin', 'admin']
+        )
+      );
+    }
+
+    function isSafeFilename(fileName) {
+      return fileName is string &&
+        fileName.size() > 0 &&
+        fileName.size() <= 160 &&
+        fileName.matches('^[a-zA-Z0-9][a-zA-Z0-9._-]{0,159}$') &&
+        !fileName.matches('.*(\\.\\.|/|\\\\).*') &&
+        !fileName.matches('(?i).*\\.(exe|bat|cmd|com|scr|msi|msp|pif|reg|inf|sh|bash|zsh|ps1|psm1|psd1|vbs|vbe|wsf|wsh|js|mjs|cjs|jse|hta|chm|html|htm|xhtml|shtml|mht|mhtml|svg|svgz|xml|xsl|xslt|php|phtml|phar|jsp|jspx|asp|aspx|cgi|pl|py|rb|dll|so|dylib|sys|drv|ocx|cpl|jar|war|ear|apk|aab|ipa|dmg|iso|img|lnk|url|scf)(?:\\..*)?$');
+    }
+
+    function isAllowedImage() {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 5 * 1024 * 1024 &&
+        request.resource.contentType in [
+          'image/png',
+          'image/jpeg',
+          'image/webp',
+          'image/gif',
+          'image/avif'
+        ];
+    }
+
+    function isAllowedDocument() {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 25 * 1024 * 1024 &&
+        request.resource.contentType in [
+          'application/pdf',
+          'application/msword',
+          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+          'application/vnd.ms-excel',
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'application/vnd.ms-powerpoint',
+          'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+          'application/zip',
+          'text/plain',
+          'text/csv',
+          'image/png',
+          'image/jpeg',
+          'image/webp'
+        ];
+    }
+
+    function isAllowedMedia() {
+      return request.resource != null &&
+        request.resource.size > 0 &&
+        request.resource.size <= 100 * 1024 * 1024 &&
+        (
+          request.resource.contentType in [
+            'video/mp4',
+            'video/webm',
+            'video/quicktime',
+            'audio/mpeg',
+            'audio/mp3',
+            'audio/wav',
+            'audio/ogg',
+            'audio/mp4',
+            'audio/webm',
+            'image/png',
+            'image/jpeg',
+            'image/webp'
+          ]
+        );
+    }
+
+    // 1. User avatars (strictly owner-scoped, immutable per randomized key, raster images <= 5MB)
+    match /users/{userId}/avatar/{fileName} {
+      allow read: if isSignedIn();
+      allow create: if isVerifiedSignedIn() &&
+        request.auth.uid == userId &&
+        resource == null &&
+        isSafeFilename(fileName) &&
+        isAllowedImage();
+      allow update: if false;
+      allow delete: if isSignedIn() && (request.auth.uid == userId || hasAdminClaim());
+    }
+
+    // 2. Private user documents (owner or Admin only; no public/cross-user access; anti-overwrite)
+    match /users/{userId}/private/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || hasAdminClaim());
+      allow create: if isVerifiedSignedIn() &&
+        request.auth.uid == userId &&
+        resource == null &&
+        isSafeFilename(fileName) &&
+        isAllowedDocument();
+      allow update: if false;
+      allow delete: if isSignedIn() && (request.auth.uid == userId || hasAdminClaim());
+    }
+
+    // 3. Learner assessment submissions (private to learner + grading staff; anti-overwrite)
+    match /submissions/{courseId}/{userId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || hasStaffClaim());
+      allow create: if isVerifiedSignedIn() &&
+        request.auth.uid == userId &&
+        resource == null &&
+        isSafeFilename(fileName) &&
+        isAllowedDocument();
+      allow update: if false;
+      allow delete: if hasAdminClaim();
+    }
+
+    // 4. Course learning materials & media assets (Staff upload, immutable key, admin delete)
+    match /courses/{courseId}/materials/{fileName} {
+      allow read: if isSignedIn();
+      allow create: if hasStaffClaim() &&
+        resource == null &&
+        isSafeFilename(fileName) &&
+        (isAllowedDocument() || isAllowedMedia());
+      allow update: if false;
+      allow delete: if hasAdminClaim();
+    }
+
+    // 5. Public site branding, shop product photos & podcast highlights (Admin managed, immutable key)
+    match /public/{section}/{fileName} {
+      allow read: if true;
+      allow create: if section in ['branding', 'shop', 'talks', 'news', 'innovations'] &&
+        hasAdminClaim() &&
+        resource == null &&
+        isSafeFilename(fileName) &&
+        (isAllowedImage() || isAllowedMedia());
+      allow update: if false;
+      allow delete: if hasAdminClaim();
+    }
+  }
+}
