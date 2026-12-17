@@ -61,12 +61,16 @@ test('Supabase data layer (integration)', { skip: !enabled && 'set SUPABASE_IT=1
   assert.equal(productError, null, productError?.message);
 
   let uid = '';
-  await t.test('sign up and create own learner profile', async () => {
-    const { data, error } = await getSupabase().auth.signUp({ email, password });
-    assert.equal(error, null, error?.message);
-    assert.ok(data.session, 'local stack signs in immediately (email confirmation off)');
-    uid = data.user!.id;
+  await t.test('create account, sign in and create own learner profile', async () => {
+    // Created already-confirmed through the admin API so no confirmation
+    // e-mail is sent to the fake address (hosted projects confirm e-mails).
+    const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    assert.equal(created.error, null, created.error?.message);
+    uid = created.data.user!.id;
     createdUsers.push(uid);
+    const { data, error } = await getSupabase().auth.signInWithPassword({ email, password });
+    assert.equal(error, null, error?.message);
+    assert.ok(data.session, 'signed in');
     await repo.setDocument(['users'], uid, {
       uid, email, displayName: 'IT Learner', role: 'learner', createdAt: new Date().toISOString(),
     }, { authUserId: uid });
