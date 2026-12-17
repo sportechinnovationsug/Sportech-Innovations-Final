@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Firebase -> Supabase migration exports (personal data, never commit)
+migration-data/

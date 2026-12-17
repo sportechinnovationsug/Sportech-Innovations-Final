@@ -10,9 +10,17 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "docs:sync": "node scripts/generate-manual.mjs"
+    "docs:sync": "node scripts/generate-manual.mjs",
+    "supabase:start": "supabase start",
+    "supabase:reset": "supabase db reset",
+    "supabase:test": "supabase test db",
+    "supabase:types": "node scripts/supabase/gen-columns.mjs",
+    "test:supabase-it": "SUPABASE_IT=1 tsx --test tests/integration/supabase.integration.test.ts",
+    "migrate:export": "node scripts/migration/export-firestore.mjs",
+    "migrate:import": "tsx scripts/migration/import-to-supabase.ts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/qrcode": "^1.5.6",
     "@vitejs/plugin-react": "^6.1.1",
@@ -36,6 +44,8 @@
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
     "eslint": "^10.17.0",
+    "firebase-admin": "^14.7.0",
+    "supabase": "^3.7.0",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"
