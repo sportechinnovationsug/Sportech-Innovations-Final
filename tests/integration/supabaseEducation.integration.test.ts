@@ -1,0 +1,499 @@
+/**
+ * Sportech Education on the Supabase backend, exercised through the SAME
+ * service functions the app calls (educationService), against a running stack.
+ *
+ *   SUPABASE_IT=1 npx tsx --test tests/integration/supabaseEducation.integration.test.ts
+ *
+ * Journey: an Education admin publishes a course with units; a learner enrols,
+ * completes the units, submits an assignment, asks a question, joins a live
+ * lecture and earns a certificate and transcript that the public can verify.
+ * An educator grades and replies. Other learners and other services' admins
+ * are kept out. Every row and account it creates is removed afterwards.
+ *
+ * Uses SUPABASE_IT_URL / _PUBLISHABLE_KEY / _SECRET_KEY if set (else the local stack).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+
+const enabled = process.env.SUPABASE_IT === '1';
+
+function keys(): { url: string; publishable: string; secret: string } {
+  if (process.env.SUPABASE_IT_URL) {
+    return {
+      url: process.env.SUPABASE_IT_URL,
+      publishable: process.env.SUPABASE_IT_PUBLISHABLE_KEY || '',
+      secret: process.env.SUPABASE_IT_SECRET_KEY || '',
+    };
+  }
+  const out = execFileSync('npx', ['supabase', 'status', '-o', 'json'], { encoding: 'utf8' });
+  const status = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1));
+  return { url: status.API_URL, publishable: status.PUBLISHABLE_KEY, secret: status.SECRET_KEY };
+}
+
+function installStorage(): void {
+  const make = () => {
+    const m = new Map<string, string>();
+    return {
+      getItem: (k: string) => (m.has(k) ? m.get(k)! : null),
+      setItem: (k: string, v: string) => void m.set(k, String(v)),
+      removeItem: (k: string) => void m.delete(k),
+      clear: () => m.clear(),
+      key: (i: number) => [...m.keys()][i] ?? null,
+      get length() {
+        return m.size;
+      },
+    };
+  };
+  const g = globalThis as Record<string, unknown>;
+  if (!g.localStorage) g.localStorage = make();
+  if (!g.sessionStorage) g.sessionStorage = make();
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to run' }, async (t) => {
+  const k = keys();
+  process.env.VITE_BACKEND_PROVIDER = 'supabase';
+  process.env.VITE_SUPABASE_URL = k.url;
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY = k.publishable;
+  installStorage();
+
+  const A = await import('../../src/backend/compat/auth');
+  const { auth } = await import('../../src/backend/compat/instances');
+  const { educationService: S } = await import('../../src/services/educationService');
+  const { createClient } = await import('@supabase/supabase-js');
+  const admin = createClient(k.url, k.secret, { auth: { persistSession: false } });
+
+  const suffix = Date.now().toString(36);
+  const password = 'Education-Passw0rd!' + suffix;
+  const userIds: string[] = [];
+  const courseId = `it-course-${suffix}`;
+
+  async function makeUser(label: string, role: string): Promise<{ id: string; email: string }> {
+    const email = `it-edu-${label}-${suffix}@example.test`;
+    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    if (error) throw error;
+    const id = data.user.id;
+    userIds.push(id);
+    const p = await admin.from('profiles').insert({
+      id,
+      app_uid: id,
+      email,
+      role,
+      display_name: `IT ${label}`,
+      email_verified: true,
+    });
+    if (p.error) throw p.error;
+    return { id, email };
+  }
+
+  t.after(async () => {
+    await A.signOut(auth).catch(() => undefined);
+    // Children first, then the course; certificates/transcripts by course.
+    await admin.from('certificates').delete().eq('course_id', courseId);
+    // Transcripts belong to the learner, not to one course.
+    for (const id of userIds) await admin.from('transcripts').delete().eq('user_id', id);
+    await admin.from('live_sessions').delete().eq('course_id', courseId);
+    for (const table of ['submissions', 'learning_materials', 'course_interactions', 'progress', 'enrolments']) {
+      await admin.from(table).delete().eq('course_id', courseId);
+    }
+    await admin.from('lessons').delete().eq('course_id', courseId);
+    await admin.from('courses').delete().eq('id', courseId);
+    await admin.from('educator_usernames').delete().like('username', `it-edu-%`);
+    for (const id of userIds) {
+      await admin.from('admins').delete().eq('id', id);
+      await admin.from('educators').delete().eq('id', id);
+      await admin.auth.admin.deleteUser(id).catch(() => undefined);
+    }
+  });
+
+  const eduAdmin = await makeUser('admin', 'admin');
+  await admin.from('admins').insert({
+    id: eduAdmin.id,
+    email: eduAdmin.email,
+    status: 'active',
+    assigned_platforms: ['sportech-education'],
+    assigned_services: ['all'],
+  });
+  const educator = await makeUser('educator', 'educator');
+  const ed = await admin.from('educators').insert({
+    id: educator.id,
+    uid: educator.id,
+    username: `it-edu-teacher-${suffix}`,
+    email: educator.email,
+    display_name: 'IT Educator',
+    title: 'Coach',
+    assigned_services: ['code-academy'],
+    status: 'active',
+  });
+  if (ed.error) throw ed.error;
+  const learner = await makeUser('learner', 'learner');
+  const other = await makeUser('other', 'learner');
+  const shopAdmin = await makeUser('shop', 'admin');
+  await admin.from('admins').insert({
+    id: shopAdmin.id,
+    email: shopAdmin.email,
+    status: 'active',
+    assigned_platforms: ['sportech-shop'],
+  });
+
+  const now = new Date().toISOString();
+  const course = {
+    id: courseId,
+    title: `IT Course ${suffix}`,
+    slug: courseId,
+    serviceId: 'code-academy',
+    category: 'Programming',
+    description: 'Integration test course.',
+    learningObjectives: ['Learn'],
+    level: 'Beginner',
+    duration: '1 week',
+    prerequisites: 'None',
+    deliveryMode: 'Online',
+    thumbnail: '',
+    publicationStatus: 'published',
+    isFree: true,
+    price: 0,
+    instructorId: educator.id,
+    instructorName: 'IT Educator',
+    createdAt: now,
+    updatedAt: now,
+  } as never as Parameters<typeof S.saveCourse>[0];
+  const lessons = [1, 2].map((n) => ({
+    id: `it-lesson-${n}-${suffix}`,
+    courseId,
+    title: `Unit ${n}`,
+    description: 'Unit',
+    content: 'Content',
+    contentType: 'article',
+    sortOrder: n,
+    estimatedDuration: '10 min',
+    publicationStatus: 'published',
+  })) as never as Parameters<typeof S.saveLesson>[1][];
+
+  const signIn = async (email: string) => {
+    await A.signOut(auth).catch(() => undefined);
+    await A.signInWithEmailAndPassword(auth, email, password);
+  };
+
+  await t.test('Education admin publishes a course with units', async () => {
+    await signIn(eduAdmin.email);
+    await S.saveCourse(course);
+    for (const lesson of lessons) await S.saveLesson(courseId, lesson);
+    const { data } = await admin.from('lessons').select('id').eq('course_id', courseId);
+    assert.equal(data?.length, 2);
+  });
+
+  await t.test('visitor sees the course and its units', async () => {
+    await A.signOut(auth);
+    const courses = await S.getCourses();
+    assert.ok(courses.some((c) => c.id === courseId), 'course listed');
+    assert.equal((await S.getCourseById(courseId))?.title, course.title);
+    assert.equal((await S.getCourseLessons(courseId)).length, 2);
+  });
+
+  await t.test('learners and Shop admins cannot change courses', async () => {
+    await signIn(learner.email);
+    await assert.rejects(S.saveCourse({ ...course, title: 'Hacked' }));
+    await signIn(shopAdmin.email);
+    await assert.rejects(S.saveCourse({ ...course, title: 'Hacked by shop' }));
+    const { data } = await admin.from('courses').select('title').eq('id', courseId).single();
+    assert.equal(data?.title, course.title, 'title unchanged');
+  });
+
+  await t.test('learner enrols and completes both units', async () => {
+    await signIn(learner.email);
+    const uid = auth.currentUser!.uid;
+    const res = await S.enrolLearner(uid, course);
+    assert.equal(res.success, true, res.message);
+    const enrolments = await S.getUserEnrolments(uid);
+    assert.ok(enrolments.some((e) => e.courseId === courseId), 'enrolment visible to the learner');
+    for (const lesson of lessons) await S.updateLessonProgress(uid, courseId, lesson.id, true);
+    const progress = await S.getUserProgress(uid, courseId);
+    const done = (Array.isArray(progress) ? progress : [progress]).flat().filter(Boolean);
+    assert.ok(done.length >= 1, 'progress stored');
+    const { data } = await admin.from('progress').select('id').eq('course_id', courseId).eq('user_id', uid);
+    assert.equal(data?.length, 2, 'two units completed');
+  });
+
+  let materialId = '';
+  let submissionId = '';
+  await t.test('educator posts an assignment; learner submits; educator grades', async () => {
+    await signIn(educator.email);
+    materialId = `it-mat-${suffix}`;
+    await S.saveLearningMaterial({
+      id: materialId,
+      courseId,
+      courseTitle: course.title,
+      serviceId: 'code-academy',
+      title: 'Assignment 1',
+      description: 'Do it',
+      type: 'assignment',
+      content: 'Write something.',
+      questions: [],
+      totalPoints: 10,
+      attachments: [],
+      publicationStatus: 'draft',
+      approvalStatus: 'pending_approval',
+      submittedById: auth.currentUser!.uid,
+      submittedByName: 'IT Educator',
+      createdBy: auth.currentUser!.uid,
+      createdByName: 'IT Educator',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    } as never);
+
+    await signIn(eduAdmin.email);
+    await S.reviewLearningMaterial(materialId, 'approved', { uid: auth.currentUser!.uid, name: 'IT admin' });
+    const { data: mat } = await admin.from('learning_materials').select('approval_status,publication_status').eq('id', materialId).single();
+    assert.equal(mat?.approval_status, 'approved', 'admin approved the assignment');
+
+    await signIn(learner.email);
+    const materials = await S.getLearningMaterials(courseId);
+    assert.ok(materials.some((m) => m.id === materialId), 'learner sees the published assignment');
+    submissionId = `it-sub-${suffix}`;
+    await S.saveSubmission({
+      id: submissionId,
+      materialId,
+      materialTitle: 'Assignment 1',
+      courseId,
+      courseTitle: course.title,
+      serviceId: 'code-academy',
+      userId: auth.currentUser!.uid,
+      learnerName: 'IT learner',
+      learnerEmail: learner.email,
+      submissionType: 'assignment',
+      submittedAt: new Date().toISOString(),
+      content: 'My answer',
+      status: 'pending',
+      maxScore: 10,
+    } as never);
+
+    await signIn(other.email);
+    const theirs = await S.getSubmissions({ userId: auth.currentUser!.uid } as never).catch(() => []);
+    assert.ok(!theirs.some((s) => s.id === submissionId), "another learner cannot see this learner's work");
+    const { data: peek } = await createClient(k.url, k.publishable, { auth: { persistSession: false } })
+      .from('submissions')
+      .select('id')
+      .eq('id', submissionId);
+    assert.equal(peek?.length ?? 0, 0, 'visitors cannot read submissions');
+
+    await signIn(educator.email);
+    await S.gradeSubmission(submissionId, {
+      score: 8,
+      maxScore: 10,
+      feedback: 'Good',
+      gradedBy: auth.currentUser!.uid,
+      gradedByName: 'IT Educator',
+      gradeLetter: 'B',
+    } as never);
+    const { data } = await admin.from('submissions').select('status,score').eq('id', submissionId).single();
+    assert.equal(data?.status, 'graded');
+    assert.equal(Number(data?.score), 8);
+  });
+
+  await t.test('learner asks a question; educator replies; admin approves the reply', async () => {
+    await signIn(learner.email);
+    const interaction = await S.createCourseInteraction({
+      type: 'question',
+      thumbsUp: false,
+      courseId,
+      courseTitle: course.title,
+      serviceId: 'code-academy',
+      lessonId: lessons[0].id,
+      lessonTitle: 'Unit 1',
+      instructorName: 'IT Educator',
+      instructorId: educator.id,
+      studentId: auth.currentUser!.uid,
+      studentName: 'IT learner',
+      studentEmail: learner.email,
+      message: 'How does this work?',
+    } as never);
+    await signIn(educator.email);
+    await S.replyToCourseInteraction(interaction.id, {
+      replyText: 'Like this.',
+      repliedById: auth.currentUser!.uid,
+      repliedByName: 'IT Educator',
+      status: 'replied',
+    });
+    const { data: pending } = await admin.from('course_interactions').select('status,reply_approval_status').eq('id', interaction.id).single();
+    assert.equal(pending?.reply_approval_status, 'pending_approval', 'educator reply waits for approval');
+    assert.equal(pending?.status, 'open');
+    await signIn(eduAdmin.email);
+    await S.reviewCourseInteractionReply(interaction.id, 'approved', { uid: auth.currentUser!.uid, name: 'IT admin' }, 'replied');
+    const { data } = await admin.from('course_interactions').select('status').eq('id', interaction.id).single();
+    assert.equal(data?.status, 'replied', 'learner now sees the reply');
+  });
+
+  await t.test('live lecture: educator schedules; learner joins and chats live', async () => {
+    await signIn(educator.email);
+    const session = await S.saveLiveLectureSession({
+      courseId,
+      courseTitle: course.title,
+      serviceId: 'code-academy',
+      title: 'Live 1',
+      description: 'Live lecture',
+      instructorId: auth.currentUser!.uid,
+      instructorName: 'IT Educator',
+      scheduledStart: new Date(Date.now() + 3600_000).toISOString(),
+      durationMinutes: 30,
+      status: 'scheduled',
+      streamMode: 'external_stream',
+      createdBy: auth.currentUser!.uid,
+    } as never);
+    // The learner opens the lecture chat (one session per person, as in the app).
+    await signIn(learner.email);
+    const seen: string[] = [];
+    const stop = S.subscribeLiveLectureMessages(session.id, (msgs: { text?: string }[]) =>
+      msgs.forEach((m) => seen.push(String(m.text ?? ''))),
+    );
+    t.after(() => stop());
+    await wait(3000);
+
+    await S.upsertLiveLectureParticipant(session.id, {
+      userId: auth.currentUser!.uid,
+      userName: 'IT learner',
+      role: 'learner',
+      joinedAt: new Date().toISOString(),
+      lastSeenAt: new Date().toISOString(),
+    } as never);
+    await S.sendLiveLectureMessage(session.id, {
+      userId: auth.currentUser!.uid,
+      userName: 'IT learner',
+      role: 'learner',
+      type: 'chat',
+      text: `hello ${suffix}`,
+    } as never);
+    for (let i = 0; i < 60 && !seen.includes(`hello ${suffix}`); i++) await wait(250);
+    const { data: msgs } = await admin.from('live_session_messages').select('id').eq('session_id', session.id);
+    assert.equal(msgs?.length, 1, 'message stored');
+    const { data: parts } = await admin.from('live_session_participants').select('user_id').eq('session_id', session.id);
+    assert.equal(parts?.length, 1, 'participant stored');
+    assert.ok(seen.includes(`hello ${suffix}`), 'the open chat received the message live');
+    stop();
+  });
+
+  let certificateId = '';
+  await t.test('learner earns a certificate that anyone can verify', async () => {
+    await signIn(learner.email);
+    const result = await S.issueOrGetCanonicalCertificate({
+      course,
+      userId: auth.currentUser!.uid,
+      recipientName: 'IT learner',
+      completedUnitsCount: 2,
+      totalUnitsCount: 2,
+      issuedBy: 'system_completion',
+      issuedByUid: auth.currentUser!.uid,
+    });
+    certificateId = result.certificate.id;
+    assert.ok(certificateId, 'certificate issued');
+    const mine = await S.getUserCertificates(auth.currentUser!.uid);
+    assert.ok(mine.some((c) => c.id === certificateId));
+
+    await signIn(other.email);
+    const othersView = await S.getUserCertificates(learner.id).catch(() => []);
+    assert.ok(!othersView.some((c) => c.id === certificateId), "others cannot list this learner's certificates");
+
+    await A.signOut(auth);
+    const verified = await S.verifyCertificateById(certificateId);
+    assert.equal(verified.status, 'valid', `public verification: ${verified.status}`);
+  });
+
+  await t.test('Education admin can revoke and reinstate; public check follows', async () => {
+    await signIn(eduAdmin.email);
+    await S.revokeCertificate(certificateId, { uid: auth.currentUser!.uid, name: 'IT admin' }, 'Integration test');
+    await A.signOut(auth);
+    assert.equal((await S.verifyCertificateById(certificateId)).status, 'revoked');
+    await signIn(eduAdmin.email);
+    await S.reinstateCertificate(certificateId);
+    await A.signOut(auth);
+    assert.equal((await S.verifyCertificateById(certificateId)).status, 'valid');
+  });
+
+  await t.test('learner gets an academic transcript that anyone can verify', async () => {
+    const { buildLearnerProgressReport } = await import('../../src/utils/learnerProgressReporting');
+    const { buildAcademicTranscriptDraft } = await import('../../src/utils/transcriptConfig');
+    await signIn(learner.email);
+    const uid = auth.currentUser!.uid;
+    const report = buildLearnerProgressReport({
+      userId: uid,
+      learnerName: 'IT learner',
+      learnerEmail: learner.email,
+      enrolments: await S.getUserEnrolments(uid),
+      coursesMap: { [courseId]: course },
+      lessonsMap: { [courseId]: await S.getCourseLessons(courseId) },
+      progressRecords: await S.getUserAllProgress(uid),
+      materials: await S.getLearningMaterials(courseId),
+      submissions: await S.getSubmissions({ userId: uid }),
+    });
+    const draft = buildAcademicTranscriptDraft({
+      userId: uid,
+      studentName: 'IT learner',
+      courseReports: report.courses,
+      coursesMap: { [courseId]: course },
+      scopeCourseId: courseId,
+    });
+    assert.ok(draft, 'transcript draft built from Supabase data');
+    const { transcript } = await S.issueOrGetCanonicalTranscript(draft!);
+    assert.ok(transcript.id);
+    await A.signOut(auth);
+    const verified = await S.verifyTranscriptById(transcript.id);
+    assert.equal(verified.status, 'valid', `public transcript check: ${verified.status}`);
+  });
+
+  await t.test('paid course: learner buys selected units', async () => {
+    const paidId = `${courseId}-paid`;
+    const paidCourse = { ...course, id: paidId, slug: paidId, isFree: false, price: 50000 } as typeof course;
+    await signIn(eduAdmin.email);
+    await S.saveCourse(paidCourse);
+    const paidLessons = lessons.map((l, i) => ({ ...l, id: `${l.id}-paid`, courseId: paidId, sortOrder: i + 1 }));
+    for (const l of paidLessons) await S.saveLesson(paidId, l);
+    t.after(async () => {
+      await admin.from('enrolments').delete().eq('course_id', paidId);
+      await admin.from('lessons').delete().eq('course_id', paidId);
+      await admin.from('courses').delete().eq('id', paidId);
+    });
+    await signIn(learner.email);
+    const uid = auth.currentUser!.uid;
+    const res = await S.enrolCourseUnitsOrFull(uid, paidCourse, {
+      mode: 'selected_units',
+      unitIds: [paidLessons[0].id],
+      allLessons: paidLessons,
+      amountUgx: 25000,
+      amountUsd: 7,
+      exchangeRateUgxPerUsd: 3700,
+      percentagePaid: 50,
+      paymentMethod: 'mobile_money',
+      reference: `IT-${suffix}`,
+    });
+    assert.equal(res.success, true, res.message);
+    const { data } = await admin.from('enrolments').select('access_scope,status').eq('id', `${uid}_${paidId}`).single();
+    assert.equal(data?.access_scope, 'partial_units', 'only the bought unit is unlocked');
+  });
+
+  await t.test('educator username sign-in lookup works before signing in', async () => {
+    await signIn(eduAdmin.email);
+    await S.upsertEducatorUsernameIndex({
+      id: educator.id,
+      username: `it-edu-teacher-${suffix}`,
+      email: educator.email,
+      displayName: 'IT Educator',
+      status: 'active',
+    } as never);
+    await A.signOut(auth);
+    const found = await S.findEducatorByUsername(`it-edu-teacher-${suffix}`);
+    assert.equal(found?.email, educator.email, 'username resolves to the educator email');
+  });
+
+  await t.test('Shop admin cannot see learners, enrolments or certificates', async () => {
+    await signIn(shopAdmin.email);
+    const client = createClient(k.url, k.publishable, { auth: { persistSession: false } });
+    await client.auth.signInWithPassword({ email: shopAdmin.email, password });
+    for (const table of ['enrolments', 'progress', 'submissions', 'certificates']) {
+      const { data } = await client.from(table).select('id').eq('course_id', courseId);
+      assert.equal(data?.length ?? 0, 0, `${table} hidden from the Shop admin`);
+    }
+    await client.auth.signOut();
+  });
+});

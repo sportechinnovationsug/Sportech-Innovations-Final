@@ -283,6 +283,27 @@ No app code needed changing: the Innovations pages and admin screens already cal
 
 **Not checked in a browser:** the admin console itself. Its buttons call the same functions the automated test covers.
 
+### Education step: status
+
+No app or database changes were needed: Education's screens already go through the shared data layer, and the database rules built earlier match the app's behaviour. What was verified:
+
+- **Automated test** (`tests/integration/supabaseEducation.integration.test.ts`), using the app's own `educationService` functions, **13/13 on the local stack and 13/13 on the cloud project**:
+  - an Education admin publishes a course with units; visitors see it; learners and Shop admins cannot change it;
+  - a learner enrols in a free course and completes both units;
+  - an educator's assignment waits for admin approval, then the learner submits and the educator grades; other learners and visitors cannot see the work;
+  - a learner's question gets an educator reply, which waits for admin approval before the learner sees it;
+  - a live lecture is scheduled; the learner joins and the chat updates live;
+  - the learner earns a certificate and an academic transcript; anyone can verify both on the public check; an Education admin can revoke and reinstate the certificate and the public check follows;
+  - a paid course: the learner buys selected units and only those unlock;
+  - an educator's username is found before sign-in (username sign-in);
+  - a Shop admin cannot see enrolments, progress, submissions or certificates.
+- **Browser** (local Supabase): a learner signed in, found the course, enrolled, opened the dashboard, entered Unit 1 and marked it complete; enrolment and progress were saved, with no errors or refused requests.
+- The test removes everything it creates; the cloud project was left with 0 users and 0 Education rows.
+
+**Unchanged on purpose (fixed later in the roadmap):** as on Firebase today, paid enrolments record the amount the browser reports (S1-12), learners issue their own certificate when the app says all units are complete (S1-13), and any educator can read all progress records (S1-08).
+
+**Noticed, not a backend issue:** for a signed-in learner, the course catalogue may start with a filter that hides some courses until "Show All Courses" is pressed. This happens on Firebase too.
+
 ## 7. Local development and tests (for developers)
 
 ```bash
@@ -317,7 +338,7 @@ The live app still runs on Firebase. Each step below is separate and can be reve
 
 1. **Authentication** (`AuthContext.tsx`, `AuthModal`). Everything depends on this. **Done and tested** (see "Sign-in step: status").
 2. **Platform and CMS:** site content, branding, logos, news, company pages, enquiries, error reports. **Done and tested** (see "Platform content step: status").
-3. **Sportech Education** (`educationService.ts`, the largest part).
+3. **Sportech Education** (`educationService.ts`, the largest part). **Done and tested** (see "Education step: status").
 4. **Sportech Podcast** (`sportechTalksService.ts`).
 5. **Sportech Shop:** checkout switches to `place_order`.
 6. **Final data sync and switch:**
