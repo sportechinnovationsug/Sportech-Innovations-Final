@@ -4,9 +4,9 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 ## Current position
 
-- **Current phase:** 1. Foundation
+- **Current phase:** 1. Foundation complete; next: 2/3
 - **Current task:** none in progress
-- **Next recommended task:** 1.5 Check the "Confirmation link expired" reports: ⏳ awaiting owner approval to start
+- **Next recommended task:** 3.1 Present the design direction for approval: ⏳ awaiting owner approval to start
 
 ## Phases and tasks
 
@@ -23,7 +23,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 1.2b | Test copy (second Supabase project + test worker): deferred by owner, revisit before Phase 4 database changes | ⬜ |
 | 1.3 | Fix the admin-console crash (React error #300 logged on the live site): crashed on sign-out from the console; fixed and tested locally (approved 18 Dec 2026) | ✅ |
 | 1.4 | Fix the phone top bar ("Explore" button icons overlap its text): fixed in all 4 top bars; tested at 17 screen widths (approved 18 Dec 2026) | ✅ |
-| 1.5 | Check the "Confirmation link expired" reports during registration | ⬜ |
+| 1.5 | Check the "Confirmation link expired" reports: the link had worked; it was opened again later. Now shows "Email Already Confirmed" when signed in (approved 18 Dec 2026) | ✅ |
 
 ### Phase 2: Tools and workflow
 | # | Task | Status |
@@ -100,9 +100,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 
 ## Outstanding bugs
 
-| Bug | Where | Found |
-|---|---|---|
-| "Confirmation link expired" shown during registration (2 reports) | Registration / email link | 18 Dec, live error reports |
+None open. The three bugs found in the audit were fixed in tasks 1.3, 1.4 and 1.5.
 
 ## Open security gaps (copied from Firebase on purpose; no real users or payments yet)
 

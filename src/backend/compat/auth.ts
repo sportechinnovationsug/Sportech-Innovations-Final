@@ -242,6 +242,23 @@ export class SbAuth {
       type: type as (typeof allowed)[number],
     });
     if (error) {
+      if (type !== 'recovery') {
+        // A confirmation link opened a second time (e.g. clicked again in the email) is
+        // already spent. If this browser is signed in with a confirmed address, that is
+        // not a problem: say so instead of warning about an expired link.
+        const { data: current } = await this.client.auth.getSession();
+        if (current?.session?.user?.email_confirmed_at) {
+          noticeOnceAppIsReady({
+            severity: 'info',
+            title: 'Email Already Confirmed',
+            message: 'Your email address is already confirmed and you are signed in. You can ignore this link.',
+            userTaskPrompt: 'No action needed.',
+            source: 'supabase.auth',
+            dedupeKey: 'auth-email-already-confirmed',
+          });
+          return;
+        }
+      }
       noticeOnceAppIsReady({
         severity: 'warning',
         title: type === 'recovery' ? 'Reset Link Expired' : 'Confirmation Link Expired',
