@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 3. Design system and UI
-- **Current task:** 3.2 Colours, fonts and buttons: ⏳ awaiting owner review
-- **Next recommended task:** 3.3 Shared top bar and phone menu (after 3.2 is approved)
+- **Current task:** none in progress
+- **Next recommended task:** 3.3 Shared top bar and phone menu: ⏳ awaiting owner approval to start
 
 ## Phases and tasks
 
@@ -34,7 +34,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | # | Task | Status |
 |---|---|---|
 | 3.1 | Present design direction (colours, type, components) for approval | ✅ approved 18 Dec 2026 (v2) |
-| 3.2 | Colours, typography, buttons | ⏳ awaiting review |
+| 3.2 | Colours, typography, buttons | ✅ approved 18 Dec 2026 |
 | 3.3 | Top bar and phone menu | ⬜ |
 | 3.4 | Parent home page | ⬜ |
 | 3.5 | Cards, forms, loading, empty and error states | ⬜ |
