@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 3. Design system and UI
-- **Current task:** none in progress
-- **Next recommended task:** 3.4 Parent home page (Sportech Innovations) in the approved design: ⏳ awaiting owner approval to start
+- **Current task:** 3.4 Parent home page: ⏳ awaiting owner review
+- **Next recommended task:** 3.5 Shared footer, cards, forms and empty/loading states in the approved design
 
 ## Phases and tasks
 
@@ -39,7 +39,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 3.3b | Shared top bar on Shop (black bar, Bag badge; Help Desk folds into the phone Explore menu below 440px) | ✅ approved 18 Dec 2026 |
 | 3.3c | Shared top bar on Podcast (black bar; Share button gets a top-bar look) | ✅ approved 18 Dec 2026 |
 | 3.3d | Shared top bar on the Innovations home; phone Explore menu is full-screen on all four pages | ✅ approved 18 Dec 2026 |
-| 3.4 | Parent home page | ⬜ |
+| 3.4 | Parent home page (opening buttons, built-in service cards, admin-only empty sections, picture-less card panels, black closing banner) | ⏳ awaiting review |
 | 3.5 | Cards, forms, loading, empty and error states | ⬜ |
 
 ### Phase 4: Sportech Education

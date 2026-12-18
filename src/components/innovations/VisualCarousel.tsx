@@ -1,5 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  ArrowRight,
+  Award,
+  Building2,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  GraduationCap,
+  MonitorSmartphone,
+  Newspaper,
+  Users,
+} from 'lucide-react';
 import { InnovationsHeroSlide } from '../../types';
 import { resolveInnovationsImage } from '../../utils/siteContent';
 import { PageHeroBanner } from '../common/PageHeroBanner';
@@ -30,6 +41,8 @@ interface HeroVisualCarouselProps {
   secondaryCtaLabel?: string;
   onSecondaryAction?: () => void;
   autoPlayMs?: number;
+  /** Optional buttons under the subtitle. */
+  actions?: React.ReactNode;
 }
 
 export const HeroVisualCarousel: React.FC<HeroVisualCarouselProps> = ({
@@ -39,6 +52,7 @@ export const HeroVisualCarousel: React.FC<HeroVisualCarouselProps> = ({
   title,
   subtitle,
   serviceLogo,
+  actions,
 }) => {
   const primarySlide = slides[0];
   const resolvedImg = resolveInnovationsImage(imageUrl || primarySlide?.imageUrl, 'hero');
@@ -67,9 +81,22 @@ export const HeroVisualCarousel: React.FC<HeroVisualCarouselProps> = ({
       title={resolvedTitle}
       subtitle={resolvedSubtitle}
       ariaLabel={resolvedTitle}
-    />
+    >
+      {actions}
+    </PageHeroBanner>
   );
 };
+
+/** Icon shown on a card that has no picture yet (task 3.4). */
+const FALLBACK_ICONS = {
+  hero: Compass,
+  devices: MonitorSmartphone,
+  education: GraduationCap,
+  company: Building2,
+  events: Newspaper,
+  team: Users,
+  community: Award,
+} as const;
 
 interface CardVisualCarouselProps {
   items: VisualCarouselCardItem[];
@@ -130,7 +157,18 @@ export const CardVisualCarousel: React.FC<CardVisualCarouselProps> = ({
                   : 'border-stone-200 hover:border-[#245BFF]/50 shadow-xs hover:shadow-lg'
               }`}
             >
-              <div className={`relative ${aspectClass} bg-[#0f172a] overflow-hidden`}>
+              <div className={`relative ${aspectClass} bg-black overflow-hidden`}>
+                {!resolvedImg && (() => {
+                  // No picture yet: a neat black panel with the section's icon instead of an empty box.
+                  const FallbackIcon = FALLBACK_ICONS[item.fallbackKind || 'education'];
+                  return (
+                    <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(circle_at_50%_40%,#1C1C1F_0%,#000_70%)]">
+                      <span className="w-16 h-16 rounded-full bg-[#1C1C1F] ring-1 ring-[#2E2F33] flex items-center justify-center text-white group-hover:bg-[#245BFF] group-hover:ring-[#245BFF] transition-colors">
+                        <FallbackIcon className="w-7 h-7" aria-hidden="true" />
+                      </span>
+                    </div>
+                  );
+                })()}
                 {resolvedImg && (
                   <img
                     src={resolvedImg}
@@ -139,10 +177,12 @@ export const CardVisualCarousel: React.FC<CardVisualCarouselProps> = ({
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                 )}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent"
-                />
+                {resolvedImg && (
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent"
+                  />
+                )}
               </div>
 
               <div className="p-5 flex-1 flex flex-col justify-between gap-4">
