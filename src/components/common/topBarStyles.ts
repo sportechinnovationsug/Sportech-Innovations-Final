@@ -50,6 +50,10 @@ export const topBarAccountButton =
 export const topBarAvatar =
   'w-[32px] h-[32px] min-[390px]:w-[36px] min-[390px]:h-[36px] rounded-full bg-[#245BFF] flex items-center justify-center text-xs font-bold text-white overflow-hidden shrink-0';
 
+/** Count badge on a bar button (Shop bag). Sits on the button's corner; the button needs `relative`. */
+export const topBarBadge =
+  'absolute -top-0.5 -right-0.5 bg-[#245BFF] text-white text-[11px] font-bold min-w-[20px] h-[20px] px-1 rounded-full flex items-center justify-center tabular-nums ring-2 ring-black';
+
 /** Search field inside the bar (wide screens). */
 export const topBarSearchInput =
   'w-full min-h-11 pl-10 pr-20 bg-[#1C1C1F] border border-[#2E2F33] rounded-full text-sm text-white placeholder-[#9A9DA4] focus:outline-none focus:ring-2 focus:ring-[#245BFF] transition-colors';

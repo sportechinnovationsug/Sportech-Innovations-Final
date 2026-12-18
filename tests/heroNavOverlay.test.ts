@@ -33,8 +33,8 @@ test('TopNavbar and ShopTopHeader support overlayHero h-0 overflow-visible float
   assert.match(topBarStyles, /overlayHero \? '' : ' pb-1\.5'/);
 
   assert.match(shopHeader, /overlayHero\?: boolean/);
-  assert.match(shopHeader, /overlayHero \? 'h-0 overflow-visible ' : ''/);
-  assert.match(shopHeader, /overlayHero \? '' : ' pb-1\.5'/);
+  assert.match(shopHeader, /topBarWrapper\(overlayHero\)/);
+  assert.match(shopHeader, /topBarInset\(overlayHero\)/);
 });
 
 test('App.tsx enables overlayHero on all Education starting-image views and floats the back control', () => {
