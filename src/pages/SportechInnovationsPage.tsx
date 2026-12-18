@@ -2491,12 +2491,12 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
       )}
 
       {/* SPORTECH INNOVATIONS PRODUCTION 3-TIER FOOTER */}
-      <footer className="mt-auto bg-linear-to-b from-[#1e40af] via-[#172554] to-[#090f1d] text-white border-t border-blue-400/25">
+      <footer className="mt-auto bg-black text-white border-t border-[#1C1C1F]">
         {/* Tier 1: Institutional Ecosystem CTA & Newsletter Dispatch */}
-        <div className="border-b border-white/15">
+        <div className="border-b border-[#2E2F33]">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-3">
-              <p className="text-xs font-semibold text-blue-200 tracking-wide">
+              <p className="text-xs font-semibold text-white tracking-wide">
                 Kampala, Uganda · East Africa Sports Technology Group
               </p>
               <h4 className="text-white font-bold text-lg sm:text-xl lg:text-2xl tracking-tight leading-snug text-balance max-w-2xl">
@@ -2507,7 +2507,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   <button
                     type="button"
                     onClick={onOpenEnquiryModal}
-                    className="px-5 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#172554] font-bold text-xs sm:text-sm transition-colors shadow-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-xs sm:text-sm transition-colors shadow-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
                   >
                     <span>Support &amp; Partnerships</span>
                     <ArrowRight className="w-4 h-4 shrink-0" />
@@ -2517,9 +2517,9 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   <button
                     type="button"
                     onClick={() => onSelectEducationTarget('verify-certificate')}
-                    className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/20 font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-[#1C1C1F] hover:bg-[#2E2F33] text-white border border-[#2E2F33] font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
                   >
-                    <ShieldCheck className="w-4 h-4 text-sky-300 shrink-0" />
+                    <ShieldCheck className="w-4 h-4 text-[#245BFF] shrink-0" />
                     <span>Verify Digital Credential</span>
                   </button>
                 )}
@@ -2548,20 +2548,20 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               ariaLabel={`${content.logoTitle || 'SPORTECH'} ${content.logoSubtitle || 'INNOVATIONS'} Overview`}
             />
             {content.footerTagline && (
-              <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed max-w-md">
+              <p className="text-xs sm:text-sm text-[#9A9DA4] leading-relaxed max-w-md">
                 {content.footerTagline}
               </p>
             )}
-            <div className="space-y-2 text-xs sm:text-sm text-blue-50">
+            <div className="space-y-2 text-xs sm:text-sm text-[#9A9DA4]">
               {content.footerLocation && (
                 <div className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-sky-300 shrink-0 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-[#245BFF] shrink-0 mt-0.5" />
                   <span>{content.footerLocation}</span>
                 </div>
               )}
               {content.footerContactEmail && (
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Mail className="w-4 h-4 text-sky-300 shrink-0" />
+                  <Mail className="w-4 h-4 text-[#245BFF] shrink-0" />
                   <a
                     href={sanitizeMailtoHref(content.footerContactEmail)}
                     className="hover:text-white underline underline-offset-4 min-w-0 break-all"
@@ -2570,13 +2570,13 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   </a>
                 </div>
               )}
-              <div className="flex items-center gap-2.5 text-blue-100/85">
-                <Clock className="w-4 h-4 text-sky-300 shrink-0" />
+              <div className="flex items-center gap-2.5 text-[#9A9DA4]">
+                <Clock className="w-4 h-4 text-[#245BFF] shrink-0" />
                 <span>Office Hours: Mon–Sat · 8:00 AM – 6:00 PM EAT</span>
               </div>
             </div>
             <div className="pt-1 space-y-2.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-blue-200">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-white">
                 Connect With Us
               </div>
               <SocialLinks variant="footer" />
@@ -2585,7 +2585,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
 
           {/* Column 2: Company & Divisions */}
           <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-blue-200 pb-2.5 border-b border-white/15">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
               Company &amp; Divisions
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm">
@@ -2594,7 +2594,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   type="button"
                   onClick={navigateToOverview}
                   className={`text-left transition-colors cursor-pointer ${
-                    !activeMenuPage ? 'text-white font-bold' : 'text-blue-100/85 hover:text-white'
+                    !activeMenuPage ? 'text-white font-bold' : 'text-[#9A9DA4] hover:text-white'
                   }`}
                 >
                   Overview
@@ -2607,8 +2607,8 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                     onClick={() => navigateToMenuPage(item)}
                     className={`text-left transition-colors cursor-pointer ${
                       activePageSlug === item.slug
-                        ? 'text-sky-300 font-bold'
-                        : 'text-blue-100/85 hover:text-white'
+                        ? 'text-white font-bold'
+                        : 'text-[#9A9DA4] hover:text-white'
                     }`}
                   >
                     {item.label}
@@ -2620,7 +2620,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
 
           {/* Column 3: Trust & Governance */}
           <div className="lg:col-span-2 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-blue-200 pb-2.5 border-b border-white/15">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
               Trust &amp; Policies
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm">
@@ -2629,7 +2629,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   <button
                     type="button"
                     onClick={() => onSelectEducationTarget('verify-certificate')}
-                    className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                    className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                   >
                     Verify Credential
                   </button>
@@ -2639,7 +2639,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 <button
                   type="button"
                   onClick={() => openPolicy('privacy')}
-                  className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                  className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   Privacy Policy
                 </button>
@@ -2648,7 +2648,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 <button
                   type="button"
                   onClick={() => openPolicy('terms')}
-                  className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                  className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   Terms of Service
                 </button>
@@ -2657,7 +2657,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 <button
                   type="button"
                   onClick={() => openPolicy('safeguarding')}
-                  className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                  className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   Safeguarding &amp; Ethics
                 </button>
@@ -2666,7 +2666,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 <button
                   type="button"
                   onClick={() => openPolicy('accessibility')}
-                  className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                  className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   Accessibility Notice
                 </button>
@@ -2676,38 +2676,38 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
 
           {/* Column 4: Live Platforms */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-blue-200 pb-2.5 border-b border-white/15">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
               Live Platforms
             </h4>
             <button
               type="button"
               onClick={handleEnterEducationClean}
-              className="w-full text-left p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 transition-colors cursor-pointer space-y-1"
+              className="w-full text-left p-3.5 rounded-xl bg-[#1C1C1F] hover:bg-[#2E2F33] border border-[#2E2F33] transition-colors cursor-pointer space-y-1"
             >
               <div className="flex items-center justify-between gap-2 text-xs font-bold text-white">
                 <span className="flex items-center gap-1.5">
-                  <GraduationCap className="w-3.5 h-3.5 text-sky-300" />
+                  <GraduationCap className="w-3.5 h-3.5 text-[#245BFF]" />
                   <span>Sportech Education</span>
                 </span>
-                <ArrowRight className="w-3.5 h-3.5 text-sky-300" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#245BFF]" />
               </div>
-              <p className="text-[11px] text-blue-100/85">
+              <p className="text-[11px] text-[#9A9DA4]">
                 Code, Athlete, Coaches &amp; Referees Academies
               </p>
             </button>
             <button
               type="button"
               onClick={handleEnterPodcastClean}
-              className="w-full text-left p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 transition-colors cursor-pointer space-y-1"
+              className="w-full text-left p-3.5 rounded-xl bg-[#1C1C1F] hover:bg-[#2E2F33] border border-[#2E2F33] transition-colors cursor-pointer space-y-1"
             >
               <div className="flex items-center justify-between gap-2 text-xs font-bold text-white">
                 <span className="flex items-center gap-1.5">
-                  <Mic className="w-3.5 h-3.5 text-sky-300" />
+                  <Mic className="w-3.5 h-3.5 text-[#245BFF]" />
                   <span>Sportech Podcast</span>
                 </span>
-                <ArrowRight className="w-3.5 h-3.5 text-sky-300" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#245BFF]" />
               </div>
-              <p className="text-[11px] text-blue-100/85">
+              <p className="text-[11px] text-[#9A9DA4]">
                 Live Broadcasts, Conversations &amp; Media Studio
               </p>
             </button>
@@ -2715,22 +2715,22 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               <button
                 type="button"
                 onClick={handleEnterShopClean}
-                className="w-full text-left p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 transition-colors cursor-pointer space-y-1"
+                className="w-full text-left p-3.5 rounded-xl bg-[#1C1C1F] hover:bg-[#2E2F33] border border-[#2E2F33] transition-colors cursor-pointer space-y-1"
               >
                 <div className="flex items-center justify-between gap-2 text-xs font-bold text-white">
                   <span className="flex items-center gap-1.5">
-                    <ShoppingBag className="w-3.5 h-3.5 text-sky-300" />
+                    <ShoppingBag className="w-3.5 h-3.5 text-[#245BFF]" />
                     <span>Sportech Shop</span>
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-sky-300" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#245BFF]" />
                 </div>
-                <p className="text-[11px] text-blue-100/85">
+                <p className="text-[11px] text-[#9A9DA4]">
                   Official Sports Gear, Kits &amp; Club Equipment
                 </p>
               </button>
             )}
-            <div className="flex items-center gap-2 text-[11px] text-blue-200 pt-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+            <div className="flex items-center gap-2 text-[11px] text-white pt-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#245BFF] shrink-0" />
               <span>QR-Verified Digital Credentials</span>
             </div>
           </div>

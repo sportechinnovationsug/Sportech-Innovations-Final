@@ -75,18 +75,18 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
 
   return (
     <>
-      <footer className="bg-linear-to-b from-[#0F172A] via-[#0B1222] to-[#070B16] text-white border-t border-slate-800 text-left mt-auto">
+      <footer className="bg-black text-white border-t border-[#2E2F33] text-left mt-auto">
         {/* Tier 1: Store Trust Guarantees & Gear Release Alerts */}
-        <div className="border-b border-white/10 bg-white/[0.03]">
+        <div className="border-b border-[#2E2F33] bg-[#1C1C1F]">
           <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-5">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#245BFF]/20 text-blue-300 border border-[#245BFF]/30 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#245BFF]/20 text-[#245BFF] border border-[#245BFF]/30 flex items-center justify-center shrink-0">
                   <Truck className="w-4.5 h-4.5" />
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-sm font-bold text-white">Order Fulfillment</h4>
-                  <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[#9A9DA4] mt-0.5 leading-relaxed">
                     {physicalLocation || 'Direct courier delivery & scheduled station pickup.'}
                   </p>
                 </div>
@@ -98,7 +98,7 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-sm font-bold text-white">Verified Equipment</h4>
-                  <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[#9A9DA4] mt-0.5 leading-relaxed">
                     Athletic, training, and matchday equipment catalog.
                   </p>
                 </div>
@@ -110,7 +110,7 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-sm font-bold text-white">Pickup &amp; Courier</h4>
-                  <p className="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-[#9A9DA4] mt-0.5 leading-relaxed">
                     Collection stations and regional courier delivery options.
                   </p>
                 </div>
@@ -132,14 +132,14 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8">
             {/* Column 1: Parent Brand + Shop Emblem, Contact, WhatsApp & Socials */}
             <div className="sm:col-span-2 lg:col-span-4 space-y-4">
-              <div className="flex flex-wrap items-center gap-4 pb-4 border-b border-white/10">
+              <div className="flex flex-wrap items-center gap-4 pb-4 border-b border-[#2E2F33]">
                 <SportechShopLogo
                   variant="dark"
                   size="sm"
                   showBorder={false}
                   onClick={() => onNavigate('home')}
                 />
-                <span className="h-6 w-px bg-white/15 hidden sm:inline-block" aria-hidden="true" />
+                <span className="h-6 w-px bg-[#1C1C1F] hidden sm:inline-block" aria-hidden="true" />
                 <SportechInnovationsLogo
                   variant="dark"
                   size="sm"
@@ -151,25 +151,25 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
                 />
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-md">
+              <p className="text-xs sm:text-sm text-[#9A9DA4] leading-relaxed max-w-md">
                 Sportech Shop is the athletic equipment commerce platform of{' '}
                 <strong className="text-white font-semibold">Sportech Innovations</strong>.
               </p>
 
-              <div className="space-y-2 pt-1 text-xs sm:text-sm text-slate-300">
+              <div className="space-y-2 pt-1 text-xs sm:text-sm text-[#9A9DA4]">
                 {physicalLocation && (
                   <div className="flex items-start gap-2.5">
-                    <MapPin className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+                    <MapPin className="w-4 h-4 text-[#245BFF] shrink-0 mt-0.5" />
                     <span className="text-white">{physicalLocation}</span>
                   </div>
                 )}
                 {(content.contact.phone || content.contact.secondaryPhone) && (
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <Phone className="w-4 h-4 text-blue-400 shrink-0" />
+                    <Phone className="w-4 h-4 text-[#245BFF] shrink-0" />
                     {content.contact.phone && (
                       <a
                         href={sanitizeTelHref(content.contact.phone)}
-                        className="text-white hover:text-blue-300 transition-colors tabular-nums"
+                        className="text-white hover:text-[#9A9DA4] transition-colors tabular-nums"
                       >
                         {content.contact.phone}
                       </a>
@@ -177,13 +177,13 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
                     {content.contact.secondaryPhone && (
                       <>
                         {content.contact.phone && (
-                          <span className="text-slate-600" aria-hidden="true">
+                          <span className="text-[#5E6168]" aria-hidden="true">
                             ·
                           </span>
                         )}
                         <a
                           href={sanitizeTelHref(content.contact.secondaryPhone)}
-                          className="text-white hover:text-blue-300 transition-colors tabular-nums"
+                          className="text-white hover:text-[#9A9DA4] transition-colors tabular-nums"
                         >
                           {content.contact.secondaryPhone}
                         </a>
@@ -193,18 +193,18 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
                 )}
                 {content.contact.supportEmail && (
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <Mail className="w-4 h-4 text-blue-400 shrink-0" />
+                    <Mail className="w-4 h-4 text-[#245BFF] shrink-0" />
                     <a
                       href={sanitizeMailtoHref(content.contact.supportEmail)}
-                      className="text-white hover:text-blue-300 transition-colors underline underline-offset-4 break-all"
+                      className="text-white hover:text-[#9A9DA4] transition-colors underline underline-offset-4 break-all"
                     >
                       {content.contact.supportEmail}
                     </a>
                   </div>
                 )}
                 {content.contact.openingHoursWeekdays && (
-                  <div className="flex items-center gap-2.5 text-slate-300">
-                    <Clock className="w-4 h-4 text-blue-400 shrink-0" />
+                  <div className="flex items-center gap-2.5 text-[#9A9DA4]">
+                    <Clock className="w-4 h-4 text-[#245BFF] shrink-0" />
                     <span>{content.contact.openingHoursWeekdays}</span>
                   </div>
                 )}
@@ -226,7 +226,7 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
               )}
 
               <div className="pt-2 space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#9A9DA4]">
                   Connect With Us
                 </div>
                 <SocialLinks variant="footer" />
@@ -235,10 +235,10 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
 
             {/* Column 2: Store Navigation */}
             <div className="lg:col-span-2 space-y-3.5">
-              <h4 className="text-xs font-bold text-blue-200 uppercase tracking-wider pb-2.5 border-b border-white/10">
+              <h4 className="text-xs font-bold text-white uppercase tracking-wider pb-2.5 border-b border-[#2E2F33]">
                 Store Navigation
               </h4>
-              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-300">
+              <ul className="space-y-2.5 text-xs sm:text-sm text-[#9A9DA4]">
                 <li>
                   <button
                     type="button"
@@ -288,7 +288,7 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
                   <button
                     type="button"
                     onClick={onOpenAccount}
-                    className="hover:text-white transition-colors cursor-pointer text-blue-300 font-semibold text-left"
+                    className="hover:text-white transition-colors cursor-pointer text-white font-semibold text-left"
                   >
                     Sign In / Profile
                   </button>
@@ -298,10 +298,10 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
 
             {/* Column 3: Sports Disciplines */}
             <div className="lg:col-span-2 space-y-3.5">
-              <h4 className="text-xs font-bold text-blue-200 uppercase tracking-wider pb-2.5 border-b border-white/10">
+              <h4 className="text-xs font-bold text-white uppercase tracking-wider pb-2.5 border-b border-[#2E2F33]">
                 Sports Disciplines
               </h4>
-              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-300">
+              <ul className="space-y-2.5 text-xs sm:text-sm text-[#9A9DA4]">
                 {topSports.map((sp) => (
                   <li key={sp.id}>
                     <button
@@ -318,11 +318,11 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
 
             {/* Column 4: Customer Help & Policies */}
             <div className="lg:col-span-2 space-y-3.5">
-              <h4 className="text-xs font-bold text-blue-200 uppercase tracking-wider pb-2.5 border-b border-white/10 flex items-center gap-1.5">
-                <HelpCircle className="w-3.5 h-3.5 text-blue-300" />
+              <h4 className="text-xs font-bold text-white uppercase tracking-wider pb-2.5 border-b border-[#2E2F33] flex items-center gap-1.5">
+                <HelpCircle className="w-3.5 h-3.5 text-[#245BFF]" />
                 <span>Customer Care</span>
               </h4>
-              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-300">
+              <ul className="space-y-2.5 text-xs sm:text-sm text-[#9A9DA4]">
                 <li>
                   <button
                     type="button"
@@ -336,7 +336,7 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
                   <button
                     type="button"
                     onClick={() => handleHelpClick('track')}
-                    className="hover:text-white transition-colors cursor-pointer text-blue-300 font-semibold text-left"
+                    className="hover:text-white transition-colors cursor-pointer text-white font-semibold text-left"
                   >
                     Track Your Order
                   </button>
@@ -373,10 +373,10 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
 
             {/* Column 5: Ecosystem & Legal */}
             <div className="lg:col-span-2 space-y-3.5">
-              <h4 className="text-xs font-bold text-blue-200 uppercase tracking-wider pb-2.5 border-b border-white/10">
+              <h4 className="text-xs font-bold text-white uppercase tracking-wider pb-2.5 border-b border-[#2E2F33]">
                 Ecosystem &amp; Legal
               </h4>
-              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-300">
+              <ul className="space-y-2.5 text-xs sm:text-sm text-[#9A9DA4]">
                 {onNavigateEcosystem && (
                   <>
                     <li>

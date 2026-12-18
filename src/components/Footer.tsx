@@ -82,12 +82,12 @@ export const Footer: React.FC<FooterProps> = ({
 
   return (
     <>
-      <footer className="bg-linear-to-b from-[#1e40af] via-[#172554] to-[#090f1d] text-white border-t border-blue-400/25">
+      <footer className="bg-black text-white border-t border-[#1C1C1F]">
         {/* Tier 1: Institutional Admissions CTA & Cohort Dispatch Newsletter */}
-        <div className="border-b border-white/15">
+        <div className="border-b border-[#2E2F33]">
           <div className="max-w-[1680px] 3xl:max-w-[2040px] 4xl:max-w-[2400px] mx-auto px-4 sm:px-6 lg:px-8 2xl:px-12 3xl:px-16 py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-3">
-              <p className="text-xs font-semibold text-blue-200 tracking-wide">
+              <p className="text-xs font-semibold text-white tracking-wide">
                 Uganda &amp; East Africa Cohorts · Admissions Open 2026/2027
               </p>
               <h4 className="text-white font-bold text-lg sm:text-xl lg:text-2xl tracking-tight leading-snug text-balance max-w-2xl">
@@ -97,7 +97,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={openEnquiryModal}
-                  className="px-5 py-2.5 rounded-xl bg-white hover:bg-blue-50 text-[#172554] font-bold text-xs sm:text-sm transition-colors shadow-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-xs sm:text-sm transition-colors shadow-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <span>Get in Touch with Faculty</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
@@ -105,9 +105,9 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => handleNavClick('verify-certificate')}
-                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/20 font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#1C1C1F] hover:bg-[#2E2F33] text-white border border-[#2E2F33] font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
                 >
-                  <ShieldCheck className="w-4 h-4 text-sky-300 shrink-0" />
+                  <ShieldCheck className="w-4 h-4 text-[#245BFF] shrink-0" />
                   <span>Verify Digital Credential</span>
                 </button>
               </div>
@@ -128,9 +128,9 @@ export const Footer: React.FC<FooterProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-8 xl:gap-10">
             {/* Column 1: Parent Organization Logo, Academy Crest, Contact & Socials */}
             <div className="sm:col-span-2 lg:col-span-4 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/15">
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#2E2F33]">
                 <div className="space-y-1.5">
-                  <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-blue-200/80">
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9A9DA4]">
                     Parent Technology Group
                   </span>
                   <SportechInnovationsLogo
@@ -155,7 +155,7 @@ export const Footer: React.FC<FooterProps> = ({
                 </div>
               </div>
 
-              <p className="text-xs sm:text-sm leading-relaxed text-blue-100/90 max-w-md">
+              <p className="text-xs sm:text-sm leading-relaxed text-[#9A9DA4] max-w-md">
                 Sportech Education operates under{' '}
                 <strong className="text-white font-semibold">Sportech Innovations</strong> in
                 Kampala, Uganda—delivering accredited digital engineering, athlete transition,
@@ -163,12 +163,12 @@ export const Footer: React.FC<FooterProps> = ({
               </p>
 
               <div className="space-y-2 text-xs sm:text-sm">
-                <div className="flex items-start gap-2.5 text-blue-50">
-                  <MapPin className="w-4 h-4 text-blue-300 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2.5 text-[#9A9DA4]">
+                  <MapPin className="w-4 h-4 text-[#245BFF] shrink-0 mt-0.5" />
                   <span>Kampala, Uganda</span>
                 </div>
-                <div className="flex items-center gap-2.5 text-blue-50 min-w-0">
-                  <Mail className="w-4 h-4 text-blue-300 shrink-0" />
+                <div className="flex items-center gap-2.5 text-[#9A9DA4] min-w-0">
+                  <Mail className="w-4 h-4 text-[#245BFF] shrink-0" />
                   <a
                     href="mailto:sportechinnovationsug@gmail.com"
                     className="hover:text-white underline underline-offset-4 transition-colors min-w-0 break-all"
@@ -176,14 +176,14 @@ export const Footer: React.FC<FooterProps> = ({
                     sportechinnovationsug@gmail.com
                   </a>
                 </div>
-                <div className="flex items-center gap-2.5 text-blue-100/85">
-                  <Clock className="w-4 h-4 text-blue-300 shrink-0" />
+                <div className="flex items-center gap-2.5 text-[#9A9DA4]">
+                  <Clock className="w-4 h-4 text-[#245BFF] shrink-0" />
                   <span>Support: Mon–Sat · 8:00 AM – 6:00 PM EAT</span>
                 </div>
               </div>
 
               <div className="pt-1 space-y-2.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-blue-200">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-white">
                   Connect With Us
                 </div>
                 <SocialLinks variant="footer" />
@@ -192,7 +192,7 @@ export const Footer: React.FC<FooterProps> = ({
 
             {/* Column 2: Ecosystem & Navigation */}
             <div className="lg:col-span-2 space-y-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-blue-200 pb-2.5 border-b border-white/15">
+              <h5 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
                 Navigation
               </h5>
               <ul className="space-y-2.5 text-xs sm:text-sm">
@@ -201,7 +201,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <button
                       type="button"
                       onClick={() => handleNavClick(link.view)}
-                      className="text-left text-blue-100 hover:text-white hover:underline underline-offset-4 transition-colors font-medium cursor-pointer"
+                      className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors font-medium cursor-pointer"
                     >
                       {link.label}
                     </button>
@@ -212,7 +212,7 @@ export const Footer: React.FC<FooterProps> = ({
 
             {/* Column 3: Specialized Academies */}
             <div className="lg:col-span-2 space-y-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-blue-200 pb-2.5 border-b border-white/15">
+              <h5 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
                 Academies
               </h5>
               <ul className="space-y-2.5 text-xs sm:text-sm">
@@ -221,7 +221,7 @@ export const Footer: React.FC<FooterProps> = ({
                     <button
                       type="button"
                       onClick={() => handleNavClick(academy.view)}
-                      className="text-left text-blue-100 hover:text-white hover:underline underline-offset-4 transition-colors font-medium cursor-pointer"
+                      className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors font-medium cursor-pointer"
                     >
                       {academy.label}
                     </button>
@@ -231,7 +231,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={openEnquiryModal}
-                    className="text-left text-white hover:text-blue-200 font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="text-left text-white hover:text-[#9A9DA4] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <span>Student Admissions</span>
                     <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -242,7 +242,7 @@ export const Footer: React.FC<FooterProps> = ({
 
             {/* Column 4: Coaching Disciplines */}
             <div className="lg:col-span-2 space-y-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-blue-200 pb-2.5 border-b border-white/15">
+              <h5 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
                 Sporting Disciplines
               </h5>
               <div className="grid grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-x-3 gap-y-2.5 text-xs sm:text-sm">
@@ -251,12 +251,12 @@ export const Footer: React.FC<FooterProps> = ({
                     key={sport.id}
                     type="button"
                     onClick={() => handleNavClick('coach-education')}
-                    className="text-left text-blue-100 hover:text-white transition-colors font-medium flex items-center gap-2 group truncate cursor-pointer"
+                    className="text-left text-[#9A9DA4] hover:text-white transition-colors font-medium flex items-center gap-2 group truncate cursor-pointer"
                   >
                     <SportIcon
                       sportId={sport.id}
                       size={14}
-                      className="text-blue-200 group-hover:text-white transition-colors shrink-0"
+                      className="text-white group-hover:text-white transition-colors shrink-0"
                     />
                     <span className="truncate">{sport.name}</span>
                   </button>
@@ -266,7 +266,7 @@ export const Footer: React.FC<FooterProps> = ({
 
             {/* Column 5: Governance, Trust & Policies */}
             <div className="lg:col-span-2 space-y-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-blue-200 pb-2.5 border-b border-white/15">
+              <h5 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
                 Trust &amp; Governance
               </h5>
               <ul className="space-y-2.5 text-xs sm:text-sm">
@@ -274,7 +274,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={() => openPolicy('privacy')}
-                    className="text-left text-blue-100 hover:text-white hover:underline underline-offset-4 transition-colors font-medium cursor-pointer"
+                    className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors font-medium cursor-pointer"
                   >
                     Privacy Policy
                   </button>
@@ -283,7 +283,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={() => openPolicy('terms')}
-                    className="text-left text-blue-100 hover:text-white hover:underline underline-offset-4 transition-colors font-medium cursor-pointer"
+                    className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors font-medium cursor-pointer"
                   >
                     Terms of Service
                   </button>
@@ -292,7 +292,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={() => openPolicy('safeguarding')}
-                    className="text-left text-blue-100 hover:text-white hover:underline underline-offset-4 transition-colors font-medium cursor-pointer"
+                    className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors font-medium cursor-pointer"
                   >
                     Safeguarding &amp; Ethics
                   </button>
@@ -301,7 +301,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={() => openPolicy('accessibility')}
-                    className="text-left text-blue-100 hover:text-white hover:underline underline-offset-4 transition-colors font-medium cursor-pointer"
+                    className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors font-medium cursor-pointer"
                   >
                     Accessibility Notice
                   </button>
@@ -310,14 +310,14 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={openDocsModal}
-                    className="text-left text-white hover:text-blue-200 hover:underline underline-offset-4 transition-colors inline-flex items-center gap-1.5 font-semibold cursor-pointer"
+                    className="text-left text-white hover:text-[#9A9DA4] hover:underline underline-offset-4 transition-colors inline-flex items-center gap-1.5 font-semibold cursor-pointer"
                   >
-                    <FileText className="w-3.5 h-3.5 text-blue-300 shrink-0" />
+                    <FileText className="w-3.5 h-3.5 text-[#245BFF] shrink-0" />
                     <span>Architecture &amp; PRD</span>
                   </button>
                 </li>
-                <li className="pt-1 flex items-center gap-2 text-xs text-blue-100/80">
-                  <ShieldCheck className="w-3.5 h-3.5 text-sky-300 shrink-0" />
+                <li className="pt-1 flex items-center gap-2 text-xs text-[#9A9DA4]">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#245BFF] shrink-0" />
                   <span>Google Cloud Infrastructure</span>
                 </li>
               </ul>

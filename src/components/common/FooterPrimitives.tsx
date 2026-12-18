@@ -58,14 +58,14 @@ export const FooterNewsletterSignup: React.FC<FooterNewsletterSignupProps> = ({
   return (
     <div className="w-full max-w-md space-y-2">
       <div>
-        <h5 className="text-xs font-bold uppercase tracking-[0.14em] text-blue-200">{title}</h5>
-        <p className="text-xs text-blue-100/80 mt-0.5 leading-relaxed">{description}</p>
+        <h5 className="text-xs font-bold uppercase tracking-[0.14em] text-white">{title}</h5>
+        <p className="text-xs text-[#9A9DA4] mt-0.5 leading-relaxed">{description}</p>
       </div>
 
       {subscribedEmail ? (
         <div
           role="status"
-          className="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 flex items-center justify-between gap-3 text-xs text-white"
+          className="px-3.5 py-2.5 rounded-xl bg-[#1C1C1F] border border-[#2E2F33] flex items-center justify-between gap-3 text-xs text-white"
         >
           <span className="inline-flex items-center gap-2 min-w-0">
             <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
@@ -76,7 +76,7 @@ export const FooterNewsletterSignup: React.FC<FooterNewsletterSignupProps> = ({
           <button
             type="button"
             onClick={() => setSubscribedEmail(null)}
-            className="text-[11px] font-semibold text-blue-200 hover:text-white underline underline-offset-2 shrink-0 cursor-pointer"
+            className="text-[11px] font-semibold text-white hover:text-white underline underline-offset-2 shrink-0 cursor-pointer"
           >
             Change
           </button>
@@ -89,7 +89,7 @@ export const FooterNewsletterSignup: React.FC<FooterNewsletterSignupProps> = ({
             </label>
             <div className="relative flex-1 min-w-0">
               <Mail
-                className="w-4 h-4 text-blue-200/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                className="w-4 h-4 text-[#9A9DA4] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"
               />
               <input
@@ -101,12 +101,12 @@ export const FooterNewsletterSignup: React.FC<FooterNewsletterSignupProps> = ({
                   if (error) setError(null);
                 }}
                 placeholder={placeholder}
-                className="w-full h-10 pl-9 pr-3 rounded-xl bg-white/10 border border-white/20 focus:border-white focus:outline-none focus:ring-2 focus:ring-white/30 text-xs sm:text-sm text-white placeholder:text-blue-200/60"
+                className="w-full h-10 pl-9 pr-3 rounded-xl bg-[#1C1C1F] border border-[#2E2F33] focus:border-white focus:outline-none focus:ring-2 focus:ring-[#245BFF] text-xs sm:text-sm text-white placeholder:text-[#5E6168]"
               />
             </div>
             <button
               type="submit"
-              className="h-10 px-4 rounded-xl bg-white hover:bg-blue-50 text-[#0f172a] font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+              className="h-10 px-4 rounded-xl bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors shrink-0 whitespace-nowrap cursor-pointer"
             >
               <span>{buttonLabel}</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
@@ -147,9 +147,9 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
   const defaultPrefix = copyrightPrefix || `© ${new Date().getFullYear()} Sportech Innovations`;
 
   return (
-    <div className="border-t border-white/15 bg-black/15">
+    <div className="border-t border-[#2E2F33] bg-[#1C1C1F]">
       <div
-        className={`${containerClassName} mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-col lg:flex-row items-center justify-between gap-3 text-xs text-blue-200/85`}
+        className={`${containerClassName} mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-col lg:flex-row items-center justify-between gap-3 text-xs text-[#9A9DA4]`}
       >
         <p className="text-center lg:text-left">
           {onCopyrightBrandClick ? (
@@ -177,7 +177,7 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
           >
             Privacy Policy
           </button>
-          <span aria-hidden="true" className="text-white/25">
+          <span aria-hidden="true" className="text-[#5E6168]">
             ·
           </span>
           <button
@@ -187,7 +187,7 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
           >
             Terms of Service
           </button>
-          <span aria-hidden="true" className="text-white/25">
+          <span aria-hidden="true" className="text-[#5E6168]">
             ·
           </span>
           <button
@@ -197,7 +197,7 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
           >
             Safeguarding &amp; Ethics
           </button>
-          <span aria-hidden="true" className="text-white/25">
+          <span aria-hidden="true" className="text-[#5E6168]">
             ·
           </span>
           <button
@@ -207,7 +207,7 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
           >
             Cookies
           </button>
-          <span aria-hidden="true" className="text-white/25">
+          <span aria-hidden="true" className="text-[#5E6168]">
             ·
           </span>
           <button
@@ -219,7 +219,7 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
           </button>
           {extraAction && (
             <>
-              <span aria-hidden="true" className="text-white/25">
+              <span aria-hidden="true" className="text-[#5E6168]">
                 ·
               </span>
               <button
@@ -233,7 +233,7 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
           )}
           {secondaryAction && (
             <>
-              <span aria-hidden="true" className="text-white/25">
+              <span aria-hidden="true" className="text-[#5E6168]">
                 ·
               </span>
               <button
@@ -245,10 +245,10 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
               </button>
             </>
           )}
-          <span aria-hidden="true" className="text-white/25 hidden sm:inline">
+          <span aria-hidden="true" className="text-[#5E6168] hidden sm:inline">
             ·
           </span>
-          <span className="text-blue-200/75 hidden sm:inline">{locationLabel}</span>
+          <span className="text-[#9A9DA4] hidden sm:inline">{locationLabel}</span>
         </nav>
       </div>
     </div>
