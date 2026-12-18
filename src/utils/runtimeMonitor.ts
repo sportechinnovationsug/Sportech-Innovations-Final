@@ -245,7 +245,7 @@ export function classifyConsoleWarning(
 
 const CLOUDFLARE_REPORT_COOLDOWN_MS = 30_000;
 const CLOUDFLARE_WORKER_ENDPOINT =
-  'https://sportech-education.sportechinnovationsug.workers.dev/api/error-report';
+  'https://sportech-innovations.sportechinnovationsug.workers.dev/api/error-report';
 const lastCloudflareReports = new Map<string, number>();
 
 export function sendErrorReportToCloudflare(payload: {
@@ -288,7 +288,7 @@ export function sendErrorReportToCloudflare(payload: {
 
     const host = window.location.hostname.toLowerCase();
     const endpoint =
-      host.endsWith('.workers.dev') || host === 'sportech-education.sportechinnovationsug.workers.dev'
+      host.endsWith('.workers.dev') || host === 'sportech-innovations.sportechinnovationsug.workers.dev'
         ? '/api/error-report'
         : CLOUDFLARE_WORKER_ENDPOINT;
 

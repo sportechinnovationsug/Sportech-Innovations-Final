@@ -6,6 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+!.env.production
 
 # Firebase -> Supabase migration exports (personal data, never commit)
 migration-data/
+
+# Local Cloudflare worker runs (wrangler dev)
+.wrangler/

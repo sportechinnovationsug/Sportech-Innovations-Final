@@ -6,7 +6,7 @@ import type { YouTubeLiveProbeResult } from '../utils/youtubeLiveProbe';
 export type { YouTubeLiveProbeResult };
 
 const SAVED_YT_CHANNEL_STORAGE_KEY = 'sportech_yt_studio_channel_url';
-const WORKER_FALLBACK_ORIGIN = 'https://sportech-education.sportechinnovationsug.workers.dev';
+const WORKER_FALLBACK_ORIGIN = 'https://sportech-innovations.sportechinnovationsug.workers.dev';
 
 const sessionProbeState = new Map<string, YouTubeLiveProbeResult>();
 const listeners = new Set<() => void>();

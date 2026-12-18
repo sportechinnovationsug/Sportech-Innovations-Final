@@ -1,11 +1,18 @@
 {
-  "name": "sportech-education",
+  "name": "sportech-innovations",
   "main": "worker.ts",
   "compatibility_date": "2026-01-01",
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application",
     "binding": "ASSETS"
+  },
+  // Public values: the Supabase project address and publishable key (safe to
+  // publish; Row Level Security protects the data). The worker uses them to
+  // check Supabase sign-in tokens on /api requests. Secrets never go here.
+  "vars": {
+    "SUPABASE_URL": "https://rrzyyvwdkvpvknfvhseo.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_a_LhOZfrlJ0QkovSMvoJdA_Dl82e3Bg"
   },
   "observability": {
     "enabled": true

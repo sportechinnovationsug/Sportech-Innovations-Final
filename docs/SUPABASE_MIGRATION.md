@@ -1,7 +1,8 @@
 # Sportech Innovations: moving the backend from Firebase to Supabase
 
-Status: **backend built and tested locally. The app still runs on Firebase.**
-Nothing changes for users until the cutover steps in section 8 are done.
+Status: **this repository now builds the site on Supabase.** Production builds use Supabase (`.env.production`), and the Cloudflare worker is configured for it (`wrangler.jsonc`, worker `sportech-innovations`).
+**Decided: fresh start.** No Firebase data is copied; people register again. Firebase and the original `sportech-education` repository and worker are left untouched as a backup.
+What is left is done in your Cloudflare and Supabase dashboards: see section 9.
 
 ---
 
@@ -385,12 +386,72 @@ The live app still runs on Firebase. Each step below is separate and can be reve
 3. **Sportech Education** (`educationService.ts`, the largest part). **Done and tested** (see "Education step: status").
 4. **Sportech Podcast** (`sportechTalksService.ts`). **Done and tested** (see "Podcast step: status").
 5. **Sportech Shop:** checkout switches to `place_order`. **Done and tested** (see "Shop step: status").
-6. **Final data sync and switch:**
-   - announce a short maintenance window;
-   - re-run the export and import to pick up recent changes;
-   - set `VITE_BACKEND_PROVIDER=supabase`;
-   - deploy.
-
-   Keep Firebase read-only for 30 days as a fallback.
+6. **Switch (fresh start, decided):** no data is copied. Production builds of this repository use Supabase, and the site is served by a **new** Cloudflare worker, `sportech-innovations`; the domain then moves to it. **Done in the repository and tested; the Cloudflare and Supabase dashboard steps are in section 9.** The old worker (`sportech-education-v1`, built from the `sportech-education` repository) keeps running on Firebase until the domain moves, and stays as a fallback after.
 
 Each step is tested on staging with the existing test suite plus a manual run-through of that service before going further. A change to one service does not touch the others' code or tables.
+
+---
+
+## 9. Going live on Supabase (fresh start)
+
+### What was changed in this repository
+
+| File | Change |
+|---|---|
+| `.env.production` (committed on purpose) | Production builds use Supabase: `VITE_BACKEND_PROVIDER="supabase"`, the project URL and the publishable key. All three are public values that end up in the browser anyway. **Never put secrets here.** |
+| `wrangler.jsonc` | Worker renamed to `sportech-innovations` (a new worker, so the old one is untouched). `vars` carries the public `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, which the worker uses to check sign-in tokens on `/api` requests. |
+| `.npmrc` | `legacy-peer-deps=true`, so the clean install in Cloudflare's build works (tested with `npm ci`). |
+| `src/services/youtubeLiveService.ts`, `src/utils/runtimeMonitor.ts`, `src/utils/securityHeaders.ts`, `public/_headers`, `src/utils/backendSecurity.ts` | The fallback address for the worker's API is the new worker. Both worker addresses are trusted API origins. |
+
+**Supabase project settings changed:**
+- **Site URL:** `https://sportecheducation.org`.
+- **Redirect URLs:** `https://sportecheducation.org/**`, `https://www.sportecheducation.org/**`, `https://sportech-innovations.sportechinnovationsug.workers.dev/**` and localhost.
+- **Minimum password length:** 8.
+- **Email confirmation:** still required.
+
+**Tested:**
+- **Build and install:** a clean `npm ci` and the production build both work, and the build talks to Supabase.
+- **Worker:** the build ran in Cloudflare's worker runtime (`wrangler dev`) against the cloud project.
+- **Browser:**
+  - the home page loaded for a visitor;
+  - a signed-in learner opened Education, Podcast and Shop;
+  - the worker accepted a Supabase sign-in token on `/api/error-report`;
+  - **the browser contacted no Firebase service at all**, only Supabase.
+- **Unit tests:** all 122 pass.
+- **Cleanup:** the temporary test account was deleted, and the cloud project is empty.
+
+### Your steps, in order
+
+**A. Before launch (needed for sign-ups to work for more than a couple of people)**
+1. **Email sender (SMTP).** Today Supabase's built-in sender allows **2 emails per hour**. Every new account needs a confirmation email, so without your own sender, registration stalls after the first couple of people.
+   - Supabase → Authentication → Emails → **SMTP Settings** → Enable custom SMTP.
+   - Enter host, port, username, password, sender email and sender name "Sportech Innovations". Zoho, Brevo, Resend or Google Workspace all work.
+   - Then raise **Authentication → Rate Limits → emails per hour**, for example to 100.
+   - After that, optionally paste the two templates from `supabase/templates/` under **Emails → Templates**.
+2. **Google sign-in** (optional; until then the Google button shows an error). Follow section 4F, then turn on Supabase → Authentication → Sign In / Providers → **Google**. Add `https://sportecheducation.org` and the new workers.dev address as authorized JavaScript origins in Google Cloud.
+
+**B. Create the new Cloudflare worker from this repository**
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Import a repository**.
+2. Choose GitHub, account `sportechinnovationsug`, repository **Sportech-Innovations-Final**. If it is not listed, allow the Cloudflare GitHub app to see that repository.
+3. Settings:
+   - **Project name:** `sportech-innovations`. It must match `wrangler.jsonc`.
+   - **Production branch:** `main`.
+   - **Build command:** `npm run build`.
+   - **Deploy command:** `npx wrangler deploy`.
+   - No secrets or variables are needed: the public values are in the repository.
+4. Deploy. Then open **https://sportech-innovations.sportechinnovationsug.workers.dev**. Its address uses your account's workers.dev subdomain, the same one as the current site.
+
+**C. Check the new site on its workers.dev address**
+1. Register with **sportechinnovationsug@gmail.com** and confirm the email. That address becomes the **super admin** automatically.
+2. Sign in and open the admin console. Re-create the site content, courses, podcast episodes, products and pickup points you want to keep.
+3. Register a second test account and try Education, Podcast and a Shop order.
+
+**D. Move the domain (the actual switch)**
+1. Old worker `sportech-education-v1` → **Settings → Domains & Routes**: remove `sportecheducation.org` (and `www`, if present).
+2. New worker `sportech-innovations` → **Settings → Domains & Routes → Add → Custom domain**: add `sportecheducation.org` (and `www.sportecheducation.org`).
+3. Open https://sportecheducation.org and sign in.
+
+**Rolling back:** move the domain back to `sportech-education-v1`, which still runs the Firebase version. Accounts and content created on Supabase stay in Supabase.
+
+**Note:** from now on every push to `main` of this repository deploys the live site, once step B is done.
+
