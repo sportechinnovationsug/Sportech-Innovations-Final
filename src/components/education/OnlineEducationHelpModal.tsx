@@ -117,7 +117,7 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
                   Mon–Sat 8:00 AM – 8:00 PM EAT
                 </span>
               </div>
-              <h2 id="help-desk-title" className="text-lg sm:text-xl font-bold font-['Space_Grotesk'] mt-1">
+              <h2 id="help-desk-title" className="text-lg sm:text-xl font-bold mt-1">
                 Sportech Learner Services & Academic Support Desk
               </h2>
               <p className="text-xs text-blue-100 max-w-2xl mt-0.5">
@@ -245,7 +245,7 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
                     </span>
                     <span className="text-xs text-slate-500">Learner Handbook §1.1</span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] mt-1">
+                  <h3 className="text-lg font-bold text-slate-900 mt-1">
                     Navigating the Sportech Education Ecosystem
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed mt-1">
@@ -328,7 +328,7 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
                     </span>
                     <span className="text-xs text-slate-500">Assessments Protocol §2.3</span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] mt-1">
+                  <h3 className="text-lg font-bold text-slate-900 mt-1">
                     Understanding "Study Material" vs "Graded Submissions"
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed mt-1">
@@ -413,7 +413,7 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
                     </span>
                     <span className="text-xs text-slate-500">Grading System §3.0</span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] mt-1">
+                  <h3 className="text-lg font-bold text-slate-900 mt-1">
                     Grading System, GPA Calculation & Certificates
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed mt-1">
@@ -484,7 +484,7 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
                     </span>
                     <span className="text-xs text-slate-500">Student Conduct §4.0</span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] mt-1">
+                  <h3 className="text-lg font-bold text-slate-900 mt-1">
                     Academic Honesty & Anti-Plagiarism Policy
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed mt-1">
@@ -526,7 +526,7 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
                     </span>
                     <span className="text-xs text-slate-500">Technical Support §5.1</span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] mt-1">
+                  <h3 className="text-lg font-bold text-slate-900 mt-1">
                     Video Streaming, Playback & Device Diagnostics
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed mt-1">
@@ -578,7 +578,7 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
                     </span>
                     <span className="text-xs text-slate-500">Registrar & Student Services</span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] mt-1">
+                  <h3 className="text-lg font-bold text-slate-900 mt-1">
                     Connect with the Desk Administrator
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed mt-1">
@@ -625,7 +625,7 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
                 {/* Direct Action Card */}
                 <div className="p-5 rounded-2xl bg-linear-to-r from-blue-600 to-indigo-700 text-white space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-sm font-['Space_Grotesk']">
+                    <span className="font-bold text-sm">
                       Submit an Official Help Desk Ticket
                     </span>
                     <Sparkles className="w-4 h-4 text-blue-200" />
@@ -638,7 +638,7 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
                       onClose();
                       openEnquiryModal();
                     }}
-                    className="px-5 py-2.5 rounded-xl bg-white text-blue-700 font-bold text-xs uppercase tracking-wider font-['Space_Grotesk'] hover:bg-blue-50 transition-colors shadow-xs cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-white text-blue-700 font-bold text-xs uppercase tracking-wider hover:bg-blue-50 transition-colors shadow-xs cursor-pointer"
                   >
                     Open New Support Ticket
                   </button>

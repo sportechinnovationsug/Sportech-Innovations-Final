@@ -134,7 +134,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-extrabold text-xl tracking-tight text-white font-['Space_Grotesk']">
+                  <span className="font-extrabold text-xl tracking-tight text-white">
                     SPORTECH
                   </span>
                   <span className={`px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase rounded-md ${platformInfo.badgeColor}`}>

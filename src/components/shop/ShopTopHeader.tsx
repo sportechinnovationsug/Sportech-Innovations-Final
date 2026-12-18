@@ -914,7 +914,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     closeAllMenus();
                     onOpenAccount();
                   }}
-                  className="px-2.5 min-[390px]:px-3 sm:px-3.5 lg:px-4 py-1.5 lg:py-2 rounded-full bg-slate-950 hover:bg-[#245BFF] text-white font-bold text-[11px] min-[390px]:text-xs sm:text-[13px] flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                  className="px-2.5 min-[390px]:px-3 sm:px-3.5 lg:px-4 py-1.5 lg:py-2 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-[11px] min-[390px]:text-xs sm:text-[13px] flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <UserPlus className="hidden sm:block w-3.5 h-3.5 shrink-0" />
                   {/* Short label on phones so the top bar fits */}

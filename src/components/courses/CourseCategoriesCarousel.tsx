@@ -301,7 +301,7 @@ export const CourseCategoriesCarousel: React.FC<CourseCategoriesCarouselProps> =
       {/* Header Container: Title, Quick Slide Arrows, Manage Categories (Admin), and See All Button */}
       <div className="relative flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 mb-4 sm:mb-6 z-10 min-w-0">
         <div className="min-w-0 flex-1 flex items-center gap-2.5 flex-wrap">
-          <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold font-['Azonix'] tracking-tight text-white leading-tight">
+          <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
             Course Categories
           </h2>
           {!loading && (
@@ -469,7 +469,7 @@ export const CourseCategoriesCarousel: React.FC<CourseCategoriesCarouselProps> =
                           </div>
 
                           <div>
-                            <h3 className="text-sm sm:text-base font-extrabold text-slate-900 font-['Azonix'] line-clamp-1 group-hover:text-blue-600 transition-colors">
+                            <h3 className="text-sm sm:text-base font-extrabold text-slate-900 line-clamp-1 group-hover:text-blue-600 transition-colors">
                               {cat.name}
                             </h3>
                             <p className="text-xs text-slate-600 line-clamp-2 mt-1 leading-relaxed min-h-[2.25rem]">

@@ -73,7 +73,7 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
         )}
 
         <h1
-          className={`font-['Azonix'] font-normal tracking-[0.03em] text-white text-[clamp(1.35rem,3.6vw,3.25rem)] leading-[1.2] text-balance drop-shadow-[0_4px_20px_rgba(12,20,39,0.8)] ${
+          className={`font-scoreboard tracking-[0.03em] text-white text-[clamp(1.35rem,3.6vw,3.25rem)] leading-[1.2] text-balance drop-shadow-[0_4px_20px_rgba(12,20,39,0.8)] ${
             emphasizeFirstLine ? 'heading-first-line-lg' : 'line-clamp-2'
           }`}
         >

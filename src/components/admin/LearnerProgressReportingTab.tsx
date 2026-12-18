@@ -281,7 +281,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg font-bold text-slate-900 font-['Space_Grotesk']">
+            <h2 className="text-lg font-bold text-slate-900">
               Learner Progress Tracking &amp; Reporting
             </h2>
             <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">
@@ -337,7 +337,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
             <span>Tracked Learners</span>
             <Users className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-2xl font-black text-slate-900 mt-1 font-['Space_Grotesk']">
+          <div className="text-2xl font-black text-slate-900 mt-1">
             {filteredSummary.totalLearners}
           </div>
           <span className="text-[10px] text-slate-500">
@@ -351,7 +351,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
             <span>Avg Completion</span>
             <BarChart3 className="w-4 h-4 text-indigo-600" />
           </div>
-          <div className="text-2xl font-black text-blue-700 mt-1 font-['Space_Grotesk']">
+          <div className="text-2xl font-black text-blue-700 mt-1">
             {filteredSummary.avgCompletionPercent}%
           </div>
           <span className="text-[10px] text-slate-500">
@@ -365,7 +365,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
             <span>Cohort Grade Avg</span>
             <Award className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-2xl font-black text-emerald-700 mt-1 font-['Space_Grotesk']">
+          <div className="text-2xl font-black text-emerald-700 mt-1">
             {filteredSummary.avgApprovedGradePercent !== null
               ? `${filteredSummary.avgApprovedGradePercent}% (${percentageToGradeLetter(
                   filteredSummary.avgApprovedGradePercent
@@ -380,7 +380,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
             <span>Total Study Time</span>
             <Clock className="w-4 h-4 text-sky-600" />
           </div>
-          <div className="text-2xl font-black text-slate-900 mt-1 font-['Space_Grotesk']">
+          <div className="text-2xl font-black text-slate-900 mt-1">
             {formatStudyDurationHuman(filteredSummary.totalStudyTimeSeconds)}
           </div>
           <span className="text-[10px] text-slate-500">Logged across syllabus rooms</span>
@@ -391,7 +391,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
             <span>Needs Attention</span>
             <AlertTriangle className="w-4 h-4 text-amber-600" />
           </div>
-          <div className="text-2xl font-black text-amber-700 mt-1 font-['Space_Grotesk']">
+          <div className="text-2xl font-black text-amber-700 mt-1">
             {filteredSummary.needsAttentionCount}
           </div>
           <span className="text-[10px] text-slate-500">Inactive 14+ days or &lt;50% avg</span>
@@ -402,7 +402,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
       {courseSnapshots.length > 0 && (
         <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3.5">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] flex items-center gap-2">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-blue-600" />
               <span>Course Completion Rate Breakdown</span>
             </h3>

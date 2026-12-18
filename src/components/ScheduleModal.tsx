@@ -63,7 +63,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
               <Calendar className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 font-['Space_Grotesk'] leading-snug">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
                 Sportech Academic Schedule &amp; Live Lectures
               </h3>
               <p className="text-xs text-slate-500">
@@ -127,7 +127,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                           {session.topicTitle ? ` • ${session.topicTitle}` : ''}
                         </span>
                       </div>
-                      <div className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] truncate">
+                      <div className="text-sm font-bold text-slate-900 truncate">
                         {session.title}
                       </div>
                       <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
@@ -187,7 +187,7 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                     </span>
                   </div>
 
-                  <h4 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+                  <h4 className="text-sm font-bold text-slate-900">
                     {ev.title}
                   </h4>
                   <p className="text-xs text-slate-600 leading-relaxed">

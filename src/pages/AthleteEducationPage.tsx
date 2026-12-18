@@ -87,7 +87,7 @@ export const AthleteEducationPage: React.FC<AthleteEducationPageProps> = ({
             <button
               type="button"
               onClick={openEnquiryModal}
-              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs uppercase tracking-wider font-['Space_Grotesk'] shadow-xs transition-all flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs uppercase tracking-wider shadow-xs transition-all flex items-center gap-2 cursor-pointer"
             >
               <span>Consult an Advisor</span>
               <ArrowRight className="w-4 h-4" />
@@ -107,7 +107,7 @@ export const AthleteEducationPage: React.FC<AthleteEducationPageProps> = ({
       {/* Courses List */}
       <div id="athlete-courses" className="space-y-6 pt-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 font-['Azonix']">
+          <h2 className="text-2xl font-bold text-slate-900">
             Athlete Education Courses
           </h2>
           <p className="text-xs text-slate-500 mt-1">

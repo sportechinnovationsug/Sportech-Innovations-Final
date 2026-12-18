@@ -344,7 +344,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
             <span>Total Interactions</span>
             <MessageSquare className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-2xl font-black text-slate-900 font-['Space_Grotesk']">
+          <div className="text-2xl font-black text-slate-900">
             {metrics.total}
           </div>
           <p className="text-[11px] text-slate-500">
@@ -357,7 +357,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
             <span>Praise & Thumbs Up</span>
             <ThumbsUp className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-2xl font-black text-emerald-800 font-['Space_Grotesk'] flex items-baseline gap-2">
+          <div className="text-2xl font-black text-emerald-800 flex items-baseline gap-2">
             <span>{metrics.thumbsUpCount}</span>
             <span className="text-xs font-bold text-emerald-700">({metrics.sentimentScore}% Positive)</span>
           </div>
@@ -371,7 +371,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
             <span>Questions & Enquiries</span>
             <HelpCircle className="w-4 h-4 text-amber-600" />
           </div>
-          <div className="text-2xl font-black text-amber-900 font-['Space_Grotesk'] flex items-baseline gap-2">
+          <div className="text-2xl font-black text-amber-900 flex items-baseline gap-2">
             <span>{metrics.questionsCount}</span>
             <span className="text-xs font-bold text-rose-700">
               {metrics.openQuestionsCount} awaiting reply
@@ -387,7 +387,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
             <span>Instructor Reply Rate</span>
             <TrendingUp className="w-4 h-4 text-blue-600" />
           </div>
-          <div className="text-2xl font-black text-blue-900 font-['Space_Grotesk']">
+          <div className="text-2xl font-black text-blue-900">
             {metrics.replyRate}%
           </div>
           <p className="text-[11px] text-blue-700">
@@ -399,7 +399,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
       {/* Mode Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 font-['Space_Grotesk']">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900">
             {isAdmin
               ? 'Course Sentiment & Student–Instructor Engagement Oversight'
               : 'My Course Q&A, Enquiries & Topic Praise'}
@@ -476,7 +476,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
                           </span>
                         )}
                       </div>
-                      <h3 className="text-base font-bold text-slate-900 font-['Space_Grotesk']">
+                      <h3 className="text-base font-bold text-slate-900">
                         {cs.course.title}
                       </h3>
                     </div>

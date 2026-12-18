@@ -87,7 +87,7 @@ export const CodeAcademyPage: React.FC<CodeAcademyPageProps> = ({
             <button
               type="button"
               onClick={openEnquiryModal}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs uppercase tracking-wider font-['Space_Grotesk'] shadow-xs transition-all flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs uppercase tracking-wider shadow-xs transition-all flex items-center gap-2 cursor-pointer"
             >
               <span>Enrol / Enquire</span>
               <ArrowRight className="w-4 h-4" />
@@ -107,7 +107,7 @@ export const CodeAcademyPage: React.FC<CodeAcademyPageProps> = ({
       {/* Available Code Academy Courses */}
       <div id="courses-section" className="space-y-6 pt-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 font-['Azonix']">
+          <h2 className="text-2xl font-bold text-slate-900">
             Code Academy Courses
           </h2>
           <p className="text-xs text-slate-500 mt-1">

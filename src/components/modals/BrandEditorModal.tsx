@@ -308,7 +308,7 @@ export const BrandEditorModal: React.FC<BrandEditorModalProps> = ({
               <Edit3 className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold font-['Space_Grotesk'] leading-tight">
+              <h2 className="text-lg font-bold leading-tight">
                 Edit Top-Left Logo, Brand & Slogan
               </h2>
               <p className="text-xs text-slate-300 mt-0.5">
@@ -649,7 +649,7 @@ export const BrandEditorModal: React.FC<BrandEditorModalProps> = ({
                   className="flex-1 accent-blue-600 cursor-pointer"
                   aria-label="Logo Zoom Inside Border"
                 />
-                <span className="text-xs font-extrabold text-blue-700 w-12 text-right font-['Space_Grotesk'] tabular-nums">
+                <span className="text-xs font-extrabold text-blue-700 w-12 text-right tabular-nums">
                   {Math.round(clampLogoScale(safeFiniteNumber(logoScale, 1), 1) * 100)}%
                 </span>
               </div>
@@ -730,7 +730,7 @@ export const BrandEditorModal: React.FC<BrandEditorModalProps> = ({
               type="button"
               disabled={saving || deleting || uploading}
               onClick={() => void handleSave()}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider font-['Space_Grotesk'] transition-all shadow-md flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md flex items-center gap-2 cursor-pointer"
             >
               {saving ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />

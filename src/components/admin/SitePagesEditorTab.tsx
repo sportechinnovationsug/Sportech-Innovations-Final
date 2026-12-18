@@ -294,7 +294,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-lg font-bold text-slate-900 font-['Space_Grotesk']">
+              <h2 className="text-lg font-bold text-slate-900">
                 Public Site Pages Editor (CMS)
               </h2>
               {dirtyPages[activePage] && (
@@ -395,7 +395,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
           {/* 0. Single Opening Hero Banner (Sportech Education) */}
           <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
             <div className="border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] flex items-center gap-2">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <ImageIcon className="w-4 h-4 text-blue-600" />
                 <span>Opening Hero Banner (Single Photo &amp; Centered Heading)</span>
               </h3>
@@ -479,7 +479,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
           {/* 0B. Four Academies Single Opening Hero Banners */}
           <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
             <div className="border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+              <h3 className="text-sm font-bold text-slate-900">
                 Four Academies Opening Hero Banners (Code · Athlete · Coaches · Referees)
               </h3>
               <p className="text-[11px] text-slate-500 mt-0.5">
@@ -601,7 +601,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
           <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] flex items-center gap-2">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-blue-600" />
                   <span>Hero Advertisement Billboard Slides ({content.home.billboardSlides.length})</span>
                 </h3>
@@ -1003,7 +1003,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
 
           {/* B. Course Carousels Section Copy */}
           <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] border-b border-slate-100 pb-2.5">
+            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2.5">
               Course Carousels Section Headers (Guest &amp; Learner Views)
             </h3>
 
@@ -1142,7 +1142,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
           {/* C. Sign-In Card & Marquees Copy */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] border-b border-slate-100 pb-2">
+              <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
                 Integrated Sign-In Card Text
               </h3>
               <div>
@@ -1175,7 +1175,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
             </div>
 
             <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] border-b border-slate-100 pb-2">
+              <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
                 Sports Offer &amp; Partner Marquee Sections
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1227,7 +1227,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
         <div className="space-y-6">
           {/* A. Hero Header */}
           <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] border-b border-slate-100 pb-2">
+            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
               About Us Opening Hero Section (Single Photo &amp; Centered Heading)
             </h3>
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center gap-3">
@@ -1319,7 +1319,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
 
           {/* B. Mission, Vision & Standard Pillars */}
           <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] border-b border-slate-100 pb-2">
+            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
               Mission, Vision &amp; Standard Pillars
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -1385,7 +1385,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
 
           {/* C. Four Academies Section */}
           <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] border-b border-slate-100 pb-2">
+            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
               The Four Academies Section &amp; Academy Cards
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1522,7 +1522,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
           {/* D. Key Numbers & CTA Section */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] border-b border-slate-100 pb-2">
+              <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
                 Institutional Trust Stats Banner
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1562,7 +1562,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
             </div>
 
             <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] border-b border-slate-100 pb-2">
+              <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
                 Bottom Call-to-Action Section
               </h3>
               <div>
@@ -1613,7 +1613,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
         <div className="space-y-6">
           {/* A. Hero Header */}
           <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] border-b border-slate-100 pb-2">
+            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
               Contact Us Opening Hero Header (Single Photo &amp; Centered Heading)
             </h3>
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center gap-3">
@@ -1685,7 +1685,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
 
           {/* B. Admissions & Campus Hub Details */}
           <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] border-b border-slate-100 pb-2">
+            <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
               Admissions &amp; Campus Hub Card
             </h3>
             <div>
@@ -1815,7 +1815,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+                <h3 className="text-sm font-bold text-slate-900">
                   Direct Track Guidance &amp; Tuition Directory
                 </h3>
                 <button
@@ -1954,7 +1954,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
             </div>
 
             <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3">
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] border-b border-slate-100 pb-2">
+              <h3 className="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2">
                 Contact Form &amp; Bottom Community Banner
               </h3>
               <div>

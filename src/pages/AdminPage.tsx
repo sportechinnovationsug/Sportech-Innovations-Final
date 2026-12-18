@@ -1509,7 +1509,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         <div className="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center mx-auto border border-red-200">
           <ShieldAlert className="w-6 h-6" />
         </div>
-        <h2 className="text-xl font-bold text-slate-900 font-['Space_Grotesk']">
+        <h2 className="text-xl font-bold text-slate-900">
           {accountSuspended ? 'Account Access Suspended' : 'Management Access Restricted'}
         </h2>
         <p className="text-xs text-slate-600 leading-relaxed">
@@ -2508,7 +2508,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               )}
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 font-['Space_Grotesk']">
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
               {isEducator && !isAdmin
                 ? activeTab === 'sportech-talks'
                   ? 'Podcast Host & Broadcast Console'
@@ -2620,7 +2620,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Active Platform Console:
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-white font-bold text-xs font-['Space_Grotesk'] border border-white/15 flex items-center gap-1.5">
+            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-white font-bold text-xs border border-white/15 flex items-center gap-1.5">
               <span
                 className={`w-2 h-2 rounded-full ${
                   effectiveAdminPlatform === 'sportech-innovations'
@@ -2687,7 +2687,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Education Academy Focus:
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-bold text-xs font-['Space_Grotesk'] border border-slate-200 flex items-center gap-1.5 shadow-xs">
+              <span className="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-bold text-xs border border-slate-200 flex items-center gap-1.5 shadow-xs">
                 <span className={`w-2 h-2 rounded-full ${
                   selectedAdminService === 'code-academy' ? 'bg-blue-600' :
                   selectedAdminService === 'athlete-education' ? 'bg-indigo-600' :
@@ -2742,7 +2742,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               My Assigned Academies ({educatorAssignedServices.length}):
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-bold text-xs font-['Space_Grotesk'] border border-slate-200 flex items-center gap-1.5 shadow-xs">
+            <span className="px-2.5 py-1 rounded-lg bg-white text-slate-900 font-bold text-xs border border-slate-200 flex items-center gap-1.5 shadow-xs">
               <span className={`w-2 h-2 rounded-full ${
                 selectedAdminService === 'code-academy' ? 'bg-blue-600' :
                 selectedAdminService === 'athlete-education' ? 'bg-indigo-600' :
@@ -2796,7 +2796,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <span className="font-bold uppercase tracking-wider text-slate-500">
               Assigned Academy:
             </span>
-            <span className="font-bold text-slate-900 font-['Space_Grotesk']">
+            <span className="font-bold text-slate-900">
               {getServiceLabel(selectedAdminService)}
             </span>
           </div>
@@ -2820,7 +2820,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 <span>{activeTab === 'sportech-talks' ? 'Host Workspace' : 'Instructor Workspace'}</span>
               </span>
               <ChevronRight className="w-4 h-4 text-slate-400" />
-              <span className="text-sm sm:text-base font-bold text-slate-900 font-['Space_Grotesk']">
+              <span className="text-sm sm:text-base font-bold text-slate-900">
                 {activeTab === 'educator-courses' && `My Assigned Courses & Workspace (${filteredCourses.length})`}
                 {activeTab === 'materials' && `Learning Materials (${permittedMaterials.length})`}
                 {activeTab === 'grading' && `Grade Learners (${permittedSubmissions.filter((s) => s.status === 'pending').length} pending)`}
@@ -2851,7 +2851,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 </span>
               </span>
               <ChevronRight className="w-4 h-4 text-slate-400" />
-              <span className="text-sm sm:text-base font-bold text-slate-900 font-['Space_Grotesk']">
+              <span className="text-sm sm:text-base font-bold text-slate-900">
                 {activeTab === 'admin-accounts' && `Admin Accounts & Password Issuance (${admins.length})`}
                 {activeTab === 'company-cms' && `Company Page Sub-Tabs & Entries CRUD`}
                 {activeTab === 'approvals' && `Administrator Approval Queue (${pendingApprovalsCount} pending)`}
@@ -2878,7 +2878,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 Console View
               </span>
               <ChevronRight className="w-4 h-4 text-slate-400" />
-              <span className="text-sm sm:text-base font-bold text-slate-900 font-['Space_Grotesk']">
+              <span className="text-sm sm:text-base font-bold text-slate-900">
                 {activeTab === 'enquiries' && `Enquiries & Applications (${platformScopedEnquiries.length})`}
                 {activeTab === 'interactions' && `Student ↔ Instructor Q&A & Content Sentiment (${interactions.length})`}
                 {activeTab === 'suggestions' && `Educator Course Suggestions (${courseSuggestions.length})`}
@@ -3462,7 +3462,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs cursor-pointer hover:border-blue-400 transition-colors"
             >
               <span className="text-[11px] text-slate-500 block font-medium">Learning Materials</span>
-              <div className="text-2xl font-extrabold text-blue-600 mt-1 font-['Space_Grotesk']">
+              <div className="text-2xl font-extrabold text-blue-600 mt-1">
                 {materials.length}
               </div>
               <span className="text-[10px] text-blue-600 font-semibold mt-0.5 block">Manage CRUD →</span>
@@ -3473,7 +3473,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs cursor-pointer hover:border-emerald-400 transition-colors"
             >
               <span className="text-[11px] text-slate-500 block font-medium">Pending Grading</span>
-              <div className="text-2xl font-extrabold text-emerald-600 mt-1 font-['Space_Grotesk']">
+              <div className="text-2xl font-extrabold text-emerald-600 mt-1">
                 {submissions.filter((s) => s.status === 'pending').length}
               </div>
               <span className="text-[10px] text-emerald-600 font-semibold mt-0.5 block">Review Queue →</span>
@@ -3484,7 +3484,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs cursor-pointer hover:border-emerald-400 transition-colors"
             >
               <span className="text-[11px] text-slate-500 block font-medium">Student Q&A / Praise</span>
-              <div className="text-2xl font-extrabold text-emerald-700 mt-1 font-['Space_Grotesk']">
+              <div className="text-2xl font-extrabold text-emerald-700 mt-1">
                 {interactions.length}
               </div>
               <span className="text-[10px] text-emerald-600 font-semibold mt-0.5 block">Sentiment Pulse →</span>
@@ -3495,7 +3495,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs cursor-pointer hover:border-slate-300 transition-colors"
             >
               <span className="text-[11px] text-slate-500 block font-medium">Courses</span>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1 font-['Space_Grotesk']">
+              <div className="text-2xl font-extrabold text-slate-900 mt-1">
                 {filteredCourses.length}
               </div>
               <span className="text-[10px] text-slate-500 font-semibold mt-0.5 block">Curricula →</span>
@@ -3506,7 +3506,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs cursor-pointer hover:border-teal-400 transition-colors"
             >
               <span className="text-[11px] text-slate-500 block font-medium">Sports Tracks</span>
-              <div className="text-2xl font-extrabold text-teal-600 mt-1 font-['Space_Grotesk']">
+              <div className="text-2xl font-extrabold text-teal-600 mt-1">
                 {sports.length}
               </div>
               <span className="text-[10px] text-teal-600 font-semibold mt-0.5 block">Sports Tracks →</span>
@@ -3517,7 +3517,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs cursor-pointer hover:border-slate-300 transition-colors"
             >
               <span className="text-[11px] text-slate-500 block font-medium">Enrolments</span>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1 font-['Space_Grotesk']">
+              <div className="text-2xl font-extrabold text-slate-900 mt-1">
                 {filteredEnrolments.length}
               </div>
               <span className="text-[10px] text-slate-500 font-semibold mt-0.5 block">Cohort Audit →</span>
@@ -3528,7 +3528,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           <div className="p-6 sm:p-8 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-slate-900 font-['Space_Grotesk'] flex items-center gap-2">
+                <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <Database className="w-5 h-5 text-blue-600" />
                   <span>Cloud Firestore Structure Synchronizer</span>
                 </h3>
@@ -3539,7 +3539,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <button
                 onClick={() => handleSeedDatabase(false)}
                 disabled={seeding}
-                className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs uppercase tracking-wider font-['Space_Grotesk'] transition-all shadow-xs flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 {seeding ? (
                   <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -3565,7 +3565,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <div className="p-6 sm:p-8 rounded-2xl bg-red-50/70 border border-red-200 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h3 className="text-base font-bold text-red-950 font-['Space_Grotesk'] flex items-center gap-2">
+                  <h3 className="text-base font-bold text-red-950 flex items-center gap-2">
                     <Trash2 className="w-5 h-5 text-red-600" />
                     <span>Purge All AI-Generated &amp; Pre-Seeded Data</span>
                   </h3>
@@ -3577,7 +3577,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   type="button"
                   onClick={handlePurgeSeededData}
                   disabled={purging}
-                  className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs uppercase tracking-wider font-['Space_Grotesk'] transition-all shadow-xs flex items-center gap-2 disabled:opacity-50 cursor-pointer shrink-0"
+                  className="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs uppercase tracking-wider transition-all shadow-xs flex items-center gap-2 disabled:opacity-50 cursor-pointer shrink-0"
                 >
                   {purging ? (
                     <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -3615,7 +3615,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     Google Cloud Firebase Backend
                   </span>
                 </div>
-                <h3 className="text-base font-bold text-slate-900 font-['Space_Grotesk'] mt-1 flex items-center gap-2">
+                <h3 className="text-base font-bold text-slate-900 mt-1 flex items-center gap-2">
                   <Database className="w-5 h-5 text-blue-600" />
                   <span>Integrated Cloud Firestore & Firebase Auth Architecture</span>
                 </h3>
@@ -3780,7 +3780,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     <KeyRound className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 font-['Space_Grotesk']">
+                    <h3 className="text-base font-bold text-slate-900">
                       Update Educator Password
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -3996,7 +3996,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg font-bold text-slate-900 font-['Space_Grotesk']">
+                <h2 className="text-lg font-bold text-slate-900">
                   Course Catalogue & Category Hierarchy
                 </h2>
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">
@@ -4795,7 +4795,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           </div>
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                              <h3 className="font-bold text-base text-slate-900 font-['Space_Grotesk']">
+                              <h3 className="font-bold text-base text-slate-900">
                                 {cat.name}
                               </h3>
                               <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-50 text-indigo-700 border border-indigo-200">
@@ -4903,7 +4903,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                   </span>
                                   <div>
                                     <div className="flex items-center gap-2 flex-wrap">
-                                      <h4 className="font-bold text-sm text-slate-900 font-['Space_Grotesk']">
+                                      <h4 className="font-bold text-sm text-slate-900">
                                         {sub.name}
                                       </h4>
                                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-indigo-700 border border-indigo-200">
@@ -5196,7 +5196,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 font-['Space_Grotesk']">Sports Tracks Configuration</h2>
+              <h2 className="text-lg font-bold text-slate-900">Sports Tracks Configuration</h2>
               <p className="text-xs text-slate-500">Edit curriculum topics, images, and descriptions for each sport track.</p>
             </div>
             <button
@@ -5258,7 +5258,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-slate-900 font-['Space_Grotesk']">Contact Enquiries Inbox</h2>
+              <h2 className="text-lg font-bold text-slate-900">Contact Enquiries Inbox</h2>
               <p className="text-xs text-slate-500">Incoming inquiries for {platformEnquiriesScopeLabel}.</p>
             </div>
             <span className="text-xs text-slate-500 font-medium">Total: {platformScopedEnquiries.length}</span>
@@ -5317,7 +5317,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-slate-900 font-['Space_Grotesk']">Learner Enrolment Audit</h2>
+                <h2 className="text-lg font-bold text-slate-900">Learner Enrolment Audit</h2>
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200">
                   Read-Only Cohort Audit
                 </span>
@@ -5414,7 +5414,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-slate-900 font-['Space_Grotesk']">
+                <h2 className="text-lg font-bold text-slate-900">
                   Course Educators & Curriculum Managers
                 </h2>
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-50 text-indigo-800 border border-indigo-200">
@@ -5435,7 +5435,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-200">
                     <GraduationCap className="w-4 h-4" />
                   </div>
-                  <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+                  <h3 className="text-sm font-bold text-slate-900">
                     Provision New Educator Account
                   </h3>
                 </div>
@@ -5721,7 +5721,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             const visibleEducators = educators.filter((e) => (e.status as string) !== 'deleted');
             return (
           <div className="space-y-4">
-            <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] flex items-center gap-2">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <span>Provisioned Educator Accounts ({visibleEducators.length})</span>
             </h3>
 
@@ -5743,7 +5743,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <div className={`w-10 h-10 rounded-xl font-bold flex items-center justify-center font-['Space_Grotesk'] border ${
+                          <div className={`w-10 h-10 rounded-xl font-bold flex items-center justify-center border ${
                             isSuspended
                               ? 'bg-rose-50 text-rose-700 border-rose-200'
                               : 'bg-blue-50 text-blue-700 border-blue-200'
@@ -6295,7 +6295,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 block">
                   Curriculum Architecture
                 </span>
-                <h3 className="font-bold text-base text-slate-900 font-['Space_Grotesk']">
+                <h3 className="font-bold text-base text-slate-900">
                   {editingCourse ? 'Edit Course & Units' : 'Create New Educational Course'}
                 </h3>
               </div>
@@ -6643,7 +6643,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <label className="block font-bold text-xs uppercase tracking-wider text-slate-800 font-['Space_Grotesk']">
+                    <label className="block font-bold text-xs uppercase tracking-wider text-slate-800">
                       Course Cover Image (Required)
                     </label>
                     <p className="text-[11px] text-slate-500">
@@ -7016,7 +7016,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     return (
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <div>
-                          <h4 className="font-bold text-slate-900 text-xs font-['Space_Grotesk'] flex items-center gap-1.5 flex-wrap">
+                          <h4 className="font-bold text-slate-900 text-xs flex items-center gap-1.5 flex-wrap">
                             <BookOpen className="w-4 h-4 text-blue-600" />
                             <span>Course Units &amp; Fee Division ({courseUnitsToCreate.length})</span>
                             <span
@@ -7327,7 +7327,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <h4 className="font-bold text-slate-900 text-xs font-['Space_Grotesk'] flex items-center gap-1.5">
+                      <h4 className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
                         <BookOpen className="w-4 h-4 text-blue-600" />
                         <span>Existing Units Organized by Year &amp; Semester ({(courseLessonsMap[editingCourse.id] || []).length})</span>
                       </h4>
@@ -7421,7 +7421,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700 block">
                   Admin Categories &amp; Subcategories Manager
                 </span>
-                <h3 className="font-bold text-base text-slate-900 font-['Space_Grotesk']">
+                <h3 className="font-bold text-base text-slate-900">
                   {editingCategory
                     ? `Manage Category & Subcategories: ${editingCategory.name}`
                     : 'Create Category or Manage Subcategories'}
@@ -7552,7 +7552,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               {/* SUBCATEGORIES PLACEHOLDER & DYNAMIC DROPDOWN LIST */}
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div>
-                  <h4 className="font-bold text-xs text-slate-900 font-['Space_Grotesk'] flex items-center gap-1.5">
+                  <h4 className="font-bold text-xs text-slate-900 flex items-center gap-1.5">
                     <Layers className="w-4 h-4 text-indigo-600" />
                     <span>Subcategories Inside {categoryForm.name?.trim() || 'This Category'} ({(categoryForm.subcategories || []).length})</span>
                   </h4>
@@ -7768,7 +7768,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in">
           <div className="relative w-full max-w-lg bg-white border border-slate-200 rounded-2xl shadow-2xl p-6 text-slate-900 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h3 className="font-bold text-base text-slate-900 font-['Space_Grotesk']">
+              <h3 className="font-bold text-base text-slate-900">
                 Edit {editingSport.name} Sport Record
               </h3>
               <button onClick={() => setSportModalOpen(false)} className="text-slate-400 hover:text-slate-700">
@@ -7855,7 +7855,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           <div className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-2xl p-6 text-slate-900 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div>
-                <h3 className="font-bold text-base text-slate-900 font-['Space_Grotesk']">
+                <h3 className="font-bold text-base text-slate-900">
                   Edit Educator Details
                 </h3>
                 <p className="text-[11px] text-slate-500">

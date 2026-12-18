@@ -168,7 +168,7 @@ export const SportechTalksSection: React.FC<SportechTalksSectionProps> = ({
     <section className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
         <div className="space-y-1 min-w-0">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-700 font-['Space_Grotesk']">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-700">
             <Mic className="w-3.5 h-3.5 shrink-0" />
             <span>Industry Voices · Video &amp; Audio Podcasts</span>
             {hasPodcastAccess && liveCount > 0 && (
@@ -178,7 +178,7 @@ export const SportechTalksSection: React.FC<SportechTalksSectionProps> = ({
               </span>
             )}
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-['Space_Grotesk']">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
             {title}
           </h2>
           <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">{subtitle}</p>
@@ -346,7 +346,7 @@ export const SportechTalksSection: React.FC<SportechTalksSectionProps> = ({
                 </>
               )}
             </div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-950 font-['Space_Grotesk']">
+            <h3 className="text-base sm:text-lg font-bold text-slate-950">
               {!user
                 ? 'Get Started to Watch & Listen to Sportech Podcast'
                 : requiresEmailVerification
@@ -426,7 +426,7 @@ export const SportechTalksSection: React.FC<SportechTalksSectionProps> = ({
           ) : (
             <Mic className="w-9 h-9 text-slate-400 mx-auto" />
           )}
-          <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+          <h3 className="text-sm font-bold text-slate-900">
             {talks.length > 0
               ? `No ${streamFilter === 'audio' ? 'Audio' : 'Video'} Episodes in This Space Yet`
               : 'No Podcast Episodes Published for This Space Yet'}
@@ -557,7 +557,7 @@ export const SportechTalksSection: React.FC<SportechTalksSectionProps> = ({
                       {talk.speakerRole}
                       {talk.speakerOrganization ? ` · ${talk.speakerOrganization}` : ''}
                     </div>
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2 font-['Space_Grotesk']">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
                       {talk.title}
                     </h3>
                     <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">

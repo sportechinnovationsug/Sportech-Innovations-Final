@@ -1004,7 +1004,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
               <Radio className="w-4 h-4 text-red-400" />
               <span>Sportech Podcast Studio · Video, Audio, Shorts &amp; Reels</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold font-['Space_Grotesk']">
+            <h2 className="text-xl sm:text-2xl font-extrabold">
               Creator Broadcast &amp; Episode Manager
             </h2>
             <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
@@ -1452,7 +1452,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
           ) : (
             <Film className="w-10 h-10 text-slate-300 mx-auto" />
           )}
-          <h3 className="text-base font-bold text-slate-900 font-['Space_Grotesk']">
+          <h3 className="text-base font-bold text-slate-900">
             No {activeTalkMediaKind === 'audio' ? 'Audio Podcasts' : 'Video Podcasts'} in This Filter Yet
           </h3>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
@@ -1583,7 +1583,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                     </div>
                   )}
 
-                  <h3 className="text-base font-bold text-slate-900 font-['Space_Grotesk']">
+                  <h3 className="text-base font-bold text-slate-900">
                     {talk.title}
                   </h3>
                   <div className="text-xs text-slate-700 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -1770,7 +1770,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                 ) : (
                   <Film className="w-5 h-5 text-blue-400" />
                 )}
-                <h3 className="text-base font-bold font-['Space_Grotesk']">
+                <h3 className="text-base font-bold">
                   {editingTalk
                     ? `Edit ${mediaKind === 'audio' ? 'Audio Podcast' : 'Video Podcast'}: ${editingTalk.title}`
                     : `Create or Record ${mediaKind === 'audio' ? 'Audio Podcast' : 'Video Podcast'}`}
@@ -2752,7 +2752,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
           >
             <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-2xl p-5 space-y-4 text-xs">
               <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-                <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] flex items-center gap-2">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                   {attachIsAudio ? (
                     <Headphones className="w-4 h-4 text-violet-600 shrink-0" />
                   ) : (

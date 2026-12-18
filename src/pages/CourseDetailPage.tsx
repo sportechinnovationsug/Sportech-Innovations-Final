@@ -355,7 +355,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <div className="font-bold text-xs font-['Space_Grotesk'] flex items-center gap-2">
+              <div className="font-bold text-xs flex items-center gap-2">
                 <span>{hasCourseAdminPrivilege ? 'Admin Curriculum Privileges' : 'Instructor & Course Workspace'}</span>
                 <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-indigo-100 text-indigo-900 border border-indigo-300">
                   {hasCourseAdminPrivilege ? 'Admin Authority' : 'Educator (Scoped • Approval Gate)'}
@@ -450,7 +450,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 font-['Space_Grotesk'] leading-snug">
+              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 leading-snug">
                 {course.title}
               </h1>
 
@@ -496,7 +496,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         </div>
                       ) : (
                         <div className="flex items-baseline gap-2.5 mt-0.5 flex-wrap">
-                          <span className="text-xl font-black text-slate-900 font-['Space_Grotesk']">
+                          <span className="text-xl font-black text-slate-900">
                             {pricing.ugxFormatted}
                           </span>
                           <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold">
@@ -540,7 +540,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                 hasCourseStaffPrivilege ? (
                   <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-xs font-bold text-slate-900 font-['Space_Grotesk']">
+                      <span className="text-xs font-bold text-slate-900">
                         {hasCourseAdminPrivilege
                           ? 'Administrator Course Operations'
                           : 'Educator Teaching Operations for This Course'}
@@ -717,7 +717,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                       type="button"
                       onClick={() => openOrderModal(lessons.length > 0 ? 'selected_units' : 'full', [])}
                       disabled={enrolling}
-                      className="py-3 px-4 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border-2 border-blue-600 font-bold text-xs uppercase tracking-wider font-['Space_Grotesk'] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                      className="py-3 px-4 rounded-xl bg-white hover:bg-blue-50 text-blue-700 border-2 border-blue-600 font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       <Layers className="w-4 h-4" />
                       <span>{user ? 'Select & Pay Individual Units' : 'Sign In for Unit Orders'}</span>
@@ -727,7 +727,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                       type="button"
                       onClick={handleEnrol}
                       disabled={enrolling}
-                      className="py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs uppercase tracking-wider font-['Space_Grotesk'] shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                      className="py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs uppercase tracking-wider shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       {enrolling ? (
                         <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -753,7 +753,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
         
         {/* Objectives */}
         <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-xs">
-          <h3 className="text-base font-bold text-slate-900 font-['Space_Grotesk'] flex items-center gap-2">
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-emerald-600" />
             <span>Learning Objectives</span>
           </h3>
@@ -769,7 +769,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
 
         {/* Prerequisites & Requirements */}
         <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-xs">
-          <h3 className="text-base font-bold text-slate-900 font-['Space_Grotesk'] flex items-center gap-2">
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <Shield className="w-5 h-5 text-blue-600" />
             <span>Prerequisites & Requirements</span>
           </h3>
@@ -790,7 +790,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
       {courseLiveSessions.length > 0 && (
         <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-xs">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <h3 className="text-base font-bold text-slate-900 font-['Space_Grotesk'] flex items-center gap-2">
+            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Radio className="w-5 h-5 text-red-600" />
               <span>Scheduled &amp; Live Course Lectures ({courseLiveSessions.length})</span>
             </h3>
@@ -833,7 +833,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                     <span className="text-[11px] text-slate-500 font-medium">{session.durationMinutes} mins</span>
                   </div>
 
-                  <h4 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">{session.title}</h4>
+                  <h4 className="text-sm font-bold text-slate-900">{session.title}</h4>
                   {(session.lessonTitle || session.topicTitle) && (
                     <p className="text-[11px] font-semibold text-blue-700">
                       {session.lessonTitle || ''}
@@ -910,7 +910,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
             <Lock className="w-6 h-6" />
           </div>
           <div className="max-w-md mx-auto space-y-1.5">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 font-['Space_Grotesk']">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900">
               Sign In to View Curriculum, Units & Quizzes
             </h3>
             <p className="text-xs text-slate-600 leading-relaxed">
@@ -932,7 +932,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           {/* Course Syllabus / Lessons List */}
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 font-['Space_Grotesk'] flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
                 <BookOpen className="w-5 h-5 text-blue-600 shrink-0" />
                 <span>Course Syllabus & Units ({lessons.length})</span>
               </h3>
@@ -953,7 +953,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                   >
                     <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold font-['Space_Grotesk']">
+                        <span className="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold">
                           {yearGroup.yearLabel}
                         </span>
                         <span className="text-xs font-semibold text-slate-600">

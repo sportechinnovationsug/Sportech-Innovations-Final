@@ -148,7 +148,7 @@ export const PlatformServiceAdminTab: React.FC<PlatformServiceAdminTabProps> = (
                 {status === 'live' ? 'Live Platform' : status === 'beta' ? 'Beta Preview' : 'Upcoming'}
               </span>
             </div>
-            <h2 className="text-lg sm:text-xl font-bold font-['Space_Grotesk'] mt-1 truncate">
+            <h2 className="text-lg sm:text-xl font-bold mt-1 truncate">
               {serviceItem.title} — Admin Console
             </h2>
             <p className="text-xs text-blue-100/85 mt-0.5 truncate">{serviceItem.tagline}</p>
@@ -196,7 +196,7 @@ export const PlatformServiceAdminTab: React.FC<PlatformServiceAdminTabProps> = (
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#245BFF]" />
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+              <h3 className="text-sm font-bold text-slate-900">
                 Service Platform Configuration
               </h3>
             </div>
@@ -312,7 +312,7 @@ export const PlatformServiceAdminTab: React.FC<PlatformServiceAdminTabProps> = (
           <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
             <div className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-[#245BFF]" />
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+              <h3 className="text-sm font-bold text-slate-900">
                 Early Access &amp; Platform Enquiries ({matchingEnquiries.length})
               </h3>
             </div>

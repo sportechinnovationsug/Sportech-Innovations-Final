@@ -683,7 +683,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-blue-800 border border-blue-200">
                   {isStaffView ? 'Educator Syllabus Inspection' : 'Course Learning Room Active'}
                 </span>
-                <h3 className="text-base font-bold text-slate-900 font-['Space_Grotesk'] mt-1">
+                <h3 className="text-base font-bold text-slate-900 mt-1">
                   {lesson.title} — {isStaffView ? 'Unit Content & Materials Preview' : 'Unit Study Room & Curriculum Materials'}
                 </h3>
               </div>

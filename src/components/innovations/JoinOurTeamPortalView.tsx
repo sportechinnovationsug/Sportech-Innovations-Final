@@ -301,7 +301,7 @@ export const JoinOurTeamPortalView: React.FC<JoinOurTeamPortalViewProps> = ({
                 </span>
               </div>
 
-              <h2 className="font-['Azonix'] text-xl sm:text-3xl lg:text-4xl font-bold text-slate-950 leading-[1.14] tracking-[0.02em] line-clamp-2 text-balance">
+              <h2 className=" text-xl sm:text-3xl lg:text-4xl font-bold text-slate-950 leading-[1.14] tracking-[0.02em] line-clamp-2 text-balance">
                 Join Our Team
               </h2>
 

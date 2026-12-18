@@ -688,7 +688,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                 {material ? 'Edit Material' : 'Create New Learning Material'}
               </span>
             </div>
-            <h2 className="text-xl font-bold font-['Space_Grotesk'] text-slate-900 mt-1">
+            <h2 className="text-xl font-bold text-slate-900 mt-1">
               {material ? `Edit: ${material.title}` : 'Add Learning Material / Assignment / Quiz'}
             </h2>
           </div>

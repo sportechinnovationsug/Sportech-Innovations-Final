@@ -281,7 +281,7 @@ export const SportLogosAdminTab: React.FC<SportLogosAdminTabProps> = ({
               Homepage Sports Showcase
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-['Space_Grotesk'] tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
             Our Sports Offer Logos
           </h2>
           <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
@@ -315,7 +315,7 @@ export const SportLogosAdminTab: React.FC<SportLogosAdminTabProps> = ({
           className="lg:col-span-5 p-6 rounded-3xl bg-white border border-stone-200/90 shadow-xs space-y-5 h-fit"
         >
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] flex items-center gap-2">
+            <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               {editingLogo ? <Edit3 className="w-4 h-4 text-blue-600" /> : <Plus className="w-4 h-4 text-blue-600" />}
               <span>{editingLogo ? 'Edit Sport Logo' : 'Add Sport Logo'}</span>
             </h3>
@@ -571,7 +571,7 @@ export const SportLogosAdminTab: React.FC<SportLogosAdminTabProps> = ({
             <button
               type="submit"
               disabled={saving || processingUpload}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider font-['Space_Grotesk'] transition-all shadow-sm flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider transition-all shadow-sm flex items-center gap-2 cursor-pointer"
             >
               {saving ? (
                 <RefreshCw className="w-4 h-4 animate-spin" />
@@ -623,7 +623,7 @@ export const SportLogosAdminTab: React.FC<SportLogosAdminTabProps> = ({
           {/* Managed Sport Logos Directory */}
           <div className="p-6 rounded-3xl bg-white border border-stone-200/90 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+              <h3 className="text-sm font-bold text-slate-900">
                 Saved Sports Offered ({logos.length})
               </h3>
             </div>

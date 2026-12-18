@@ -161,7 +161,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                 Submission ID: {submission.id}
               </span>
             </div>
-            <h2 className="text-xl font-bold font-['Space_Grotesk'] text-slate-900 mt-1">
+            <h2 className="text-xl font-bold text-slate-900 mt-1">
               Grade Learner: {submission.learnerName}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -462,7 +462,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                     max={maxScore}
                     value={Number.isFinite(score) ? score : 0}
                     onChange={(e) => handleScoreChange(e.target.value)}
-                    className="w-24 px-3 py-2 bg-white border border-slate-300 rounded-xl text-base font-bold text-slate-900 text-center focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-['Space_Grotesk']"
+                    className="w-24 px-3 py-2 bg-white border border-slate-300 rounded-xl text-base font-bold text-slate-900 text-center focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
                   />
                   <span className="text-xs text-slate-500 font-medium">/ {maxScore} pts</span>
                 </div>
@@ -473,11 +473,11 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                   Calculated Percentage & Letter
                 </label>
                 <div className="flex items-center gap-2 py-1">
-                  <span className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-extrabold text-base text-slate-900 font-['Space_Grotesk']">
+                  <span className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-extrabold text-base text-slate-900">
                     {currentPercentage}%
                   </span>
                   <span
-                    className={`px-3 py-1.5 rounded-xl font-extrabold text-base border font-['Space_Grotesk'] ${
+                    className={`px-3 py-1.5 rounded-xl font-extrabold text-base border ${
                       gradeLetter === 'A'
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : gradeLetter === 'B'

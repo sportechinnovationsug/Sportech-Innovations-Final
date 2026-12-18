@@ -208,7 +208,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
       {/* Header Container: App Title, Quick Slide Arrows, Add Course (Admin), and See All Button */}
       <div className="relative flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 mb-4 sm:mb-6 z-10 min-w-0">
         <div className="min-w-0 flex-1 flex items-center gap-2.5 flex-wrap">
-          <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold font-['Azonix'] tracking-tight text-white leading-tight">
+          <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
             {title}
           </h2>
           {!loading && (
@@ -438,7 +438,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
                           ) : (
                             <>
                               <div className="flex items-baseline justify-between gap-1.5 flex-wrap">
-                                <span className="text-sm sm:text-base font-black text-slate-900 font-['Space_Grotesk'] tracking-tight">
+                                <span className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
                                   UGX {course.priceUgx.toLocaleString()}
                                 </span>
                                 <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] sm:text-[11px] font-extrabold">

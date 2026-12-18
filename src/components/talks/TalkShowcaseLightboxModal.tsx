@@ -336,7 +336,7 @@ export const TalkShowcaseLightboxModal: React.FC<TalkShowcaseLightboxModalProps>
                   </div>
                 )}
 
-                <h2 className="text-xl sm:text-2xl font-extrabold font-['Space_Grotesk'] text-white leading-tight">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-white leading-tight">
                   {item.title}
                 </h2>
 

@@ -1893,7 +1893,7 @@ function AppContent() {
           {currentView === 'learner-dashboard' && (
             !user ? (
               <div className="max-w-lg mx-auto my-12 p-8 rounded-3xl bg-white border border-slate-200 shadow-lg text-center space-y-4">
-                <h2 className="text-xl font-bold text-slate-900 font-['Space_Grotesk']">
+                <h2 className="text-xl font-bold text-slate-900">
                   Sign In Required
                 </h2>
                 <p className="text-xs text-slate-600 leading-relaxed">
@@ -1909,7 +1909,7 @@ function AppContent() {
               </div>
             ) : (isAdmin || isEducator) ? (
               <div className="max-w-xl mx-auto my-12 p-8 rounded-3xl bg-white border border-slate-200 shadow-lg text-center space-y-4">
-                <h2 className="text-xl font-bold text-slate-900 font-['Space_Grotesk']">
+                <h2 className="text-xl font-bold text-slate-900">
                   {isAdmin ? 'Administrator Console Active' : 'Educator Teaching Workspace'}
                 </h2>
                 <p className="text-xs text-slate-600 leading-relaxed">
@@ -1947,7 +1947,7 @@ function AppContent() {
                   <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900">
                     Email Verification Required
                   </span>
-                  <h2 className="text-xl font-bold text-slate-900 font-['Space_Grotesk'] mt-3">
+                  <h2 className="text-xl font-bold text-slate-900 mt-3">
                     Verify Your Email to Access Your Dashboard
                   </h2>
                   <p className="text-xs text-slate-600 mt-2 leading-relaxed">

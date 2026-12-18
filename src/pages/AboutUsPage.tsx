@@ -205,7 +205,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
             {content.pillars.map((pillar) => (
               <div key={pillar.id} className="p-5 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-md space-y-3">
                 {renderPillarIcon(pillar.icon)}
-                <h2 className="text-lg font-bold text-slate-900 font-['Azonix']">{pillar.title}</h2>
+                <h2 className="text-lg font-bold text-slate-900">{pillar.title}</h2>
                 <p className="text-xs text-slate-600 leading-relaxed">{pillar.description}</p>
               </div>
             ))}
@@ -219,12 +219,12 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
         {(content.academiesKicker || content.academiesTitle || content.academiesSubtitle) && (
           <div className="text-center space-y-3 max-w-2xl mx-auto">
             {content.academiesKicker && (
-              <div className="text-xs font-bold uppercase tracking-wider text-blue-600 font-['Space_Grotesk']">
+              <div className="text-xs font-bold uppercase tracking-wider text-blue-600">
                 {content.academiesKicker}
               </div>
             )}
             {content.academiesTitle && (
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Azonix']">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
                 {content.academiesTitle}
               </h2>
             )}
@@ -263,7 +263,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                   <div className={`w-12 h-12 rounded-xl ${theme.iconBg} flex items-center justify-center shadow-xs`}>
                     {theme.icon}
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 font-['Azonix']">
+                  <h3 className="text-lg font-bold text-slate-900">
                     {card.title}
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed">
@@ -280,7 +280,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
                 </div>
 
                 <div className="relative z-10 pt-4 border-t border-slate-200 mt-6 flex flex-wrap items-center justify-between gap-2">
-                  <span className={`text-xs font-extrabold ${theme.priceColor} font-['Space_Grotesk']`}>
+                  <span className={`text-xs font-extrabold ${theme.priceColor}`}>
                     {card.priceLabel}
                   </span>
                   <button
@@ -307,7 +307,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
               <div className="max-w-6xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
                 {content.stats.map((stat) => (
                   <div key={stat.id} className="space-y-1">
-                    <div className={`text-3xl sm:text-4xl font-extrabold ${getStatTextColor(stat.accentColor)} font-['Space_Grotesk'] tabular-nums`}>
+                    <div className={`text-3xl sm:text-4xl font-extrabold ${getStatTextColor(stat.accentColor)} tabular-nums`}>
                       {stat.value}
                     </div>
                     <div className="text-xs text-slate-600 uppercase tracking-wider font-semibold">{stat.label}</div>
@@ -335,7 +335,7 @@ export const AboutUsPage: React.FC<AboutUsPageProps> = ({
       {(content.ctaTitle || content.ctaDescription || content.ctaPrimaryButtonText || content.ctaSecondaryButtonText) && (
         <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center space-y-6">
           {content.ctaTitle && (
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Azonix']">
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               {content.ctaTitle}
             </h3>
           )}

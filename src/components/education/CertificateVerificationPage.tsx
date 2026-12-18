@@ -608,7 +608,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                         ? 'Full Official Transcript'
                         : 'Partial Official Transcript'}
                     </div>
-                    <h3 className="text-base sm:text-lg font-bold font-['Space_Grotesk']">
+                    <h3 className="text-base sm:text-lg font-bold">
                       {transcript.studentName}
                     </h3>
                     <p className="text-xs text-slate-300">{transcript.scopeLabel}</p>

@@ -237,7 +237,7 @@ export const StudentInstructorFeedbackModal: React.FC<StudentInstructorFeedbackM
                 {target.courseTitle}
               </span>
             </div>
-            <h3 className="font-bold text-base sm:text-lg text-slate-900 font-['Space_Grotesk'] truncate">
+            <h3 className="font-bold text-base sm:text-lg text-slate-900 truncate">
               {target.materialTitle || target.topicTitle || target.lessonTitle}
             </h3>
             <p className="text-[11px] text-slate-500 truncate">
@@ -651,7 +651,7 @@ export const UnitInteractionsPanel: React.FC<UnitInteractionsPanelProps> = ({
               Instructor: <strong className="text-slate-900">{instructor.instructorName}</strong>
             </span>
           </div>
-          <h4 className="font-bold text-sm text-slate-900 font-['Space_Grotesk']">
+          <h4 className="font-bold text-sm text-slate-900">
             Have a question on what you learnt in {lessonTitle}, or want to praise a topic?
           </h4>
           <p className="text-xs text-slate-600">

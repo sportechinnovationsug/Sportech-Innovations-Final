@@ -22,7 +22,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
               <Layers className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-bold text-sm sm:text-base font-['Space_Grotesk'] text-slate-900 leading-snug">
+              <h3 className="font-bold text-sm sm:text-base text-slate-900 leading-snug">
                 Sportech Education — System Architecture & PRD
               </h3>
               <p className="text-xs text-slate-500 truncate">
@@ -74,7 +74,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
           {activeTab === 'architecture' && (
             <div className="space-y-6 animate-in fade-in">
               <div>
-                <h4 className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] mb-2">
+                <h4 className="text-lg font-bold text-slate-900 mb-2">
                   System Architecture & Data-Flow
                 </h4>
                 <p className="text-slate-500 text-xs">
@@ -132,7 +132,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
           {activeTab === 'schema' && (
             <div className="space-y-6 animate-in fade-in">
               <div>
-                <h4 className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] mb-2">
+                <h4 className="text-lg font-bold text-slate-900 mb-2">
                   Cloud Firestore Entity Schema
                 </h4>
                 <p className="text-slate-500 text-xs">
@@ -169,7 +169,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
           {activeTab === 'security' && (
             <div className="space-y-6 animate-in fade-in">
               <div>
-                <h4 className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] mb-2">
+                <h4 className="text-lg font-bold text-slate-900 mb-2">
                   Security Architecture & Access Rules
                 </h4>
                 <p className="text-slate-500 text-xs">
@@ -193,7 +193,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
           {activeTab === 'roles' && (
             <div className="space-y-6 animate-in fade-in">
               <div>
-                <h4 className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] mb-2">
+                <h4 className="text-lg font-bold text-slate-900 mb-2">
                   Role-Based Access Control (RBAC) Matrix
                 </h4>
                 <p className="text-slate-500 text-xs">
@@ -244,7 +244,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
           {activeTab === 'charter' && (
             <div className="space-y-6 animate-in fade-in">
               <div>
-                <h4 className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] mb-2">
+                <h4 className="text-lg font-bold text-slate-900 mb-2">
                   Project Charter & Scope Boundary
                 </h4>
                 <p className="text-slate-500 text-xs">
@@ -278,7 +278,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
           {activeTab === 'roadmap' && (
             <div className="space-y-6 animate-in fade-in">
               <div>
-                <h4 className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] mb-2">
+                <h4 className="text-lg font-bold text-slate-900 mb-2">
                   Phased Web Application Roadmap
                 </h4>
                 <p className="text-slate-500 text-xs">

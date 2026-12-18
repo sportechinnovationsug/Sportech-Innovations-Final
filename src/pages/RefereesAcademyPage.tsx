@@ -82,7 +82,7 @@ export const RefereesAcademyPage: React.FC<RefereesAcademyPageProps> = ({
         <div className="max-w-[1680px] 3xl:max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex flex-wrap items-center gap-6 sm:gap-10">
             <div>
-              <div className="text-xl sm:text-2xl font-extrabold text-slate-950 font-['Space_Grotesk'] tabular-nums">
+              <div className="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">
                 {refCourses.length}
               </div>
               <div className="text-[11px] text-slate-500">Registered Courses</div>
@@ -114,7 +114,7 @@ export const RefereesAcademyPage: React.FC<RefereesAcademyPageProps> = ({
       <div id="courses-section" className="space-y-6 scroll-mt-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-['Azonix']">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
               Referees Academy Courses
             </h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">

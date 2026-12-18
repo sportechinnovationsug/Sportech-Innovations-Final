@@ -314,7 +314,7 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
                 </span>
               )}
             </div>
-            <h3 className="text-base sm:text-lg font-bold font-['Space_Grotesk'] text-slate-900 mt-1">
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-1">
               {material.title}
             </h3>
             {material.dueDate && (

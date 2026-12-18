@@ -385,7 +385,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-lg font-bold text-slate-900 font-['Space_Grotesk']">
+            <h2 className="text-lg font-bold text-slate-900">
               Course Categories &amp; Subcategories CRUD
             </h2>
             <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">
@@ -480,7 +480,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
             <Layers className="w-6 h-6" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+            <h3 className="text-sm font-bold text-slate-900">
               {searchQuery ? 'No matching categories found' : 'No course categories yet'}
             </h3>
             <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
@@ -561,7 +561,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
                   {/* Details */}
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm sm:text-base font-bold text-slate-900 font-['Space_Grotesk']">
+                      <h3 className="text-sm sm:text-base font-bold text-slate-900">
                         {cat.name}
                       </h3>
                       <span
@@ -642,7 +642,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
                 <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 block">
                   Category Management (CRUD)
                 </span>
-                <h3 className="font-bold text-base text-slate-900 font-['Space_Grotesk']">
+                <h3 className="font-bold text-base text-slate-900">
                   {editingCategory ? `Edit Category: ${editingCategory.name}` : 'Create New Category'}
                 </h3>
               </div>
@@ -798,7 +798,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
               {/* Subcategories Management */}
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                 <div>
-                  <h4 className="font-bold text-xs text-slate-900 font-['Space_Grotesk'] flex items-center gap-1.5">
+                  <h4 className="font-bold text-xs text-slate-900 flex items-center gap-1.5">
                     <Layers className="w-4 h-4 text-indigo-600" />
                     <span>
                       Subcategories ({formState.subcategories.length})

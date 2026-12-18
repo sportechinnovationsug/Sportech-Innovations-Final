@@ -380,13 +380,13 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                 </span>
               )}
               {course.sportId && course.sportId !== 'all-sports' && (
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-400 text-slate-950 flex items-center gap-1 shadow-xs font-['Space_Grotesk']">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-400 text-slate-950 flex items-center gap-1 shadow-xs">
                   <Compass className="w-3 h-3 text-slate-900" />
                   <span>{sports.find((s) => s.id === course.sportId)?.name || course.sportId}</span>
                 </span>
               )}
               {isLockedForUser && (
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-400 text-slate-950 flex items-center gap-1 shadow-xs font-['Space_Grotesk']">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-400 text-slate-950 flex items-center gap-1 shadow-xs">
                   <Lock className="w-3 h-3" />
                   <span>Sign Up to Unlock</span>
                 </span>
@@ -434,7 +434,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                 </span>
               )}
             </div>
-            <h4 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2 font-['Azonix'] leading-snug">
+            <h4 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug">
               {course.title}
             </h4>
             <p className="mt-2 text-xs text-slate-600 line-clamp-3 leading-relaxed">
@@ -457,7 +457,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
               </div>
             ) : (
               <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-extrabold text-slate-900 font-['Space_Grotesk']">
+                <span className="font-extrabold text-slate-900">
                   {pricing.ugxFormatted}
                 </span>
                 <span className="font-bold text-emerald-700 text-[11px]">
@@ -503,7 +503,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
           <BookOpen className="w-3.5 h-3.5" />
           <span>{details.badge}</span>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 font-['Azonix'] tracking-tight">
+        <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
           {details.title}
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">
@@ -531,7 +531,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-bold text-slate-900 text-base font-['Azonix']">
+                  <h3 className="font-bold text-slate-900 text-base">
                     Sign up for {details.badge} to View the Entire Course Menu
                   </h3>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-100 text-blue-800 border border-blue-200">
@@ -962,7 +962,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                       </div>
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="text-xl font-extrabold text-slate-900 font-['Azonix'] tracking-tight">
+                          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
                             {cat.name}
                           </h2>
                           {orderedSubNames.length > 0 && (
@@ -1006,7 +1006,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                           <div key={subName} className="space-y-4">
                             <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
                               <div className="flex items-center gap-2">
-                                <span className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold font-['Space_Grotesk']">
+                                <span className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">
                                   {subName}
                                 </span>
                                 <span className="text-xs font-semibold text-slate-500">
@@ -1024,7 +1024,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                       {coursesWithoutSub.length > 0 && (
                         <div className="space-y-4">
                           <div className="flex items-center gap-2 pb-2 border-b border-slate-200">
-                            <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold font-['Space_Grotesk']">
+                            <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">
                               General / Core Modules
                             </span>
                             <span className="text-xs font-semibold text-slate-500">
