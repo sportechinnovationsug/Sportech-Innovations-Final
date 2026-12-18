@@ -640,6 +640,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           title={homeContent.sportsOfferTitle}
           ariaLabel={homeContent.sportsOfferTitle || 'Our Sports Offer'}
           emptyMessage={homeContent.sportsOfferEmptyMessage}
+          visitorEmptyMessage="Our sports line-up is coming soon."
           addButtonLabel={homeContent.sportsOfferAddButtonLabel}
           logos={sportLogos}
           loading={loadingSportLogos}
@@ -651,6 +652,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         <PartnerLogosMarquee
           title={homeContent.partnerMarqueeTitle || undefined}
           emptyMessage={homeContent.partnerMarqueeEmptyMessage}
+          visitorEmptyMessage="Our partner organizations will be shown here soon."
           addButtonLabel={homeContent.partnerMarqueeAddButtonLabel}
           logos={partnerLogos}
           loading={loadingPartnerLogos}

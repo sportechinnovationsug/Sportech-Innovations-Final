@@ -15,6 +15,8 @@ interface PartnerLogosMarqueeProps {
   emptyMessage?: string;
   addButtonLabel?: string;
   direction?: 'rtl' | 'ltr';
+  /** Message for visitors while empty; admins see `emptyMessage`. Defaults to `emptyMessage`. */
+  visitorEmptyMessage?: string;
 }
 
 export const PartnerLogosMarquee: React.FC<PartnerLogosMarqueeProps> = ({
@@ -27,7 +29,9 @@ export const PartnerLogosMarquee: React.FC<PartnerLogosMarqueeProps> = ({
   emptyMessage = 'Partner and benchmark organization logos will slide here once added in the Admin Console.',
   addButtonLabel = 'Add Partner Logos',
   direction = 'rtl',
+  visitorEmptyMessage,
 }) => {
+  const shownEmptyMessage = isAdmin ? emptyMessage : visitorEmptyMessage || emptyMessage;
   const activeLogos = useMemo(
     () =>
       logos
@@ -56,11 +60,11 @@ export const PartnerLogosMarquee: React.FC<PartnerLogosMarqueeProps> = ({
   return (
     <section
       aria-label={ariaLabel}
-      className="rounded-3xl bg-white border border-stone-200/90 shadow-xs overflow-hidden"
+      className="rounded-[16px] bg-white border border-[#E6E6E0] overflow-hidden"
     >
       {title && (
         <div className="px-6 pt-6 pb-1 text-center">
-          <h3 className="text-lg font-bold text-slate-900">
+          <h3 className="text-[18px] font-bold text-black tracking-tight">
             {title}
           </h3>
         </div>
@@ -71,27 +75,27 @@ export const PartnerLogosMarquee: React.FC<PartnerLogosMarqueeProps> = ({
           {[0, 1, 2, 3, 4].map((idx) => (
             <div
               key={idx}
-              className="w-40 h-16 rounded-2xl bg-slate-100 animate-pulse shrink-0"
+              className="w-40 h-16 rounded-[12px] bg-[#EDEDE7] animate-pulse shrink-0"
             />
           ))}
         </div>
       ) : activeLogos.length === 0 ? (
         <div className="px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3 text-slate-500">
-            <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center shrink-0">
-              <Building2 className="w-5 h-5 text-slate-400" />
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-[#F7F7F2] flex items-center justify-center shrink-0">
+              <Building2 className="w-5 h-5 text-[#5E6168]" aria-hidden="true" />
             </div>
-            <p className="text-xs font-medium text-slate-500">
-              {emptyMessage}
+            <p className="text-[14px] text-[#5E6168] leading-relaxed">
+              {shownEmptyMessage}
             </p>
           </div>
           {isAdmin && onManageLogos && (
             <button
               type="button"
               onClick={onManageLogos}
-              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
+              className="min-h-[44px] px-5 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-[14px] flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" aria-hidden="true" />
               <span>{addButtonLabel}</span>
             </button>
           )}
@@ -126,7 +130,7 @@ export const PartnerLogosMarquee: React.FC<PartnerLogosMarqueeProps> = ({
                       tabIndex={copyIndex === 0 ? 0 : -1}
                       title={logo.name}
                       aria-label={logo.name}
-                      className="group/logo relative shrink-0 w-40 sm:w-44 h-16 sm:h-20 px-4 py-2.5 rounded-2xl bg-white border border-stone-100 hover:border-blue-200 hover:bg-slate-50/70 transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 cursor-pointer"
+                      className="group/logo relative shrink-0 w-40 sm:w-44 h-16 sm:h-20 px-4 py-2.5 rounded-[12px] bg-white border border-[#EDEDE7] hover:border-[#C9CAC4] transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40 cursor-pointer"
                     >
                       <div className="w-full h-full overflow-hidden flex items-center justify-center rounded-xl">
                         <img
@@ -141,10 +145,10 @@ export const PartnerLogosMarquee: React.FC<PartnerLogosMarqueeProps> = ({
                       {/* Tooltip name only (no visible text labels) */}
                       <div
                         role="tooltip"
-                        className="pointer-events-none opacity-0 group-hover/logo:opacity-100 group-focus-visible/logo:opacity-100 transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-30 whitespace-nowrap px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold shadow-lg"
+                        className="pointer-events-none opacity-0 group-hover/logo:opacity-100 group-focus-visible/logo:opacity-100 transition-opacity duration-150 absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-30 whitespace-nowrap px-3 py-1.5 rounded-lg bg-black text-white text-[12px] font-semibold shadow-lg"
                       >
                         {logo.name}
-                        <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-slate-900" />
+                        <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-black" />
                       </div>
                     </div>
                   ))}
