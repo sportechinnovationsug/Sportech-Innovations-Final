@@ -401,10 +401,11 @@ Each step is tested on staging with the existing test suite plus a manual run-th
 | `.env.production` (committed on purpose) | Production builds use Supabase: `VITE_BACKEND_PROVIDER="supabase"`, the project URL and the publishable key. All three are public values that end up in the browser anyway. **Never put secrets here.** |
 | `wrangler.jsonc` | Worker renamed to `sportech-innovations-final` (a new worker, so the old one is untouched). `vars` carries the public `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, which the worker uses to check sign-in tokens on `/api` requests. |
 | `.npmrc` | `legacy-peer-deps=true`, so the clean install in Cloudflare's build works (tested with `npm ci`). |
+| `src/utils/siteOrigin.ts` (new), `certificateConfig.ts`, `transcriptConfig.ts`, `shareHelpers.ts` | Certificate and transcript verification links, QR codes and share cards use the address of the page the visitor is on; the fallback is the workers.dev address, and share cards show that address instead of the old domain names. **When the site moves to its own domain, change `PUBLIC_SITE_ORIGIN` in `src/utils/siteOrigin.ts`.** |
 | `src/services/youtubeLiveService.ts`, `src/utils/runtimeMonitor.ts`, `src/utils/securityHeaders.ts`, `public/_headers`, `src/utils/backendSecurity.ts` | The fallback address for the worker's API is the new worker. Both worker addresses are trusted API origins. |
 
 **Supabase project settings changed:**
-- **Site URL:** `https://sportecheducation.org`.
+- **Site URL:** `https://sportech-innovations-final.sportechinnovationsug.workers.dev` (while the site uses its workers.dev address; change it back to `https://sportecheducation.org` when the domain moves).
 - **Redirect URLs:** `https://sportecheducation.org/**`, `https://www.sportecheducation.org/**`, `https://sportech-innovations-final.sportechinnovationsug.workers.dev/**` and localhost.
 - **Minimum password length:** 8.
 - **Email confirmation:** still required.

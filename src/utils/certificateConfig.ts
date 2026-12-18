@@ -7,6 +7,7 @@ import {
   clampLogoScale,
   getCustomBranding,
 } from './branding';
+import { getSiteOrigin } from './siteOrigin';
 
 export interface AcademyCertificateTheme {
   serviceId: ServiceId;
@@ -224,10 +225,7 @@ export function isValidCertificateIdFormat(certId: string): boolean {
 
 export function buildCertificateVerifyUrl(verificationId: string): string {
   const cleanId = normalizeCertificateId(verificationId);
-  const origin =
-    typeof window !== 'undefined' && window.location?.origin
-      ? window.location.origin
-      : 'https://sportecheducation.org';
+  const origin = getSiteOrigin();
   return `${origin}/?verify=${encodeURIComponent(cleanId)}`;
 }
 
