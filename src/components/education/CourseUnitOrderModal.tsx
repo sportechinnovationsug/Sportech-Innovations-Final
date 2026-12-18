@@ -1,0 +1,489 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  BookOpen,
+  Check,
+  CheckCircle2,
+  Coins,
+  Layers,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+  Unlock,
+  X,
+} from 'lucide-react';
+import { Course, Enrolment, Lesson } from '../../types';
+import { educationService } from '../../services/educationService';
+import { getReadableErrorMessage } from '../../firebase/errors';
+import { convertUgxToUsd, formatUsd, useForexRate } from '../../utils/forex';
+import {
+  computeUnitOrderSummary,
+  getEnrolmentUnitAccess,
+  resolveUnitFeeAllocations,
+} from '../../utils/unitPricing';
+import { PopupMessageNotice } from '../PopupMessageNotice';
+import { notifyPopupError } from '../../utils/safeHelpers';
+
+interface CourseUnitOrderModalProps {
+  isOpen: boolean;
+  course: Course;
+  lessons: Lesson[];
+  userId: string;
+  existingEnrolment?: Enrolment | null;
+  initialMode?: 'full' | 'selected_units';
+  preselectedUnitIds?: string[];
+  onClose: () => void;
+  onSuccess: (updatedEnrolment: Enrolment | undefined, message: string) => void;
+}
+
+export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
+  isOpen,
+  course,
+  lessons,
+  userId,
+  existingEnrolment,
+  initialMode = 'selected_units',
+  preselectedUnitIds = [],
+  onClose,
+  onSuccess,
+}) => {
+  const { rateData, loading: loadingForex, refreshRate } = useForexRate();
+
+  const accessInfo = useMemo(
+    () => getEnrolmentUnitAccess(existingEnrolment, lessons, false),
+    [existingEnrolment, lessons]
+  );
+
+  const allocations = useMemo(
+    () => resolveUnitFeeAllocations(course, lessons, rateData.ugxPerUsd),
+    [course, lessons, rateData.ugxPerUsd]
+  );
+
+  const remainingUnitIds = useMemo(
+    () => lessons.filter((l) => !accessInfo.ownedUnitIds.has(l.id)).map((l) => l.id),
+    [lessons, accessInfo.ownedUnitIds]
+  );
+
+  const [mode, setMode] = useState<'full' | 'selected_units'>(initialMode);
+  const [selectedUnitIds, setSelectedUnitIds] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsgState] = useState<string | null>(null);
+  const setErrorMsg = (msg: string | null) => {
+    setErrorMsgState(msg);
+    if (msg) {
+      notifyPopupError({
+        title: 'Enrolment & Unit Order Issue',
+        where: 'Course Enrolment · Unit Selection',
+        message: msg,
+        source: 'CourseUnitOrderModal',
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setErrorMsg(null);
+
+    if (lessons.length === 0) {
+      setMode('full');
+      setSelectedUnitIds([]);
+      return;
+    }
+
+    const validPreselected = preselectedUnitIds.filter(
+      (id) => !accessInfo.ownedUnitIds.has(id) && lessons.some((l) => l.id === id)
+    );
+
+    if (validPreselected.length > 0) {
+      setMode('selected_units');
+      setSelectedUnitIds(validPreselected);
+    } else if (initialMode === 'full') {
+      setMode('full');
+      setSelectedUnitIds(remainingUnitIds);
+    } else {
+      setMode('selected_units');
+      // Preselect the first unowned unit as a helpful starting choice
+      setSelectedUnitIds(remainingUnitIds.length > 0 ? [remainingUnitIds[0]] : []);
+    }
+  }, [isOpen, initialMode, preselectedUnitIds, lessons, remainingUnitIds, accessInfo.ownedUnitIds]);
+
+  const orderSummary = useMemo(
+    () =>
+      computeUnitOrderSummary(
+        course,
+        mode,
+        selectedUnitIds,
+        lessons,
+        accessInfo.ownedUnitIds,
+        rateData.ugxPerUsd
+      ),
+    [course, mode, selectedUnitIds, lessons, accessInfo.ownedUnitIds, rateData.ugxPerUsd]
+  );
+
+  if (!isOpen) return null;
+
+  const isFreeOrder = orderSummary.coursePricing.isFree || orderSummary.amountUgx === 0;
+
+  const toggleUnitSelection = (unitId: string) => {
+    if (accessInfo.ownedUnitIds.has(unitId)) return;
+    setMode('selected_units');
+    setSelectedUnitIds((prev) =>
+      prev.includes(unitId) ? prev.filter((id) => id !== unitId) : [...prev, unitId]
+    );
+  };
+
+  const handleConfirmOrder = async () => {
+    setErrorMsg(null);
+
+    if (mode === 'selected_units' && lessons.length > 0 && orderSummary.newUnitIds.length === 0) {
+      setErrorMsg('Please select at least one course unit to unlock, or switch to Full Course.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await educationService.enrolCourseUnitsOrFull(userId, course, {
+        mode,
+        unitIds: orderSummary.newUnitIds,
+        allLessons: lessons,
+        amountUgx: orderSummary.amountUgx,
+        amountUsd: orderSummary.amountUsd,
+        exchangeRateUgxPerUsd: rateData.ugxPerUsd,
+        percentagePaid: orderSummary.percentageToPay,
+        paymentMethod: isFreeOrder ? 'Free Enrolment' : 'Enrolment Request',
+      });
+
+      if (res.success) {
+        onSuccess(res.enrolment, res.message);
+        onClose();
+      } else {
+        setErrorMsg(res.message);
+      }
+    } catch (err: any) {
+      console.info('Order checkout notice:', err);
+      setErrorMsg(getReadableErrorMessage(err, 'Unable to process unit order. Please try again.'));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/65 backdrop-blur-xs animate-in fade-in">
+      <div
+        className="relative w-full max-w-2xl max-h-[92vh] bg-white border border-slate-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-900"
+        role="dialog"
+        aria-modal="true"
+      >
+        {/* Header */}
+        <div className="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 block">
+              Flexible Course &amp; Unit Enrolment Order
+            </span>
+            <h3 className="font-bold text-base sm:text-lg text-slate-900 font-['Space_Grotesk'] truncate">
+              {course.title}
+            </h3>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              Select individual course units to enrol in, or unlock all course units together.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
+            aria-label="Close order modal"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
+          {/* Mode Switcher: Individual Units vs Full Course */}
+          {lessons.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setMode('selected_units')}
+                className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                  mode === 'selected_units'
+                    ? 'bg-blue-50 border-blue-600 ring-2 ring-blue-100 shadow-2xs'
+                    : 'bg-white border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                <div
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                    mode === 'selected_units'
+                      ? 'bg-blue-600 text-white'
+                      : 'bg-slate-100 text-slate-500'
+                  }`}
+                >
+                  <Layers className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-bold text-xs text-slate-900">
+                    Enrol in Individual Units
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Pick specific units you want to study now and review each unit&apos;s fee allocation.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('full');
+                  setSelectedUnitIds(remainingUnitIds);
+                }}
+                className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
+                  mode === 'full'
+                    ? 'bg-emerald-50 border-emerald-600 ring-2 ring-emerald-100 shadow-2xs'
+                    : 'bg-white border-slate-200 hover:border-slate-300'
+                }`}
+              >
+                <div
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                    mode === 'full'
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-100 text-slate-500'
+                  }`}
+                >
+                  <Sparkles className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-bold text-xs text-slate-900">
+                    {accessInfo.ownedCount > 0 ? 'Unlock All Remaining Units' : 'Full Course (All Units 100%)'}
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    {accessInfo.ownedCount > 0
+                      ? `Unlock remaining ${remainingUnitIds.length} units without paying again for owned units.`
+                      : `Complete syllabus (${lessons.length} units) for ${allocations.coursePricing.isFree ? 'Free' : `${allocations.coursePricing.ugxFormatted} / ${allocations.coursePricing.usdFormatted}`}.`}
+                  </p>
+                </div>
+              </button>
+            </div>
+          )}
+
+          {/* Course Units Checklist with Admin-Assigned % Share & Dual Currency */}
+          {lessons.length > 0 && (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-bold text-slate-800 flex items-center gap-1.5">
+                  <BookOpen className="w-4 h-4 text-blue-600" />
+                  <span>Select Course Units in Your Order ({lessons.length})</span>
+                </span>
+
+                <div className="flex items-center gap-2">
+                  {remainingUnitIds.length > 0 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode('selected_units');
+                          setSelectedUnitIds(remainingUnitIds);
+                        }}
+                        className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
+                      >
+                        Select All Available
+                      </button>
+                      <span className="text-slate-300">|</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode('selected_units');
+                          setSelectedUnitIds([]);
+                        }}
+                        className="text-[11px] font-semibold text-slate-500 hover:underline cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                {lessons.map((unit, idx) => {
+                  const alloc = allocations.allocationsByLessonId[unit.id];
+                  const isOwned = accessInfo.ownedUnitIds.has(unit.id);
+                  const isChecked = isOwned || mode === 'full' || selectedUnitIds.includes(unit.id);
+
+                  return (
+                    <button
+                      key={unit.id}
+                      type="button"
+                      disabled={isOwned}
+                      onClick={() => toggleUnitSelection(unit.id)}
+                      className={`w-full p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${
+                        isOwned
+                          ? 'bg-emerald-50/70 border-emerald-200 cursor-default'
+                          : isChecked
+                          ? 'bg-blue-50/70 border-blue-400 shadow-2xs cursor-pointer'
+                          : 'bg-white border-slate-200 hover:border-slate-300 cursor-pointer'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3 min-w-0">
+                        <div
+                          className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
+                            isOwned
+                              ? 'bg-emerald-600 border-emerald-600 text-white'
+                              : isChecked
+                              ? 'bg-blue-600 border-blue-600 text-white'
+                              : 'bg-white border-slate-300'
+                          }`}
+                        >
+                          {isChecked && <Check className="w-3.5 h-3.5" />}
+                        </div>
+
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-bold text-slate-900">
+                              Unit {idx + 1}: {unit.title}
+                            </span>
+                            {isOwned && (
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 text-[9px] font-bold uppercase inline-flex items-center gap-0.5">
+                                <Unlock className="w-2.5 h-2.5" />
+                                Enrolled
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+                            <span>{unit.year || course.year || 'Year 1'} • {unit.semester || course.semester || 'Semester 1'}</span>
+                            <span>•</span>
+                            <span>{unit.estimatedDuration}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Percentage Share + Unit Amount */}
+                      <div className="text-right shrink-0 space-y-0.5">
+                        <span className="inline-block px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-extrabold text-slate-700">
+                          {alloc ? `${alloc.percentage}% of fee` : 'Equal %'}
+                        </span>
+                        <div className="font-extrabold text-slate-900 text-xs">
+                          {allocations.coursePricing.isFree ? 'FREE' : alloc?.ugxFormatted || 'UGX 0'}
+                        </div>
+                        {!allocations.coursePricing.isFree && alloc && (
+                          <div className="text-[10px] font-semibold text-emerald-700">
+                            &asymp; {alloc.usdFormatted} USD
+                          </div>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Order Pricing & FOREX Summary Card */}
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <Coins className="w-4 h-4 text-blue-600" />
+                <span>Order Summary</span>
+              </span>
+
+              {!isFreeOrder && (
+                <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
+                  <span>FOREX: 1 USD = UGX {rateData.ugxPerUsd.toLocaleString()}</span>
+                  <button
+                    type="button"
+                    onClick={() => refreshRate()}
+                    disabled={loadingForex}
+                    className="p-1 rounded bg-white border border-slate-200 hover:bg-blue-50 text-blue-600 cursor-pointer disabled:opacity-50"
+                    title="Refresh live FOREX rate"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${loadingForex ? 'animate-spin' : ''}`} />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+                <div className="text-[10px] text-slate-500 font-semibold">Units in Order</div>
+                <div className="font-bold text-sm text-slate-900 mt-0.5">
+                  {lessons.length === 0
+                    ? 'Full Course'
+                    : `${orderSummary.selectedUnitsCount} of ${orderSummary.totalUnitsCount} units`}
+                </div>
+              </div>
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200">
+                <div className="text-[10px] text-slate-500 font-semibold">Course Fee Share</div>
+                <div className="font-bold text-sm text-blue-700 mt-0.5">
+                  {orderSummary.percentageToPay}%
+                </div>
+              </div>
+              <div className="col-span-2 sm:col-span-1 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
+                <div className="text-[10px] text-emerald-800 font-semibold">Fee Allocation Summary</div>
+                <div className="font-black text-sm text-slate-900 mt-0.5">
+                  {isFreeOrder ? 'FREE (UGX 0)' : orderSummary.ugxFormatted}
+                </div>
+                {!isFreeOrder && (
+                  <div className="text-[10px] font-bold text-emerald-700">
+                    &asymp; {formatUsd(convertUgxToUsd(orderSummary.amountUgx, rateData.ugxPerUsd))} USD
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {errorMsg && (
+            <PopupMessageNotice
+              variant="error"
+              title="Enrolment Order Notice"
+              message={errorMsg}
+              onDismiss={() => setErrorMsg(null)}
+            />
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="px-5 py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>
+              {orderSummary.willCompleteFullCourse
+                ? 'Unlocks full course access across all units.'
+                : 'Unlocks selected units immediately; add remaining units anytime.'}
+            </span>
+          </div>
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className="px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmOrder}
+              disabled={submitting || (mode === 'selected_units' && lessons.length > 0 && orderSummary.newUnitIds.length === 0)}
+              className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-50"
+            >
+              {submitting ? (
+                <>
+                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Processing Order...</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>
+                    {isFreeOrder
+                      ? `Enrol Now (${orderSummary.willCompleteFullCourse ? 'All Units' : `${orderSummary.selectedUnitsCount} Unit${orderSummary.selectedUnitsCount === 1 ? '' : 's'}`})`
+                      : `Confirm Enrolment (${orderSummary.willCompleteFullCourse ? 'All Units' : `${orderSummary.selectedUnitsCount} Unit${orderSummary.selectedUnitsCount === 1 ? '' : 's'}`})`}
+                  </span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

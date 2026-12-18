@@ -1,0 +1,738 @@
+import {
+  buildServerMonitorUrl,
+  probeYouTubeLiveStatus,
+  YouTubeLiveProbeResult,
+} from './src/utils/youtubeLiveProbe';
+import {
+  AuthRateLimitGuard,
+  EndpointRateLimiter,
+  GuardAuthAction,
+  sanitizeLogText,
+  sanitizeSecurityEventPayload,
+} from './src/utils/serverAuthGuard';
+import {
+  evaluateFileUploadValidationRequest,
+  extractBearerToken,
+  FirebaseTokenVerifyResult,
+  isTrustedApiOrigin,
+  parseAndValidateJsonText,
+  resolveFirebaseProjectId,
+  validateApiOriginAndCsrf,
+  verifyAppIdToken,
+} from './src/utils/backendSecurity';
+import {
+  buildContentSecurityPolicy,
+  STRICT_PERMISSIONS_POLICY,
+} from './src/utils/securityHeaders';
+
+const ALLOWED_WORKER_GUARD_ACTIONS = new Set<GuardAuthAction>([
+  'signin',
+  'signup',
+  'reset',
+  'mfa',
+  'password_change',
+]);
+const ALLOWED_WORKER_GUARD_OUTCOMES = new Set(['attempt', 'failure', 'success']);
+const SENSITIVE_KEYS = /password|passcode|token|secret|authorization|cookie|credential/i;
+const UNSAFE_OBJECT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const IDENTITY_HINT_KEYS = new Set(['uid', 'userId', 'role', 'adminTier', 'isSuperAdmin', 'isAdmin']);
+
+function resolveWorkerClientIp(request: Request): string {
+  return (
+    sanitizeLogText(
+      request.headers.get('cf-connecting-ip') ||
+        request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+        'edge-client',
+      64
+    ) || 'edge-client'
+  );
+}
+
+export interface AssetsBinding {
+  fetch: (request: Request) => Promise<Response>;
+}
+
+export interface WorkerEnv {
+  ASSETS?: AssetsBinding;
+  FIREBASE_PROJECT_ID?: string;
+  TRUSTED_API_ORIGINS?: string;
+  /** Supabase project URL and publishable key (to verify Supabase sign-in tokens). */
+  SUPABASE_URL?: string;
+  SUPABASE_PUBLISHABLE_KEY?: string;
+  WEBHOOK_SIGNING_SECRET?: string;
+}
+
+export interface CloudflareRequest extends Request {
+  cf?: {
+    colo?: string;
+    country?: string;
+    city?: string;
+    region?: string;
+  };
+}
+
+export interface WorkerRuntimeDeps {
+  authGuard?: AuthRateLimitGuard;
+  endpointLimiter?: EndpointRateLimiter;
+  tokenVerifier?: (
+    headers: Headers | Record<string, string | string[] | undefined>
+  ) => Promise<FirebaseTokenVerifyResult>;
+  probeFn?: (targetUrl: string) => Promise<YouTubeLiveProbeResult>;
+}
+
+const defaultWorkerAuthGuard = new AuthRateLimitGuard();
+const defaultWorkerEndpointLimiter = new EndpointRateLimiter();
+
+function sanitizeValue(value: unknown, depth = 0): unknown {
+  if (depth > 4) return '[truncated]';
+  if (value === null || value === undefined) return value;
+  if (typeof value === 'string') {
+    return sanitizeLogText(value, 1200);
+  }
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.slice(0, 15).map((item) => sanitizeValue(item, depth + 1));
+  }
+  if (typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const k of Object.getOwnPropertyNames(value)) {
+      if (UNSAFE_OBJECT_KEYS.has(k) || k.startsWith('$')) continue;
+      const safeKey = sanitizeLogText(k, 80) || 'field';
+      const desc = Object.getOwnPropertyDescriptor(value, k);
+      const rawVal = desc ? desc.value : undefined;
+      out[safeKey] = SENSITIVE_KEYS.test(safeKey) ? '[redacted]' : sanitizeValue(rawVal, depth + 1);
+    }
+    return out;
+  }
+  return sanitizeLogText(value, 400);
+}
+
+function resolveAllowedCorsOrigin(
+  request: Request,
+  url: URL,
+  extraTrustedOrigins?: string
+): string | null {
+  const origin = (request.headers.get('Origin') || '').trim();
+  if (!origin) return null;
+  return isTrustedApiOrigin(origin, url.origin, extraTrustedOrigins) ? new URL(origin).origin : null;
+}
+
+function applySecurityHeaders(headers: Record<string, string>) {
+  headers['X-Content-Type-Options'] = 'nosniff';
+  headers['Referrer-Policy'] = 'strict-origin-when-cross-origin';
+  headers['Permissions-Policy'] = STRICT_PERMISSIONS_POLICY;
+  headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains; preload';
+}
+
+function jsonResponse(
+  payload: unknown,
+  status = 200,
+  allowedOrigin: string | null = null,
+  extraHeaders: Record<string, string> = {}
+): Response {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    ...extraHeaders,
+  };
+  applySecurityHeaders(headers);
+  if (allowedOrigin) {
+    headers['Access-Control-Allow-Origin'] = allowedOrigin;
+    headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
+    headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-Sportech-Request';
+    headers['Vary'] = 'Origin';
+  }
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers,
+  });
+}
+
+function corsPreflightResponse(allowedOrigin: string | null, methods: string): Response {
+  const headers: Record<string, string> = {};
+  applySecurityHeaders(headers);
+  if (allowedOrigin) {
+    headers['Access-Control-Allow-Origin'] = allowedOrigin;
+    headers['Access-Control-Allow-Methods'] = methods;
+    headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-Sportech-Request';
+    headers['Vary'] = 'Origin';
+  }
+  return new Response(null, { status: 204, headers });
+}
+
+export async function handleWorkerRequest(
+  request: CloudflareRequest,
+  env: WorkerEnv,
+  deps: WorkerRuntimeDeps = {}
+): Promise<Response> {
+  const url = new URL(request.url);
+  const projectId = resolveFirebaseProjectId(env.FIREBASE_PROJECT_ID);
+  const extraOrigins = env.TRUSTED_API_ORIGINS;
+  const allowedOrigin = resolveAllowedCorsOrigin(request, url, extraOrigins);
+  const workerAuthGuard = deps.authGuard || defaultWorkerAuthGuard;
+  const workerEndpointLimiter = deps.endpointLimiter || defaultWorkerEndpointLimiter;
+  const verifyToken =
+    deps.tokenVerifier ||
+    ((headers) =>
+      verifyAppIdToken(headers, {
+        projectId,
+        supabaseUrl: env.SUPABASE_URL,
+        supabaseApiKey: env.SUPABASE_PUBLISHABLE_KEY,
+      }));
+  const probeLive = deps.probeFn || ((targetUrl) => probeYouTubeLiveStatus(targetUrl));
+
+  try {
+    // Server-side YouTube Live status probe (Authenticated + SSRF Guarded)
+    if (url.pathname === '/api/youtube-live-status') {
+      if (request.method === 'OPTIONS') {
+        const originCheck = validateApiOriginAndCsrf({
+          method: 'OPTIONS',
+          headers: request.headers,
+          requestOrigin: url.origin,
+          extraTrustedOrigins: extraOrigins,
+          requireJsonOnMutation: false,
+        });
+        if (!originCheck.ok) {
+          return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+        }
+        return corsPreflightResponse(allowedOrigin, 'GET, OPTIONS');
+      }
+
+      if (request.method === 'GET') {
+        const originCheck = validateApiOriginAndCsrf({
+          method: 'GET',
+          headers: request.headers,
+          requestOrigin: url.origin,
+          extraTrustedOrigins: extraOrigins,
+          requireJsonOnMutation: false,
+        });
+        if (!originCheck.ok) {
+          return jsonResponse(
+            {
+              ok: false,
+              status: 'error',
+              isLiveNow: false,
+              isUpcoming: false,
+              error: originCheck.error,
+            },
+            originCheck.status,
+            null
+          );
+        }
+
+        const rate = workerEndpointLimiter.check({
+          ip: resolveWorkerClientIp(request),
+          route: 'youtube-live-status',
+          limit: 25,
+          windowMs: 60_000,
+        });
+        if (!rate.allowed) {
+          return jsonResponse(
+            {
+              ok: false,
+              status: 'error',
+              isLiveNow: false,
+              isUpcoming: false,
+              error: 'Too many live status requests. Please wait briefly.',
+            },
+            429,
+            allowedOrigin,
+            { 'Retry-After': String(Math.max(1, rate.retryAfterSeconds)) }
+          );
+        }
+
+        const tokenRes = await verifyToken(request.headers);
+        if (!tokenRes.valid) {
+          return jsonResponse(
+            {
+              ok: false,
+              status: 'error',
+              isLiveNow: false,
+              isUpcoming: false,
+              error: tokenRes.error,
+            },
+            401,
+            allowedOrigin
+          );
+        }
+
+        const targetUrl = (url.searchParams.get('url') || '').trim();
+        if (!targetUrl) {
+          return jsonResponse(
+            {
+              ok: false,
+              status: 'error',
+              isLiveNow: false,
+              isUpcoming: false,
+              error: 'Missing ?url= query parameter.',
+            },
+            400,
+            allowedOrigin
+          );
+        }
+        if (targetUrl.length > 512) {
+          return jsonResponse(
+            {
+              ok: false,
+              status: 'error',
+              isLiveNow: false,
+              isUpcoming: false,
+              error: 'URL parameter exceeds maximum allowed length (512 characters).',
+            },
+            400,
+            allowedOrigin
+          );
+        }
+        if (!buildServerMonitorUrl(targetUrl)) {
+          return jsonResponse(
+            {
+              ok: false,
+              status: 'error',
+              isLiveNow: false,
+              isUpcoming: false,
+              error: 'Provide a valid HTTPS YouTube Channel URL (@handle, channel/UC...) or YouTube Live URL.',
+            },
+            400,
+            allowedOrigin
+          );
+        }
+        const result = await probeLive(targetUrl);
+        return jsonResponse(result, 200, allowedOrigin);
+      }
+
+      return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, {
+        Allow: 'GET, OPTIONS',
+      });
+    }
+
+    // Client error & problem telemetry endpoint -> captured in Cloudflare Workers Observability Logs
+    if (url.pathname === '/api/error-report') {
+      if (request.method === 'OPTIONS') {
+        const originCheck = validateApiOriginAndCsrf({
+          method: 'OPTIONS',
+          headers: request.headers,
+          requestOrigin: url.origin,
+          extraTrustedOrigins: extraOrigins,
+          requireJsonOnMutation: false,
+        });
+        if (!originCheck.ok) {
+          return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+        }
+        return corsPreflightResponse(allowedOrigin, 'GET, POST, OPTIONS');
+      }
+
+      if (request.method === 'GET') {
+        return jsonResponse({ ok: true, status: 'ready' }, 200, allowedOrigin);
+      }
+
+      if (request.method === 'POST') {
+        const originCheck = validateApiOriginAndCsrf({
+          method: 'POST',
+          headers: request.headers,
+          requestOrigin: url.origin,
+          extraTrustedOrigins: extraOrigins,
+          requireJsonOnMutation: true,
+        });
+        if (!originCheck.ok) {
+          return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+        }
+
+        const rate = workerEndpointLimiter.check({
+          ip: resolveWorkerClientIp(request),
+          route: 'error-report',
+          limit: 30,
+          windowMs: 60_000,
+        });
+        if (!rate.allowed) {
+          return jsonResponse({ ok: false, error: 'Too many error reports submitted.' }, 429, allowedOrigin, {
+            'Retry-After': String(Math.max(1, rate.retryAfterSeconds)),
+          });
+        }
+
+        let verifiedUid: string | null = null;
+        if (request.headers.get('authorization') || extractBearerToken(request.headers)) {
+          const tokenRes = await verifyToken(request.headers);
+          if (!tokenRes.valid) {
+            return jsonResponse({ ok: false, error: tokenRes.error }, 401, allowedOrigin);
+          }
+          verifiedUid = tokenRes.uid;
+        }
+
+        const receivedAt = new Date().toISOString();
+        const reportId = `err_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+        const rawText = await request.text();
+        const parsedResult = parseAndValidateJsonText(rawText, {
+          maxBytes: 32_768,
+          maxDepth: 5,
+          maxKeys: 60,
+          maxStringLength: 1500,
+        });
+        if (!parsedResult.ok) {
+          return jsonResponse({ ok: false, error: parsedResult.error }, parsedResult.status, allowedOrigin);
+        }
+
+        const sanitized = sanitizeValue(parsedResult.data) as Record<string, unknown>;
+        const severity = sanitized.severity === 'error' ? 'error' : 'warning';
+
+        const rawPageUrl = typeof sanitized.pageUrl === 'string' ? sanitized.pageUrl : url.origin;
+        const safeLoggedPageUrl = sanitizeLogText(rawPageUrl.split(/[?#]/)[0], 250) || url.origin;
+        const sanitizedClientDetails = { ...sanitized, pageUrl: safeLoggedPageUrl };
+
+        const logRecord = {
+          event: 'SPORTECH_CLIENT_ERROR',
+          reportId,
+          receivedAt,
+          verifiedUid,
+          severity,
+          title: sanitizeLogText(sanitized.title || 'Client Error', 160),
+          locationLabel: sanitizeLogText(sanitized.locationLabel || 'Unknown Location', 160),
+          message: sanitizeLogText(sanitized.message || 'No error message provided', 500),
+          userTaskPrompt: sanitizeLogText(sanitized.userTaskPrompt || '', 300),
+          source: sanitizeLogText(sanitized.source || 'client', 80),
+          errorCode: sanitized.errorCode ? sanitizeLogText(sanitized.errorCode, 80) : null,
+          rawError: sanitized.rawError || null,
+          pageUrl: safeLoggedPageUrl,
+          reportedRoleHint: sanitizeLogText(sanitized.userRole || 'unknown', 40),
+          viewport: sanitized.viewport || null,
+          userAgent: sanitizeLogText(request.headers.get('user-agent') || '', 300),
+          cf: {
+            ray: request.headers.get('cf-ray') || null,
+            colo: request.cf?.colo || null,
+            country: request.cf?.country || null,
+            city: request.cf?.city || null,
+          },
+          clientDetails: sanitizedClientDetails,
+        };
+
+        if (severity === 'error') {
+          console.error(JSON.stringify(logRecord));
+        } else {
+          console.warn(JSON.stringify(logRecord));
+        }
+
+        return jsonResponse({ ok: true, reportId, receivedAt }, 200, allowedOrigin);
+      }
+
+      return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, {
+        Allow: 'GET, POST, OPTIONS',
+      });
+    }
+
+    // Auth rate-limiting & suspicious activity guard
+    if (url.pathname === '/api/auth/security-check') {
+      if (request.method === 'OPTIONS') {
+        const originCheck = validateApiOriginAndCsrf({
+          method: 'OPTIONS',
+          headers: request.headers,
+          requestOrigin: url.origin,
+          extraTrustedOrigins: extraOrigins,
+          requireJsonOnMutation: false,
+        });
+        if (!originCheck.ok) {
+          return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+        }
+        return corsPreflightResponse(allowedOrigin, 'POST, OPTIONS');
+      }
+      if (request.method !== 'POST') {
+        return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, {
+          Allow: 'POST, OPTIONS',
+        });
+      }
+
+      const originCheck = validateApiOriginAndCsrf({
+        method: 'POST',
+        headers: request.headers,
+        requestOrigin: url.origin,
+        extraTrustedOrigins: extraOrigins,
+        requireJsonOnMutation: true,
+      });
+      if (!originCheck.ok) {
+        return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+      }
+
+      const rawText = await request.text();
+      const parsedResult = parseAndValidateJsonText(rawText, {
+        maxBytes: 8192,
+        maxDepth: 2,
+        maxKeys: 8,
+        maxStringLength: 128,
+        allowedTopLevelKeys: ['action', 'outcome', 'identifierHash'],
+      });
+      if (!parsedResult.ok) {
+        return jsonResponse({ ok: false, error: parsedResult.error }, parsedResult.status, allowedOrigin);
+      }
+
+      const parsed = parsedResult.data;
+      const rawAction = typeof parsed.action === 'string' ? parsed.action.trim().toLowerCase() : '';
+      const rawOutcome = typeof parsed.outcome === 'string' ? parsed.outcome.trim().toLowerCase() : '';
+      if (
+        !ALLOWED_WORKER_GUARD_ACTIONS.has(rawAction as GuardAuthAction) ||
+        !ALLOWED_WORKER_GUARD_OUTCOMES.has(rawOutcome)
+      ) {
+        return jsonResponse({ ok: false, error: 'Invalid authentication guard parameters.' }, 400, allowedOrigin);
+      }
+
+      const action = rawAction as GuardAuthAction;
+      const outcome = rawOutcome as 'attempt' | 'failure' | 'success';
+      const identifierHash = sanitizeLogText(parsed.identifierHash || 'anonymous', 64) || 'anonymous';
+      const clientIp = resolveWorkerClientIp(request);
+
+      let verifiedUid: string | null = null;
+      if (outcome === 'success' || action === 'password_change') {
+        const tokenRes = await verifyToken(request.headers);
+        if (!tokenRes.valid) {
+          return jsonResponse({ ok: false, error: tokenRes.error }, 401, allowedOrigin);
+        }
+        verifiedUid = tokenRes.uid;
+      }
+
+      const result = workerAuthGuard.checkAndRecord({
+        ip: clientIp,
+        action,
+        identifierHash,
+        outcome,
+        verifiedSuccess: outcome === 'success' && Boolean(verifiedUid),
+      });
+
+      if (result.suspicious) {
+        console.warn(
+          JSON.stringify({
+            event: 'SPORTECH_AUTH_THROTTLE_ALERT',
+            action,
+            outcome,
+            verifiedUid,
+            reason: result.reason,
+            retryAfterSeconds: result.retryAfterSeconds,
+            identifierHash,
+            colo: request.cf?.colo || null,
+            country: request.cf?.country || null,
+            at: new Date().toISOString(),
+          })
+        );
+      }
+
+      return jsonResponse(
+        { ok: result.allowed, ...result },
+        result.allowed ? 200 : 429,
+        allowedOrigin,
+        !result.allowed ? { 'Retry-After': String(Math.max(1, result.retryAfterSeconds)) } : {}
+      );
+    }
+
+    if (url.pathname === '/api/auth/security-event') {
+      if (request.method === 'OPTIONS') {
+        const originCheck = validateApiOriginAndCsrf({
+          method: 'OPTIONS',
+          headers: request.headers,
+          requestOrigin: url.origin,
+          extraTrustedOrigins: extraOrigins,
+          requireJsonOnMutation: false,
+        });
+        if (!originCheck.ok) {
+          return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+        }
+        return corsPreflightResponse(allowedOrigin, 'POST, OPTIONS');
+      }
+      if (request.method !== 'POST') {
+        return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, {
+          Allow: 'POST, OPTIONS',
+        });
+      }
+
+      const originCheck = validateApiOriginAndCsrf({
+        method: 'POST',
+        headers: request.headers,
+        requestOrigin: url.origin,
+        extraTrustedOrigins: extraOrigins,
+        requireJsonOnMutation: true,
+      });
+      if (!originCheck.ok) {
+        return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+      }
+
+      const rate = workerEndpointLimiter.check({
+        ip: resolveWorkerClientIp(request),
+        route: 'auth-security-event',
+        limit: 30,
+        windowMs: 60_000,
+      });
+      if (!rate.allowed) {
+        return jsonResponse({ ok: false, error: 'Too many security telemetry events.' }, 429, allowedOrigin, {
+          'Retry-After': String(Math.max(1, rate.retryAfterSeconds)),
+        });
+      }
+
+      let verifiedUid: string | null = null;
+      if (request.headers.get('authorization') || extractBearerToken(request.headers)) {
+        const tokenRes = await verifyToken(request.headers);
+        if (!tokenRes.valid) {
+          return jsonResponse({ ok: false, error: tokenRes.error }, 401, allowedOrigin);
+        }
+        verifiedUid = tokenRes.uid;
+      }
+
+      const rawText = await request.text();
+      const parsedResult = parseAndValidateJsonText(rawText, {
+        maxBytes: 16_384,
+        maxDepth: 4,
+        maxKeys: 35,
+        maxStringLength: 600,
+      });
+      if (!parsedResult.ok) {
+        return jsonResponse({ ok: false, error: parsedResult.error }, parsedResult.status, allowedOrigin);
+      }
+
+      const sanitized = sanitizeSecurityEventPayload(parsedResult.data) as Record<string, unknown>;
+      const cleanDetails: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(sanitized)) {
+        if (!IDENTITY_HINT_KEYS.has(k)) {
+          cleanDetails[k] = v;
+        }
+      }
+      const eventId = `sec_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      console.warn(
+        JSON.stringify({
+          event: 'SPORTECH_AUTH_SECURITY_EVENT',
+          eventId,
+          receivedAt: new Date().toISOString(),
+          verifiedUid,
+          category: sanitizeLogText(cleanDetails.category || 'auth_notice', 64) || 'auth_notice',
+          severity: cleanDetails.severity === 'high' ? 'high' : cleanDetails.severity === 'medium' ? 'medium' : 'low',
+          country: request.cf?.country || null,
+          details: cleanDetails,
+        })
+      );
+      return jsonResponse({ ok: true, eventId }, 200, allowedOrigin);
+    }
+
+    // Authenticated file upload binary validation & secure download policy endpoint
+    if (url.pathname === '/api/files/validate') {
+      if (request.method === 'OPTIONS') {
+        const originCheck = validateApiOriginAndCsrf({
+          method: 'OPTIONS',
+          headers: request.headers,
+          requestOrigin: url.origin,
+          extraTrustedOrigins: extraOrigins,
+          requireJsonOnMutation: false,
+        });
+        if (!originCheck.ok) {
+          return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+        }
+        return corsPreflightResponse(allowedOrigin, 'POST, OPTIONS');
+      }
+      if (request.method !== 'POST') {
+        return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, {
+          Allow: 'POST, OPTIONS',
+        });
+      }
+
+      const originCheck = validateApiOriginAndCsrf({
+        method: 'POST',
+        headers: request.headers,
+        requestOrigin: url.origin,
+        extraTrustedOrigins: extraOrigins,
+        requireJsonOnMutation: true,
+      });
+      if (!originCheck.ok) {
+        return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+      }
+
+      const rate = workerEndpointLimiter.check({
+        ip: resolveWorkerClientIp(request),
+        route: 'file-validate',
+        limit: 20,
+        windowMs: 60_000,
+      });
+      if (!rate.allowed) {
+        return jsonResponse(
+          { ok: false, error: 'Too many file validation requests. Please wait briefly.' },
+          429,
+          allowedOrigin,
+          { 'Retry-After': String(Math.max(1, rate.retryAfterSeconds)) }
+        );
+      }
+
+      const tokenRes = await verifyToken(request.headers);
+      if (!tokenRes.valid) {
+        return jsonResponse({ ok: false, error: tokenRes.error }, 401, allowedOrigin);
+      }
+      if (!tokenRes.emailVerified) {
+        return jsonResponse(
+          { ok: false, error: 'Email verification is required before uploading files.' },
+          403,
+          allowedOrigin
+        );
+      }
+
+      const rawText = await request.text();
+      const parsedResult = parseAndValidateJsonText(rawText, {
+        maxBytes: 64 * 1024,
+        maxDepth: 2,
+        maxKeys: 10,
+        maxStringLength: 48_000,
+        allowedTopLevelKeys: ['fileName', 'category', 'sizeBytes', 'headerBase64', 'scope'],
+      });
+      if (!parsedResult.ok) {
+        return jsonResponse({ ok: false, error: parsedResult.error }, parsedResult.status, allowedOrigin);
+      }
+
+      const result = await evaluateFileUploadValidationRequest(parsedResult.data, tokenRes.uid);
+      if (!result.ok) {
+        return jsonResponse({ ok: false, error: result.error }, result.status, allowedOrigin);
+      }
+      return jsonResponse(result.body, 200, allowedOrigin);
+    }
+
+    // Isolate unknown /api/* paths so they never fall through to SPA HTML
+    if (url.pathname.startsWith('/api/')) {
+      return jsonResponse({ ok: false, error: 'API endpoint not found.' }, 404, allowedOrigin);
+    }
+
+    // Serve static SPA assets & enforce COOP + security headers on HTML documents
+    if (env?.ASSETS) {
+      const assetResponse = await env.ASSETS.fetch(request);
+      const contentType = assetResponse.headers.get('content-type') || '';
+      if (contentType.includes('text/html')) {
+        const headers = new Headers(assetResponse.headers);
+        headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+        headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+        headers.set('X-Content-Type-Options', 'nosniff');
+        headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        headers.set('Permissions-Policy', STRICT_PERMISSIONS_POLICY);
+        headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+        headers.set('Content-Security-Policy', buildContentSecurityPolicy({ isDev: false }));
+        return new Response(assetResponse.body, {
+          status: assetResponse.status,
+          statusText: assetResponse.statusText,
+          headers,
+        });
+      }
+      return assetResponse;
+    }
+
+    return new Response('Not found', { status: 404 });
+  } catch (err) {
+    console.error(
+      JSON.stringify({
+        event: 'SPORTECH_WORKER_UNHANDLED_ERROR',
+        path: sanitizeLogText(url.pathname, 120),
+        method: sanitizeLogText(request.method, 16),
+        message: sanitizeLogText(err instanceof Error ? err.message : String(err), 200),
+        at: new Date().toISOString(),
+      })
+    );
+    if (url.pathname.startsWith('/api/')) {
+      return jsonResponse({ ok: false, error: 'Internal server error.' }, 500, allowedOrigin);
+    }
+    return new Response('Internal server error', { status: 500 });
+  }
+}
+
+export default {
+  async fetch(request: CloudflareRequest, env: WorkerEnv): Promise<Response> {
+    return handleWorkerRequest(request, env);
+  },
+};

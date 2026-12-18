@@ -1,0 +1,1850 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =====================================================
+    // CORE AUTHENTICATION & SCOPED RBAC HELPERS
+    // =====================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'sportechinnovationsug@gmail.com';
+    }
+
+    function isNotSuspendedUser() {
+      return !exists(/databases/$(database)/documents/users/$(request.auth.uid)) || (
+        (!('status' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data) ||
+         (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status != 'suspended' &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status != 'deleted')) &&
+        (!('role' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data) ||
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role != 'revoked')
+      );
+    }
+
+    function adminDocData() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data;
+    }
+
+    function isActiveAdmin() {
+      return isSuperAdmin() || (
+        isSignedIn() &&
+        isNotSuspendedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        (!('status' in adminDocData()) || adminDocData().status == 'active')
+      );
+    }
+
+    // Backwards-compatible alias for cross-platform active admin checks
+    function isAdmin() {
+      return isActiveAdmin();
+    }
+
+    function adminHasPlatform(platformId) {
+      return isSuperAdmin() || (
+        isActiveAdmin() && (
+          !('assignedPlatforms' in adminDocData()) ||
+          !(adminDocData().assignedPlatforms is list) ||
+          adminDocData().assignedPlatforms.size() == 0
+            ? platformId == 'sportech-education'
+            : ('all' in adminDocData().assignedPlatforms || platformId in adminDocData().assignedPlatforms)
+        )
+      );
+    }
+
+    function isEducationAdmin() {
+      return adminHasPlatform('sportech-education');
+    }
+
+    function isInnovationsAdmin() {
+      return adminHasPlatform('sportech-innovations');
+    }
+
+    function isPodcastAdmin() {
+      return adminHasPlatform('sportech-podcast');
+    }
+
+    function isShopAdmin() {
+      return adminHasPlatform('sportech-shop');
+    }
+
+    function adminHasAllEducationServices() {
+      return isSuperAdmin() || (
+        isEducationAdmin() && (
+          !('assignedServices' in adminDocData()) ||
+          !(adminDocData().assignedServices is list) ||
+          adminDocData().assignedServices.size() == 0 ||
+          'all' in adminDocData().assignedServices
+        )
+      );
+    }
+
+    function adminHasEducationService(serviceId) {
+      return adminHasAllEducationServices() || (
+        isEducationAdmin() &&
+        serviceId is string &&
+        serviceId in adminDocData().assignedServices
+      );
+    }
+
+    function isEducator() {
+      return isSignedIn() &&
+        isNotSuspendedUser() &&
+        exists(/databases/$(database)/documents/educators/$(request.auth.uid)) &&
+        (!('status' in get(/databases/$(database)/documents/educators/$(request.auth.uid)).data) ||
+         !(get(/databases/$(database)/documents/educators/$(request.auth.uid)).data.status in ['suspended', 'deleted']));
+    }
+
+    function educatorHasServiceAccess(serviceId) {
+      return isEducator() && serviceId is string && (
+        !('assignedServices' in get(/databases/$(database)/documents/educators/$(request.auth.uid)).data) ||
+        !(get(/databases/$(database)/documents/educators/$(request.auth.uid)).data.assignedServices is list) ||
+        'all' in get(/databases/$(database)/documents/educators/$(request.auth.uid)).data.assignedServices ||
+        serviceId in get(/databases/$(database)/documents/educators/$(request.auth.uid)).data.assignedServices
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // User profiles: Isolated per user; Educators may only read learner profiles for cohort reporting (never Admin/Educator accounts);
+    // strict anti-self-escalation blocking role, adminTier, status, assignedPlatforms, assignedServices tampering.
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (
+        isOwner(userId) ||
+        isEducationAdmin() ||
+        (isEducator() && resource != null && resource.data.role == 'learner')
+      );
+      allow list: if isEducationAdmin() || (isEducator() && resource.data.role == 'learner');
+      allow create: if isSuperAdmin() || (
+        isEducationAdmin() &&
+        incoming().role in ['educator', 'revoked'] &&
+        !('adminTier' in incoming()) &&
+        !('assignedPlatforms' in incoming()) &&
+        !('initialPassword' in incoming())
+      ) || (
+        isOwner(userId) &&
+        incoming().uid == userId &&
+        incoming().email is string &&
+        incoming().email.size() <= 120 &&
+        (!('displayName' in incoming()) || (incoming().displayName is string && incoming().displayName.size() <= 120)) &&
+        !('adminTier' in incoming()) &&
+        !('initialPassword' in incoming()) &&
+        !('assignedPlatforms' in incoming()) &&
+        !('assignedServices' in incoming()) &&
+        !('adminService' in incoming()) &&
+        !('createdByAdmin' in incoming()) &&
+        (!('status' in incoming()) || incoming().status == 'active') &&
+        (!('emailVerified' in incoming()) || incoming().emailVerified == request.auth.token.email_verified) &&
+        (
+          incoming().role == 'learner' ||
+          (incoming().role == 'educator' && isEducator())
+        )
+      );
+      allow update: if isSuperAdmin() || (
+        isEducationAdmin() &&
+        existing().role != 'admin' &&
+        (!('adminTier' in existing()) || existing().adminTier != 'super_admin') &&
+        (incoming().role == existing().role || (incoming().role == 'revoked' && incoming().status == 'deleted')) &&
+        !('adminTier' in incoming()) &&
+        !('assignedPlatforms' in incoming()) &&
+        !('initialPassword' in incoming())
+      ) || (
+        isOwner(userId) &&
+        isNotSuspendedUser() &&
+        (!('uid' in existing()) || incoming().uid == existing().uid) &&
+        (!('uid' in incoming()) || incoming().uid == userId) &&
+        !('initialPassword' in incoming()) &&
+        (!('displayName' in incoming()) || (incoming().displayName is string && incoming().displayName.size() <= 120)) &&
+        (!('email' in existing()) || incoming().email == existing().email) &&
+        ((!('role' in existing()) && (!('role' in incoming()) || incoming().role == 'learner')) || ('role' in existing() && incoming().role == existing().role)) &&
+        (!('adminTier' in incoming()) || ('adminTier' in existing() && incoming().adminTier == existing().adminTier)) &&
+        (!('status' in incoming()) || (!('status' in existing()) && incoming().status == 'active') || ('status' in existing() && incoming().status == existing().status)) &&
+        (!('assignedPlatforms' in incoming()) || ('assignedPlatforms' in existing() && incoming().assignedPlatforms == existing().assignedPlatforms)) &&
+        (!('assignedServices' in incoming()) || ('assignedServices' in existing() && incoming().assignedServices == existing().assignedServices)) &&
+        (!('adminService' in incoming()) || ('adminService' in existing() && incoming().adminService == existing().adminService)) &&
+        (!('createdByAdmin' in incoming()) || ('createdByAdmin' in existing() && incoming().createdByAdmin == existing().createdByAdmin)) &&
+        (!('emailVerified' in incoming()) || incoming().emailVerified == request.auth.token.email_verified || ('emailVerified' in existing() && incoming().emailVerified == existing().emailVerified))
+      );
+      allow delete: if isSuperAdmin() || (isOwner(userId) && !isSuperAdmin() && isNotSuspendedUser());
+    }
+
+    // Educators directory (managed strictly by Education Admins within assigned academies; plaintext password fields blocked)
+    match /educators/{educatorId} {
+      allow get: if isValidId(educatorId) && (isEducationAdmin() || isEducator() || isOwner(educatorId));
+      allow list: if isEducationAdmin() || isEducator();
+      allow create, update: if isEducationAdmin() &&
+        isValidId(educatorId) &&
+        !('initialPassword' in incoming()) &&
+        (!('email' in incoming()) || (incoming().email is string && incoming().email.size() <= 120)) &&
+        (!('displayName' in incoming()) || (incoming().displayName is string && incoming().displayName.size() <= 120)) &&
+        (!('status' in incoming()) || incoming().status in ['active', 'suspended']) &&
+        (
+          adminHasAllEducationServices() ||
+          (incoming().assignedServices is list &&
+           incoming().assignedServices.size() == 1 &&
+           adminHasEducationService(incoming().assignedServices[0]))
+        );
+      allow delete: if (isEducationAdmin() || (isOwner(educatorId) && isNotSuspendedUser())) && isValidId(educatorId);
+    }
+
+    function isValidEducatorUsername(uname) {
+      return uname is string && uname.size() >= 3 && uname.size() <= 40 && uname.matches('^[a-z0-9_.-]{3,40}$');
+    }
+
+    function isValidEducatorUsernameRecord(data, uname) {
+      return data.keys().hasAll(['username', 'email', 'uid', 'status', 'updatedAt']) &&
+        data.keys().hasOnly(['username', 'email', 'uid', 'displayName', 'status', 'updatedAt']) &&
+        data.username == uname &&
+        isValidEducatorUsername(data.username) &&
+        data.email is string && data.email.size() > 0 && data.email.size() <= 120 &&
+        data.uid is string && data.uid.size() > 0 && isValidId(data.uid) &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        data.status in ['active', 'suspended'] &&
+        data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    // Targeted educator username index (no listing allowed; get requires exact valid username)
+    match /educator_usernames/{username} {
+      allow get: if isValidEducatorUsername(username);
+      allow list: if false;
+      allow create, update: if isEducationAdmin() &&
+        isValidEducatorUsername(username) &&
+        isValidEducatorUsernameRecord(incoming(), username);
+      allow delete: if isValidEducatorUsername(username) && (
+        isEducationAdmin() ||
+        (isSignedIn() && isNotSuspendedUser() && resource != null && existing().uid == request.auth.uid)
+      );
+    }
+
+    function isValidAdminRecord(data, adminId) {
+      return data.keys().hasAll(['email']) &&
+        data.keys().hasOnly([
+          'id', 'uid', 'email', 'displayName', 'title', 'adminTier', 'status',
+          'assignedServices', 'assignedPlatforms', 'createdBy', 'createdByUid', 'grantedAt', 'createdAt',
+          'updatedAt', 'credentialsSentAt', 'credentialsSentTo', 'credentialsSentBy',
+          'credentialsSentChannel', 'mfaEnrolled', 'passwordResetRequestedAt'
+        ]) &&
+        data.email is string && data.email.size() > 0 && data.email.size() <= 120 &&
+        (!('id' in data) || (data.id is string && data.id == adminId && isValidId(data.id))) &&
+        (!('uid' in data) || (data.uid is string && data.uid == adminId && isValidId(data.uid))) &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        (!('title' in data) || (data.title is string && data.title.size() <= 120)) &&
+        (!('adminTier' in data) || data.adminTier in ['super_admin', 'admin']) &&
+        (!('status' in data) || data.status in ['active', 'suspended']) &&
+        (!('assignedServices' in data) || (data.assignedServices is list && data.assignedServices.size() <= 10)) &&
+        (!('assignedPlatforms' in data) || (data.assignedPlatforms is list && data.assignedPlatforms.size() <= 20)) &&
+        (!('createdBy' in data) || (data.createdBy is string && data.createdBy.size() <= 120)) &&
+        (!('createdByUid' in data) || (data.createdByUid is string && data.createdByUid.size() <= 128)) &&
+        (!('grantedAt' in data) || (data.grantedAt is string && data.grantedAt.size() <= 64)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64)) &&
+        (!('credentialsSentAt' in data) || (data.credentialsSentAt is string && data.credentialsSentAt.size() <= 64)) &&
+        (!('credentialsSentTo' in data) || (data.credentialsSentTo is string && data.credentialsSentTo.size() <= 120)) &&
+        (!('credentialsSentBy' in data) || (data.credentialsSentBy is string && data.credentialsSentBy.size() <= 120)) &&
+        (!('credentialsSentChannel' in data) || data.credentialsSentChannel in ['firebase_email', 'email_client', 'gmail_web', 'manual_share']) &&
+        (!('mfaEnrolled' in data) || data.mfaEnrolled is bool) &&
+        (!('passwordResetRequestedAt' in data) || (data.passwordResetRequestedAt is string && data.passwordResetRequestedAt.size() <= 64));
+    }
+
+    // Admin authorization collection (managed strictly by Overall Super Admin; Admins may only sync their own mfaEnrolled flag)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isSuperAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminRecord(incoming(), adminId);
+      allow update: if isValidId(adminId) &&
+        isValidAdminRecord(incoming(), adminId) && (
+          isSuperAdmin() ||
+          (isOwner(adminId) && isActiveAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['mfaEnrolled', 'updatedAt']))
+        );
+      allow delete: if isSuperAdmin() && isValidId(adminId) && adminId != request.auth.uid;
+    }
+
+    // Deprecated legacy password vault: strictly locked down against reads/writes (zero plaintext password storage).
+    match /admin_credentials/{adminId} {
+      allow read, create, update: if false;
+      allow delete: if isSuperAdmin() && isValidId(adminId);
+    }
+
+    // Educational services (Code Academy, Athlete Education, Coach Education, Referees Academy)
+    match /services/{serviceId} {
+      allow read: if true;
+      allow write: if isEducationAdmin() &&
+        isValidId(serviceId) &&
+        adminHasEducationService(serviceId) &&
+        (!('name' in incoming()) || (incoming().name is string && incoming().name.size() <= 140)) &&
+        (!('description' in incoming()) || (incoming().description is string && incoming().description.size() <= 4000));
+    }
+
+    // Health check test connection
+    match /test/{testId} {
+      allow read: if true;
+    }
+
+    // Sports catalog (Education Admin only write)
+    match /sports/{sportId} {
+      allow read: if true;
+      allow write: if isEducationAdmin() &&
+        isValidId(sportId) &&
+        (!('name' in incoming()) || (incoming().name is string && incoming().name.size() <= 140)) &&
+        (!('description' in incoming()) || (incoming().description is string && incoming().description.size() <= 4000));
+    }
+
+    // Course Categories (Education Admin only write)
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isEducationAdmin() &&
+        isValidId(categoryId) &&
+        (!('name' in incoming()) || (incoming().name is string && incoming().name.size() <= 140));
+    }
+
+    function isValidCourseWrite(data, courseId) {
+      return data.id is string && data.id == courseId &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 220 &&
+        data.serviceId in ['code-academy', 'athlete-education', 'coach-education', 'referees-academy'] &&
+        (!('publicationStatus' in data) || data.publicationStatus in ['published', 'draft']) &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 6000)) &&
+        (!('thumbnail' in data) || (data.thumbnail is string && data.thumbnail.size() <= 450000)) &&
+        (!('priceUgx' in data) || (data.priceUgx is number && data.priceUgx >= 0 && data.priceUgx <= 100000000)) &&
+        (!('priceUsd' in data) || (data.priceUsd is number && data.priceUsd >= 0 && data.priceUsd <= 100000));
+    }
+
+    // Courses across all academies (Scoped Education Admin CRUD; educators propose additions/corrections via /course_suggestions)
+    match /courses/{courseId} {
+      allow read: if true;
+      allow create: if isEducationAdmin() &&
+        isValidId(courseId) &&
+        isValidCourseWrite(incoming(), courseId) &&
+        adminHasEducationService(incoming().serviceId);
+      allow update: if isEducationAdmin() &&
+        isValidId(courseId) &&
+        isValidCourseWrite(incoming(), courseId) &&
+        adminHasEducationService(existing().serviceId) &&
+        adminHasEducationService(incoming().serviceId);
+      allow delete: if isEducationAdmin() && isValidId(courseId) && adminHasEducationService(existing().serviceId);
+
+      // Subcollection for course lessons / course units (Education Admin write within course academy)
+      match /lessons/{lessonId} {
+        allow read: if true;
+        allow write: if isEducationAdmin() &&
+          isValidId(courseId) &&
+          isValidId(lessonId) &&
+          (!('title' in incoming()) || (incoming().title is string && incoming().title.size() > 0 && incoming().title.size() <= 220)) &&
+          (!('content' in incoming()) || (incoming().content is string && incoming().content.size() <= 50000)) &&
+          exists(/databases/$(database)/documents/courses/$(courseId)) &&
+          adminHasEducationService(get(/databases/$(database)/documents/courses/$(courseId)).data.serviceId);
+      }
+
+      // Subcollection for learning materials (Education Admin write within course academy)
+      match /materials/{materialId} {
+        allow read: if true;
+        allow write: if isEducationAdmin() &&
+          isValidId(courseId) &&
+          isValidId(materialId) &&
+          exists(/databases/$(database)/documents/courses/$(courseId)) &&
+          adminHasEducationService(get(/databases/$(database)/documents/courses/$(courseId)).data.serviceId);
+      }
+    }
+
+    function isSafeAttachmentOrMediaValue(val) {
+      return val is string &&
+        val.size() <= 900000 &&
+        (
+          val.size() == 0 ||
+          (val.matches('^https?://[^\\s]+$') && !val.matches('^https?://[^/]*@.*')) ||
+          val.matches('^/[^/\\s]+.*$') ||
+          val.matches('^data:(?:application/pdf|application/msword|application/vnd\\.openxmlformats-officedocument\\.(?:wordprocessingml\\.document|spreadsheetml\\.sheet|presentationml\\.presentation)|application/vnd\\.ms-(?:excel|powerpoint)|application/zip|text/(?:plain|csv)|image/(?:png|jpeg|jpg|webp|gif|avif)|video/(?:mp4|webm|ogg)|audio/(?:mpeg|mp3|wav|ogg|mp4|webm));base64,[A-Za-z0-9+/=]+$')
+        );
+    }
+
+    function isValidLearningMaterialWrite(data, materialId) {
+      return (!('id' in data) || (data.id is string && data.id == materialId && isValidId(data.id))) &&
+        (!('courseId' in data) || (data.courseId is string && isValidId(data.courseId))) &&
+        (!('title' in data) || (data.title is string && data.title.size() > 0 && data.title.size() <= 240)) &&
+        (!('type' in data) || data.type in ['assignment', 'test', 'project', 'question', 'quiz', 'document', 'video', 'audio', 'tactical_diagram']) &&
+        (!('publicationStatus' in data) || data.publicationStatus in ['published', 'draft']) &&
+        (!('approvalStatus' in data) || data.approvalStatus in ['pending_approval', 'approved', 'rejected']) &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 4000)) &&
+        (!('content' in data) || (data.content is string && data.content.size() <= 100000)) &&
+        (!('topicId' in data) || (data.topicId is string && data.topicId.size() <= 128)) &&
+        (!('topicTitle' in data) || (data.topicTitle is string && data.topicTitle.size() <= 200)) &&
+        (!('subtopicId' in data) || (data.subtopicId is string && data.subtopicId.size() <= 128)) &&
+        (!('subtopicTitle' in data) || (data.subtopicTitle is string && data.subtopicTitle.size() <= 200)) &&
+        (!('qaDeliveryAck' in data) || (data.qaDeliveryAck is map && (!('confirmedAt' in data.qaDeliveryAck) || (data.qaDeliveryAck.confirmedAt is string && data.qaDeliveryAck.confirmedAt.size() <= 64)) && (!('checkedItems' in data.qaDeliveryAck) || (data.qaDeliveryAck.checkedItems is list && data.qaDeliveryAck.checkedItems.size() <= 20 && (data.qaDeliveryAck.checkedItems.size() == 0 || data.qaDeliveryAck.checkedItems[0] is string))))) &&
+        (!('mediaUrl' in data) || isSafeAttachmentOrMediaValue(data.mediaUrl)) &&
+        (!('attachmentUrl' in data) || isSafeAttachmentOrMediaValue(data.attachmentUrl)) &&
+        (!('attachmentName' in data) || (data.attachmentName is string && data.attachmentName.size() <= 180));
+    }
+
+    // Top-level learning materials collection:
+    // - Published approved materials readable publicly/learners via publicationStatus == 'published' query
+    // - Drafts & pending/rejected items isolated to Education Admins and the submitting Educator
+    match /learning_materials/{materialId} {
+      allow get: if (
+        resource != null &&
+        resource.data.publicationStatus == 'published' &&
+        (!('approvalStatus' in resource.data) || resource.data.approvalStatus == 'approved')
+      ) || isEducationAdmin() || (
+        isEducator() && resource != null && (
+          resource.data.submittedById == request.auth.uid ||
+          educatorHasServiceAccess(resource.data.serviceId)
+        )
+      );
+      allow list: if resource.data.publicationStatus == 'published' ||
+        isEducationAdmin() ||
+        (isEducator() && resource.data.submittedById == request.auth.uid);
+      allow create: if isValidId(materialId) && isValidLearningMaterialWrite(incoming(), materialId) && ((
+        isEducationAdmin() &&
+        adminHasEducationService(incoming().serviceId) &&
+        (incoming().publicationStatus != 'published' || !('approvalStatus' in incoming()) || incoming().approvalStatus == 'approved')
+      ) || (
+        educatorHasServiceAccess(incoming().serviceId) &&
+        incoming().approvalStatus == 'pending_approval' &&
+        incoming().publicationStatus == 'draft' &&
+        incoming().submittedById == request.auth.uid
+      ) || (
+        educatorHasServiceAccess(incoming().serviceId) &&
+        incoming().type == 'video' &&
+        incoming().isGradable == false &&
+        incoming().approvalStatus == 'approved' &&
+        incoming().publicationStatus == 'published' &&
+        incoming().submittedById == request.auth.uid &&
+        incoming().liveSessionId is string &&
+        isValidId(incoming().liveSessionId) &&
+        exists(/databases/$(database)/documents/live_sessions/$(incoming().liveSessionId)) &&
+        (
+          get(/databases/$(database)/documents/live_sessions/$(incoming().liveSessionId)).data.instructorId == request.auth.uid ||
+          get(/databases/$(database)/documents/live_sessions/$(incoming().liveSessionId)).data.createdBy == request.auth.uid
+        )
+      ));
+      allow update: if isValidId(materialId) && isValidLearningMaterialWrite(incoming(), materialId) && ((
+        isEducationAdmin() &&
+        adminHasEducationService(existing().serviceId) &&
+        adminHasEducationService(incoming().serviceId) &&
+        (incoming().publicationStatus != 'published' || !('approvalStatus' in incoming()) || incoming().approvalStatus == 'approved')
+      ) || (
+        educatorHasServiceAccess(incoming().serviceId) &&
+        existing().submittedById == request.auth.uid &&
+        incoming().approvalStatus == 'pending_approval' &&
+        incoming().publicationStatus == 'draft' &&
+        incoming().submittedById == request.auth.uid
+      ) || (
+        educatorHasServiceAccess(incoming().serviceId) &&
+        existing().submittedById == request.auth.uid &&
+        incoming().type == 'video' &&
+        incoming().isGradable == false &&
+        incoming().approvalStatus == 'approved' &&
+        incoming().publicationStatus == 'published' &&
+        incoming().submittedById == request.auth.uid &&
+        incoming().liveSessionId is string &&
+        isValidId(incoming().liveSessionId) &&
+        exists(/databases/$(database)/documents/live_sessions/$(incoming().liveSessionId)) &&
+        (
+          get(/databases/$(database)/documents/live_sessions/$(incoming().liveSessionId)).data.instructorId == request.auth.uid ||
+          get(/databases/$(database)/documents/live_sessions/$(incoming().liveSessionId)).data.createdBy == request.auth.uid
+        )
+      ));
+      allow delete: if (isEducationAdmin() && adminHasEducationService(existing().serviceId)) || (
+        isEducator() &&
+        existing().approvalStatus != 'approved' &&
+        existing().submittedById == request.auth.uid
+      );
+    }
+
+    function isValidSubmissionWrite(data, submissionId) {
+      return (!('id' in data) || (data.id is string && data.id == submissionId && isValidId(data.id))) &&
+        (!('content' in data) || (data.content is string && data.content.size() <= 15000)) &&
+        (!('attachmentUrl' in data) || isSafeAttachmentOrMediaValue(data.attachmentUrl)) &&
+        (!('attachmentName' in data) || (data.attachmentName is string && data.attachmentName.size() <= 180)) &&
+        (!('attachmentType' in data) || (data.attachmentType is string && data.attachmentType.size() <= 64)) &&
+        (!('attachmentSize' in data) || (data.attachmentSize is string && data.attachmentSize.size() <= 40)) &&
+        (!('attachmentStorageKey' in data) || (data.attachmentStorageKey is string && data.attachmentStorageKey.size() <= 240 && !data.attachmentStorageKey.matches('.*\\.\\..*'))) &&
+        (!('attachmentSha256' in data) || (data.attachmentSha256 is string && data.attachmentSha256.matches('^[a-f0-9]{64}$'))) &&
+        (!('attachmentScanStatus' in data) || data.attachmentScanStatus in ['verified_clean', 'pending_scan', 'quarantined']) &&
+        (!('externalLink' in data) || (data.externalLink is string && data.externalLink.size() <= 1000 && (data.externalLink.size() == 0 || (data.externalLink.matches('^https?://[^\\s]+$') && !data.externalLink.matches('^https?://[^/]*@.*'))))) &&
+        (!('feedback' in data) || (data.feedback is string && data.feedback.size() <= 4000)) &&
+        (!('status' in data) || data.status in ['pending', 'graded', 'revision_requested']) &&
+        (!('score' in data) || (data.score is number && data.score >= 0 && data.score <= 10000)) &&
+        (!('maxScore' in data) || (data.maxScore is number && data.maxScore > 0 && data.maxScore <= 10000)) &&
+        (!('percentage' in data) || (data.percentage is number && data.percentage >= 0 && data.percentage <= 100));
+    }
+
+    // Submissions and grading (learners submit & resubmit ungraded work; educators list/stage grades strictly for assigned academies; Education Admins approve/manage)
+    match /submissions/{submissionId} {
+      allow get: if isSignedIn() && isNotSuspendedUser() && (
+        (resource != null && resource.data.userId == request.auth.uid) ||
+        isEducationAdmin() ||
+        (resource != null && educatorHasServiceAccess(resource.data.serviceId))
+      );
+      allow list: if isSignedIn() && isNotSuspendedUser() && (
+        isEducationAdmin() ||
+        resource.data.userId == request.auth.uid ||
+        educatorHasServiceAccess(resource.data.serviceId)
+      );
+      allow create: if isSignedIn() &&
+        isNotSuspendedUser() &&
+        isValidId(submissionId) &&
+        isValidSubmissionWrite(incoming(), submissionId) &&
+        (!('attachmentScanStatus' in incoming()) || incoming().attachmentScanStatus in ['verified_clean', 'pending_scan']) &&
+        incoming().id == submissionId &&
+        incoming().userId == request.auth.uid &&
+        incoming().courseId is string && isValidId(incoming().courseId) &&
+        exists(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + incoming().courseId)) &&
+        get(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + incoming().courseId)).data.status == 'active' &&
+        !('gradeApprovalStatus' in incoming()) &&
+        !('gradeReviewedById' in incoming()) &&
+        !('gradeReviewedByName' in incoming()) &&
+        !('gradeReviewedAt' in incoming()) &&
+        !('gradeReviewNotes' in incoming()) &&
+        !('gradedBy' in incoming()) &&
+        !('gradedByName' in incoming()) &&
+        !('gradedAt' in incoming()) &&
+        (
+          incoming().status == 'pending' ||
+          (
+            incoming().submissionMethod == 'interactive_quiz' &&
+            incoming().status == 'graded' &&
+            incoming().materialId is string && isValidId(incoming().materialId) &&
+            exists(/databases/$(database)/documents/learning_materials/$(incoming().materialId)) &&
+            get(/databases/$(database)/documents/learning_materials/$(incoming().materialId)).data.type == 'quiz' &&
+            get(/databases/$(database)/documents/learning_materials/$(incoming().materialId)).data.publicationStatus == 'published'
+          )
+        );
+      allow update: if isValidId(submissionId) && isValidSubmissionWrite(incoming(), submissionId) && ((
+        isEducationAdmin() && adminHasEducationService(existing().serviceId)
+      ) || (
+        educatorHasServiceAccess(existing().serviceId) &&
+        incoming().gradeApprovalStatus == 'pending_approval' &&
+        incoming().gradedBy == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        incoming().courseId == existing().courseId &&
+        incoming().materialId == existing().materialId &&
+        !incoming().diff(existing()).affectedKeys().hasAny([
+          'gradeReviewedById', 'gradeReviewedByName', 'gradeReviewedAt', 'gradeReviewNotes'
+        ])
+      ) || (
+        isSignedIn() &&
+        isNotSuspendedUser() &&
+        resource != null &&
+        resource.data.userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        (!('gradeApprovalStatus' in existing()) || existing().gradeApprovalStatus != 'approved') &&
+        !incoming().diff(existing()).affectedKeys().hasAny([
+          'userId', 'courseId', 'materialId',
+          'gradeApprovalStatus', 'gradeReviewedById', 'gradeReviewedByName',
+          'gradeReviewedAt', 'gradeReviewNotes',
+          'gradedBy', 'gradedByName', 'gradedAt'
+        ]) &&
+        (
+          (
+            existing().submissionMethod == 'interactive_quiz' &&
+            incoming().submissionMethod == 'interactive_quiz' &&
+            incoming().status == 'graded'
+          ) ||
+          (
+            existing().status != 'graded' &&
+            incoming().status == 'pending' &&
+            !incoming().diff(existing()).affectedKeys().hasAny([
+              'score', 'maxScore', 'percentage', 'gradeLetter', 'feedback'
+            ])
+          )
+        )
+      ));
+      allow delete: if isEducationAdmin() && adminHasEducationService(existing().serviceId);
+    }
+
+    // Enrolments: Deterministic `${uid}_${courseId}` IDs; course existence & paid fee invariants enforced
+    match /enrolments/{enrolmentId} {
+      allow get: if isSignedIn() && (
+        enrolmentId.matches('^' + request.auth.uid + '_.*') ||
+        (resource != null && (
+          resource.data.userId == request.auth.uid ||
+          isEducationAdmin() ||
+          educatorHasServiceAccess(resource.data.serviceId)
+        ))
+      );
+      allow list: if isSignedIn() && isNotSuspendedUser() && (
+        isEducationAdmin() ||
+        resource.data.userId == request.auth.uid ||
+        educatorHasServiceAccess(resource.data.serviceId)
+      );
+      allow create: if (
+        isEducationAdmin() && adminHasEducationService(incoming().serviceId)
+      ) || (
+        isSignedIn() &&
+        incoming().courseId is string &&
+        isValidId(incoming().courseId) &&
+        enrolmentId == request.auth.uid + '_' + incoming().courseId &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'active' &&
+        exists(/databases/$(database)/documents/courses/$(incoming().courseId)) &&
+        incoming().serviceId == get(/databases/$(database)/documents/courses/$(incoming().courseId)).data.serviceId &&
+        (
+          get(/databases/$(database)/documents/courses/$(incoming().courseId)).data.isFree == true ||
+          !('priceUgx' in get(/databases/$(database)/documents/courses/$(incoming().courseId)).data) ||
+          get(/databases/$(database)/documents/courses/$(incoming().courseId)).data.priceUgx == 0 ||
+          (
+            incoming().accessScope == 'partial_units'
+              ? (
+                  'paidAmountUgx' in incoming() &&
+                  incoming().paidAmountUgx is number &&
+                  incoming().paidAmountUgx > 0 &&
+                  'paidUnitIds' in incoming() &&
+                  incoming().paidUnitIds is list &&
+                  incoming().paidUnitIds.size() >= 1
+                )
+              : (
+                  'paidAmountUgx' in incoming() &&
+                  incoming().paidAmountUgx is number &&
+                  incoming().paidAmountUgx >= get(/databases/$(database)/documents/courses/$(incoming().courseId)).data.priceUgx
+                )
+          )
+        )
+      );
+      allow update: if (
+        isEducationAdmin() && adminHasEducationService(existing().serviceId)
+      ) || (
+        isSignedIn() &&
+        resource != null &&
+        resource.data.userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        incoming().courseId == existing().courseId &&
+        incoming().serviceId == existing().serviceId &&
+        exists(/databases/$(database)/documents/courses/$(existing().courseId)) &&
+        (
+          (
+            incoming().status == 'cancelled' &&
+            (!('accessScope' in incoming()) || incoming().accessScope == existing().accessScope) &&
+            (!('paidAmountUgx' in incoming()) || incoming().paidAmountUgx == existing().paidAmountUgx) &&
+            (!('paidUnitIds' in incoming()) || incoming().paidUnitIds == existing().paidUnitIds)
+          ) ||
+          (
+            incoming().status == 'active' &&
+            (
+              get(/databases/$(database)/documents/courses/$(existing().courseId)).data.isFree == true ||
+              !('priceUgx' in get(/databases/$(database)/documents/courses/$(existing().courseId)).data) ||
+              get(/databases/$(database)/documents/courses/$(existing().courseId)).data.priceUgx == 0 ||
+              (
+                'paidAmountUgx' in incoming() &&
+                incoming().paidAmountUgx is number &&
+                (!('paidAmountUgx' in existing()) || incoming().paidAmountUgx >= existing().paidAmountUgx) &&
+                (incoming().accessScope != 'full' || incoming().paidAmountUgx >= get(/databases/$(database)/documents/courses/$(existing().courseId)).data.priceUgx)
+              )
+            )
+          )
+        )
+      );
+      allow delete: if isEducationAdmin() && adminHasEducationService(existing().serviceId);
+    }
+
+    // Lesson Progress tracking: Deterministic `${uid}_${courseId}_${lessonId}` & active enrolment check
+    match /progress/{progressId} {
+      allow get: if isSignedIn() && isNotSuspendedUser() && (
+        progressId.matches('^' + request.auth.uid + '_.*') ||
+        (resource != null && (
+          resource.data.userId == request.auth.uid ||
+          isEducationAdmin() ||
+          isEducator()
+        ))
+      );
+      allow list: if isSignedIn() && isNotSuspendedUser() && (
+        isEducationAdmin() ||
+        isEducator() ||
+        resource.data.userId == request.auth.uid
+      );
+      allow create: if isSignedIn() &&
+        isNotSuspendedUser() &&
+        incoming().userId == request.auth.uid &&
+        incoming().courseId is string && isValidId(incoming().courseId) &&
+        incoming().lessonId is string && isValidId(incoming().lessonId) &&
+        progressId == request.auth.uid + '_' + incoming().courseId + '_' + incoming().lessonId &&
+        (!('completionStatus' in incoming()) || incoming().completionStatus in ['in_progress', 'completed']) &&
+        (!('timeSpentSeconds' in incoming()) || (incoming().timeSpentSeconds is number && incoming().timeSpentSeconds >= 0 && incoming().timeSpentSeconds <= 10000000)) &&
+        exists(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + incoming().courseId)) &&
+        get(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + incoming().courseId)).data.status == 'active';
+      allow update: if isEducationAdmin() || (
+        isSignedIn() &&
+        isNotSuspendedUser() &&
+        resource != null &&
+        resource.data.userId == request.auth.uid &&
+        incoming().userId == existing().userId &&
+        incoming().courseId == existing().courseId &&
+        incoming().lessonId == existing().lessonId &&
+        (!('completionStatus' in incoming()) || incoming().completionStatus in ['in_progress', 'completed']) &&
+        (!('timeSpentSeconds' in incoming()) || (incoming().timeSpentSeconds is number && incoming().timeSpentSeconds >= 0 && incoming().timeSpentSeconds <= 10000000)) &&
+        exists(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + existing().courseId)) &&
+        get(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + existing().courseId)).data.status == 'active'
+      );
+      allow delete: if isEducationAdmin();
+    }
+
+    // Enquiries: prospective learners/visitors can create strictly structured payloads; active Admins only can view & manage
+    match /enquiries/{enquiryId} {
+      allow get: if isActiveAdmin();
+      allow list: if isActiveAdmin();
+      allow create: if isValidId(enquiryId) &&
+        incoming().keys().hasAll(['name', 'email', 'serviceId', 'message']) &&
+        incoming().keys().hasOnly([
+          'id', 'name', 'email', 'phone', 'serviceId', 'subject',
+          'userType', 'message', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        (!('id' in incoming()) || incoming().id == enquiryId) &&
+        incoming().name is string && incoming().name.size() > 0 && incoming().name.size() <= 100 &&
+        incoming().email is string && incoming().email.size() > 0 && incoming().email.size() <= 120 &&
+        incoming().serviceId is string && incoming().serviceId.size() > 0 && incoming().serviceId.size() <= 80 &&
+        incoming().message is string && incoming().message.size() > 0 && incoming().message.size() <= 2000 &&
+        (!('phone' in incoming()) || (incoming().phone is string && incoming().phone.size() <= 40)) &&
+        (!('subject' in incoming()) || (incoming().subject is string && incoming().subject.size() <= 160)) &&
+        (!('userType' in incoming()) || (incoming().userType is string && incoming().userType.size() <= 80)) &&
+        (!('status' in incoming()) || incoming().status == 'new') &&
+        (!('createdAt' in incoming()) || (incoming().createdAt is string && incoming().createdAt.size() <= 64)) &&
+        (!('updatedAt' in incoming()) || (incoming().updatedAt is string && incoming().updatedAt.size() <= 64));
+      allow update: if isActiveAdmin() &&
+        isValidId(enquiryId) &&
+        (!('id' in existing()) || incoming().id == existing().id) &&
+        incoming().email == existing().email &&
+        incoming().status in ['new', 'in_review', 'responded', 'archived'] &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt);
+      allow delete: if isActiveAdmin() && isValidId(enquiryId);
+    }
+
+    // In-course student-to-instructor questions, enquiries, and praise/thumbs-up
+    match /course_interactions/{interactionId} {
+      allow get: if isSignedIn() && resource != null && (
+        isEducationAdmin() ||
+        resource.data.studentId == request.auth.uid ||
+        (educatorHasServiceAccess(resource.data.serviceId) && (
+          resource.data.instructorId == request.auth.uid ||
+          (request.auth.token.email != null && resource.data.instructorEmail == request.auth.token.email)
+        ))
+      );
+      allow list: if isSignedIn() && (
+        isEducationAdmin() ||
+        resource.data.studentId == request.auth.uid ||
+        (isEducator() && (
+          resource.data.instructorId == request.auth.uid ||
+          (request.auth.token.email != null && resource.data.instructorEmail == request.auth.token.email)
+        ))
+      );
+      allow create: if isSignedIn() &&
+        isValidId(interactionId) &&
+        incoming().studentId == request.auth.uid &&
+        incoming().courseId is string && incoming().courseId.size() > 0 && incoming().courseId.size() <= 128 &&
+        incoming().lessonId is string && incoming().lessonId.size() > 0 && incoming().lessonId.size() <= 128 &&
+        incoming().type in ['question', 'enquiry', 'praise'] &&
+        incoming().thumbsUp is bool &&
+        incoming().message is string && incoming().message.size() <= 2000 &&
+        incoming().instructorName is string && incoming().instructorName.size() > 0 && incoming().instructorName.size() <= 120 &&
+        (
+          isEducationAdmin() ||
+          educatorHasServiceAccess(incoming().serviceId) ||
+          (exists(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + incoming().courseId)) &&
+           get(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + incoming().courseId)).data.status == 'active')
+        );
+      allow update: if (isEducationAdmin() && adminHasEducationService(existing().serviceId)) || (
+        educatorHasServiceAccess(existing().serviceId) &&
+        (existing().instructorId == request.auth.uid ||
+          (request.auth.token.email != null && existing().instructorEmail == request.auth.token.email)) &&
+        incoming().replyApprovalStatus == 'pending_approval' &&
+        incoming().status == existing().status &&
+        incoming().studentId == existing().studentId &&
+        incoming().courseId == existing().courseId &&
+        incoming().lessonId == existing().lessonId
+      );
+      allow delete: if isEducationAdmin() && adminHasEducationService(existing().serviceId);
+    }
+
+    // Educator Course Additions, Corrections & Suggestions
+    match /course_suggestions/{suggestionId} {
+      allow get: if isEducationAdmin() || (isSignedIn() && resource != null && resource.data.educatorId == request.auth.uid);
+      allow list: if isEducationAdmin() || (isSignedIn() && resource.data.educatorId == request.auth.uid);
+      allow create: if educatorHasServiceAccess(incoming().serviceId) &&
+        isValidId(suggestionId) &&
+        incoming().educatorId == request.auth.uid &&
+        incoming().status == 'pending_approval' &&
+        incoming().courseId is string && incoming().courseId.size() > 0 && incoming().courseId.size() <= 128 &&
+        incoming().suggestionType in ['addition', 'correction', 'suggestion'] &&
+        incoming().subject is string && incoming().subject.size() > 0 && incoming().subject.size() <= 200 &&
+        incoming().message is string && incoming().message.size() > 0 && incoming().message.size() <= 3000;
+      allow update, delete: if isEducationAdmin() && adminHasEducationService(existing().serviceId);
+    }
+
+    function isValidPartnerLogo(data, logoId) {
+      return data.keys().hasAll(['id', 'name', 'logoUrl', 'sortOrder', 'isActive']) &&
+        data.keys().hasOnly(['id', 'name', 'logoUrl', 'sortOrder', 'isActive', 'logoScale', 'offsetX', 'offsetY', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id == logoId && isValidId(data.id) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 120 &&
+        data.logoUrl is string && data.logoUrl.size() > 0 && data.logoUrl.size() <= 250000 &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.isActive is bool &&
+        (!('logoScale' in data) || (data.logoScale is number && data.logoScale >= 0.5 && data.logoScale <= 3)) &&
+        (!('offsetX' in data) || (data.offsetX is number && data.offsetX >= -100 && data.offsetX <= 100)) &&
+        (!('offsetY' in data) || (data.offsetY is number && data.offsetY >= -100 && data.offsetY <= 100)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    match /partner_logos/{logoId} {
+      allow get: if isValidId(logoId);
+      allow list: if true;
+      allow create: if (isInnovationsAdmin() || isEducationAdmin()) &&
+        isValidId(logoId) &&
+        isValidPartnerLogo(incoming(), logoId);
+      allow update: if (isInnovationsAdmin() || isEducationAdmin()) &&
+        isValidId(logoId) &&
+        isValidPartnerLogo(incoming(), logoId) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'logoUrl', 'sortOrder', 'isActive', 'logoScale', 'offsetX', 'offsetY', 'updatedAt']) &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt);
+      allow delete: if (isInnovationsAdmin() || isEducationAdmin()) && isValidId(logoId);
+    }
+
+    function isValidSportLogo(data, logoId) {
+      return data.keys().hasAll(['id', 'name', 'logoUrl', 'sortOrder', 'isActive']) &&
+        data.keys().hasOnly(['id', 'name', 'logoUrl', 'sortOrder', 'isActive', 'logoScale', 'offsetX', 'offsetY', 'createdAt', 'updatedAt']) &&
+        data.id is string && data.id == logoId && isValidId(data.id) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 120 &&
+        data.logoUrl is string && data.logoUrl.size() > 0 && data.logoUrl.size() <= 250000 &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.isActive is bool &&
+        (!('logoScale' in data) || (data.logoScale is number && data.logoScale >= 0.5 && data.logoScale <= 3)) &&
+        (!('offsetX' in data) || (data.offsetX is number && data.offsetX >= -100 && data.offsetX <= 100)) &&
+        (!('offsetY' in data) || (data.offsetY is number && data.offsetY >= -100 && data.offsetY <= 100)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    match /sport_logos/{logoId} {
+      allow get: if isValidId(logoId);
+      allow list: if true;
+      allow create: if (isInnovationsAdmin() || isEducationAdmin()) &&
+        isValidId(logoId) &&
+        isValidSportLogo(incoming(), logoId);
+      allow update: if (isInnovationsAdmin() || isEducationAdmin()) &&
+        isValidId(logoId) &&
+        isValidSportLogo(incoming(), logoId) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'logoUrl', 'sortOrder', 'isActive', 'logoScale', 'offsetX', 'offsetY', 'updatedAt']) &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt);
+      allow delete: if (isInnovationsAdmin() || isEducationAdmin()) && isValidId(logoId);
+    }
+
+    function isValidLiveSession(data, sessionId) {
+      return data.keys().hasAll(['id', 'courseId', 'serviceId', 'title', 'instructorId', 'scheduledStart', 'durationMinutes', 'status', 'streamMode', 'createdBy', 'createdAt']) &&
+        data.id is string && data.id == sessionId && isValidId(data.id) &&
+        data.courseId is string && data.courseId.size() > 0 && data.courseId.size() <= 128 &&
+        data.serviceId is string && data.serviceId.size() > 0 && data.serviceId.size() <= 64 &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 2500)) &&
+        data.instructorId is string && data.instructorId.size() > 0 && data.instructorId.size() <= 128 &&
+        data.scheduledStart is string && data.scheduledStart.size() > 0 && data.scheduledStart.size() <= 64 &&
+        data.durationMinutes is number && data.durationMinutes >= 5 && data.durationMinutes <= 600 &&
+        data.status in ['scheduled', 'live', 'ended', 'cancelled'] &&
+        data.streamMode in ['webrtc_broadcast', 'jitsi_room', 'external_stream'] &&
+        (!('streamUrl' in data) || (data.streamUrl is string && data.streamUrl.size() <= 1000)) &&
+        (!('recordingUrl' in data) || (data.recordingUrl is string && data.recordingUrl.size() <= 1000)) &&
+        (!('topicId' in data) || (data.topicId is string && data.topicId.size() <= 128)) &&
+        (!('topicTitle' in data) || (data.topicTitle is string && data.topicTitle.size() <= 200)) &&
+        (!('subtopicId' in data) || (data.subtopicId is string && data.subtopicId.size() <= 128)) &&
+        (!('subtopicTitle' in data) || (data.subtopicTitle is string && data.subtopicTitle.size() <= 200)) &&
+        (!('qaDeliveryAck' in data) || (data.qaDeliveryAck is map && (!('confirmedAt' in data.qaDeliveryAck) || (data.qaDeliveryAck.confirmedAt is string && data.qaDeliveryAck.confirmedAt.size() <= 64)) && (!('checkedItems' in data.qaDeliveryAck) || (data.qaDeliveryAck.checkedItems is list && data.qaDeliveryAck.checkedItems.size() <= 20 && (data.qaDeliveryAck.checkedItems.size() == 0 || data.qaDeliveryAck.checkedItems[0] is string))))) &&
+        (!('archivedMaterialId' in data) || (data.archivedMaterialId is string && data.archivedMaterialId.size() <= 128)) &&
+        (!('autoStartOnYouTubeLive' in data) || data.autoStartOnYouTubeLive is bool) &&
+        (!('youtubeChannelUrl' in data) || (data.youtubeChannelUrl is string && data.youtubeChannelUrl.size() <= 500)) &&
+        (!('listeningStartedAt' in data) || (data.listeningStartedAt is string && data.listeningStartedAt.size() <= 64)) &&
+        (!('youtubeDetectedVideoId' in data) || (data.youtubeDetectedVideoId is string && data.youtubeDetectedVideoId.size() <= 64));
+    }
+
+    function isLiveSessionHost(sessionId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/live_sessions/$(sessionId)) && (
+          adminHasEducationService(get(/databases/$(database)/documents/live_sessions/$(sessionId)).data.serviceId) ||
+          (isEducator() && (
+            get(/databases/$(database)/documents/live_sessions/$(sessionId)).data.instructorId == request.auth.uid ||
+            get(/databases/$(database)/documents/live_sessions/$(sessionId)).data.createdBy == request.auth.uid
+          ))
+        );
+    }
+
+    // Live Streaming & Scheduled Lectures (Scoped to Education Admin / assigned academy Educator host)
+    match /live_sessions/{sessionId} {
+      allow get: if isValidId(sessionId);
+      allow list: if true;
+      allow create: if isValidId(sessionId) &&
+        isValidLiveSession(incoming(), sessionId) && (
+          adminHasEducationService(incoming().serviceId) ||
+          (educatorHasServiceAccess(incoming().serviceId) &&
+           (incoming().createdBy == request.auth.uid || incoming().instructorId == request.auth.uid))
+        );
+      allow update: if isValidId(sessionId) &&
+        isValidLiveSession(incoming(), sessionId) &&
+        incoming().id == existing().id && (
+          (adminHasEducationService(existing().serviceId) && adminHasEducationService(incoming().serviceId)) ||
+          (educatorHasServiceAccess(existing().serviceId) &&
+           (existing().createdBy == request.auth.uid || existing().instructorId == request.auth.uid))
+        );
+      allow delete: if (isEducationAdmin() && adminHasEducationService(existing().serviceId)) || (
+        educatorHasServiceAccess(existing().serviceId) &&
+        (existing().createdBy == request.auth.uid || existing().instructorId == request.auth.uid)
+      );
+
+      // Real-time classroom chat, Q&A, and host announcements
+      match /messages/{messageId} {
+        allow read: if isSignedIn() && isNotSuspendedUser();
+        allow create: if isSignedIn() &&
+          isNotSuspendedUser() &&
+          isValidId(messageId) &&
+          incoming().userId == request.auth.uid &&
+          incoming().sessionId == sessionId &&
+          incoming().type in ['chat', 'question', 'announcement'] &&
+          incoming().text is string && incoming().text.size() > 0 && incoming().text.size() <= 1500 &&
+          (incoming().type != 'announcement' || isLiveSessionHost(sessionId));
+        allow update: if isLiveSessionHost(sessionId);
+        allow delete: if isLiveSessionHost(sessionId) || (isSignedIn() && isNotSuspendedUser() && existing().userId == request.auth.uid);
+      }
+
+      // Real-time participant presence & raised-hand queue
+      match /participants/{participantId} {
+        allow read: if isSignedIn() && isNotSuspendedUser();
+        allow create, update: if isSignedIn() &&
+          isNotSuspendedUser() &&
+          isValidId(participantId) &&
+          (participantId == request.auth.uid || isLiveSessionHost(sessionId)) &&
+          incoming().userId == participantId;
+        allow delete: if isLiveSessionHost(sessionId) || (isSignedIn() && participantId == request.auth.uid);
+      }
+
+      // WebRTC SDP/ICE signaling per connected viewer (strictly isolated to owner peer or session host)
+      match /rtc_peers/{peerId} {
+        allow read, create, update, delete: if isSignedIn() &&
+          isValidId(peerId) &&
+          (peerId == request.auth.uid || isLiveSessionHost(sessionId));
+      }
+    }
+
+    function isValidSiteContent(data, pageId) {
+      return pageId in ['home', 'about', 'contact', 'innovations', 'podcast', 'shop'] &&
+        data.keys().hasAll(['pageId', 'data', 'updatedAt']) &&
+        data.keys().hasOnly(['pageId', 'data', 'updatedAt', 'updatedBy']) &&
+        data.pageId is string && data.pageId == pageId &&
+        data.data is map &&
+        data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64 &&
+        (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 128));
+    }
+
+    function canAdminSiteContentPage(pageId) {
+      return (pageId in ['home', 'about', 'contact', 'innovations'] && (isInnovationsAdmin() || isEducationAdmin())) ||
+        (pageId == 'podcast' && isPodcastAdmin()) ||
+        (pageId == 'shop' && isShopAdmin());
+    }
+
+    // Editable Public Site Pages scoped per platform admin
+    match /site_content/{pageId} {
+      allow get: if pageId in ['home', 'about', 'contact', 'innovations', 'podcast', 'shop'];
+      allow list: if true;
+      allow create, update: if canAdminSiteContentPage(pageId) && isValidSiteContent(incoming(), pageId);
+      allow delete: if canAdminSiteContentPage(pageId) && pageId in ['home', 'about', 'contact', 'innovations', 'podcast', 'shop'];
+    }
+
+    function isValidSiteBranding(data, brandId) {
+      return brandId in ['global', 'code-academy', 'coach-education', 'athlete-education', 'referees-academy', 'sportech-innovations', 'sportech-podcast', 'sportech-shop'] &&
+        data.keys().hasAll(['id', 'logoUrl', 'mainTitle', 'serviceText', 'slogan', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'logoUrl', 'mainTitle', 'serviceText', 'slogan', 'objectFit', 'logoScale', 'offsetX', 'offsetY', 'darkInvert', 'updatedAt', 'updatedBy']) &&
+        data.id is string && data.id == brandId &&
+        data.logoUrl is string && data.logoUrl.size() > 0 && data.logoUrl.size() <= 450000 &&
+        data.mainTitle is string && data.mainTitle.size() > 0 && data.mainTitle.size() <= 100 &&
+        data.serviceText is string && data.serviceText.size() > 0 && data.serviceText.size() <= 120 &&
+        data.slogan is string && data.slogan.size() > 0 && data.slogan.size() <= 240 &&
+        (!('objectFit' in data) || data.objectFit in ['contain', 'cover', 'fill']) &&
+        (!('logoScale' in data) || (data.logoScale is number && data.logoScale >= 0.5 && data.logoScale <= 3)) &&
+        (!('offsetX' in data) || (data.offsetX is number && data.offsetX >= -100 && data.offsetX <= 100)) &&
+        (!('offsetY' in data) || (data.offsetY is number && data.offsetY >= -100 && data.offsetY <= 100)) &&
+        (!('darkInvert' in data) || data.darkInvert is bool) &&
+        data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64 &&
+        (!('updatedBy' in data) || (data.updatedBy is string && data.updatedBy.size() <= 128));
+    }
+
+    function canAdminBrandKey(brandId) {
+      return (brandId in ['global', 'sportech-innovations'] && (isInnovationsAdmin() || isEducationAdmin())) ||
+        (brandId in ['code-academy', 'coach-education', 'athlete-education', 'referees-academy'] && adminHasEducationService(brandId)) ||
+        (brandId == 'sportech-podcast' && isPodcastAdmin()) ||
+        (brandId == 'sportech-shop' && isShopAdmin());
+    }
+
+    match /site_branding/{brandId} {
+      allow get: if brandId in ['global', 'code-academy', 'coach-education', 'athlete-education', 'referees-academy', 'sportech-innovations', 'sportech-podcast', 'sportech-shop'];
+      allow list: if true;
+      allow create, update: if canAdminBrandKey(brandId) && isValidSiteBranding(incoming(), brandId);
+      allow delete: if canAdminBrandKey(brandId) && brandId in ['global', 'code-academy', 'coach-education', 'athlete-education', 'referees-academy', 'sportech-innovations', 'sportech-podcast', 'sportech-shop'];
+    }
+
+    function isValidErrorReport(data, reportId) {
+      return data.keys().hasAll(['id', 'title', 'severity', 'status', 'userMessage', 'technicalDetails', 'howToFix', 'occurrenceCount', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'title', 'severity', 'status', 'userMessage', 'technicalDetails', 'howToFix',
+          'locationLabel', 'source', 'errorCode', 'rawError', 'actionUrl', 'pageUrl',
+          'userRole', 'userEmail', 'userId', 'viewport', 'occurrenceCount',
+          'adminNotes', 'reportedToDeveloper', 'reportedToDeveloperAt',
+          'resolvedAt', 'resolvedBy', 'dedupeKey', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == reportId && isValidId(data.id) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        data.severity in ['error', 'warning', 'info'] &&
+        data.status in ['open', 'in_progress', 'done'] &&
+        data.userMessage is string && data.userMessage.size() <= 1000 &&
+        data.technicalDetails is string && data.technicalDetails.size() <= 3000 &&
+        data.howToFix is string && data.howToFix.size() <= 2000 &&
+        data.occurrenceCount is number && data.occurrenceCount >= 1 && data.occurrenceCount <= 100000 &&
+        data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64 &&
+        (!('locationLabel' in data) || (data.locationLabel is string && data.locationLabel.size() <= 200)) &&
+        (!('source' in data) || (data.source is string && data.source.size() <= 120)) &&
+        (!('errorCode' in data) || (data.errorCode is string && data.errorCode.size() <= 120)) &&
+        (!('rawError' in data) || (data.rawError is string && data.rawError.size() <= 2000)) &&
+        (!('actionUrl' in data) || (data.actionUrl is string && data.actionUrl.size() <= 500)) &&
+        (!('pageUrl' in data) || (data.pageUrl is string && data.pageUrl.size() <= 500)) &&
+        (!('userRole' in data) || (data.userRole is string && data.userRole.size() <= 40)) &&
+        (!('userEmail' in data) || (data.userEmail is string && data.userEmail.size() <= 150)) &&
+        (!('userId' in data) || (data.userId is string && data.userId.size() <= 128)) &&
+        (!('viewport' in data) || (data.viewport is string && data.viewport.size() <= 40)) &&
+        (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 3000)) &&
+        (!('reportedToDeveloper' in data) || data.reportedToDeveloper is bool) &&
+        (!('reportedToDeveloperAt' in data) || (data.reportedToDeveloperAt is string && data.reportedToDeveloperAt.size() <= 64)) &&
+        (!('resolvedAt' in data) || (data.resolvedAt is string && data.resolvedAt.size() <= 64)) &&
+        (!('resolvedBy' in data) || (data.resolvedBy is string && data.resolvedBy.size() <= 150)) &&
+        (!('dedupeKey' in data) || (data.dedupeKey is string && data.dedupeKey.size() <= 200));
+    }
+
+    // System Error Reports: Visitors/users register open error logs without identity spoofing; active Admins manage
+    match /error_reports/{reportId} {
+      allow get: if isValidId(reportId) && isActiveAdmin();
+      allow list: if isActiveAdmin();
+      allow create: if isValidId(reportId) &&
+        isValidErrorReport(incoming(), reportId) && (
+          isActiveAdmin() || (
+            incoming().status == 'open' &&
+            !('adminNotes' in incoming()) &&
+            !('resolvedAt' in incoming()) &&
+            !('resolvedBy' in incoming()) &&
+            !('reportedToDeveloper' in incoming()) &&
+            !('reportedToDeveloperAt' in incoming()) &&
+            (isSignedIn()
+              ? (!('userId' in incoming()) || incoming().userId == request.auth.uid)
+              : (!('userId' in incoming()) && !('userEmail' in incoming())))
+          )
+        );
+      allow update: if isActiveAdmin() &&
+        isValidId(reportId) &&
+        isValidErrorReport(incoming(), reportId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isActiveAdmin() && isValidId(reportId);
+    }
+
+    function isValidSportechTalk(data, talkId) {
+      return data.keys().hasAll([
+          'id', 'title', 'topicTheme', 'domain', 'targetApps',
+          'speakerName', 'speakerRole', 'deliveryMode', 'status',
+          'publicationStatus', 'createdBy', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'topicTheme', 'description', 'domain',
+          'language', 'podcastCategory', 'sportTopic',
+          'mediaKind', 'podcastFormat', 'seriesName', 'seasonNumber', 'episodeNumber',
+          'tags', 'targetApps',
+          'speakerName', 'speakerRole', 'speakerOrganization', 'speakerBio', 'thumbnailUrl', 'highlightVideoUrl',
+          'deliveryMode', 'status', 'streamUrl', 'recordingUrl', 'audioUrl', 'youtubeChannelUrl',
+          'youtubeDetectedVideoId', 'autoStartOnYouTubeLive', 'listeningStartedAt',
+          'scheduledStart', 'durationMinutes', 'startedAt', 'endedAt',
+          'publicationStatus', 'featured', 'createdBy', 'createdByName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == talkId && isValidId(data.id) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        data.topicTheme is string && data.topicTheme.size() > 0 && data.topicTheme.size() <= 160 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 3000)) &&
+        data.domain in ['sports', 'technology', 'teenager_education', 'sports_tech', 'career_leadership', 'officiating_ethics'] &&
+        (!('language' in data) || data.language in ['English', 'Luganda', 'Swahili']) &&
+        (!('podcastCategory' in data) || data.podcastCategory in ['tech', 'sports', 'sports_tech']) &&
+        (!('sportTopic' in data) || (data.sportTopic is string && data.sportTopic.size() <= 100)) &&
+        (!('mediaKind' in data) || data.mediaKind in ['video', 'audio']) &&
+        (!('podcastFormat' in data) || data.podcastFormat in [
+          'full_episode', 'short', 'reel', 'live_stream', 'interview', 'documentary',
+          'audio_episode', 'audio_bite', 'audio_interview', 'audio_series'
+        ]) &&
+        (!('seriesName' in data) || (data.seriesName is string && data.seriesName.size() <= 140)) &&
+        (!('seasonNumber' in data) || (data.seasonNumber is number && data.seasonNumber >= 1 && data.seasonNumber <= 200)) &&
+        (!('episodeNumber' in data) || (data.episodeNumber is number && data.episodeNumber >= 1 && data.episodeNumber <= 5000)) &&
+        (!('tags' in data) || (data.tags is list && data.tags.size() <= 8)) &&
+        data.targetApps is list && data.targetApps.size() >= 1 && data.targetApps.size() <= 8 &&
+        data.speakerName is string && data.speakerName.size() > 0 && data.speakerName.size() <= 120 &&
+        data.speakerRole is string && data.speakerRole.size() > 0 && data.speakerRole.size() <= 120 &&
+        (!('speakerOrganization' in data) || (data.speakerOrganization is string && data.speakerOrganization.size() <= 140)) &&
+        (!('speakerBio' in data) || (data.speakerBio is string && data.speakerBio.size() <= 1000)) &&
+        (!('thumbnailUrl' in data) || (data.thumbnailUrl is string && data.thumbnailUrl.size() <= 250000)) &&
+        (!('highlightVideoUrl' in data) || (data.highlightVideoUrl is string && data.highlightVideoUrl.size() <= 1000)) &&
+        data.deliveryMode in ['youtube_live', 'recorded_upload', 'in_app_recording', 'audio_upload', 'audio_recording'] &&
+        data.status in ['scheduled', 'live', 'recorded', 'pending_upload', 'ended'] &&
+        (!('streamUrl' in data) || (data.streamUrl is string && data.streamUrl.size() <= 1000)) &&
+        (!('recordingUrl' in data) || (data.recordingUrl is string && data.recordingUrl.size() <= 550000)) &&
+        (!('audioUrl' in data) || (data.audioUrl is string && data.audioUrl.size() <= 550000)) &&
+        (!('youtubeChannelUrl' in data) || (data.youtubeChannelUrl is string && data.youtubeChannelUrl.size() <= 500)) &&
+        (!('youtubeDetectedVideoId' in data) || (data.youtubeDetectedVideoId is string && data.youtubeDetectedVideoId.size() <= 64)) &&
+        (!('autoStartOnYouTubeLive' in data) || data.autoStartOnYouTubeLive is bool) &&
+        (!('listeningStartedAt' in data) || (data.listeningStartedAt is string && data.listeningStartedAt.size() <= 64)) &&
+        (!('scheduledStart' in data) || (data.scheduledStart is string && data.scheduledStart.size() <= 64)) &&
+        (!('durationMinutes' in data) || (data.durationMinutes is number && data.durationMinutes >= 1 && data.durationMinutes <= 600)) &&
+        (!('startedAt' in data) || (data.startedAt is string && data.startedAt.size() <= 64)) &&
+        (!('endedAt' in data) || (data.endedAt is string && data.endedAt.size() <= 64)) &&
+        data.publicationStatus in ['published', 'draft'] &&
+        (!('featured' in data) || data.featured is bool) &&
+        data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 128 &&
+        (!('createdByName' in data) || (data.createdByName is string && data.createdByName.size() <= 120)) &&
+        data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidTalkMessage(data, talkId, messageId) {
+      return data.keys().hasAll(['id', 'talkId', 'userId', 'senderName', 'senderRole', 'type', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['id', 'talkId', 'userId', 'senderName', 'senderRole', 'type', 'text', 'isPinned', 'isAnswered', 'createdAt']) &&
+        data.id is string && data.id == messageId && isValidId(data.id) &&
+        data.talkId is string && data.talkId == talkId && isValidId(data.talkId) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.senderName is string && data.senderName.size() > 0 && data.senderName.size() <= 120 &&
+        data.senderRole in ['learner', 'educator', 'admin'] &&
+        data.type in ['comment', 'question', 'highlight'] &&
+        data.text is string && data.text.size() > 0 && data.text.size() <= 1500 &&
+        (!('isPinned' in data) || data.isPinned is bool) &&
+        (!('isAnswered' in data) || data.isAnswered is bool) &&
+        data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64;
+    }
+
+    // Sportech Talks: Managed by Podcast Admins (or Educators on their own authored episodes)
+    match /sportech_talks/{talkId} {
+      allow get: if isValidId(talkId);
+      allow list: if true;
+      allow create: if (isPodcastAdmin() || isEducator()) &&
+        isValidId(talkId) &&
+        isValidSportechTalk(incoming(), talkId) &&
+        (isPodcastAdmin() || incoming().createdBy == request.auth.uid);
+      allow update: if (isPodcastAdmin() || isEducator()) &&
+        isValidId(talkId) &&
+        isValidSportechTalk(incoming(), talkId) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        (isPodcastAdmin() || existing().createdBy == request.auth.uid);
+      allow delete: if isPodcastAdmin() || (isEducator() && existing().createdBy == request.auth.uid);
+
+      match /messages/{messageId} {
+        allow get: if isValidId(talkId) && isValidId(messageId);
+        allow list: if isValidId(talkId);
+        allow create: if isSignedIn() &&
+          isValidId(talkId) &&
+          isValidId(messageId) &&
+          isValidTalkMessage(incoming(), talkId, messageId) &&
+          (incoming().type != 'highlight' || isPodcastAdmin() || (isEducator() && get(/databases/$(database)/documents/sportech_talks/$(talkId)).data.createdBy == request.auth.uid));
+        allow update: if (isPodcastAdmin() || (isEducator() && get(/databases/$(database)/documents/sportech_talks/$(talkId)).data.createdBy == request.auth.uid)) && isValidId(talkId) && isValidId(messageId);
+        allow delete: if isPodcastAdmin() || (isEducator() && get(/databases/$(database)/documents/sportech_talks/$(talkId)).data.createdBy == request.auth.uid) || (isSignedIn() && existing().userId == request.auth.uid);
+      }
+    }
+
+    function isValidTalkShowcaseItem(data, itemId) {
+      return data.keys().hasAll([
+          'id', 'kind', 'title', 'domain', 'targetApps',
+          'featured', 'displayOrder', 'publicationStatus', 'createdBy', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'kind', 'mediaKind', 'contentFormat',
+          'title', 'caption', 'badgeText', 'showBadge',
+          'eyebrowText', 'showOverlayText', 'actionButtons',
+          'domain', 'language', 'podcastCategory', 'sportTopic', 'targetApps',
+          'speakerName', 'speakerRole', 'imageUrl', 'videoUrl', 'audioUrl',
+          'durationLabel', 'eventDateLabel', 'aspectOrientation', 'linkedTalkId',
+          'featured', 'displayOrder', 'publicationStatus',
+          'createdBy', 'createdByName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == itemId && isValidId(data.id) &&
+        data.kind in ['video_highlight', 'upcoming_poster'] &&
+        (!('mediaKind' in data) || data.mediaKind in ['video', 'audio']) &&
+        (!('contentFormat' in data) || data.contentFormat in ['highlight', 'short', 'reel', 'trailer', 'audio_clip', 'poster']) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        (!('caption' in data) || (data.caption is string && data.caption.size() <= 1000)) &&
+        (!('badgeText' in data) || (data.badgeText is string && data.badgeText.size() <= 60)) &&
+        (!('showBadge' in data) || data.showBadge is bool) &&
+        (!('eyebrowText' in data) || (data.eyebrowText is string && data.eyebrowText.size() <= 140)) &&
+        (!('showOverlayText' in data) || data.showOverlayText is bool) &&
+        (!('actionButtons' in data) || (data.actionButtons is list && data.actionButtons.size() <= 4)) &&
+        data.domain in ['sports', 'technology', 'teenager_education', 'sports_tech', 'career_leadership', 'officiating_ethics'] &&
+        (!('language' in data) || data.language in ['English', 'Luganda', 'Swahili']) &&
+        (!('podcastCategory' in data) || data.podcastCategory in ['tech', 'sports', 'sports_tech']) &&
+        (!('sportTopic' in data) || (data.sportTopic is string && data.sportTopic.size() <= 100)) &&
+        data.targetApps is list && data.targetApps.size() >= 1 && data.targetApps.size() <= 8 &&
+        (!('speakerName' in data) || (data.speakerName is string && data.speakerName.size() <= 120)) &&
+        (!('speakerRole' in data) || (data.speakerRole is string && data.speakerRole.size() <= 120)) &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 250000)) &&
+        (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() <= 550000)) &&
+        (!('audioUrl' in data) || (data.audioUrl is string && data.audioUrl.size() <= 550000)) &&
+        (!('durationLabel' in data) || (data.durationLabel is string && data.durationLabel.size() <= 40)) &&
+        (!('eventDateLabel' in data) || (data.eventDateLabel is string && data.eventDateLabel.size() <= 80)) &&
+        (!('aspectOrientation' in data) || data.aspectOrientation in ['landscape', 'portrait', 'square']) &&
+        (!('linkedTalkId' in data) || (data.linkedTalkId is string && data.linkedTalkId.size() <= 128)) &&
+        data.featured is bool &&
+        data.displayOrder is number && data.displayOrder >= 0 && data.displayOrder <= 10000 &&
+        data.publicationStatus in ['published', 'draft'] &&
+        data.createdBy is string && data.createdBy.size() > 0 && data.createdBy.size() <= 128 &&
+        (!('createdByName' in data) || (data.createdByName is string && data.createdByName.size() <= 120)) &&
+        data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    match /sportech_talk_showcase/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if (isPodcastAdmin() || isEducator()) &&
+        isValidId(itemId) &&
+        isValidTalkShowcaseItem(incoming(), itemId) &&
+        (isPodcastAdmin() || incoming().createdBy == request.auth.uid);
+      allow update: if (isPodcastAdmin() || isEducator()) &&
+        isValidId(itemId) &&
+        isValidTalkShowcaseItem(incoming(), itemId) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        (isPodcastAdmin() || existing().createdBy == request.auth.uid);
+      allow delete: if isPodcastAdmin() || (isEducator() && existing().createdBy == request.auth.uid);
+    }
+
+    function isValidCertificate(data, certId) {
+      return data.keys().hasAll([
+          'id', 'verificationId', 'userId', 'recipientName', 'courseId',
+          'courseTitle', 'serviceId', 'status', 'issuedAt', 'issuedBy',
+          'securityFingerprint'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'verificationId', 'userId', 'recipientName', 'courseId',
+          'courseTitle', 'serviceId', 'category', 'subcategory', 'sportId',
+          'level', 'duration', 'instructorName', 'instructorRole',
+          'completedUnitsCount', 'totalUnitsCount', 'approvedScorePercent',
+          'approvedGradeLetter', 'status', 'issuedAt', 'issuedBy',
+          'issuedByUid', 'securityFingerprint', 'revokedAt', 'revokedByUid',
+          'revokedByName', 'revokedReason', 'reinstatedAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == certId && isValidId(data.id) &&
+        data.verificationId is string && data.verificationId == certId &&
+        data.verificationId.matches('^SPT-(COD|ATH|CCH|REF|EDU)-[A-Z0-9]{6,12}-[A-Z0-9]{4,12}$') &&
+        data.userId is string && isValidId(data.userId) &&
+        data.recipientName is string && data.recipientName.size() > 0 && data.recipientName.size() <= 120 &&
+        data.courseId is string && isValidId(data.courseId) &&
+        data.courseTitle is string && data.courseTitle.size() > 0 && data.courseTitle.size() <= 200 &&
+        data.serviceId in ['code-academy', 'athlete-education', 'coach-education', 'referees-academy'] &&
+        (!('category' in data) || (data.category is string && data.category.size() <= 100)) &&
+        (!('subcategory' in data) || (data.subcategory is string && data.subcategory.size() <= 120)) &&
+        (!('sportId' in data) || (data.sportId is string && data.sportId.size() <= 64)) &&
+        (!('level' in data) || (data.level is string && data.level.size() <= 40)) &&
+        (!('duration' in data) || (data.duration is string && data.duration.size() <= 60)) &&
+        (!('instructorName' in data) || (data.instructorName is string && data.instructorName.size() <= 120)) &&
+        (!('instructorRole' in data) || (data.instructorRole is string && data.instructorRole.size() <= 120)) &&
+        (!('completedUnitsCount' in data) || (data.completedUnitsCount is number && data.completedUnitsCount >= 0 && data.completedUnitsCount <= 500)) &&
+        (!('totalUnitsCount' in data) || (data.totalUnitsCount is number && data.totalUnitsCount >= 0 && data.totalUnitsCount <= 500)) &&
+        (!('approvedScorePercent' in data) || (data.approvedScorePercent is number && data.approvedScorePercent >= 0 && data.approvedScorePercent <= 100)) &&
+        (!('approvedGradeLetter' in data) || (data.approvedGradeLetter is string && data.approvedGradeLetter.size() <= 8)) &&
+        data.status in ['active', 'revoked'] &&
+        data.issuedAt is string && data.issuedAt.size() > 0 && data.issuedAt.size() <= 64 &&
+        data.issuedBy in ['system_completion', 'admin'] &&
+        (!('issuedByUid' in data) || (data.issuedByUid is string && data.issuedByUid.size() <= 128)) &&
+        data.securityFingerprint is string && data.securityFingerprint.size() >= 8 && data.securityFingerprint.size() <= 64 &&
+        (!('revokedAt' in data) || (data.revokedAt is string && data.revokedAt.size() <= 64)) &&
+        (!('revokedByUid' in data) || (data.revokedByUid is string && data.revokedByUid.size() <= 128)) &&
+        (!('revokedByName' in data) || (data.revokedByName is string && data.revokedByName.size() <= 120)) &&
+        (!('revokedReason' in data) || (data.revokedReason is string && data.revokedReason.size() <= 500)) &&
+        (!('reinstatedAt' in data) || (data.reinstatedAt is string && data.reinstatedAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidCertificateVerificationLog(data, certId, logId) {
+      return data.keys().hasAll(['id', 'certId', 'verifiedAt', 'outcome', 'verifierType']) &&
+        data.keys().hasOnly(['id', 'certId', 'verifiedAt', 'outcome', 'verifierType']) &&
+        data.id is string && data.id == logId && isValidId(data.id) &&
+        data.certId is string && data.certId == certId && isValidId(data.certId) &&
+        data.verifiedAt is string && data.verifiedAt.size() > 0 && data.verifiedAt.size() <= 64 &&
+        data.outcome in ['active', 'revoked'] &&
+        data.verifierType in ['qr_scan', 'manual_id', 'admin_audit'];
+    }
+
+    // Authoritative Certificate Registry (Scoped to Education Admin; learners can create only when full-course actively enrolled & all units completed)
+    match /certificates/{certId} {
+      allow get: if isValidId(certId);
+      allow list: if isEducationAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() &&
+        isValidId(certId) &&
+        isValidCertificate(incoming(), certId) &&
+        exists(/databases/$(database)/documents/courses/$(incoming().courseId)) && (
+          adminHasEducationService(incoming().serviceId) || (
+            incoming().userId == request.auth.uid &&
+            incoming().issuedByUid == request.auth.uid &&
+            incoming().status == 'active' &&
+            incoming().issuedBy == 'system_completion' &&
+            incoming().serviceId == get(/databases/$(database)/documents/courses/$(incoming().courseId)).data.serviceId &&
+            'totalUnitsCount' in incoming() && incoming().totalUnitsCount >= 1 &&
+            'completedUnitsCount' in incoming() && incoming().completedUnitsCount >= incoming().totalUnitsCount &&
+            !('revokedAt' in incoming()) &&
+            !('revokedByUid' in incoming()) &&
+            !('revokedByName' in incoming()) &&
+            !('revokedReason' in incoming()) &&
+            exists(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + incoming().courseId)) &&
+            get(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + incoming().courseId)).data.status == 'active' &&
+            (!('accessScope' in get(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + incoming().courseId)).data) ||
+             get(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + incoming().courseId)).data.accessScope == 'full')
+          )
+        );
+      allow update: if adminHasEducationService(existing().serviceId) &&
+        isValidId(certId) &&
+        isValidCertificate(incoming(), certId) &&
+        incoming().id == existing().id &&
+        incoming().verificationId == existing().verificationId &&
+        incoming().userId == existing().userId &&
+        incoming().courseId == existing().courseId &&
+        incoming().serviceId == existing().serviceId &&
+        incoming().recipientName == existing().recipientName &&
+        incoming().issuedAt == existing().issuedAt &&
+        incoming().securityFingerprint == existing().securityFingerprint &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'revokedAt', 'revokedByUid', 'revokedByName', 'revokedReason',
+          'reinstatedAt', 'updatedAt', 'approvedScorePercent', 'approvedGradeLetter',
+          'completedUnitsCount', 'totalUnitsCount'
+        ]);
+      allow delete: if adminHasEducationService(existing().serviceId) && isValidId(certId);
+
+      match /verifications/{logId} {
+        allow get: if isValidId(certId) && isValidId(logId) && (
+          isEducationAdmin() ||
+          (isSignedIn() && get(/databases/$(database)/documents/certificates/$(certId)).data.userId == request.auth.uid)
+        );
+        allow list: if isValidId(certId) && isEducationAdmin();
+        allow create: if isValidId(certId) &&
+          isValidId(logId) &&
+          isValidCertificateVerificationLog(incoming(), certId, logId) &&
+          exists(/databases/$(database)/documents/certificates/$(certId));
+        allow update, delete: if false;
+      }
+    }
+
+    function isValidTranscript(data, transcriptId) {
+      return data.keys().hasAll([
+          'id', 'verificationId', 'userId', 'studentName', 'transcriptType',
+          'scopeLabel', 'courses', 'totalCoursesCount', 'completedUnitsTotal',
+          'totalUnitsAcrossScope', 'gradedUnitsCount', 'overallGradeLetter',
+          'gpaScale', 'academicStanding', 'status', 'issuedAt', 'issuedBy',
+          'securityFingerprint'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'verificationId', 'userId', 'studentName', 'transcriptType',
+          'scopeCourseId', 'scopeLabel', 'courses', 'totalCoursesCount',
+          'completedUnitsTotal', 'totalUnitsAcrossScope', 'gradedUnitsCount',
+          'overallAveragePercent', 'overallGradeLetter', 'cgpa', 'gpaScale',
+          'academicStanding', 'status', 'issuedAt', 'issuedBy', 'issuedByUid',
+          'securityFingerprint', 'revokedAt', 'revokedByUid', 'revokedByName',
+          'revokedReason', 'reinstatedAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == transcriptId && isValidId(data.id) &&
+        data.verificationId is string && data.verificationId == transcriptId &&
+        data.verificationId.matches('^SPT-TRN-(PRT|FUL)-[A-Z0-9]{6,12}-[A-Z0-9]{4,12}$') &&
+        data.userId is string && isValidId(data.userId) &&
+        data.studentName is string && data.studentName.size() > 0 && data.studentName.size() <= 120 &&
+        data.transcriptType in ['partial', 'full'] &&
+        (!('scopeCourseId' in data) || (data.scopeCourseId is string && isValidId(data.scopeCourseId))) &&
+        data.scopeLabel is string && data.scopeLabel.size() > 0 && data.scopeLabel.size() <= 240 &&
+        data.courses is list && data.courses.size() >= 1 && data.courses.size() <= 50 &&
+        data.totalCoursesCount is number && data.totalCoursesCount >= 1 && data.totalCoursesCount <= 50 &&
+        data.completedUnitsTotal is number && data.completedUnitsTotal >= 1 && data.completedUnitsTotal <= 2000 &&
+        data.totalUnitsAcrossScope is number && data.totalUnitsAcrossScope >= 1 && data.totalUnitsAcrossScope <= 2000 &&
+        data.gradedUnitsCount is number && data.gradedUnitsCount >= 0 && data.gradedUnitsCount <= 2000 &&
+        (!('overallAveragePercent' in data) || (data.overallAveragePercent is number && data.overallAveragePercent >= 0 && data.overallAveragePercent <= 100)) &&
+        data.overallGradeLetter is string && data.overallGradeLetter.size() > 0 && data.overallGradeLetter.size() <= 8 &&
+        (!('cgpa' in data) || (data.cgpa is number && data.cgpa >= 0 && data.cgpa <= 4.0)) &&
+        data.gpaScale is string && data.gpaScale.size() > 0 && data.gpaScale.size() <= 32 &&
+        data.academicStanding is string && data.academicStanding.size() > 0 && data.academicStanding.size() <= 80 &&
+        data.status in ['active', 'revoked'] &&
+        data.issuedAt is string && data.issuedAt.size() > 0 && data.issuedAt.size() <= 64 &&
+        data.issuedBy in ['system_transcript', 'admin'] &&
+        (!('issuedByUid' in data) || (data.issuedByUid is string && data.issuedByUid.size() <= 128)) &&
+        data.securityFingerprint is string && data.securityFingerprint.size() >= 8 && data.securityFingerprint.size() <= 64 &&
+        (!('revokedAt' in data) || (data.revokedAt is string && data.revokedAt.size() <= 64)) &&
+        (!('revokedByUid' in data) || (data.revokedByUid is string && data.revokedByUid.size() <= 128)) &&
+        (!('revokedByName' in data) || (data.revokedByName is string && data.revokedByName.size() <= 120)) &&
+        (!('revokedReason' in data) || (data.revokedReason is string && data.revokedReason.size() <= 500)) &&
+        (!('reinstatedAt' in data) || (data.reinstatedAt is string && data.reinstatedAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidTranscriptVerificationLog(data, transcriptId, logId) {
+      return data.keys().hasAll(['id', 'transcriptId', 'verifiedAt', 'outcome', 'verifierType']) &&
+        data.keys().hasOnly(['id', 'transcriptId', 'verifiedAt', 'outcome', 'verifierType']) &&
+        data.id is string && data.id == logId && isValidId(data.id) &&
+        data.transcriptId is string && data.transcriptId == transcriptId && isValidId(data.transcriptId) &&
+        data.verifiedAt is string && data.verifiedAt.size() > 0 && data.verifiedAt.size() <= 64 &&
+        data.outcome in ['active', 'revoked'] &&
+        data.verifierType in ['qr_scan', 'manual_id', 'admin_audit'];
+    }
+
+    match /transcripts/{transcriptId} {
+      allow get: if isValidId(transcriptId);
+      allow list: if isEducationAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() &&
+        isValidId(transcriptId) &&
+        isValidTranscript(incoming(), transcriptId) && (
+          isEducationAdmin() || (
+            incoming().userId == request.auth.uid &&
+            incoming().issuedByUid == request.auth.uid &&
+            incoming().status == 'active' &&
+            incoming().issuedBy == 'system_transcript' &&
+            !('revokedAt' in incoming()) &&
+            !('revokedByUid' in incoming()) &&
+            !('revokedByName' in incoming()) &&
+            !('revokedReason' in incoming()) &&
+            (!('scopeCourseId' in incoming()) || (
+              exists(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + incoming().scopeCourseId)) &&
+              get(/databases/$(database)/documents/enrolments/$(request.auth.uid + '_' + incoming().scopeCourseId)).data.status != 'cancelled'
+            ))
+          )
+        );
+      allow update: if isEducationAdmin() &&
+        isValidId(transcriptId) &&
+        isValidTranscript(incoming(), transcriptId) &&
+        incoming().id == existing().id &&
+        incoming().verificationId == existing().verificationId &&
+        incoming().userId == existing().userId &&
+        incoming().transcriptType == existing().transcriptType &&
+        incoming().studentName == existing().studentName &&
+        incoming().issuedAt == existing().issuedAt &&
+        incoming().securityFingerprint == existing().securityFingerprint &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'revokedAt', 'revokedByUid', 'revokedByName', 'revokedReason',
+          'reinstatedAt', 'updatedAt'
+        ]);
+      allow delete: if isEducationAdmin() && isValidId(transcriptId);
+
+      match /verifications/{logId} {
+        allow get: if isValidId(transcriptId) && isValidId(logId) && (
+          isEducationAdmin() ||
+          (isSignedIn() && get(/databases/$(database)/documents/transcripts/$(transcriptId)).data.userId == request.auth.uid)
+        );
+        allow list: if isValidId(transcriptId) && isEducationAdmin();
+        allow create: if isValidId(transcriptId) &&
+          isValidId(logId) &&
+          isValidTranscriptVerificationLog(incoming(), transcriptId, logId) &&
+          exists(/databases/$(database)/documents/transcripts/$(transcriptId));
+        allow update, delete: if false;
+      }
+    }
+
+    function isValidInnovationsNavItem(data, itemId) {
+      return data.keys().hasAll(['id', 'label', 'slug', 'summary', 'body', 'actionType', 'sortOrder', 'isActive']) &&
+        data.keys().hasOnly([
+          'id', 'label', 'slug', 'eyebrow', 'headline', 'summary', 'body',
+          'heroImageUrl', 'subItems', 'gallerySlides', 'visualCards',
+          'ctaLabel', 'actionType', 'targetValue', 'sortOrder', 'isActive',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == itemId && isValidId(data.id) &&
+        data.label is string && data.label.size() > 0 && data.label.size() <= 60 &&
+        data.slug is string && data.slug.size() > 0 && data.slug.size() <= 64 &&
+        (!('eyebrow' in data) || (data.eyebrow is string && data.eyebrow.size() <= 120)) &&
+        (!('headline' in data) || (data.headline is string && data.headline.size() <= 200)) &&
+        data.summary is string && data.summary.size() <= 500 &&
+        data.body is string && data.body.size() <= 4000 &&
+        (!('heroImageUrl' in data) || (data.heroImageUrl is string && data.heroImageUrl.size() <= 450000)) &&
+        (!('subItems' in data) || (data.subItems is list && data.subItems.size() <= 20)) &&
+        (!('gallerySlides' in data) || (data.gallerySlides is list && data.gallerySlides.size() <= 12)) &&
+        (!('visualCards' in data) || (data.visualCards is list && data.visualCards.size() <= 12)) &&
+        (!('ctaLabel' in data) || (data.ctaLabel is string && data.ctaLabel.size() <= 60)) &&
+        data.actionType in ['section', 'modal', 'enter_education', 'enter_podcast', 'enter_shop', 'external_url'] &&
+        (!('targetValue' in data) || (data.targetValue is string && data.targetValue.size() <= 300)) &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.isActive is bool &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    match /innovations_nav/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create, update: if isInnovationsAdmin() && isValidId(itemId) && isValidInnovationsNavItem(incoming(), itemId);
+      allow delete: if isInnovationsAdmin() && isValidId(itemId);
+    }
+
+    function isValidInnovationsServiceItem(data, serviceId) {
+      return data.keys().hasAll([
+          'id', 'title', 'tagline', 'description', 'badgeText',
+          'status', 'ctaLabel', 'actionType', 'isFeatured', 'sortOrder', 'isActive'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'tagline', 'description', 'badgeText', 'status',
+          'imageUrl', 'ctaLabel', 'actionType', 'targetUrl', 'isFeatured',
+          'sortOrder', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == serviceId && isValidId(data.id) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 120 &&
+        data.tagline is string && data.tagline.size() <= 160 &&
+        data.description is string && data.description.size() <= 1500 &&
+        data.badgeText is string && data.badgeText.size() > 0 && data.badgeText.size() <= 40 &&
+        data.status in ['live', 'coming_soon', 'beta'] &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 450000)) &&
+        data.ctaLabel is string && data.ctaLabel.size() > 0 && data.ctaLabel.size() <= 60 &&
+        data.actionType in ['enter_education', 'enter_podcast', 'enter_shop', 'open_details', 'external_url'] &&
+        (!('targetUrl' in data) || (data.targetUrl is string && data.targetUrl.size() <= 500)) &&
+        data.isFeatured is bool &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.isActive is bool &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    match /innovations_services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create, update: if isInnovationsAdmin() && isValidId(serviceId) && isValidInnovationsServiceItem(incoming(), serviceId);
+      allow delete: if isInnovationsAdmin() && isValidId(serviceId);
+    }
+
+    function isValidNewsCategory(data, categoryId) {
+      return data.keys().hasAll(['id', 'name', 'slug', 'sortOrder', 'isActive']) &&
+        data.keys().hasOnly([
+          'id', 'name', 'slug', 'description', 'sortOrder', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == categoryId && isValidId(data.id) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 60 &&
+        data.slug is string && data.slug.size() > 0 && data.slug.size() <= 64 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 260)) &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.isActive is bool &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    match /news_categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if (isInnovationsAdmin() || isEducationAdmin()) && isValidId(categoryId) && isValidNewsCategory(incoming(), categoryId);
+      allow update: if (isInnovationsAdmin() || isEducationAdmin()) &&
+        isValidId(categoryId) &&
+        isValidNewsCategory(incoming(), categoryId) &&
+        incoming().id == existing().id &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt);
+      allow delete: if (isInnovationsAdmin() || isEducationAdmin()) && isValidId(categoryId);
+    }
+
+    function isValidNewsArticle(data, articleId) {
+      return data.keys().hasAll([
+          'id', 'title', 'slug', 'templateType', 'categoryId', 'categoryName',
+          'summary', 'body', 'authorName', 'readTimeMinutes', 'publishedAtLabel',
+          'isFeatured', 'publicationStatus', 'sortOrder'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'slug', 'templateType', 'categoryId', 'categoryName',
+          'eyebrow', 'summary', 'body', 'pullQuote', 'highlights',
+          'coverImageUrl', 'imageCaption', 'authorName', 'authorRole',
+          'readTimeMinutes', 'publishedAtLabel', 'targetPlatform', 'ctaLabel',
+          'externalUrl', 'isFeatured', 'isBreaking', 'publicationStatus',
+          'sortOrder', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == articleId && isValidId(data.id) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 180 &&
+        data.slug is string && data.slug.size() > 0 && data.slug.size() <= 80 &&
+        data.templateType in [
+          'press_release', 'admissions_brief', 'sports_tech_feature',
+          'event_clinic_recap', 'podcast_spotlight', 'partnership_announcement'
+        ] &&
+        data.categoryId is string && data.categoryId.size() > 0 && data.categoryId.size() <= 64 &&
+        data.categoryName is string && data.categoryName.size() > 0 && data.categoryName.size() <= 60 &&
+        (!('eyebrow' in data) || (data.eyebrow is string && data.eyebrow.size() <= 80)) &&
+        data.summary is string && data.summary.size() <= 500 &&
+        data.body is string && data.body.size() <= 12000 &&
+        (!('pullQuote' in data) || (data.pullQuote is string && data.pullQuote.size() <= 400)) &&
+        (!('highlights' in data) || (data.highlights is list && data.highlights.size() <= 8)) &&
+        (!('coverImageUrl' in data) || (data.coverImageUrl is string && data.coverImageUrl.size() <= 450000)) &&
+        (!('imageCaption' in data) || (data.imageCaption is string && data.imageCaption.size() <= 240)) &&
+        data.authorName is string && data.authorName.size() > 0 && data.authorName.size() <= 80 &&
+        (!('authorRole' in data) || (data.authorRole is string && data.authorRole.size() <= 100)) &&
+        data.readTimeMinutes is number && data.readTimeMinutes >= 1 && data.readTimeMinutes <= 30 &&
+        data.publishedAtLabel is string && data.publishedAtLabel.size() > 0 && data.publishedAtLabel.size() <= 40 &&
+        (!('targetPlatform' in data) || data.targetPlatform in [
+          'innovations', 'education', 'code-academy', 'athlete-education',
+          'coach-education', 'referees-academy', 'podcast', 'sportech-shop', 'verify-certificate', 'enquiry'
+        ]) &&
+        (!('ctaLabel' in data) || (data.ctaLabel is string && data.ctaLabel.size() <= 60)) &&
+        (!('externalUrl' in data) || (data.externalUrl is string && data.externalUrl.size() <= 400)) &&
+        data.isFeatured is bool &&
+        (!('isBreaking' in data) || data.isBreaking is bool) &&
+        data.publicationStatus in ['published', 'draft'] &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        (!('createdBy' in data) || (data.createdBy is string && data.createdBy.size() <= 128)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    match /news_articles/{articleId} {
+      allow get: if isValidId(articleId) && ((resource != null && resource.data.publicationStatus == 'published') || isInnovationsAdmin() || isEducationAdmin());
+      allow list: if resource.data.publicationStatus == 'published' || isInnovationsAdmin() || isEducationAdmin();
+      allow create: if (isInnovationsAdmin() || isEducationAdmin()) && isValidId(articleId) && isValidNewsArticle(incoming(), articleId);
+      allow update: if (isInnovationsAdmin() || isEducationAdmin()) &&
+        isValidId(articleId) &&
+        isValidNewsArticle(incoming(), articleId) &&
+        incoming().id == existing().id &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt);
+      allow delete: if (isInnovationsAdmin() || isEducationAdmin()) && isValidId(articleId);
+    }
+
+    function isValidCompanyCategory(data, categoryId) {
+      return data.keys().hasAll(['id', 'name', 'slug', 'sortOrder', 'isActive']) &&
+        data.keys().hasOnly([
+          'id', 'name', 'slug', 'eyebrow', 'headline', 'description',
+          'sortOrder', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == categoryId && isValidId(data.id) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 80 &&
+        data.slug is string && data.slug.size() > 0 && data.slug.size() <= 64 &&
+        (!('eyebrow' in data) || (data.eyebrow is string && data.eyebrow.size() <= 80)) &&
+        (!('headline' in data) || (data.headline is string && data.headline.size() <= 160)) &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 400)) &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        data.isActive is bool &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    match /company_categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isSuperAdmin() &&
+        isValidId(categoryId) &&
+        isValidCompanyCategory(incoming(), categoryId);
+      allow update: if isSuperAdmin() &&
+        isValidId(categoryId) &&
+        isValidCompanyCategory(incoming(), categoryId) &&
+        incoming().id == existing().id &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt);
+      allow delete: if isSuperAdmin() && isValidId(categoryId);
+    }
+
+    function isValidCompanyEntry(data, entryId) {
+      return data.keys().hasAll([
+          'id', 'categoryId', 'categoryName', 'categorySlug', 'title',
+          'summary', 'body', 'isFeatured', 'publicationStatus', 'sortOrder'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'categoryId', 'categoryName', 'categorySlug', 'title',
+          'subtitle', 'badgeLabel', 'metaText', 'summary', 'body', 'highlights',
+          'imageUrl', 'contactEmail', 'contactPhone', 'locationLabel',
+          'ctaLabel', 'actionType', 'actionUrl', 'isFeatured',
+          'publicationStatus', 'sortOrder', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == entryId && isValidId(data.id) &&
+        data.categoryId is string && data.categoryId.size() > 0 && data.categoryId.size() <= 64 &&
+        data.categoryName is string && data.categoryName.size() > 0 && data.categoryName.size() <= 80 &&
+        data.categorySlug is string && data.categorySlug.size() > 0 && data.categorySlug.size() <= 64 &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 160 &&
+        (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 160)) &&
+        (!('badgeLabel' in data) || (data.badgeLabel is string && data.badgeLabel.size() <= 60)) &&
+        (!('metaText' in data) || (data.metaText is string && data.metaText.size() <= 120)) &&
+        data.summary is string && data.summary.size() <= 500 &&
+        data.body is string && data.body.size() <= 8000 &&
+        (!('highlights' in data) || (data.highlights is list && data.highlights.size() <= 12 && (data.highlights.size() == 0 || data.highlights[0] is string))) &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 450000)) &&
+        (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 120)) &&
+        (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 60)) &&
+        (!('locationLabel' in data) || (data.locationLabel is string && data.locationLabel.size() <= 180)) &&
+        (!('ctaLabel' in data) || (data.ctaLabel is string && data.ctaLabel.size() <= 60)) &&
+        (!('actionType' in data) || data.actionType in ['none', 'enquiry', 'open_newsroom', 'enter_education', 'enter_podcast', 'enter_shop', 'external_url']) &&
+        (!('actionUrl' in data) || (data.actionUrl is string && data.actionUrl.size() <= 400)) &&
+        data.isFeatured is bool &&
+        data.publicationStatus in ['published', 'draft'] &&
+        data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000 &&
+        (!('createdBy' in data) || (data.createdBy is string && data.createdBy.size() <= 128)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    match /company_entries/{entryId} {
+      allow get: if isValidId(entryId) && ((resource != null && resource.data.publicationStatus == 'published') || isSuperAdmin());
+      allow list: if resource.data.publicationStatus == 'published' || isSuperAdmin();
+      allow create: if isSuperAdmin() &&
+        isValidId(entryId) &&
+        isValidCompanyEntry(incoming(), entryId);
+      allow update: if isSuperAdmin() &&
+        isValidId(entryId) &&
+        isValidCompanyEntry(incoming(), entryId) &&
+        incoming().id == existing().id &&
+        (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt);
+      allow delete: if isSuperAdmin() && isValidId(entryId);
+    }
+
+    function isValidShopProduct(data, productId) {
+      return data.keys().hasAll([
+          'id', 'name', 'slug', 'sport', 'segment', 'imageUrl',
+          'price', 'currency', 'stockQuantity', 'sku', 'isActive'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'slug', 'description', 'sport', 'sportName',
+          'segment', 'segmentName', 'imageUrl', 'images', 'price', 'currency',
+          'stockQuantity', 'sku', 'isActive', 'featured', 'brand', 'sizes',
+          'specs', 'categoryId', 'categoryName', 'sportType', 'lastOrderId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == productId && isValidId(data.id) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 180 &&
+        data.slug is string && data.slug.size() > 0 && data.slug.size() <= 180 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 4000)) &&
+        data.sport in ['football', 'running', 'basketball', 'gym', 'combat', 'rugby', 'tennis', 'cycling', 'other'] &&
+        (!('sportName' in data) || (data.sportName is string && data.sportName.size() <= 80)) &&
+        data.segment in ['training_gear', 'match_equipment', 'off_pitch_wear', 'recovery_gear', 'other'] &&
+        (!('segmentName' in data) || (data.segmentName is string && data.segmentName.size() <= 80)) &&
+        data.imageUrl is string && data.imageUrl.size() > 0 && data.imageUrl.size() <= 450000 &&
+        (!('images' in data) || (data.images is list && data.images.size() <= 10)) &&
+        data.price is number && data.price >= 0 && data.price <= 100000000 &&
+        data.currency == 'UGX' &&
+        data.stockQuantity is number && data.stockQuantity >= 0 && data.stockQuantity <= 1000000 &&
+        data.sku is string && data.sku.size() > 0 && data.sku.size() <= 80 &&
+        data.isActive is bool &&
+        (!('featured' in data) || data.featured is bool) &&
+        (!('brand' in data) || (data.brand is string && data.brand.size() <= 100)) &&
+        (!('sizes' in data) || (data.sizes is list && data.sizes.size() <= 20)) &&
+        (!('specs' in data) || (data.specs is list && data.specs.size() <= 20)) &&
+        (!('categoryId' in data) || (data.categoryId is string && data.categoryId.size() <= 80)) &&
+        (!('categoryName' in data) || (data.categoryName is string && data.categoryName.size() <= 80)) &&
+        (!('sportType' in data) || (data.sportType is string && data.sportType.size() <= 80)) &&
+        (!('lastOrderId' in data) || (data.lastOrderId is string && data.lastOrderId.size() <= 128)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    // Sportech Shop Catalog: Admin-managed strictly by Shop Admins; stock decrements require atomic pending order creation
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isShopAdmin() && isValidId(productId) && isValidShopProduct(incoming(), productId);
+      allow update: if isValidId(productId) && (
+        (isShopAdmin() && isValidShopProduct(incoming(), productId) && incoming().id == existing().id) ||
+        (
+          isSignedIn() &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['stockQuantity', 'lastOrderId', 'updatedAt']) &&
+          incoming().stockQuantity is number &&
+          incoming().stockQuantity >= 0 &&
+          incoming().stockQuantity < existing().stockQuantity &&
+          incoming().lastOrderId is string &&
+          isValidId(incoming().lastOrderId) &&
+          existsAfter(/databases/$(database)/documents/orders/$(incoming().lastOrderId)) &&
+          getAfter(/databases/$(database)/documents/orders/$(incoming().lastOrderId)).data.customerId == request.auth.uid &&
+          getAfter(/databases/$(database)/documents/orders/$(incoming().lastOrderId)).data.orderStatus == 'pending' &&
+          incoming().updatedAt is string && incoming().updatedAt.size() <= 64
+        )
+      );
+      allow delete: if isShopAdmin() && isValidId(productId);
+    }
+
+    function isValidShopOrder(data, orderId) {
+      return data.keys().hasAll([
+          'id', 'orderNumber', 'customerId', 'customerEmail', 'customerName',
+          'customerPhone', 'deliveryAddress', 'district', 'items', 'subtotal',
+          'deliveryFee', 'totalAmount', 'currency', 'orderStatus',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'orderNumber', 'customerId', 'customerEmail', 'customerName',
+          'customerPhone', 'deliveryAddress', 'district', 'deliveryInstructions',
+          'fulfillmentType', 'pickupLocationId', 'pickupLocationName',
+          'pickupLocationAddress', 'pickupContactPhone', 'items', 'subtotal',
+          'deliveryFee', 'totalAmount', 'currency', 'orderStatus',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == orderId && isValidId(data.id) &&
+        data.orderNumber is string && data.orderNumber.size() > 0 && data.orderNumber.size() <= 64 &&
+        data.customerId is string && data.customerId.size() > 0 && data.customerId.size() <= 128 &&
+        data.customerEmail is string && data.customerEmail.size() > 0 && data.customerEmail.size() <= 150 &&
+        data.customerName is string && data.customerName.size() > 0 && data.customerName.size() <= 120 &&
+        data.customerPhone is string && data.customerPhone.size() > 0 && data.customerPhone.size() <= 60 &&
+        data.deliveryAddress is string && data.deliveryAddress.size() > 0 && data.deliveryAddress.size() <= 300 &&
+        data.district is string && data.district.size() > 0 && data.district.size() <= 120 &&
+        (!('deliveryInstructions' in data) || (data.deliveryInstructions is string && data.deliveryInstructions.size() <= 500)) &&
+        (!('fulfillmentType' in data) || data.fulfillmentType in ['delivery', 'pickup']) &&
+        (!('pickupLocationId' in data) || (data.pickupLocationId is string && data.pickupLocationId.size() <= 128)) &&
+        (!('pickupLocationName' in data) || (data.pickupLocationName is string && data.pickupLocationName.size() <= 160)) &&
+        (!('pickupLocationAddress' in data) || (data.pickupLocationAddress is string && data.pickupLocationAddress.size() <= 300)) &&
+        (!('pickupContactPhone' in data) || (data.pickupContactPhone is string && data.pickupContactPhone.size() <= 60)) &&
+        data.items is string && data.items.size() > 0 && data.items.size() <= 50000 &&
+        data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 500000000 &&
+        data.deliveryFee is number && data.deliveryFee >= 0 && data.deliveryFee <= 5000000 &&
+        data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 500000000 &&
+        data.currency == 'UGX' &&
+        data.orderStatus in ['pending', 'confirmed', 'processing', 'dispatched', 'delivered', 'cancelled'] &&
+        data.createdAt is string && data.createdAt.size() > 0 && data.createdAt.size() <= 64 &&
+        data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64;
+    }
+
+    // Sportech Shop Orders: Isolated to owning customer UID (created strictly as pending) and Shop Admins
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (isShopAdmin() || (isSignedIn() && resource != null && resource.data.customerId == request.auth.uid));
+      allow list: if isShopAdmin() || (isSignedIn() && resource.data.customerId == request.auth.uid);
+      allow create: if isSignedIn() &&
+        isValidId(orderId) &&
+        isValidShopOrder(incoming(), orderId) &&
+        incoming().customerId == request.auth.uid &&
+        incoming().orderStatus == 'pending';
+      allow update: if isShopAdmin() &&
+        isValidId(orderId) &&
+        isValidShopOrder(incoming(), orderId) &&
+        incoming().id == existing().id &&
+        incoming().customerId == existing().customerId;
+      allow delete: if isShopAdmin() && isValidId(orderId);
+    }
+
+    function isValidPickupLocation(data, locationId) {
+      return data.keys().hasAll(['id', 'name', 'address', 'district', 'contactPhone', 'operatingHours', 'isActive']) &&
+        data.keys().hasOnly([
+          'id', 'name', 'address', 'district', 'contactPhone', 'contactPerson',
+          'operatingHours', 'instructions', 'isActive', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == locationId && isValidId(data.id) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 160 &&
+        data.address is string && data.address.size() > 0 && data.address.size() <= 300 &&
+        data.district is string && data.district.size() > 0 && data.district.size() <= 120 &&
+        data.contactPhone is string && data.contactPhone.size() <= 60 &&
+        (!('contactPerson' in data) || (data.contactPerson is string && data.contactPerson.size() <= 120)) &&
+        data.operatingHours is string && data.operatingHours.size() > 0 && data.operatingHours.size() <= 160 &&
+        (!('instructions' in data) || (data.instructions is string && data.instructions.size() <= 500)) &&
+        data.isActive is bool &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    match /pickup_locations/{locationId} {
+      allow get: if isValidId(locationId);
+      allow list: if true;
+      allow create, update: if isShopAdmin() && isValidId(locationId) && isValidPickupLocation(incoming(), locationId);
+      allow delete: if isShopAdmin() && isValidId(locationId);
+    }
+  }
+}

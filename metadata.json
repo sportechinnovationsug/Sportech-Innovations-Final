@@ -1,0 +1,6 @@
+{
+  "name": "Sportech Education",
+  "description": "Empowering athletes, coaches, and digital innovators across Uganda and East Africa through Sportech Code Academy, Athlete Education, and Coach Education.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

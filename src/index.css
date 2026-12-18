@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Azonix';
+  src: url('/fonts/Azonix.woff') format('woff');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --breakpoint-3xl: 120rem;
+  --breakpoint-4xl: 160rem;
+  --font-heading: 'Azonix', 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+}
+
+:root {
+  --color-primary: #245BFF;
+  --color-primary-hover: #1A46D6;
+  --color-primary-light: #EEF2FF;
+  --color-text: #111111;
+  --color-text-muted: #64748B;
+  --color-background: #FFFFFF;
+  --color-surface-subtle: #F8FAFC;
+  --color-border: #E2E8F0;
+  --color-success: #16803C;
+  --color-success-light: #ECFDF3;
+  --color-error: #D92D20;
+  --color-error-light: #FEF3F2;
+}
+
+@layer base {
+  html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Compact phones (< 376px): slight scale down for crisp fit without clipping */
+  @media (max-width: 375px) {
+    html {
+      font-size: 14.5px;
+    }
+  }
+
+  /* Large desktops, classroom projectors & 1080p TVs */
+  @media (min-width: 1800px) {
+    html {
+      font-size: 17px;
+    }
+  }
+
+  /* 2K / QHD TVs & ultra-wide displays */
+  @media (min-width: 2400px) {
+    html {
+      font-size: 18.5px;
+    }
+  }
+
+  /* 4K UHD TVs & large projection walls */
+  @media (min-width: 3200px) {
+    html {
+      font-size: 20.5px;
+    }
+  }
+
+  body {
+    width: 100%;
+    max-width: 100%;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-color: #FFFFFF;
+    color: #111111;
+    overflow-x: clip;
+    min-height: 100dvh;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Azonix', 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+    color: #111111;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-wrap: balance;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6):not(.truncate) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6).flex > span,
+  :is(h1, h2, h3, h4, h5, h6).inline-flex > span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  /* Prevent fixed-width embeds or images from breaking mobile/tablet layouts */
+  img, svg, video, iframe {
+    max-width: 100%;
+  }
+
+  #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+}
+
+/* Opening hero headings behind image backgrounds: enlarge first line, keep second line at current size, enforce <= 2 lines */
+.heading-first-line-lg {
+  display: block;
+  -webkit-box-orient: initial;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+  text-wrap: wrap;
+  line-height: 1.2;
+  padding-top: 0.06em;
+  padding-bottom: 0.06em;
+  max-height: 2.9em;
+  overflow: hidden;
+}
+
+.heading-first-line-lg::first-line {
+  font-size: 1.34em;
+  line-height: 1.12;
+}
+
+/* Custom design system utility helpers */
+.btn-primary {
+  background-color: #245BFF;
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  transition: all 0.15s ease-in-out;
+}
+.btn-primary:hover {
+  background-color: #1A46D6;
+}
+.btn-secondary {
+  background-color: #FFFFFF;
+  color: #111111;
+  border: 1px solid #E2E8F0;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  transition: all 0.15s ease-in-out;
+}
+.btn-secondary:hover {
+  background-color: #F8FAFC;
+  border-color: #CBD5E1;
+}
+
+@keyframes partner-marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes partner-marquee-ltr {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.partner-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: partner-marquee-rtl var(--marquee-duration, 28s) linear infinite;
+}
+
+.partner-marquee-track-ltr {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: partner-marquee-ltr var(--marquee-duration, 28s) linear infinite;
+}
+
+.partner-marquee-viewport:hover .partner-marquee-track,
+.partner-marquee-viewport:hover .partner-marquee-track-ltr,
+.partner-marquee-viewport:focus-within .partner-marquee-track,
+.partner-marquee-viewport:focus-within .partner-marquee-track-ltr {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .partner-marquee-track,
+  .partner-marquee-track-ltr {
+    animation: none;
+  }
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 8mm;
+  }
+
+  body.printing-certificate * {
+    visibility: hidden !important;
+  }
+
+  body.printing-certificate .certificate-printable-sheet,
+  body.printing-certificate .certificate-printable-sheet * {
+    visibility: visible !important;
+  }
+
+  body.printing-certificate .certificate-printable-sheet {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.printing-transcript * {
+    visibility: hidden !important;
+  }
+
+  body.printing-transcript #sportech-transcript-sheet,
+  body.printing-transcript #sportech-transcript-sheet * {
+    visibility: visible !important;
+  }
+
+  body.printing-transcript #sportech-transcript-sheet {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

@@ -1,0 +1,1271 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile information tied to Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["learner", "instructor", "admin", "educator", "revoked"] },
+        "adminTier": { "type": "string", "enum": ["super_admin", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "deleted"] },
+        "deletedAt": { "type": "string", "maxLength": 64 },
+        "deletedBy": { "type": "string", "maxLength": 128 },
+        "mfaEnrolled": { "type": "boolean" },
+        "emailVerified": { "type": "boolean" },
+        "passwordChangedAt": { "type": "string", "maxLength": 64 },
+        "lastSecuritySignInAt": { "type": "string", "maxLength": 64 },
+        "assignedPlatforms": { "type": "array", "items": { "type": "string", "maxLength": 80 } },
+        "learnerCategories": { "type": "string", "maxLength": 100 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Admin": {
+      "title": "Admin Record",
+      "description": "Trusted admin authorization record provisioned strictly by the Overall Super Admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 120 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 120 },
+        "adminTier": { "type": "string", "enum": ["super_admin", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "mfaEnrolled": { "type": "boolean" },
+        "assignedServices": { "type": "array", "items": { "type": "string", "maxLength": 64 } },
+        "assignedPlatforms": { "type": "array", "items": { "type": "string", "maxLength": 80 } },
+        "createdBy": { "type": "string", "maxLength": 120 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "grantedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "passwordResetRequestedAt": { "type": "string", "maxLength": 64 },
+        "credentialsSentAt": { "type": "string", "maxLength": 64 },
+        "credentialsSentTo": { "type": "string", "maxLength": 120 },
+        "credentialsSentBy": { "type": "string", "maxLength": 120 },
+        "credentialsSentChannel": { "type": "string", "enum": ["firebase_email", "email_client", "gmail_web", "manual_share"] }
+      },
+      "required": ["email"]
+    },
+    "AdminCredential": {
+      "title": "Deprecated Admin Credential Vault Record",
+      "description": "Deprecated and disabled by Firestore security rules in Stage 2 (no plaintext credentials stored)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 120 },
+        "passwordUpdatedAt": { "type": "string", "maxLength": 64 },
+        "issuedBy": { "type": "string", "maxLength": 120 },
+        "issuedByUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "uid", "email", "passwordUpdatedAt", "issuedBy"]
+    },
+    "Service": {
+      "title": "Educational Service",
+      "description": "Core educational pillar under Sportech Education",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 100 },
+        "slug": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "shortDescription": { "type": "string", "maxLength": 200 },
+        "image": { "type": "string", "maxLength": 500 },
+        "icon": { "type": "string", "maxLength": 64 },
+        "publicationStatus": { "type": "string", "enum": ["published", "draft"] },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "slug", "publicationStatus"]
+    },
+    "Sport": {
+      "title": "Sport Catalogue Entry",
+      "description": "Sport in the Coach Education curriculum",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 100 },
+        "slug": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "image": { "type": "string", "maxLength": 500 },
+        "icon": { "type": "string", "maxLength": 64 },
+        "coachingTopics": { "type": "string", "maxLength": 1000 },
+        "publicationStatus": { "type": "string", "enum": ["published", "draft"] },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "name", "slug", "publicationStatus"]
+    },
+    "CourseCategory": {
+      "title": "Course Category & Subcategories",
+      "description": "Major curriculum category (e.g. Math, Technology and Engineering, Sports, Science, Business, Management, Humanities and Arts) containing optional subcategories",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 100 },
+        "slug": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 500 },
+        "serviceId": { "type": "string", "maxLength": 64 },
+        "sortOrder": { "type": "number" },
+        "subcategories": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "maxLength": 64 },
+              "name": { "type": "string", "maxLength": 100 },
+              "slug": { "type": "string", "maxLength": 80 },
+              "description": { "type": "string", "maxLength": 300 },
+              "sortOrder": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["id", "name", "slug"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Educational course or programme module",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 150 },
+        "slug": { "type": "string", "maxLength": 100 },
+        "serviceId": { "type": "string", "maxLength": 64 },
+        "sportId": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "maxLength": 80 },
+        "subcategoryId": { "type": "string", "maxLength": 64 },
+        "subcategory": { "type": "string", "maxLength": 100 },
+        "year": { "type": "string", "maxLength": 50 },
+        "semester": { "type": "string", "maxLength": 50 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "learningObjectives": { "type": "array", "items": { "type": "string", "maxLength": 400 } },
+        "learningOutcomes": { "type": "array", "items": { "type": "string", "maxLength": 400 } },
+        "competences": { "type": "array", "items": { "type": "string", "maxLength": 400 } },
+        "learningTools": { "type": "array", "items": { "type": "string", "maxLength": 400 } },
+        "pedagogicalMethods": { "type": "array", "items": { "type": "string", "maxLength": 400 } },
+        "assessmentCriteria": { "type": "array", "items": { "type": "string", "maxLength": 400 } },
+        "qualityWatchpoints": { "type": "array", "items": { "type": "string", "maxLength": 500 } },
+        "level": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced", "All Levels"] },
+        "duration": { "type": "string", "maxLength": 50 },
+        "prerequisites": { "type": "string", "maxLength": 500 },
+        "deliveryMode": { "type": "string", "maxLength": 60 },
+        "thumbnail": { "type": "string", "maxLength": 500 },
+        "publicationStatus": { "type": "string", "enum": ["published", "draft"] },
+        "isFree": { "type": "boolean" },
+        "priceUgx": { "type": "number" },
+        "priceUsd": { "type": "number" },
+        "exchangeRateUgxPerUsd": { "type": "number" },
+        "exchangeRateUpdatedAt": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "title", "serviceId", "publicationStatus"]
+    },
+    "Lesson": {
+      "title": "Course Lesson",
+      "description": "Individual unit or lesson within a course",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "courseId": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "maxLength": 80 },
+        "subcategoryId": { "type": "string", "maxLength": 64 },
+        "subcategory": { "type": "string", "maxLength": 100 },
+        "year": { "type": "string", "maxLength": 50 },
+        "semester": { "type": "string", "maxLength": 50 },
+        "title": { "type": "string", "maxLength": 150 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "content": { "type": "string", "maxLength": 5000 },
+        "contentType": { "type": "string", "maxLength": 50 },
+        "sortOrder": { "type": "number" },
+        "estimatedDuration": { "type": "string", "maxLength": 50 },
+        "learningOutcomes": { "type": "array", "items": { "type": "string", "maxLength": 400 } },
+        "competences": { "type": "array", "items": { "type": "string", "maxLength": 400 } },
+        "learningTools": { "type": "array", "items": { "type": "string", "maxLength": 400 } },
+        "pedagogicalMethods": { "type": "array", "items": { "type": "string", "maxLength": 400 } },
+        "assessmentCriteria": { "type": "array", "items": { "type": "string", "maxLength": 400 } },
+        "prerequisites": { "type": "array", "items": { "type": "string", "maxLength": 400 } },
+        "qualityWatchpoints": { "type": "array", "items": { "type": "string", "maxLength": 500 } },
+        "topics": { "type": "array", "items": { "type": "object" } },
+        "videos": { "type": "array", "items": { "type": "object" } },
+        "feePercentage": { "type": "number" },
+        "publicationStatus": { "type": "string", "enum": ["published", "draft"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "courseId", "title", "sortOrder"]
+    },
+    "Enrolment": {
+      "title": "Course Enrolment",
+      "description": "Record of a learner enrolled in a course (full course or flexible selected course units)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["active", "completed", "cancelled"] },
+        "accessScope": { "type": "string", "enum": ["full", "partial_units"] },
+        "paidUnitIds": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 128 }
+        },
+        "paidAmountUgx": { "type": "number" },
+        "paidAmountUsd": { "type": "number" },
+        "paidPercentage": { "type": "number" },
+        "paymentOrders": { "type": "array" },
+        "courseTitle": { "type": "string", "maxLength": 150 },
+        "serviceId": { "type": "string", "maxLength": 64 },
+        "enrolledAt": { "type": "string" },
+        "cancelledAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "courseId", "status"]
+    },
+    "Progress": {
+      "title": "Lesson Progress",
+      "description": "Learner progress record for a single lesson including verified material completions and study time",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 64 },
+        "lessonId": { "type": "string", "maxLength": 64 },
+        "completionStatus": { "type": "string", "enum": ["in_progress", "completed"] },
+        "completedAt": { "type": "string" },
+        "completedMaterialIds": { "type": "array", "items": { "type": "string", "maxLength": 128 } },
+        "watchedVideoIds": { "type": "array", "items": { "type": "string", "maxLength": 128 } },
+        "lastMaterialId": { "type": "string", "maxLength": 128 },
+        "lastMaterialTitle": { "type": "string", "maxLength": 200 },
+        "lastStudiedAt": { "type": "string" },
+        "timeSpentSeconds": { "type": "number" },
+        "materialTimeSeconds": { "type": "object" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "courseId", "lessonId", "completionStatus"]
+    },
+    "Enquiry": {
+      "title": "Contact Enquiry",
+      "description": "Public enquiry or contact submission",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "serviceId": { "type": "string", "maxLength": 64 },
+        "subject": { "type": "string", "maxLength": 150 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "in_review", "responded", "archived"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["name", "email", "serviceId", "message"]
+    },
+    "LearningMaterial": {
+      "title": "Learning Material",
+      "description": "Educational material, assignment, quiz, question prompt, or media resource",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "maxLength": 80 },
+        "subcategoryId": { "type": "string", "maxLength": 64 },
+        "subcategory": { "type": "string", "maxLength": 100 },
+        "year": { "type": "string", "maxLength": 50 },
+        "semester": { "type": "string", "maxLength": 50 },
+        "lessonId": { "type": "string", "maxLength": 64 },
+        "lessonTitle": { "type": "string", "maxLength": 200 },
+        "topicId": { "type": "string", "maxLength": 128 },
+        "topicTitle": { "type": "string", "maxLength": 200 },
+        "subtopicId": { "type": "string", "maxLength": 128 },
+        "subtopicTitle": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 200 },
+        "type": { "type": "string", "enum": ["assignment", "test", "project", "question", "quiz", "document", "video", "audio", "tactical_diagram"] },
+        "format": { "type": "string", "maxLength": 64 },
+        "duration": { "type": "string", "maxLength": 64 },
+        "mediaUrl": { "type": "string", "maxLength": 900000 },
+        "attachmentUrl": { "type": "string", "maxLength": 900000 },
+        "attachmentName": { "type": "string", "maxLength": 180 },
+        "isGradable": { "type": "boolean" },
+        "description": { "type": "string", "maxLength": 2000 },
+        "content": { "type": "string", "maxLength": 10000 },
+        "totalPoints": { "type": "number" },
+        "publicationStatus": { "type": "string", "enum": ["published", "draft"] },
+        "approvalStatus": { "type": "string", "enum": ["pending_approval", "approved", "rejected"] },
+        "submittedByRole": { "type": "string", "enum": ["admin", "educator", "instructor"] },
+        "submittedById": { "type": "string", "maxLength": 128 },
+        "submittedByName": { "type": "string", "maxLength": 120 },
+        "approvalNotes": { "type": "string", "maxLength": 1000 },
+        "reviewedById": { "type": "string", "maxLength": 128 },
+        "reviewedByName": { "type": "string", "maxLength": 120 },
+        "reviewedAt": { "type": "string" },
+        "liveSessionId": { "type": "string", "maxLength": 128 },
+        "qaDeliveryAck": { "type": "object" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "courseId", "title", "type"]
+    },
+    "Submission": {
+      "title": "Learner Submission & Grade",
+      "description": "Learner submission for an assignment or quiz with grading records",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "materialId": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "learnerName": { "type": "string", "maxLength": 100 },
+        "attachmentUrl": { "type": "string", "maxLength": 900000 },
+        "attachmentName": { "type": "string", "maxLength": 180 },
+        "attachmentType": { "type": "string", "maxLength": 64 },
+        "attachmentSize": { "type": "string", "maxLength": 40 },
+        "attachmentStorageKey": { "type": "string", "maxLength": 240 },
+        "attachmentSha256": { "type": "string", "maxLength": 64 },
+        "attachmentScanStatus": { "type": "string", "enum": ["verified_clean", "pending_scan", "quarantined"] },
+        "externalLink": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending", "graded", "revision_requested"] },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "feedback": { "type": "string", "maxLength": 3000 },
+        "gradeApprovalStatus": { "type": "string", "enum": ["pending_approval", "approved", "rejected"] },
+        "gradeReviewNotes": { "type": "string", "maxLength": 1000 },
+        "gradeReviewedById": { "type": "string", "maxLength": 128 },
+        "gradeReviewedByName": { "type": "string", "maxLength": 120 },
+        "gradeReviewedAt": { "type": "string" },
+        "submittedAt": { "type": "string" },
+        "gradedAt": { "type": "string" }
+      },
+      "required": ["id", "materialId", "courseId", "userId", "status"]
+    },
+    "CourseInteraction": {
+      "title": "Student-Instructor Course Interaction & Sentiment",
+      "description": "Student questions, enquiries, and praise/thumbs-up addressed to the specific instructor teaching a course material or unit",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["question", "enquiry", "praise"] },
+        "thumbsUp": { "type": "boolean" },
+        "praiseTag": { "type": "string", "maxLength": 80 },
+        "sentimentLabel": { "type": "string", "enum": ["positive", "curious", "needs_clarification"] },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "courseTitle": { "type": "string", "maxLength": 200 },
+        "serviceId": { "type": "string", "maxLength": 64 },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "lessonTitle": { "type": "string", "maxLength": 200 },
+        "topicId": { "type": "string", "maxLength": 128 },
+        "topicTitle": { "type": "string", "maxLength": 200 },
+        "materialId": { "type": "string", "maxLength": 128 },
+        "materialTitle": { "type": "string", "maxLength": 200 },
+        "materialType": { "type": "string", "maxLength": 64 },
+        "instructorId": { "type": "string", "maxLength": 128 },
+        "instructorName": { "type": "string", "maxLength": 120 },
+        "instructorEmail": { "type": "string", "maxLength": 120 },
+        "instructorRole": { "type": "string", "maxLength": 120 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "studentEmail": { "type": "string", "maxLength": 120 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "instructorReply": { "type": "string", "maxLength": 3000 },
+        "repliedById": { "type": "string", "maxLength": 128 },
+        "repliedByName": { "type": "string", "maxLength": 120 },
+        "repliedAt": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "replied", "acknowledged", "resolved"] },
+        "replyApprovalStatus": { "type": "string", "enum": ["pending_approval", "approved", "rejected"] },
+        "pendingStatus": { "type": "string", "enum": ["open", "replied", "acknowledged", "resolved"] },
+        "replyReviewNotes": { "type": "string", "maxLength": 1000 },
+        "replyReviewedById": { "type": "string", "maxLength": 128 },
+        "replyReviewedByName": { "type": "string", "maxLength": 120 },
+        "replyReviewedAt": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "type", "thumbsUp", "courseId", "lessonId", "instructorName", "studentId", "status", "createdAt"]
+    },
+    "CourseSuggestion": {
+      "title": "Educator Course Addition, Correction, or Suggestion",
+      "description": "Educator proposals to add, correct, or improve admin-uploaded courses, units, or materials, subject to Administrator approval",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "courseTitle": { "type": "string", "maxLength": 200 },
+        "serviceId": { "type": "string", "maxLength": 64 },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "lessonTitle": { "type": "string", "maxLength": 200 },
+        "materialId": { "type": "string", "maxLength": 128 },
+        "materialTitle": { "type": "string", "maxLength": 200 },
+        "targetType": { "type": "string", "enum": ["course", "unit", "material"] },
+        "suggestionType": { "type": "string", "enum": ["addition", "correction", "suggestion"] },
+        "subject": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 3000 },
+        "educatorId": { "type": "string", "maxLength": 128 },
+        "educatorName": { "type": "string", "maxLength": 120 },
+        "educatorEmail": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending_approval", "approved", "implemented", "rejected"] },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "reviewedById": { "type": "string", "maxLength": 128 },
+        "reviewedByName": { "type": "string", "maxLength": 120 },
+        "reviewedAt": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "courseId", "suggestionType", "subject", "message", "educatorId", "status", "createdAt"]
+    },
+    "PartnerLogo": {
+      "title": "Benchmark & Partner Logo",
+      "description": "Company, organization, or institution logo displayed in the homepage marquee with tooltip name",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "logoUrl": { "type": "string", "maxLength": 250000 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "logoScale": { "type": "number" },
+        "offsetX": { "type": "number" },
+        "offsetY": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "logoUrl", "sortOrder", "isActive"]
+    },
+    "SportLogo": {
+      "title": "Offered Sport Logo",
+      "description": "Sport discipline logo displayed in the homepage Our Sports Offer marquee with tooltip name",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "logoUrl": { "type": "string", "maxLength": 250000 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "logoScale": { "type": "number" },
+        "offsetX": { "type": "number" },
+        "offsetY": { "type": "number" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "logoUrl", "sortOrder", "isActive"]
+    },
+    "LiveLectureSession": {
+      "title": "Scheduled & Live Lecture Session",
+      "description": "In-app live streaming lecture scheduled by an educator or administrator for a course and optional unit",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "courseTitle": { "type": "string", "maxLength": 200 },
+        "serviceId": { "type": "string", "maxLength": 64 },
+        "lessonId": { "type": "string", "maxLength": 128 },
+        "lessonTitle": { "type": "string", "maxLength": 200 },
+        "topicId": { "type": "string", "maxLength": 128 },
+        "topicTitle": { "type": "string", "maxLength": 200 },
+        "subtopicId": { "type": "string", "maxLength": 128 },
+        "subtopicTitle": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2500 },
+        "instructorId": { "type": "string", "maxLength": 128 },
+        "instructorName": { "type": "string", "maxLength": 120 },
+        "instructorEmail": { "type": "string", "maxLength": 120 },
+        "scheduledStart": { "type": "string", "maxLength": 64 },
+        "durationMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["scheduled", "live", "ended", "cancelled"] },
+        "streamMode": { "type": "string", "enum": ["webrtc_broadcast", "jitsi_room", "external_stream"] },
+        "streamUrl": { "type": "string", "maxLength": 1000 },
+        "recordingUrl": { "type": "string", "maxLength": 1000 },
+        "archivedMaterialId": { "type": "string", "maxLength": 128 },
+        "jitsiRoomName": { "type": "string", "maxLength": 160 },
+        "startedAt": { "type": "string", "maxLength": 64 },
+        "endedAt": { "type": "string", "maxLength": 64 },
+        "autoStartOnYouTubeLive": { "type": "boolean" },
+        "youtubeChannelUrl": { "type": "string", "maxLength": 500 },
+        "listeningStartedAt": { "type": "string", "maxLength": 64 },
+        "youtubeDetectedVideoId": { "type": "string", "maxLength": 64 },
+        "qaDeliveryAck": { "type": "object" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "courseId", "serviceId", "title", "instructorId", "scheduledStart", "status", "streamMode", "createdBy", "createdAt"]
+    },
+    "SitePageContent": {
+      "title": "Public Site Page Content (CMS)",
+      "description": "Admin-editable page content configuration for Home Page, About Us Page, and Contact Us Page",
+      "type": "object",
+      "properties": {
+        "pageId": { "type": "string", "enum": ["home", "about", "contact", "innovations", "podcast", "shop"] },
+        "data": { "type": "object" },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["pageId", "data", "updatedAt"]
+    },
+    "ErrorReport": {
+      "title": "System Error & Warning Report",
+      "description": "Runtime errors, warnings, and exceptions captured for Admin review, developer reporting, and CRUD tracking",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "severity": { "type": "string", "enum": ["error", "warning", "info"] },
+        "status": { "type": "string", "enum": ["open", "in_progress", "done"] },
+        "userMessage": { "type": "string", "maxLength": 1000 },
+        "technicalDetails": { "type": "string", "maxLength": 3000 },
+        "howToFix": { "type": "string", "maxLength": 2000 },
+        "locationLabel": { "type": "string", "maxLength": 200 },
+        "source": { "type": "string", "maxLength": 120 },
+        "errorCode": { "type": "string", "maxLength": 120 },
+        "rawError": { "type": "string", "maxLength": 2000 },
+        "actionUrl": { "type": "string", "maxLength": 500 },
+        "pageUrl": { "type": "string", "maxLength": 500 },
+        "userRole": { "type": "string", "maxLength": 40 },
+        "userEmail": { "type": "string", "maxLength": 150 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "viewport": { "type": "string", "maxLength": 40 },
+        "occurrenceCount": { "type": "number" },
+        "adminNotes": { "type": "string", "maxLength": 3000 },
+        "reportedToDeveloper": { "type": "boolean" },
+        "reportedToDeveloperAt": { "type": "string", "maxLength": 64 },
+        "resolvedAt": { "type": "string", "maxLength": 64 },
+        "resolvedBy": { "type": "string", "maxLength": 150 },
+        "dedupeKey": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "severity", "status", "userMessage", "technicalDetails", "howToFix", "occurrenceCount", "createdAt", "updatedAt"]
+    },
+    "SportechTalk": {
+      "title": "Sportech Talk Session",
+      "description": "Standalone professional & pundit talk or podcast (Video or Audio, live YouTube stream or recorded upload) covering Sports, Technology, and Teenager Education across Sportech apps",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "topicTheme": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "domain": {
+          "type": "string",
+          "enum": ["sports", "technology", "teenager_education", "sports_tech", "career_leadership", "officiating_ethics"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["English", "Luganda", "Swahili"]
+        },
+        "podcastCategory": {
+          "type": "string",
+          "enum": ["tech", "sports", "sports_tech"]
+        },
+        "sportTopic": { "type": "string", "maxLength": 100 },
+        "mediaKind": { "type": "string", "enum": ["video", "audio"] },
+        "podcastFormat": {
+          "type": "string",
+          "enum": ["full_episode", "short", "reel", "live_stream", "interview", "documentary", "audio_episode", "audio_bite", "audio_interview", "audio_series"]
+        },
+        "seriesName": { "type": "string", "maxLength": 140 },
+        "seasonNumber": { "type": "number" },
+        "episodeNumber": { "type": "number" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 50 }
+        },
+        "targetApps": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 64 }
+        },
+        "speakerName": { "type": "string", "maxLength": 120 },
+        "speakerRole": { "type": "string", "maxLength": 120 },
+        "speakerOrganization": { "type": "string", "maxLength": 140 },
+        "speakerBio": { "type": "string", "maxLength": 1000 },
+        "thumbnailUrl": { "type": "string", "maxLength": 250000 },
+        "highlightVideoUrl": { "type": "string", "maxLength": 1000 },
+        "deliveryMode": { "type": "string", "enum": ["youtube_live", "recorded_upload", "in_app_recording", "audio_upload", "audio_recording"] },
+        "status": { "type": "string", "enum": ["scheduled", "live", "recorded", "pending_upload", "ended"] },
+        "streamUrl": { "type": "string", "maxLength": 1000 },
+        "recordingUrl": { "type": "string", "maxLength": 550000 },
+        "audioUrl": { "type": "string", "maxLength": 550000 },
+        "youtubeChannelUrl": { "type": "string", "maxLength": 500 },
+        "youtubeDetectedVideoId": { "type": "string", "maxLength": 64 },
+        "autoStartOnYouTubeLive": { "type": "boolean" },
+        "listeningStartedAt": { "type": "string", "maxLength": 64 },
+        "scheduledStart": { "type": "string", "maxLength": 64 },
+        "durationMinutes": { "type": "number" },
+        "startedAt": { "type": "string", "maxLength": 64 },
+        "endedAt": { "type": "string", "maxLength": 64 },
+        "publicationStatus": { "type": "string", "enum": ["published", "draft"] },
+        "featured": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "topicTheme", "domain", "targetApps", "speakerName", "speakerRole", "deliveryMode", "status", "publicationStatus", "createdBy", "createdAt"]
+    },
+    "SportechTalkShowcaseItem": {
+      "title": "Sportech Talks Visual Showcase Item",
+      "description": "Uploaded Shorts, Reels, Video Highlights, Audio Soundbites, and upcoming episode posters displayed on Sportech Podcast",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "kind": { "type": "string", "enum": ["video_highlight", "upcoming_poster"] },
+        "mediaKind": { "type": "string", "enum": ["video", "audio"] },
+        "contentFormat": { "type": "string", "enum": ["highlight", "short", "reel", "trailer", "audio_clip", "poster"] },
+        "title": { "type": "string", "maxLength": 200 },
+        "caption": { "type": "string", "maxLength": 1000 },
+        "badgeText": { "type": "string", "maxLength": 60 },
+        "showBadge": { "type": "boolean" },
+        "eyebrowText": { "type": "string", "maxLength": 140 },
+        "showOverlayText": { "type": "boolean" },
+        "actionButtons": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "maxLength": 64 },
+              "label": { "type": "string", "maxLength": 40 },
+              "actionType": { "type": "string", "enum": ["open_preview", "open_linked_talk", "external_link", "scroll_directory"] },
+              "url": { "type": "string", "maxLength": 500 },
+              "variant": { "type": "string", "enum": ["primary", "dark", "outline"] }
+            },
+            "required": ["id", "label", "actionType", "variant"]
+          }
+        },
+        "domain": {
+          "type": "string",
+          "enum": ["sports", "technology", "teenager_education", "sports_tech", "career_leadership", "officiating_ethics"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["English", "Luganda", "Swahili"]
+        },
+        "podcastCategory": {
+          "type": "string",
+          "enum": ["tech", "sports", "sports_tech"]
+        },
+        "sportTopic": { "type": "string", "maxLength": 100 },
+        "targetApps": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 64 }
+        },
+        "speakerName": { "type": "string", "maxLength": 120 },
+        "speakerRole": { "type": "string", "maxLength": 120 },
+        "imageUrl": { "type": "string", "maxLength": 250000 },
+        "videoUrl": { "type": "string", "maxLength": 550000 },
+        "audioUrl": { "type": "string", "maxLength": 550000 },
+        "durationLabel": { "type": "string", "maxLength": 40 },
+        "eventDateLabel": { "type": "string", "maxLength": 80 },
+        "aspectOrientation": { "type": "string", "enum": ["landscape", "portrait", "square"] },
+        "linkedTalkId": { "type": "string", "maxLength": 128 },
+        "featured": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "publicationStatus": { "type": "string", "enum": ["published", "draft"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "kind", "title", "domain", "targetApps", "featured", "displayOrder", "publicationStatus", "createdBy", "createdAt"]
+    },
+    "SportechTalkMessage": {
+      "title": "Sportech Talk Audience Discussion Message",
+      "description": "Audience comment, speaker question, or host highlight on a Sportech Talk",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "talkId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderRole": { "type": "string", "enum": ["learner", "educator", "admin"] },
+        "type": { "type": "string", "enum": ["comment", "question", "highlight"] },
+        "text": { "type": "string", "maxLength": 1500 },
+        "isPinned": { "type": "boolean" },
+        "isAnswered": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "talkId", "userId", "senderName", "senderRole", "type", "text", "createdAt"]
+    },
+    "IssuedCertificate": {
+      "title": "Issued Completion Certificate Record",
+      "description": "Canonical duplicate-proof certificate record keyed deterministically by Verification ID (zero PII stored; public single-doc QR lookup enabled)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "verificationId": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "recipientName": { "type": "string", "maxLength": 120 },
+        "courseId": { "type": "string", "maxLength": 128 },
+        "courseTitle": { "type": "string", "maxLength": 200 },
+        "serviceId": {
+          "type": "string",
+          "enum": ["code-academy", "athlete-education", "coach-education", "referees-academy"]
+        },
+        "category": { "type": "string", "maxLength": 100 },
+        "subcategory": { "type": "string", "maxLength": 120 },
+        "sportId": { "type": "string", "maxLength": 64 },
+        "level": { "type": "string", "maxLength": 40 },
+        "duration": { "type": "string", "maxLength": 60 },
+        "instructorName": { "type": "string", "maxLength": 120 },
+        "instructorRole": { "type": "string", "maxLength": 120 },
+        "completedUnitsCount": { "type": "number" },
+        "totalUnitsCount": { "type": "number" },
+        "approvedScorePercent": { "type": "number" },
+        "approvedGradeLetter": { "type": "string", "maxLength": 8 },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "issuedAt": { "type": "string", "maxLength": 64 },
+        "issuedBy": { "type": "string", "enum": ["system_completion", "admin"] },
+        "issuedByUid": { "type": "string", "maxLength": 128 },
+        "securityFingerprint": { "type": "string", "maxLength": 64 },
+        "revokedAt": { "type": "string", "maxLength": 64 },
+        "revokedByUid": { "type": "string", "maxLength": 128 },
+        "revokedByName": { "type": "string", "maxLength": 120 },
+        "revokedReason": { "type": "string", "maxLength": 500 },
+        "reinstatedAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "verificationId",
+        "userId",
+        "recipientName",
+        "courseId",
+        "courseTitle",
+        "serviceId",
+        "status",
+        "issuedAt",
+        "issuedBy",
+        "securityFingerprint"
+      ]
+    },
+    "CertificateVerificationLog": {
+      "title": "Certificate Verification Audit Event",
+      "description": "Immutable verification audit entry logged when a certificate QR code or ID is checked",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "certId": { "type": "string", "maxLength": 64 },
+        "verifiedAt": { "type": "string", "maxLength": 64 },
+        "outcome": { "type": "string", "enum": ["active", "revoked"] },
+        "verifierType": { "type": "string", "enum": ["qr_scan", "manual_id", "admin_audit"] }
+      },
+      "required": ["id", "certId", "verifiedAt", "outcome", "verifierType"]
+    },
+    "IssuedTranscript": {
+      "title": "Issued Academic Transcript Record",
+      "description": "Authentic, verifiable partial or full academic transcript keyed deterministically by Verification ID with course/unit grading breakdown, GPA, and CGPA (zero PII stored; public single-doc QR lookup enabled)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "verificationId": { "type": "string", "maxLength": 64 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 120 },
+        "transcriptType": { "type": "string", "enum": ["partial", "full"] },
+        "scopeCourseId": { "type": "string", "maxLength": 128 },
+        "scopeLabel": { "type": "string", "maxLength": 240 },
+        "courses": { "type": "array", "items": { "type": "object" } },
+        "totalCoursesCount": { "type": "number" },
+        "completedUnitsTotal": { "type": "number" },
+        "totalUnitsAcrossScope": { "type": "number" },
+        "gradedUnitsCount": { "type": "number" },
+        "overallAveragePercent": { "type": "number" },
+        "overallGradeLetter": { "type": "string", "maxLength": 8 },
+        "cgpa": { "type": "number" },
+        "gpaScale": { "type": "string", "maxLength": 32 },
+        "academicStanding": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "issuedAt": { "type": "string", "maxLength": 64 },
+        "issuedBy": { "type": "string", "enum": ["system_transcript", "admin"] },
+        "issuedByUid": { "type": "string", "maxLength": 128 },
+        "securityFingerprint": { "type": "string", "maxLength": 64 },
+        "revokedAt": { "type": "string", "maxLength": 64 },
+        "revokedByUid": { "type": "string", "maxLength": 128 },
+        "revokedByName": { "type": "string", "maxLength": 120 },
+        "revokedReason": { "type": "string", "maxLength": 500 },
+        "reinstatedAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": [
+        "id",
+        "verificationId",
+        "userId",
+        "studentName",
+        "transcriptType",
+        "scopeLabel",
+        "courses",
+        "totalCoursesCount",
+        "completedUnitsTotal",
+        "totalUnitsAcrossScope",
+        "gradedUnitsCount",
+        "overallGradeLetter",
+        "gpaScale",
+        "academicStanding",
+        "status",
+        "issuedAt",
+        "issuedBy",
+        "securityFingerprint"
+      ]
+    },
+    "TranscriptVerificationLog": {
+      "title": "Transcript Verification Audit Event",
+      "description": "Immutable verification audit entry logged when an academic transcript QR code or ID is checked",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "transcriptId": { "type": "string", "maxLength": 64 },
+        "verifiedAt": { "type": "string", "maxLength": 64 },
+        "outcome": { "type": "string", "enum": ["active", "revoked"] },
+        "verifierType": { "type": "string", "enum": ["qr_scan", "manual_id", "admin_audit"] }
+      },
+      "required": ["id", "transcriptId", "verifiedAt", "outcome", "verifierType"]
+    },
+    "SiteBrandingItem": {
+      "title": "Sportech Innovations & Academy Branding",
+      "description": "Authoritative custom logo, brand title, subtitle, slogan, and border fit stored per platform/academy key so admin updates persist permanently across all runtimes until explicitly updated or deleted",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["global", "code-academy", "coach-education", "athlete-education", "referees-academy", "sportech-innovations", "sportech-podcast", "sportech-shop"]
+        },
+        "logoUrl": { "type": "string", "maxLength": 450000 },
+        "mainTitle": { "type": "string", "maxLength": 100 },
+        "serviceText": { "type": "string", "maxLength": 120 },
+        "slogan": { "type": "string", "maxLength": 240 },
+        "objectFit": { "type": "string", "enum": ["contain", "cover", "fill"] },
+        "logoScale": { "type": "number" },
+        "offsetX": { "type": "number" },
+        "offsetY": { "type": "number" },
+        "darkInvert": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "logoUrl", "mainTitle", "serviceText", "slogan", "updatedAt"]
+    },
+    "InnovationsNavItem": {
+      "title": "Sportech Innovations Navigation Page",
+      "description": "CRUD-managed standalone page inside the 3-line navigation drawer on the Sportech Innovations parent platform",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "label": { "type": "string", "maxLength": 60 },
+        "slug": { "type": "string", "maxLength": 64 },
+        "eyebrow": { "type": "string", "maxLength": 120 },
+        "headline": { "type": "string", "maxLength": 200 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "body": { "type": "string", "maxLength": 4000 },
+        "heroImageUrl": { "type": "string", "maxLength": 450000 },
+        "subItems": { "type": "array" },
+        "gallerySlides": { "type": "array" },
+        "visualCards": { "type": "array" },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "actionType": { "type": "string", "enum": ["section", "modal", "enter_education", "enter_podcast", "enter_shop", "external_url"] },
+        "targetValue": { "type": "string", "maxLength": 300 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "label", "slug", "summary", "body", "actionType", "sortOrder", "isActive"]
+    },
+    "InnovationsServiceItem": {
+      "title": "Sportech Innovations Service Offering",
+      "description": "Service under Sportech Innovations (Sportech Education, Sportech Podcast, plus future services added via Admin CRUD)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "badgeText": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["live", "coming_soon", "beta"] },
+        "imageUrl": { "type": "string", "maxLength": 450000 },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "actionType": { "type": "string", "enum": ["enter_education", "enter_podcast", "enter_shop", "open_details", "external_url"] },
+        "targetUrl": { "type": "string", "maxLength": 500 },
+        "isFeatured": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "tagline", "description", "badgeText", "status", "ctaLabel", "actionType", "isFeatured", "sortOrder", "isActive"]
+    },
+    "NewsCategory": {
+      "title": "Sportech News Category",
+      "description": "Admin-managed editorial categories used to organize and filter news dispatches across Sportech platforms",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 60 },
+        "slug": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 260 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "slug", "sortOrder", "isActive"]
+    },
+    "NewsArticle": {
+      "title": "Sportech Newsroom Dispatch",
+      "description": "Professional editorial news story or press dispatch published by Administrators with template formatting and ecosystem deep-links",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 180 },
+        "slug": { "type": "string", "maxLength": 80 },
+        "templateType": {
+          "type": "string",
+          "enum": ["press_release", "admissions_brief", "sports_tech_feature", "event_clinic_recap", "podcast_spotlight", "partnership_announcement"]
+        },
+        "categoryId": { "type": "string", "maxLength": 64 },
+        "categoryName": { "type": "string", "maxLength": 60 },
+        "eyebrow": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "body": { "type": "string", "maxLength": 12000 },
+        "pullQuote": { "type": "string", "maxLength": 400 },
+        "highlights": { "type": "array" },
+        "coverImageUrl": { "type": "string", "maxLength": 450000 },
+        "imageCaption": { "type": "string", "maxLength": 240 },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorRole": { "type": "string", "maxLength": 100 },
+        "readTimeMinutes": { "type": "number" },
+        "publishedAtLabel": { "type": "string", "maxLength": 40 },
+        "targetPlatform": {
+          "type": "string",
+          "enum": ["innovations", "education", "code-academy", "athlete-education", "coach-education", "referees-academy", "podcast", "sportech-shop", "verify-certificate", "enquiry"]
+        },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "externalUrl": { "type": "string", "maxLength": 400 },
+        "isFeatured": { "type": "boolean" },
+        "isBreaking": { "type": "boolean" },
+        "publicationStatus": { "type": "string", "enum": ["published", "draft"] },
+        "sortOrder": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "title", "slug", "templateType", "categoryId", "categoryName", "summary", "body", "authorName", "readTimeMinutes", "publishedAtLabel", "isFeatured", "publicationStatus", "sortOrder"]
+    },
+    "CompanyCategory": {
+      "title": "Sportech Company Sub-Tab Category",
+      "description": "Super-Admin-managed sub-tab or category inside the Company page (About Us / Our Story, Leadership / Team, Careers / Jobs, Press / Newsroom, Partners / Investors, Contact / Locations)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 80 },
+        "slug": { "type": "string", "maxLength": 64 },
+        "eyebrow": { "type": "string", "maxLength": 80 },
+        "headline": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 400 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "slug", "sortOrder", "isActive"]
+    },
+    "CompanyEntry": {
+      "title": "Sportech Company Section Entry",
+      "description": "Super-Admin-CRUD-managed entry inside a Company sub-tab (story milestones, leadership profiles, job openings, press releases, partner/investor cards, office locations)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "categoryId": { "type": "string", "maxLength": 64 },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "categorySlug": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 160 },
+        "badgeLabel": { "type": "string", "maxLength": 60 },
+        "metaText": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "body": { "type": "string", "maxLength": 8000 },
+        "highlights": { "type": "array" },
+        "imageUrl": { "type": "string", "maxLength": 450000 },
+        "contactEmail": { "type": "string", "maxLength": 120 },
+        "contactPhone": { "type": "string", "maxLength": 60 },
+        "locationLabel": { "type": "string", "maxLength": 180 },
+        "ctaLabel": { "type": "string", "maxLength": 60 },
+        "actionType": { "type": "string", "enum": ["none", "enquiry", "open_newsroom", "enter_education", "enter_podcast", "enter_shop", "external_url"] },
+        "actionUrl": { "type": "string", "maxLength": 400 },
+        "isFeatured": { "type": "boolean" },
+        "publicationStatus": { "type": "string", "enum": ["published", "draft"] },
+        "sortOrder": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "categoryId", "categoryName", "categorySlug", "title", "summary", "body", "isFeatured", "publicationStatus", "sortOrder"]
+    },
+    "ShopProduct": {
+      "title": "Sportech Shop Product",
+      "description": "Athletic performance equipment, apparel, and recovery gear catalog item in Sportech Shop",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 180 },
+        "slug": { "type": "string", "maxLength": 180 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "sport": { "type": "string", "enum": ["football", "running", "basketball", "gym", "combat", "rugby", "tennis", "cycling", "other"] },
+        "sportName": { "type": "string", "maxLength": 80 },
+        "segment": { "type": "string", "enum": ["training_gear", "match_equipment", "off_pitch_wear", "recovery_gear", "other"] },
+        "segmentName": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 450000 },
+        "images": { "type": "array", "items": { "type": "string", "maxLength": 450000 } },
+        "price": { "type": "number" },
+        "currency": { "type": "string", "enum": ["UGX"] },
+        "stockQuantity": { "type": "number" },
+        "sku": { "type": "string", "maxLength": 80 },
+        "isActive": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "brand": { "type": "string", "maxLength": 100 },
+        "sizes": { "type": "array", "items": { "type": "string", "maxLength": 32 } },
+        "specs": { "type": "array", "items": { "type": "string", "maxLength": 200 } },
+        "categoryId": { "type": "string", "maxLength": 80 },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "sportType": { "type": "string", "maxLength": 80 },
+        "lastOrderId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "slug", "sport", "segment", "imageUrl", "price", "currency", "stockQuantity", "sku", "isActive"]
+    },
+    "ShopOrder": {
+      "title": "Sportech Shop Order",
+      "description": "Customer order placed in Sportech Shop containing delivery/pickup details, line item snapshot, and fulfillment status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 64 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerEmail": { "type": "string", "maxLength": 150 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 60 },
+        "deliveryAddress": { "type": "string", "maxLength": 300 },
+        "district": { "type": "string", "maxLength": 120 },
+        "deliveryInstructions": { "type": "string", "maxLength": 500 },
+        "fulfillmentType": { "type": "string", "enum": ["delivery", "pickup"] },
+        "pickupLocationId": { "type": "string", "maxLength": 128 },
+        "pickupLocationName": { "type": "string", "maxLength": 160 },
+        "pickupLocationAddress": { "type": "string", "maxLength": 300 },
+        "pickupContactPhone": { "type": "string", "maxLength": 60 },
+        "items": { "type": "string", "maxLength": 50000 },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["UGX"] },
+        "orderStatus": { "type": "string", "enum": ["pending", "confirmed", "processing", "dispatched", "delivered", "cancelled"] },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "orderNumber", "customerId", "customerEmail", "customerName", "customerPhone", "deliveryAddress", "district", "items", "subtotal", "deliveryFee", "totalAmount", "currency", "orderStatus", "createdAt", "updatedAt"]
+    },
+    "PickupLocation": {
+      "title": "Sportech Shop Pickup Station",
+      "description": "Physical pickup hub configured by Admin where athletes can collect Sportech Shop orders",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 300 },
+        "district": { "type": "string", "maxLength": 120 },
+        "contactPhone": { "type": "string", "maxLength": 60 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "operatingHours": { "type": "string", "maxLength": 160 },
+        "instructions": { "type": "string", "maxLength": 500 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "address", "district", "contactPhone", "operatingHours", "isActive"]
+    },
+    "EducatorUsername": {
+      "title": "Educator Username Sign-In Directory",
+      "description": "Public username-to-email lookup record enabling educator username sign-in without listing protected educator profiles",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string", "maxLength": 40, "pattern": "^[a-z0-9_.-]{3,40}$" },
+        "email": { "type": "string", "maxLength": 120 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["username", "email", "uid", "status", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Private profile document for each registered user"
+    },
+    "/educator_usernames/{username}": {
+      "schema": "EducatorUsername",
+      "description": "Targeted username lookup documents for educator username sign-in"
+    },
+    "/admins/{adminId}": {
+      "schema": "Admin",
+      "description": "Authorization document for verified administrators provisioned by the Overall Super Admin"
+    },
+    "/admin_credentials/{adminId}": {
+      "schema": "AdminCredential",
+      "description": "Deprecated legacy password vault (reads, creates, and updates disabled by Firestore rules)"
+    },
+    "/services/{serviceId}": {
+      "schema": "Service",
+      "description": "Core educational services offered by Sportech Education"
+    },
+    "/sports/{sportId}": {
+      "schema": "Sport",
+      "description": "Ten sports covered in the Coach Education curriculum"
+    },
+    "/categories/{categoryId}": {
+      "schema": "CourseCategory",
+      "description": "Major curriculum categories and nested subcategories"
+    },
+    "/courses/{courseId}": {
+      "schema": "Course",
+      "description": "Courses offered across Code Academy, Athlete, Coach, and Referees academies"
+    },
+    "/courses/{courseId}/lessons/{lessonId}": {
+      "schema": "Lesson",
+      "description": "Lessons and modules belonging to a course"
+    },
+    "/learning_materials/{materialId}": {
+      "schema": "LearningMaterial",
+      "description": "Learning materials, assignments, quizzes, and questions managed by educators"
+    },
+    "/submissions/{submissionId}": {
+      "schema": "Submission",
+      "description": "Learner assignment submissions and educator grading records"
+    },
+    "/enrolments/{enrolmentId}": {
+      "schema": "Enrolment",
+      "description": "Course enrolments by learners"
+    },
+    "/progress/{progressId}": {
+      "schema": "Progress",
+      "description": "Learner completion progress per lesson"
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": "Enquiry",
+      "description": "Contact form submissions from prospective learners and partners"
+    },
+    "/course_interactions/{interactionId}": {
+      "schema": "CourseInteraction",
+      "description": "In-course student questions, enquiries, and praise/thumbs-up addressed to specific unit and material instructors"
+    },
+    "/partner_logos/{logoId}": {
+      "schema": "PartnerLogo",
+      "description": "Benchmark and partner institution logos displayed on the landing page and managed in Admin Console"
+    },
+    "/sport_logos/{logoId}": {
+      "schema": "SportLogo",
+      "description": "Sports discipline logos displayed under Our Sports Offer on the landing page and managed in Admin Console"
+    },
+    "/course_suggestions/{suggestionId}": {
+      "schema": "CourseSuggestion",
+      "description": "Educator additions, corrections, and suggestions on courses, units, and materials awaiting Administrator approval"
+    },
+    "/live_sessions/{sessionId}": {
+      "schema": "LiveLectureSession",
+      "description": "Scheduled and live-streaming lecture sessions hosted by instructors/administrators for courses"
+    },
+    "/live_sessions/{sessionId}/messages/{messageId}": {
+      "description": "Real-time live lecture chat messages, learner questions, and host announcements"
+    },
+    "/live_sessions/{sessionId}/participants/{participantId}": {
+      "description": "Real-time classroom presence and raised-hand status for joined learners and hosts"
+    },
+    "/live_sessions/{sessionId}/rtc_peers/{peerId}": {
+      "description": "WebRTC SDP offer/answer and ICE candidate signaling between host and each connected learner"
+    },
+    "/site_content/{pageId}": {
+      "schema": "SitePageContent",
+      "description": "Publicly readable, Admin-editable CMS content for home, about, contact, innovations, and podcast pages"
+    },
+    "/site_branding/{brandId}": {
+      "schema": "SiteBrandingItem",
+      "description": "Publicly readable, Admin-managed persistent branding (logos, names, slogans) for Sportech Innovations, Sportech Podcast, Sportech Education, and each Academy"
+    },
+    "/error_reports/{reportId}": {
+      "schema": "ErrorReport",
+      "description": "Captured runtime error, warning, and exception logs with technical details and fix instructions managed by Administrators"
+    },
+    "/sportech_talks/{talkId}": {
+      "schema": "SportechTalk",
+      "description": "Sportech Podcast episodes and live broadcasts across Sports, Technology, and Teenager Education"
+    },
+    "/sportech_talks/{talkId}/messages/{messageId}": {
+      "schema": "SportechTalkMessage",
+      "description": "Audience questions, comments, and host highlights on Sportech Podcast"
+    },
+    "/sportech_talk_showcase/{itemId}": {
+      "schema": "SportechTalkShowcaseItem",
+      "description": "Admin-uploaded video highlights and upcoming guest posters featured on the Sportech Podcast landing page"
+    },
+    "/certificates/{certId}": {
+      "schema": "IssuedCertificate",
+      "description": "Authoritative, duplicate-proof registry of issued course completion certificates verified via QR code"
+    },
+    "/certificates/{certId}/verifications/{logId}": {
+      "schema": "CertificateVerificationLog",
+      "description": "Append-only verification scan audit log for each certificate"
+    },
+    "/transcripts/{transcriptId}": {
+      "schema": "IssuedTranscript",
+      "description": "Authoritative, tamper-evident registry of issued partial and full academic transcripts verified via QR code"
+    },
+    "/transcripts/{transcriptId}/verifications/{logId}": {
+      "schema": "TranscriptVerificationLog",
+      "description": "Append-only verification scan audit log for each academic transcript"
+    },
+    "/innovations_nav/{itemId}": {
+      "schema": "InnovationsNavItem",
+      "description": "Publicly readable, Admin-CRUD-managed navigation list items inside Sportech Innovations 3-line menu"
+    },
+    "/innovations_services/{serviceId}": {
+      "schema": "InnovationsServiceItem",
+      "description": "Publicly readable, Admin-CRUD-managed services under Sportech Innovations"
+    },
+    "/news_categories/{categoryId}": {
+      "schema": "NewsCategory",
+      "description": "Publicly readable, Admin-CRUD-managed newsroom categories"
+    },
+    "/news_articles/{articleId}": {
+      "schema": "NewsArticle",
+      "description": "Published newsroom articles readable publicly; drafts and writes restricted to Administrators"
+    },
+    "/company_categories/{categoryId}": {
+      "schema": "CompanyCategory",
+      "description": "Publicly readable Company page sub-tabs/categories, CRUD-managed strictly by Super Admin"
+    },
+    "/company_entries/{entryId}": {
+      "schema": "CompanyEntry",
+      "description": "Published Company page entries readable publicly; drafts and CRUD writes restricted strictly to Super Admin"
+    },
+    "/products/{productId}": {
+      "schema": "ShopProduct",
+      "description": "Publicly readable Sportech Shop product catalog; managed by Admin with stock decrement permitted during signed-in order placement"
+    },
+    "/orders/{orderId}": {
+      "schema": "ShopOrder",
+      "description": "Customer Sportech Shop orders isolated per customer UID and Admin Console"
+    },
+    "/pickup_locations/{locationId}": {
+      "schema": "PickupLocation",
+      "description": "Publicly readable Sportech Shop pickup stations managed by Admin"
+    }
+  }
+}
