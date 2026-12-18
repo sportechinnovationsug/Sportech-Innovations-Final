@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { Share2 } from 'lucide-react';
 import { SharePayload } from '../../utils/shareHelpers';
 import { ShareContentModal } from './ShareContentModal';
+import { topBarIconButton } from './topBarStyles';
 
 interface ShareButtonProps {
   payload: SharePayload;
   label?: string;
-  variant?: 'icon' | 'light' | 'dark' | 'outline' | 'glass';
+  variant?: 'icon' | 'light' | 'dark' | 'outline' | 'glass' | 'topbar';
   size?: 'xs' | 'sm' | 'md';
   pillOnMobile?: boolean;
   className?: string;
@@ -32,6 +33,8 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
       'bg-slate-50 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 hover:border-blue-300',
     glass:
       'bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-xs',
+    // Inside the black top bar: same size and look as the bar's other icon buttons.
+    topbar: '',
   };
 
   const sizeClasses: Record<NonNullable<ShareButtonProps['size']>, string> = {
@@ -55,9 +58,21 @@ export const ShareButton: React.FC<ShareButtonProps> = ({
           e.stopPropagation();
           setOpen(true);
         }}
-        className={`inline-flex items-center justify-center font-semibold transition-all cursor-pointer shrink-0 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+        className={
+          variant === 'topbar'
+            ? `${topBarIconButton} ${className}`
+            : `inline-flex items-center justify-center font-semibold transition-all cursor-pointer shrink-0 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`
+        }
       >
-        <Share2 className={size === 'xs' || pillOnMobile ? 'w-3 h-3 min-[390px]:w-3.5 min-[390px]:h-3.5' : 'w-3.5 h-3.5'} />
+        <Share2
+          className={
+            variant === 'topbar'
+              ? 'w-[18px] h-[18px]'
+              : size === 'xs' || pillOnMobile
+              ? 'w-3 h-3 min-[390px]:w-3.5 min-[390px]:h-3.5'
+              : 'w-3.5 h-3.5'
+          }
+        />
         {label && <span>{label}</span>}
       </button>
 
