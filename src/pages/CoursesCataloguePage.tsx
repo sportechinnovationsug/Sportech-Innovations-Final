@@ -31,6 +31,22 @@ import { getReadableErrorMessage } from '../firebase/errors';
 import { dispatchRuntimeNotice } from '../utils/safeHelpers';
 import { buildCourseSharePayload } from '../utils/shareHelpers';
 import { ShareButton } from '../components/common/ShareButton';
+import {
+  cardChip,
+  cardDivider,
+  cardFreeTag,
+  cardInteractive,
+  cardMedia,
+  cardMediaFallback,
+  cardMediaImage,
+  cardMeta,
+  cardPrice,
+  cardPriceNote,
+  cardSurface,
+  cardText,
+  cardTitle,
+  cardAction,
+} from '../components/common/cardStyles';
 
 interface CoursesCataloguePageProps {
   courses: Course[];
@@ -332,63 +348,70 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
   const renderCourseCard = (course: Course) => {
     const isCode = course.serviceId === 'code-academy';
     const isAthlete = course.serviceId === 'athlete-education';
-    const badgeClass = isCode
-      ? 'bg-blue-50 text-blue-700 border-blue-200'
-      : isAthlete
-      ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-      : 'bg-teal-50 text-teal-800 border-teal-200';
-
-    const colors = getCategoryColor(course.category);
     const isLockedForUser = activePlatform && !isUserRegisteredForThisApp;
+    const openCourse = () => {
+      if (isLockedForUser) {
+        handleRegisterForCurrentApp();
+      } else {
+        setSelectedCourse(course);
+      }
+    };
 
     return (
       <div
         key={course.id}
-        onClick={() => {
-          if (isLockedForUser) {
-            handleRegisterForCurrentApp();
-          } else {
-            setSelectedCourse(course);
+        role="button"
+        tabIndex={0}
+        aria-label={`${course.title}: ${isLockedForUser ? 'sign up to unlock' : isAdmin || isEducator ? 'open course workspace' : 'view syllabus'}`}
+        onClick={openCourse}
+        onKeyDown={(e) => {
+          // Only when the card itself has focus, not its inner buttons.
+          if (e.target !== e.currentTarget) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openCourse();
           }
         }}
-        className="cursor-pointer group rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between hover:border-slate-300 hover:shadow-md transition-all shadow-xs relative"
+        className={`relative overflow-hidden flex flex-col justify-between ${cardSurface} ${cardInteractive()}`}
       >
         <div>
-          <div className="relative h-44 overflow-hidden bg-[#0f172a]">
+          <div className={`${cardMedia} h-44 rounded-none rounded-t-[15px]`}>
             {getCourseCoverImage(course) ? (
               <img
                 src={getCourseCoverImage(course)}
                 alt={course.title}
-                className={`w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ${isLockedForUser ? 'filter grayscale-[25%] opacity-90' : ''}`}
+                className={`${cardMediaImage} ${isLockedForUser ? 'filter grayscale-[25%] opacity-90' : ''}`}
               />
             ) : (
-              <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950" />
+              <div className={cardMediaFallback}>
+                <BookOpen className="w-8 h-8" aria-hidden="true" />
+              </div>
             )}
-            <div className="absolute inset-0 bg-linear-to-t from-slate-950/75 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent" />
 
             <div className="absolute top-3 left-3 flex gap-1.5 flex-wrap">
-              <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border shadow-xs ${badgeClass}`}>
+              <span className="inline-flex items-center px-2.5 py-[3px] rounded-full bg-[#245BFF] text-white text-[11px] font-semibold">
                 {isCode ? 'Code' : isAthlete ? 'Athlete' : 'Coach'}
               </span>
-              <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase flex items-center gap-1 border shadow-xs ${colors.bg} ${colors.text} ${colors.border}`}>
+              <span className={cardChip}>
                 {renderCategoryIcon(course.category, "w-3 h-3")}
                 <span>{course.category}</span>
               </span>
               {course.subcategory && (
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-600 text-white border border-indigo-700 shadow-xs">
+                <span className={cardChip}>
                   {course.subcategory}
                 </span>
               )}
               {course.sportId && course.sportId !== 'all-sports' && (
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-400 text-slate-950 flex items-center gap-1 shadow-xs">
-                  <Compass className="w-3 h-3 text-slate-900" />
+                <span className={cardChip}>
+                  <Compass className="w-3 h-3" />
                   <span>{sports.find((s) => s.id === course.sportId)?.name || course.sportId}</span>
                 </span>
               )}
               {isLockedForUser && (
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-amber-400 text-slate-950 flex items-center gap-1 shadow-xs">
+                <span className="inline-flex items-center gap-1 px-2.5 py-[3px] rounded-full bg-white text-black text-[11px] font-semibold">
                   <Lock className="w-3 h-3" />
-                  <span>Sign Up to Unlock</span>
+                  <span>Sign up to unlock</span>
                 </span>
               )}
             </div>
@@ -412,62 +435,62 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
             </div>
 
             <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-white">
-              <span className="flex items-center gap-1 text-[11px] font-medium text-slate-100">
-                <Clock className="w-3.5 h-3.5 text-blue-300" />
+              <span className="flex items-center gap-1 text-[12px] font-medium text-white">
+                <Clock className="w-3.5 h-3.5" />
                 {course.duration}
               </span>
-              <span className="px-2 py-0.5 rounded bg-black/60 text-[10px] font-semibold text-white border border-white/20">
+              <span className={cardChip}>
                 {course.level}
               </span>
             </div>
           </div>
 
           <div className="p-5">
-            <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-blue-600 mb-1.5 flex-wrap">
+            <div className={`flex items-center justify-between gap-2 mb-1.5 flex-wrap ${cardMeta}`}>
               <span className="flex items-center gap-1">
                 <Layers className="w-3.5 h-3.5" />
                 <span>{course.lessonCount || 4} Units / Lessons</span>
               </span>
               {(course.year || course.semester) && (
-                <span className="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold">
+                <span className="px-2 py-[2px] rounded-full bg-[#F7F7F2] border border-[#E6E6E0] text-black text-[11px] font-semibold">
                   {course.year || 'Year 1'}{course.semester ? ` • ${course.semester}` : ''}
                 </span>
               )}
             </div>
-            <h4 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug">
+            <h4 className={cardTitle}>
               {course.title}
             </h4>
-            <p className="mt-2 text-xs text-slate-600 line-clamp-3 leading-relaxed">
+            <p className={`mt-2 line-clamp-3 ${cardText}`}>
               {course.description}
             </p>
           </div>
         </div>
 
-        <div className="px-5 pb-4 pt-3 border-t border-slate-100 mt-2 space-y-2.5 text-xs">
+        <div className={`px-5 pb-4 pt-3 mt-2 space-y-2.5 ${cardDivider}`}>
           {(() => {
             const pricing = resolveCoursePricing(course, rateData.ugxPerUsd);
             return pricing.isFree ? (
-              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200">
-                <span className="font-extrabold text-emerald-700 uppercase text-[11px] tracking-wider">
-                  FREE COURSE
+              <div className="flex items-center justify-between gap-2">
+                <span className={cardFreeTag}>
+                  Free course
                 </span>
-                <span className="text-[11px] font-semibold text-emerald-700">
+                <span className={cardPriceNote}>
                   UGX 0 &bull; $0.00 USD
                 </span>
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-extrabold text-slate-900">
+              <div className="flex items-center justify-between gap-2">
+                <span className={cardPrice}>
                   {pricing.ugxFormatted}
                 </span>
-                <span className="font-bold text-emerald-700 text-[11px]">
+                <span className={cardPriceNote}>
                   &asymp; {pricing.usdFormatted} USD
                 </span>
               </div>
             );
           })()}
           <div className="flex items-center justify-between gap-2">
-            <div className="text-[11px] text-slate-500 truncate max-w-[140px]">
+            <div className={`truncate max-w-[140px] ${cardMeta}`}>
               {course.instructorName || 'Sportech Faculty'}
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -478,12 +501,12 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                     e.stopPropagation();
                     onManageCourse(course);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold transition-colors cursor-pointer"
+                  className="min-h-[36px] px-3 rounded-full bg-white hover:bg-[#F7F7F2] text-black border border-[#C9CAC4] text-[12px] font-semibold transition-colors cursor-pointer"
                 >
                   Select
                 </button>
               )}
-              <span className="text-xs font-semibold text-blue-600 group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+              <span className={cardAction}>
                 <span>{isAdmin || isEducator ? 'Open Course Workspace' : 'View Syllabus'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </span>

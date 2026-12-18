@@ -4,6 +4,20 @@ import { Course, ServiceId } from '../../types';
 import { useAuth } from '../../context/AuthContext';
 import { getCourseCoverImage } from '../../utils/courseImages';
 import { convertUgxToUsd, formatUsd, useForexRate } from '../../utils/forex';
+import {
+  cardChip,
+  cardDivider,
+  cardFreeTag,
+  cardIconButton,
+  cardInteractive,
+  cardMedia,
+  cardMediaFallback,
+  cardMediaImage,
+  cardPrice,
+  cardPriceNote,
+  cardSurface,
+  cardTitle,
+} from '../common/cardStyles';
 
 export interface CarouselCourseItem {
   id: string;
@@ -359,16 +373,18 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
                             onSelectCourse?.(course);
                           }
                         }}
-                        className="w-[min(74vw,240px)] sm:w-[260px] lg:w-[275px] 2xl:w-[295px] 3xl:w-[325px] shrink-0 bg-white rounded-2xl p-3.5 sm:p-4 text-slate-900 shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between cursor-pointer border border-white/20 group select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-white/90"
+                        role="button"
+                        aria-label={`${course.title}: ${isStaffUser ? 'open course workspace' : 'view course'}`}
+                        className={`w-[min(74vw,240px)] sm:w-[260px] lg:w-[275px] 2xl:w-[295px] 3xl:w-[325px] shrink-0 p-3.5 sm:p-4 flex flex-col justify-between select-none ${cardSurface} ${cardInteractive(true)}`}
                       >
                         {/* Top Image Container with Quick Action '+' and Category Badge */}
                         <div>
-                          <div className="relative w-full h-36 sm:h-44 rounded-xl overflow-hidden bg-slate-100 mb-3 shadow-2xs">
+                          <div className={`${cardMedia} h-36 sm:h-44 mb-3`}>
                             {course.thumbnail ? (
                               <img
                                 src={course.thumbnail}
                                 alt={course.title}
-                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                className={cardMediaImage}
                                 onError={(e) => {
                                   const target = e.currentTarget;
                                   target.onerror = null;
@@ -376,8 +392,8 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
                                 }}
                               />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center bg-slate-100 text-slate-400">
-                                <BookOpen className="w-8 h-8" />
+                              <div className={cardMediaFallback}>
+                                <BookOpen className="w-8 h-8" aria-hidden="true" />
                               </div>
                             )}
 
@@ -389,35 +405,36 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
                                 e.stopPropagation();
                                 onSelectCourse?.(course);
                               }}
-                              className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-slate-950/80 hover:bg-black text-white flex items-center justify-center transition-all duration-200 hover:scale-110 shadow-sm cursor-pointer z-10"
+                              className={`absolute top-2.5 right-2.5 z-10 ${cardIconButton}`}
                               title={isStaffUser ? 'Open Course Workspace' : 'Quick View / Enroll'}
+                              aria-label={isStaffUser ? `Open ${course.title} workspace` : `Quick view ${course.title}`}
                             >
-                              <Plus className="w-4 h-4 text-white" />
+                              <Plus className="w-[18px] h-[18px] text-white" />
                             </button>
 
                             {/* Category badge in bottom-left corner */}
-                            <div className="absolute bottom-2.5 left-2.5">
-                              <span className="px-2.5 py-0.5 rounded-md bg-slate-950/80 backdrop-blur-xs text-white text-[10px] font-bold tracking-wider uppercase truncate max-w-[140px] block shadow-xs">
+                            <div className="absolute bottom-2.5 left-2.5 right-2.5">
+                              <span className={`${cardChip} max-w-[180px]`}>
                                 {course.category}
                               </span>
                             </div>
                           </div>
 
                           {/* Title */}
-                          <h3 className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 min-h-[2.5rem] leading-snug group-hover:text-blue-600 transition-colors">
+                          <h3 className={`${cardTitle} min-h-[2.75em]`}>
                             {course.title}
                           </h3>
 
                           {/* Star Rating (only when real reviews exist) */}
                           {course.rating > 0 && course.reviewCount > 0 && (
-                            <div className="flex items-center gap-1.5 text-xs text-slate-700 mt-2">
-                              <div className="flex items-center text-amber-400">
+                            <div className="flex items-center gap-1.5 text-[12px] text-[#5E6168] mt-2">
+                              <div className="flex items-center text-black">
                                 <Star className="w-3.5 h-3.5 fill-current" />
                               </div>
-                              <span className="font-bold text-slate-900 text-xs">
+                              <span className="font-bold text-black text-[12px]">
                                 {course.rating.toFixed(1)}
                               </span>
-                              <span className="text-[11px] text-slate-400 font-medium">
+                              <span className="text-[12px] text-[#5E6168] font-medium">
                                 ({course.reviewCount})
                               </span>
                             </div>
@@ -425,33 +442,33 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
                         </div>
 
                         {/* Price section in Uganda Shillings & Live FOREX USD Equivalent */}
-                        <div className="pt-3 mt-2 border-t border-slate-100 space-y-1">
+                        <div className={`pt-3 mt-3 space-y-1 ${cardDivider}`}>
                           {isFree ? (
                             <div className="space-y-1">
-                              <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase tracking-wider">
-                                FREE COURSE
+                              <span className={cardFreeTag}>
+                                Free course
                               </span>
-                              <div className="text-[11px] text-slate-500 font-semibold">
+                              <div className={cardPriceNote}>
                                 UGX 0 &bull; $0.00 USD
                               </div>
                             </div>
                           ) : (
                             <>
                               <div className="flex items-baseline justify-between gap-1.5 flex-wrap">
-                                <span className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
+                                <span className={cardPrice}>
                                   UGX {course.priceUgx.toLocaleString()}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] sm:text-[11px] font-extrabold">
+                                <span className={cardPriceNote}>
                                   &asymp; {formatUsd(usdEquivalent)} USD
                                 </span>
                               </div>
 
                               {course.discountPercentage > 0 && (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-[11px] sm:text-xs text-slate-400 line-through font-medium">
+                                  <span className="text-[12px] text-[#5E6168] line-through font-medium">
                                     UGX {course.originalPriceUgx.toLocaleString()}
                                   </span>
-                                  <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold tracking-tight">
+                                  <span className="px-2 py-[2px] rounded-full bg-[#245BFF] text-white text-[11px] font-bold">
                                     -{course.discountPercentage}%
                                   </span>
                                 </div>
