@@ -960,7 +960,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
             <Youtube className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900 font-['Space_Grotesk']">
+            <h2 className="text-lg font-bold text-slate-900">
               YouTube Live Lectures &amp; In-App Broadcast Studio
             </h2>
             <p className="text-xs text-slate-600 mt-0.5 leading-relaxed max-w-2xl">
@@ -989,7 +989,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm sm:text-base font-bold text-slate-900 font-['Space_Grotesk']">
+                <h3 className="text-sm sm:text-base font-bold text-slate-900">
                   Instant Go Live via YouTube Studio (Auto-Sync)
                 </h3>
                 <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold uppercase tracking-wider">
@@ -1210,7 +1210,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
             <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
             <span>Live Now</span>
           </span>
-          <div className="text-2xl font-black text-red-600 font-['Space_Grotesk'] mt-1">{counts.live}</div>
+          <div className="text-2xl font-black text-red-600 mt-1">{counts.live}</div>
         </button>
 
         <button
@@ -1223,7 +1223,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
           }`}
         >
           <span className="text-[11px] font-semibold text-slate-500">Upcoming Scheduled</span>
-          <div className="text-2xl font-black text-blue-600 font-['Space_Grotesk'] mt-1">{counts.scheduled}</div>
+          <div className="text-2xl font-black text-blue-600 mt-1">{counts.scheduled}</div>
         </button>
 
         <button
@@ -1236,7 +1236,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
           }`}
         >
           <span className="text-[11px] font-semibold text-slate-500">Ended &amp; Archived Replays</span>
-          <div className="text-2xl font-black text-emerald-600 font-['Space_Grotesk'] mt-1">{counts.ended}</div>
+          <div className="text-2xl font-black text-emerald-600 mt-1">{counts.ended}</div>
         </button>
 
         <button
@@ -1251,7 +1251,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
           <span className={`text-[11px] font-semibold ${statusFilter === 'all' ? 'text-slate-300' : 'text-slate-500'}`}>
             All Sessions
           </span>
-          <div className="text-2xl font-black font-['Space_Grotesk'] mt-1">{counts.all}</div>
+          <div className="text-2xl font-black mt-1">{counts.all}</div>
         </button>
       </div>
 
@@ -1386,7 +1386,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
                   </div>
 
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 font-['Space_Grotesk']">
+                    <h3 className="text-base font-bold text-slate-900">
                       {session.title}
                     </h3>
                     <p className="text-xs font-semibold text-blue-700 mt-0.5">
@@ -1595,7 +1595,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-2.5">
                 <Youtube className="w-5 h-5 text-red-600" />
-                <h3 className="text-base font-bold text-slate-900 font-['Space_Grotesk']">
+                <h3 className="text-base font-bold text-slate-900">
                   {editingSession ? 'Edit Scheduled Live Lecture' : 'Schedule YouTube Live Lecture'}
                 </h3>
               </div>

@@ -184,7 +184,7 @@ export const SendEducatorCredentialsModal: React.FC<SendEducatorCredentialsModal
               </div>
               <h3
                 id="send-educator-creds-title"
-                className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] mt-1"
+                className="text-lg font-bold text-slate-900 mt-1"
               >
                 Send Login Credentials to {educator.displayName}
               </h3>

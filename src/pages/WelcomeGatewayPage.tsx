@@ -91,7 +91,7 @@ export const WelcomeGatewayPage: React.FC<WelcomeGatewayPageProps> = ({
         <div className="max-w-[1680px] 3xl:max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 space-y-10 sm:space-y-12">
           
           <div className="text-center max-w-3xl mx-auto space-y-3">
-            <h2 className="text-2xl sm:text-4xl font-bold text-slate-900 font-['Azonix']">
+            <h2 className="text-2xl sm:text-4xl font-bold text-slate-900">
               Sportech Education Academies
             </h2>
           </div>
@@ -104,7 +104,7 @@ export const WelcomeGatewayPage: React.FC<WelcomeGatewayPageProps> = ({
                 <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 border border-blue-200 flex items-center justify-center group-hover:scale-105 transition-transform">
                   <Code2 className="w-7 h-7" />
                 </div>
-                <h3 className="text-2xl font-bold text-slate-900 font-['Azonix']">
+                <h3 className="text-2xl font-bold text-slate-900">
                   Sportech Code Academy
                 </h3>
               </div>
@@ -142,7 +142,7 @@ export const WelcomeGatewayPage: React.FC<WelcomeGatewayPageProps> = ({
                 <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200 flex items-center justify-center group-hover:scale-105 transition-transform">
                   <GraduationCap className="w-7 h-7" />
                 </div>
-                <h3 className="text-2xl font-bold text-slate-900 font-['Azonix']">
+                <h3 className="text-2xl font-bold text-slate-900">
                   Sportech Athlete Academy
                 </h3>
               </div>
@@ -180,7 +180,7 @@ export const WelcomeGatewayPage: React.FC<WelcomeGatewayPageProps> = ({
                 <div className="w-14 h-14 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center group-hover:scale-105 transition-transform">
                   <Trophy className="w-7 h-7" />
                 </div>
-                <h3 className="text-2xl font-bold text-slate-900 font-['Azonix']">
+                <h3 className="text-2xl font-bold text-slate-900">
                   Sportech Coaches Academy
                 </h3>
               </div>
@@ -218,7 +218,7 @@ export const WelcomeGatewayPage: React.FC<WelcomeGatewayPageProps> = ({
                 <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center group-hover:scale-105 transition-transform">
                   <Scale className="w-7 h-7" />
                 </div>
-                <h3 className="text-2xl font-bold text-slate-900 font-['Azonix']">
+                <h3 className="text-2xl font-bold text-slate-900">
                   Sportech Referees Academy
                 </h3>
               </div>

@@ -239,7 +239,7 @@ export const TalkShowcaseOverlayEditorModal: React.FC<TalkShowcaseOverlayEditorM
           <div className="flex items-center gap-2.5 min-w-0">
             <Type className="w-5 h-5 text-blue-400 shrink-0" />
             <div className="min-w-0">
-              <h3 className="text-base font-bold font-['Space_Grotesk'] truncate text-white">
+              <h3 className="text-base font-bold truncate text-white">
                 Edit Text &amp; Buttons on Uploaded Media
               </h3>
               <p className="text-[11px] text-slate-400 truncate">
@@ -311,7 +311,7 @@ export const TalkShowcaseOverlayEditorModal: React.FC<TalkShowcaseOverlayEditorM
                           <div className="text-[10px] font-bold uppercase tracking-wider text-[#245BFF] truncate">
                             {eyebrowText.trim() || defaultEyebrow}
                           </div>
-                          <div className="text-sm font-extrabold font-['Space_Grotesk'] text-slate-950 line-clamp-1">
+                          <div className="text-sm font-extrabold text-slate-950 line-clamp-1">
                             {title.trim() || 'Untitled Talk'}
                           </div>
                           {caption.trim() && (

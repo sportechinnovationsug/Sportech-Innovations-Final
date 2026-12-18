@@ -156,7 +156,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = () => {
           {/* Left Column: Direct Contact Details & Info */}
           <div className="space-y-6">
             <div className="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-md space-y-6">
-              <h2 className="text-lg font-bold text-slate-900 font-['Azonix'] border-b border-slate-100 pb-3">
+              <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">
                 {content.campusHubTitle || 'Contact Details'}
               </h2>
 
@@ -237,7 +237,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = () => {
               <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                 <div className="flex items-center gap-2">
                   <Share2 className="w-4 h-4 text-blue-600" />
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800 font-['Azonix']">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
                     {content.socialCardTitle || 'Official Channels'}
                   </h3>
                 </div>
@@ -258,7 +258,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = () => {
             {/* Specialised Pillars Quick Directory */}
             {content.trackGuidanceItems.length > 0 && (
               <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-md space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 font-['Azonix']">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   {content.trackGuidanceTitle || 'Programmes'}
                 </h3>
                 <div className="space-y-2 text-xs">
@@ -282,7 +282,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = () => {
             <div className="p-4 sm:p-10 rounded-2xl bg-white border border-slate-200 shadow-md space-y-6">
               
               <div className="space-y-1">
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-['Azonix']">
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
                   {content.formTitle}
                 </h2>
                 <p className="text-xs text-slate-500">
@@ -415,7 +415,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = () => {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full sm:w-auto px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs uppercase tracking-wider font-['Space_Grotesk'] shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="w-full sm:w-auto px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {submitting ? (
                       <>
@@ -444,11 +444,11 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 {content.communityBannerBadge && (
-                  <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-blue-700 font-['Space_Grotesk']">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-blue-700">
                     {content.communityBannerBadge}
                   </div>
                 )}
-                <h3 className="text-xl sm:text-2xl font-bold font-['Azonix'] mt-1.5 text-slate-950">
+                <h3 className="text-xl sm:text-2xl font-bold mt-1.5 text-slate-950">
                   {content.communityBannerTitle || 'Connect With Us'}
                 </h3>
                 {content.communityBannerDescription && (

@@ -1337,7 +1337,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                   {session.topicTitle ? ` • ${session.topicTitle}` : ''}
                 </span>
               </div>
-              <h2 className="text-sm sm:text-base font-bold text-white font-['Space_Grotesk'] truncate mt-0.5">
+              <h2 className="text-sm sm:text-base font-bold text-white truncate mt-0.5">
                 {session.title}
               </h2>
             </div>
@@ -1538,7 +1538,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                         {formatCountdownUntil(session.scheduledStart, nowTick)}
                       </span>
                     )}
-                    <h3 className="text-lg sm:text-xl font-bold text-white font-['Space_Grotesk'] pt-1">
+                    <h3 className="text-lg sm:text-xl font-bold text-white pt-1">
                       {isHost
                         ? session.autoStartOnYouTubeLive
                           ? 'Go Live in YouTube Studio — Sportech Will Start Automatically'
@@ -1846,7 +1846,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                     <div className="w-14 h-14 rounded-2xl bg-slate-800 text-emerald-400 flex items-center justify-center mx-auto border border-slate-700">
                       <CheckCircle2 className="w-7 h-7" />
                     </div>
-                    <h3 className="text-lg font-bold text-white font-['Space_Grotesk']">
+                    <h3 className="text-lg font-bold text-white">
                       Live Lecture Has Ended
                     </h3>
                     <p className="text-xs text-slate-400 leading-relaxed">
@@ -1872,7 +1872,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                       <div className="w-14 h-14 rounded-2xl bg-red-600/20 border border-red-500/40 text-red-400 flex items-center justify-center mx-auto">
                         <Video className="w-7 h-7" />
                       </div>
-                      <h3 className="text-base font-bold text-white font-['Space_Grotesk']">
+                      <h3 className="text-base font-bold text-white">
                         You Are Live — Start Camera or Screen Share
                       </h3>
                       <p className="text-xs text-slate-300 leading-relaxed">
@@ -1911,7 +1911,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                     <div className="w-14 h-14 rounded-2xl bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center mx-auto">
                       <Wifi className="w-7 h-7 animate-pulse" />
                     </div>
-                    <h3 className="text-base font-bold text-white font-['Space_Grotesk']">
+                    <h3 className="text-base font-bold text-white">
                       {rtcState === 'connecting'
                         ? 'Connecting to Instructor Live Feed...'
                         : 'Waiting for Instructor Video Stream'}
@@ -2536,7 +2536,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <Power className="w-5 h-5 text-red-600" />
-                <h3 className="font-bold text-base font-['Space_Grotesk']">
+                <h3 className="font-bold text-base">
                   {session.status === 'ended' ? 'Save Lecture Replay to Course Materials' : 'End Live Lecture & Archive Video'}
                 </h3>
               </div>

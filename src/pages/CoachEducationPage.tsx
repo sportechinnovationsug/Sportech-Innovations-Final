@@ -104,7 +104,7 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
             <button
               type="button"
               onClick={openEnquiryModal}
-              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs uppercase tracking-wider font-['Space_Grotesk'] shadow-sm transition-all flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs uppercase tracking-wider shadow-sm transition-all flex items-center gap-2 cursor-pointer"
             >
               <span>Apply for Coach Cohort</span>
               <ArrowRight className="w-4 h-4" />
@@ -126,7 +126,7 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-blue-700">Sporting Disciplines</span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 font-['Azonix'] mt-1">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
               {sports.length > 0 ? 'Select a Sport to Explore Methodology' : 'Coaching Disciplines'}
             </h2>
           </div>
@@ -189,7 +189,7 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
                     <SportIcon sportId={activeSport.id} size={16} className="text-blue-600 shrink-0" />
                     <span className="truncate">{activeSport.name} Coaching Curriculum</span>
                   </div>
-                  <h3 className="text-xl sm:text-3xl font-extrabold text-white font-['Azonix']">
+                  <h3 className="text-xl sm:text-3xl font-extrabold text-white">
                     {activeSport.name} Coach Pathway
                   </h3>
                   <p className="text-xs text-slate-200 line-clamp-2 max-w-sm">
@@ -265,7 +265,7 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
       {/* Courses in Coach Education */}
       <div className="space-y-6 pt-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 font-['Azonix']">
+          <h2 className="text-2xl font-bold text-slate-900">
             Available Coaching Modules ({sportCourses.length})
           </h2>
           <p className="text-xs text-slate-500 mt-1">

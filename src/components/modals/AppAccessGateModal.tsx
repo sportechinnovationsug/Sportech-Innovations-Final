@@ -137,7 +137,7 @@ export const AppAccessGateModal: React.FC<AppAccessGateModalProps> = ({
                   Isolated App Stream
                 </span>
               </div>
-              <h3 id="app-access-gate-title" className="text-base sm:text-lg font-bold text-slate-900 font-['Space_Grotesk'] mt-1 leading-snug">
+              <h3 id="app-access-gate-title" className="text-base sm:text-lg font-bold text-slate-900 mt-1 leading-snug">
                 Sign In or Sign Up to Access {targetInfo.name}
               </h3>
             </div>
@@ -194,7 +194,7 @@ export const AppAccessGateModal: React.FC<AppAccessGateModalProps> = ({
                   onClose();
                   onOpenAuth('signup', targetService);
                 }}
-                className="w-full py-3 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider font-['Space_Grotesk'] shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Sign Up for {targetInfo.name} (Free 30-Day Pass)</span>
@@ -242,7 +242,7 @@ export const AppAccessGateModal: React.FC<AppAccessGateModalProps> = ({
               <button
                 onClick={handleActivate}
                 disabled={activating}
-                className="w-full py-3 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider font-['Space_Grotesk'] shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full py-3 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
                 {activating ? (
                   <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

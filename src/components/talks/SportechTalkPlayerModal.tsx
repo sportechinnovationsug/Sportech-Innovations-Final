@@ -245,7 +245,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
             )}
 
             <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-bold font-['Space_Grotesk'] truncate">
+              <h2 className="text-sm sm:text-base font-bold truncate">
                 {talk.title}
               </h2>
               <p className="text-[11px] text-slate-300 truncate tabular-nums">
@@ -309,7 +309,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                 ) : (
                   <div className="p-8 text-center text-white space-y-3 max-w-md mx-auto">
                     <Headphones className="w-10 h-10 text-violet-400 mx-auto" />
-                    <h3 className="text-base font-bold font-['Space_Grotesk']">
+                    <h3 className="text-base font-bold">
                       {talk.status === 'pending_upload'
                         ? 'Audio Episode Scheduled for Upload'
                         : resolvedSource.warning || 'Audio Stream Not Linked Yet'}
@@ -340,7 +340,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                       <Satellite className="w-6 h-6 animate-pulse" />
                     </div>
                     <div className="space-y-1.5">
-                      <h3 className="text-lg font-bold font-['Space_Grotesk']">
+                      <h3 className="text-lg font-bold">
                         Listening for YouTube Studio Live Stream
                       </h3>
                       <p className="text-xs text-slate-300 leading-relaxed">
@@ -441,7 +441,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                 ) : (
                   <div className="p-6 text-center text-white space-y-3 max-w-md aspect-video flex flex-col items-center justify-center">
                     <Film className="w-10 h-10 text-slate-400 mx-auto" />
-                    <h3 className="text-base font-bold font-['Space_Grotesk']">
+                    <h3 className="text-base font-bold">
                       {talk.status === 'pending_upload'
                         ? 'Recording Scheduled for Upload'
                         : resolvedSource.warning || 'Stream Video Not Linked Yet'}
@@ -531,7 +531,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                     Apps: {(talk.targetApps || ['all']).map(getTalkTargetAppLabel).join(', ')}
                   </span>
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-slate-900 font-['Space_Grotesk']">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900">
                   {talk.title}
                 </h3>
                 {talk.description && (
@@ -573,7 +573,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
             <div className="p-4 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-blue-600" />
-                <span className="text-xs font-bold text-slate-900 font-['Space_Grotesk']">
+                <span className="text-xs font-bold text-slate-900">
                   Talk Q&amp;A &amp; Discussion ({messages.length})
                 </span>
               </div>

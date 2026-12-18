@@ -71,7 +71,7 @@ export const TranscriptDocumentView: React.FC<TranscriptDocumentViewProps> = ({
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700">
                 Office of the Academic Registrar
               </p>
-              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 font-['Space_Grotesk'] tracking-tight">
+              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
                 {globalDisplayName}
               </h2>
               <p className="text-[11px] text-slate-500">
@@ -131,7 +131,7 @@ export const TranscriptDocumentView: React.FC<TranscriptDocumentViewProps> = ({
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Scholar Name
             </div>
-            <div className="text-sm sm:text-base font-bold text-slate-950 font-['Space_Grotesk'] mt-0.5">
+            <div className="text-sm sm:text-base font-bold text-slate-950 mt-0.5">
               {transcript.studentName}
             </div>
             <div className="text-[11px] text-slate-500 mt-0.5 truncate" title={transcript.scopeLabel}>
@@ -144,7 +144,7 @@ export const TranscriptDocumentView: React.FC<TranscriptDocumentViewProps> = ({
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Cumulative CGPA
             </div>
-            <div className="text-lg sm:text-xl font-extrabold text-blue-700 font-['Space_Grotesk'] tabular-nums mt-0.5">
+            <div className="text-lg sm:text-xl font-extrabold text-blue-700 tabular-nums mt-0.5">
               {transcript.cgpa !== undefined ? `${transcript.cgpa.toFixed(2)} / 4.00` : 'Credit Pass'}
             </div>
             <div className="text-[11px] text-slate-500 tabular-nums">
@@ -158,7 +158,7 @@ export const TranscriptDocumentView: React.FC<TranscriptDocumentViewProps> = ({
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
               Units Progress
             </div>
-            <div className="text-lg sm:text-xl font-extrabold text-slate-900 font-['Space_Grotesk'] tabular-nums mt-0.5">
+            <div className="text-lg sm:text-xl font-extrabold text-slate-900 tabular-nums mt-0.5">
               {transcript.completedUnitsTotal} / {transcript.totalUnitsAcrossScope}
             </div>
             <div className="text-[11px] text-slate-500 tabular-nums">
@@ -202,7 +202,7 @@ export const TranscriptDocumentView: React.FC<TranscriptDocumentViewProps> = ({
                         </span>
                       )}
                     </div>
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 font-['Space_Grotesk'] mt-1">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 mt-1">
                       {course.courseTitle}
                     </h3>
                     {course.instructorName && (

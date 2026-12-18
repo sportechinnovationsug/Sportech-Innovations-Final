@@ -96,7 +96,7 @@ export const CourseAdvertisementBillboard: React.FC<CourseAdvertisementBillboard
         <div className="lg:col-span-6 flex flex-col justify-between gap-6 py-2 min-w-0">
           <div className="space-y-4">
             {/* Editorial Kicker */}
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-blue-700 font-['Space_Grotesk']">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-blue-700">
               {renderBadgeIcon(currentSlide.certificationBadge.icon)}
               <span>{currentSlide.dropTag}</span>
               <span aria-hidden="true" className="text-slate-400">·</span>
@@ -104,7 +104,7 @@ export const CourseAdvertisementBillboard: React.FC<CourseAdvertisementBillboard
             </div>
 
             {/* Bold Two-Line Editorial Headline */}
-            <h2 className="text-[clamp(1.35rem,2.7vw,2.35rem)] font-extrabold font-['Azonix'] tracking-[0.02em] leading-[1.16] text-slate-950 line-clamp-2">
+            <h2 className="text-[clamp(1.35rem,2.7vw,2.35rem)] font-extrabold tracking-[0.02em] leading-[1.16] text-slate-950 line-clamp-2">
               <span className="block line-clamp-1">{currentSlide.titleLine1}</span>
               <span className="block text-slate-800 line-clamp-1">{currentSlide.titleLine2}</span>
             </h2>
@@ -257,7 +257,7 @@ export const CourseAdvertisementBillboard: React.FC<CourseAdvertisementBillboard
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#245BFF] truncate">
                   {currentSlide.certificationBadge.subtitle}
                 </div>
-                <h2 className="text-base sm:text-lg font-extrabold font-['Azonix'] leading-snug line-clamp-1 text-slate-950">
+                <h2 className="text-base sm:text-lg font-extrabold leading-snug line-clamp-1 text-slate-950">
                   {currentSlide.titleLine1} · {currentSlide.badgeLabel}
                 </h2>
                 <p className="text-xs text-slate-600 line-clamp-1">

@@ -240,12 +240,12 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-200 pb-4">
                 <div>
                   {homeContent.learnerSectionKicker && (
-                    <div className="text-xs font-bold uppercase tracking-wider text-blue-600 font-['Space_Grotesk'] flex items-center gap-1.5">
+                    <div className="text-xs font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                       <span>{homeContent.learnerSectionKicker}</span>
                     </div>
                   )}
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Azonix'] mt-1">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
                     {getAppDisplayName(learnerApp)}
                   </h2>
                 </div>
@@ -296,12 +296,12 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-200 pb-4">
                 <div>
                   {homeContent.guestSectionKicker && (
-                    <div className="text-xs font-bold uppercase tracking-wider text-blue-600 font-['Space_Grotesk'] flex items-center gap-1.5">
+                    <div className="text-xs font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                       <span>{homeContent.guestSectionKicker}</span>
                     </div>
                   )}
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Azonix'] mt-1">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
                     {homeContent.guestSectionTitle || 'Sportech Education Academies'}
                   </h2>
                 </div>

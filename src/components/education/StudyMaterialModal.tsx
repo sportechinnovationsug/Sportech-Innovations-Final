@@ -845,7 +845,7 @@ export const StudyMaterialModal: React.FC<StudyMaterialModalProps> = ({
                   </span>
                 )}
               </div>
-              <h3 id="study-material-title" className="text-base sm:text-lg font-bold text-slate-900 font-['Space_Grotesk'] mt-1 leading-snug truncate">
+              <h3 id="study-material-title" className="text-base sm:text-lg font-bold text-slate-900 mt-1 leading-snug truncate">
                 {material.title}
               </h3>
             </div>

@@ -172,7 +172,7 @@ export const CardVisualCarousel: React.FC<CardVisualCarouselProps> = ({
                       )}
                     </div>
                   )}
-                  <h3 className="font-['Azonix'] text-lg sm:text-xl font-bold text-slate-950 group-hover:text-[#245BFF] transition-colors tracking-tight line-clamp-2">
+                  <h3 className=" text-lg sm:text-xl font-bold text-slate-950 group-hover:text-[#245BFF] transition-colors tracking-tight line-clamp-2">
                     {item.title}
                   </h3>
                   {item.caption && (
@@ -299,7 +299,7 @@ export const SingleFrameCarousel: React.FC<SingleFrameCarouselProps> = ({
                 {active.metaLabel}
               </div>
             )}
-            <h3 className="font-['Azonix'] text-lg sm:text-xl font-bold text-white tracking-tight">
+            <h3 className=" text-lg sm:text-xl font-bold text-white tracking-tight">
               {active.title}
             </h3>
             {active.caption && (

@@ -111,7 +111,7 @@ export const CoursePricingForexField: React.FC<CoursePricingForexFieldProps> = (
       {/* Header + Live FOREX Ticker */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
-          <label className="block font-bold text-xs uppercase tracking-wider text-slate-800 font-['Space_Grotesk']">
+          <label className="block font-bold text-xs uppercase tracking-wider text-slate-800">
             Course Pricing &amp; Tuition (UGX &harr; USD FOREX)
           </label>
           <p className="text-[11px] text-slate-500 mt-0.5">
@@ -251,7 +251,7 @@ export const CoursePricingForexField: React.FC<CoursePricingForexFieldProps> = (
                     onChange={(e) => {
                       emitPaidUgx(Math.max(0, safeFiniteNumber(e.target.value, 0)));
                     }}
-                    className="w-full pl-12 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-extrabold text-slate-900 font-['Space_Grotesk'] text-right focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600"
+                    className="w-full pl-12 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-extrabold text-slate-900 text-right focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600"
                     aria-label="Course amount in Ugandan Shillings"
                   />
                 </div>
@@ -329,7 +329,7 @@ export const CoursePricingForexField: React.FC<CoursePricingForexFieldProps> = (
                         emitPaidUsd(num);
                       }
                     }}
-                    className="w-full pl-14 pr-3 py-2 bg-emerald-50/40 border border-emerald-300 rounded-xl text-sm font-extrabold text-emerald-900 font-['Space_Grotesk'] text-right focus:outline-none focus:ring-2 focus:ring-emerald-100 focus:border-emerald-600"
+                    className="w-full pl-14 pr-3 py-2 bg-emerald-50/40 border border-emerald-300 rounded-xl text-sm font-extrabold text-emerald-900 text-right focus:outline-none focus:ring-2 focus:ring-emerald-100 focus:border-emerald-600"
                     aria-label="Equivalent course amount in US Dollars"
                   />
                 </div>
@@ -356,7 +356,7 @@ export const CoursePricingForexField: React.FC<CoursePricingForexFieldProps> = (
             <span className="text-slate-600 font-medium">
               Displayed on Course Cards &amp; Details:
             </span>
-            <div className="flex items-center gap-2 font-['Space_Grotesk']">
+            <div className="flex items-center gap-2">
               <span className="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold">
                 {formatUgx(safeUgx)}
               </span>
@@ -372,7 +372,7 @@ export const CoursePricingForexField: React.FC<CoursePricingForexFieldProps> = (
           <span className="text-emerald-900 font-medium">
             This course will be listed as a <strong>Free Course</strong> across all academies and carousels.
           </span>
-          <div className="flex items-center gap-2 font-['Space_Grotesk']">
+          <div className="flex items-center gap-2">
             <span className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold uppercase text-[11px]">
               FREE
             </span>

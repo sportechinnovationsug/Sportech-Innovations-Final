@@ -110,7 +110,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
               </span>
             )}
           </div>
-          <h2 className="text-lg sm:text-2xl font-black text-slate-900 font-['Space_Grotesk'] leading-snug wrap-break-word">
+          <h2 className="text-lg sm:text-2xl font-black text-slate-900 leading-snug wrap-break-word">
             {report.learnerName} — Academic Progress Report
           </h2>
           <p className="text-xs text-slate-600 wrap-break-word">
@@ -149,7 +149,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
             <TrendingUp className="w-4 h-4 text-blue-600" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-900 font-['Space_Grotesk']">
+            <span className="text-2xl font-black text-slate-900">
               {report.overallCompletionPercent}%
             </span>
             <span className="text-xs text-slate-500 font-medium">
@@ -174,7 +174,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
             <Award className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-emerald-700 font-['Space_Grotesk']">
+            <span className="text-2xl font-black text-emerald-700">
               {report.overallAverageGradePercent !== null
                 ? `${report.overallAverageGradePercent}%`
                 : 'Pending'}
@@ -200,7 +200,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
             </span>
             <BookOpen className="w-4 h-4 text-indigo-600" />
           </div>
-          <div className="text-2xl font-black text-slate-900 font-['Space_Grotesk']">
+          <div className="text-2xl font-black text-slate-900">
             {report.completedStudyMaterials}
             <span className="text-sm font-semibold text-slate-400">
               /{report.totalStudyMaterials}
@@ -218,7 +218,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
             </span>
             <FileText className="w-4 h-4 text-sky-600" />
           </div>
-          <div className="text-2xl font-black text-slate-900 font-['Space_Grotesk']">
+          <div className="text-2xl font-black text-slate-900">
             {report.submittedAssessments}
             <span className="text-sm font-semibold text-slate-400">/{report.totalAssessments}</span>
           </div>
@@ -234,7 +234,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
             </span>
             <Clock className="w-4 h-4 text-amber-600" />
           </div>
-          <div className="text-2xl font-black text-slate-900 font-['Space_Grotesk']">
+          <div className="text-2xl font-black text-slate-900">
             {formatStudyDurationHuman(report.totalStudyTimeSeconds)}
           </div>
           <p className="text-[11px] text-slate-500">
@@ -249,7 +249,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
         <div className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk'] flex items-center gap-2">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Layers className="w-4 h-4 text-blue-600" />
                 <span>Course Completion &amp; Grade Mastery Overview</span>
               </h3>
@@ -313,7 +313,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
       {/* Detailed Course-by-Course & Unit-by-Unit Milestone Cards */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-base font-bold text-slate-900 font-['Space_Grotesk']">
+          <h3 className="text-base font-bold text-slate-900">
             Detailed Course &amp; Unit Progress Matrix ({report.courses.length})
           </h3>
           <span className="text-xs text-slate-500">
@@ -364,7 +364,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                           : 'Full Course Access'}
                       </span>
                     </div>
-                    <h4 className="text-base font-bold text-slate-900 font-['Space_Grotesk']">
+                    <h4 className="text-base font-bold text-slate-900">
                       {course.courseTitle}
                     </h4>
                     <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">

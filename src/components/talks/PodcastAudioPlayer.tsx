@@ -131,7 +131,7 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
                 </>
               )}
             </div>
-            <h3 className="text-base sm:text-xl font-extrabold font-['Space_Grotesk'] text-white line-clamp-2">
+            <h3 className="text-base sm:text-xl font-extrabold text-white line-clamp-2">
               {title}
             </h3>
             {speakerLine && <p className="text-xs text-slate-300 truncate">{speakerLine}</p>}
@@ -231,7 +231,7 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
               </>
             )}
           </div>
-          <h3 className="text-lg sm:text-2xl font-extrabold font-['Space_Grotesk'] text-white leading-tight line-clamp-2">
+          <h3 className="text-lg sm:text-2xl font-extrabold text-white leading-tight line-clamp-2">
             {title}
           </h3>
           {speakerLine && <p className="text-xs sm:text-sm text-slate-300 truncate">{speakerLine}</p>}

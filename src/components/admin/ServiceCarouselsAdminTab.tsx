@@ -426,7 +426,7 @@ export const ServiceCarouselsAdminTab: React.FC<ServiceCarouselsAdminTabProps> =
               Synced to Sportech Innovations
             </span>
           </div>
-          <h2 className="text-lg sm:text-xl font-bold mt-2 font-['Space_Grotesk']">
+          <h2 className="text-lg sm:text-xl font-bold mt-2">
             Manage Service Highlight Carousels &amp; Detail Cards
           </h2>
           <p className="text-xs text-blue-100 mt-1 max-w-2xl">

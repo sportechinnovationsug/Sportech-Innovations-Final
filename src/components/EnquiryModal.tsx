@@ -116,7 +116,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
             <Sparkles className="w-3.5 h-3.5 text-blue-600" />
             <span>Sportech Education Uganda</span>
           </div>
-          <h3 className="text-xl font-bold font-['Space_Grotesk'] text-slate-900">
+          <h3 className="text-xl font-bold text-slate-900">
             Send an Educational Enquiry
           </h3>
           <p className="text-xs text-slate-500 mt-1">

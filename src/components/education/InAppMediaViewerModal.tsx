@@ -1099,7 +1099,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
                   </span>
                 )}
               </div>
-              <h3 className="font-bold text-sm sm:text-base text-slate-900 truncate font-['Space_Grotesk'] mt-0.5">
+              <h3 className="font-bold text-sm sm:text-base text-slate-900 truncate mt-0.5">
                 {media.title || 'Course Material'}
               </h3>
             </div>
@@ -1491,7 +1491,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
                   Audio Study Session
                 </span>
-                <h4 className="text-lg sm:text-xl font-bold font-['Space_Grotesk']">{media.title}</h4>
+                <h4 className="text-lg sm:text-xl font-bold">{media.title}</h4>
                 {media.description && (
                   <p className="text-xs text-slate-300 leading-relaxed">{media.description}</p>
                 )}
@@ -1588,7 +1588,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
                     {pacing.studyIntensity}
                   </span>
                 </div>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 font-['Space_Grotesk']">
+                <h1 className="text-xl sm:text-2xl font-bold text-slate-900">
                   {media.title}
                 </h1>
                 {media.description && (

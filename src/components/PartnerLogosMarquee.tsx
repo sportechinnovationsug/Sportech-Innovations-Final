@@ -60,7 +60,7 @@ export const PartnerLogosMarquee: React.FC<PartnerLogosMarqueeProps> = ({
     >
       {title && (
         <div className="px-6 pt-6 pb-1 text-center">
-          <h3 className="text-lg font-bold text-slate-900 font-['Azonix']">
+          <h3 className="text-lg font-bold text-slate-900">
             {title}
           </h3>
         </div>

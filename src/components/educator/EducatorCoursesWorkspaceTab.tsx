@@ -227,7 +227,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-900 font-['Space_Grotesk']">
+          <h2 className="text-lg font-bold text-slate-900">
             Educator Courses &amp; Teaching Workspace
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -240,7 +240,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
           <div className="text-[11px] font-medium text-slate-500">Assigned Courses</div>
-          <div className="text-xl font-extrabold text-slate-900 mt-1 font-['Space_Grotesk'] tabular-nums">
+          <div className="text-xl font-extrabold text-slate-900 mt-1 tabular-nums">
             {workspaceTotals.courseCount}
           </div>
           <div className="text-[11px] text-slate-500 mt-0.5">Lead or unit instructor</div>
@@ -252,7 +252,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
           className="text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-blue-300 shadow-2xs transition-colors cursor-pointer"
         >
           <div className="text-[11px] font-medium text-slate-500">Learning Materials</div>
-          <div className="text-xl font-extrabold text-blue-600 mt-1 font-['Space_Grotesk'] tabular-nums">
+          <div className="text-xl font-extrabold text-blue-600 mt-1 tabular-nums">
             {workspaceTotals.materialsCount}
           </div>
           <div className="text-[11px] text-slate-500 mt-0.5">
@@ -266,7 +266,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
           className="text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-emerald-300 shadow-2xs transition-colors cursor-pointer"
         >
           <div className="text-[11px] font-medium text-slate-500">Pending Grading</div>
-          <div className="text-xl font-extrabold text-emerald-700 mt-1 font-['Space_Grotesk'] tabular-nums">
+          <div className="text-xl font-extrabold text-emerald-700 mt-1 tabular-nums">
             {workspaceTotals.pendingGrades}
           </div>
           <div className="text-[11px] text-slate-500 mt-0.5">Submissions to score</div>
@@ -278,7 +278,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
           className="text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 shadow-2xs transition-colors cursor-pointer"
         >
           <div className="text-[11px] font-medium text-slate-500">Student Questions</div>
-          <div className="text-xl font-extrabold text-indigo-700 mt-1 font-['Space_Grotesk'] tabular-nums">
+          <div className="text-xl font-extrabold text-indigo-700 mt-1 tabular-nums">
             {workspaceTotals.openConcerns}
           </div>
           <div className="text-[11px] text-slate-500 mt-0.5">Open enquiries</div>
@@ -290,7 +290,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
           className="text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-rose-300 shadow-2xs transition-colors cursor-pointer"
         >
           <div className="text-[11px] font-medium text-slate-500">Live Lectures</div>
-          <div className="text-xl font-extrabold text-rose-600 mt-1 font-['Space_Grotesk'] tabular-nums">
+          <div className="text-xl font-extrabold text-rose-600 mt-1 tabular-nums">
             {workspaceTotals.activeLives}
           </div>
           <div className="text-[11px] text-slate-500 mt-0.5">Active or scheduled</div>
@@ -303,7 +303,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
         <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
           <div className="p-4 border-b border-slate-200 space-y-3 bg-slate-50/70">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+              <h3 className="text-sm font-bold text-slate-900">
                 My Assigned Courses ({filteredCourses.length})
               </h3>
               <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 text-[11px]">
@@ -498,7 +498,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                       <span>{activeCourse.level}</span>
                     </div>
 
-                    <h3 className="text-lg font-bold text-slate-900 font-['Space_Grotesk'] leading-snug">
+                    <h3 className="text-lg font-bold text-slate-900 leading-snug">
                       {activeCourse.title}
                     </h3>
 
@@ -671,7 +671,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                 <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
-                    <h4 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+                    <h4 className="text-sm font-bold text-slate-900">
                       Course Pedagogy &amp; Curriculum QA Brief
                     </h4>
                   </div>
@@ -741,7 +741,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
                     <Layers className="w-4 h-4 text-blue-600 shrink-0" />
-                    <h4 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+                    <h4 className="text-sm font-bold text-slate-900">
                       Course Syllabus, Units &amp; Staff Content Preview ({activeUnits.length})
                     </h4>
                   </div>

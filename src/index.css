@@ -11,22 +11,33 @@
 @theme {
   --breakpoint-3xl: 120rem;
   --breakpoint-4xl: 160rem;
-  --font-heading: 'Azonix', 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+  --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-scoreboard: 'Azonix', 'Plus Jakarta Sans', sans-serif;
+
+  /* Approved Sportech palette (design direction v2, task 3.1) */
+  --color-sportech-blue: #245BFF;
+  --color-sportech-blue-hover: #1A46D6;
+  --color-sportech-black: #000000;
+  --color-sportech-milk: #F7F7F2;
+  --color-sportech-red: #D21F2B;
+  --color-sportech-green: #10803F;
+  --color-sportech-grey: #5E6168;
 }
 
 :root {
   --color-primary: #245BFF;
   --color-primary-hover: #1A46D6;
-  --color-primary-light: #EEF2FF;
-  --color-text: #111111;
-  --color-text-muted: #64748B;
-  --color-background: #FFFFFF;
-  --color-surface-subtle: #F8FAFC;
-  --color-border: #E2E8F0;
-  --color-success: #16803C;
-  --color-success-light: #ECFDF3;
-  --color-error: #D92D20;
-  --color-error-light: #FEF3F2;
+  --color-primary-light: #E4E9F7;
+  --color-text: #000000;
+  --color-text-muted: #5E6168;
+  --color-background: #F7F7F2;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F7F7F2;
+  --color-border: #DEDED6;
+  --color-success: #10803F;
+  --color-success-light: #E7F3EC;
+  --color-error: #D21F2B;
+  --color-error-light: #FBE9EA;
 }
 
 @layer base {
@@ -71,8 +82,8 @@
     width: 100%;
     max-width: 100%;
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    background-color: #FFFFFF;
-    color: #111111;
+    background-color: #F7F7F2;
+    color: #000000;
     overflow-x: clip;
     min-height: 100dvh;
     padding-left: env(safe-area-inset-left);
@@ -81,10 +92,12 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Headings read in Plus Jakarta Sans; Azonix is reserved for the
+     scoreboard style below (logo, hero titles, short service names, numbers). */
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Azonix', 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
-    color: #111111;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: var(--font-heading);
+    color: #000000;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
@@ -136,28 +149,94 @@
   line-height: 1.12;
 }
 
-/* Custom design system utility helpers */
-.btn-primary {
-  background-color: #245BFF;
-  color: #FFFFFF;
-  font-weight: 600;
-  border-radius: 0.75rem;
-  transition: all 0.15s ease-in-out;
+/* Azonix "scoreboard" voice: one to four words or a number, never below 16px.
+   Sizes step down per screen as approved in the design direction (task 3.1). */
+@utility font-scoreboard {
+  font-family: var(--font-scoreboard);
+  font-weight: 400;
+  letter-spacing: 0.01em;
 }
-.btn-primary:hover {
-  background-color: #1A46D6;
+@utility scoreboard-hero {
+  font-family: var(--font-scoreboard);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 1.2rem + 5.2vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
 }
-.btn-secondary {
-  background-color: #FFFFFF;
-  color: #111111;
-  border: 1px solid #E2E8F0;
-  font-weight: 600;
-  border-radius: 0.75rem;
-  transition: all 0.15s ease-in-out;
+@utility scoreboard-section {
+  font-family: var(--font-scoreboard);
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
 }
-.btn-secondary:hover {
-  background-color: #F8FAFC;
-  border-color: #CBD5E1;
+@utility scoreboard-number {
+  font-family: var(--font-scoreboard);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 1.8rem + 1.8vw, 3.5rem);
+  line-height: 1;
+}
+@utility scoreboard-label {
+  font-family: var(--font-scoreboard);
+  font-weight: 400;
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+/* Shared buttons. In the components layer so per-button size utilities still win. */
+@layer components {
+  .btn-primary,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    border-radius: 0.875rem;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s;
+  }
+  .btn-primary {
+    background-color: #245BFF;
+    color: #FFFFFF;
+  }
+  .btn-primary:hover {
+    background-color: #1A46D6;
+  }
+  .btn-secondary {
+    background-color: #FFFFFF;
+    color: #000000;
+    box-shadow: inset 0 0 0 1.5px #C9CAC2;
+  }
+  .btn-secondary:hover {
+    box-shadow: inset 0 0 0 2px #000000;
+  }
+  .btn-primary:active:not(:disabled),
+  .btn-secondary:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn-primary:focus-visible,
+  .btn-secondary:focus-visible {
+    outline: 3px solid #245BFF;
+    outline-offset: 3px;
+  }
+  .btn-primary:disabled,
+  .btn-secondary:disabled {
+    background-color: #ECECE6;
+    color: #5E6168;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-primary,
+    .btn-secondary {
+      transition: none;
+    }
+    .btn-primary:active:not(:disabled),
+    .btn-secondary:active:not(:disabled) {
+      transform: none;
+    }
+  }
 }
 
 @keyframes partner-marquee-rtl {

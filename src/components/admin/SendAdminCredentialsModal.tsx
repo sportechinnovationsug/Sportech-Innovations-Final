@@ -218,7 +218,7 @@ export const SendAdminCredentialsModal: React.FC<SendAdminCredentialsModalProps>
               </div>
               <h3
                 id="send-admin-creds-title"
-                className="text-lg font-bold text-white font-['Space_Grotesk'] mt-1"
+                className="text-lg font-bold text-white mt-1"
               >
                 Send Admin Credentials to {admin.displayName}
               </h3>

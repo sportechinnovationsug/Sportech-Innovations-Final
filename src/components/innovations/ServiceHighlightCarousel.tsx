@@ -254,7 +254,7 @@ export const ServiceHighlightCarousel: React.FC<ServiceHighlightCarouselProps> =
     <div className="relative py-1 sm:py-2 transition-all duration-300">
       {/* Clean Header Container: Service Title, Arrows, and Get Started Button Only */}
       <div className="relative flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5 z-10 min-w-0">
-        <h3 className="text-base sm:text-xl lg:text-2xl font-extrabold font-['Azonix'] tracking-tight text-slate-950 leading-tight line-clamp-2 min-w-0">
+        <h3 className="text-base sm:text-xl lg:text-2xl font-extrabold tracking-tight text-slate-950 leading-tight line-clamp-2 min-w-0">
           {group.title}
         </h3>
 
@@ -715,7 +715,7 @@ export const ServiceHighlightCarousel: React.FC<ServiceHighlightCarouselProps> =
                           </div>
                         )}
 
-                        <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 font-['Azonix'] line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors">
+                        <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors">
                           {card.title}
                         </h4>
 

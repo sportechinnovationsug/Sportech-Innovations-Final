@@ -96,7 +96,7 @@ export const SportsVisualSlider: React.FC<SportsVisualSliderProps> = ({
         <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#245BFF] border border-blue-200 flex items-center justify-center mx-auto">
           <Trophy className="w-6 h-6" />
         </div>
-        <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950 font-['Azonix']">
+        <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950">
           Coaching Sports Disciplines
         </h3>
         <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
@@ -119,11 +119,11 @@ export const SportsVisualSlider: React.FC<SportsVisualSliderProps> = ({
       {/* Top Split Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-200 pb-5">
         <div>
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-blue-700 font-['Space_Grotesk'] mb-1.5">
+          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-blue-700 mb-1.5">
             <Trophy className="w-3.5 h-3.5 text-[#245BFF]" />
             <span>Sports Pathways · {sports.length} {sports.length === 1 ? 'Discipline' : 'Disciplines'}</span>
           </div>
-          <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-950 font-['Azonix'] tracking-tight">
+          <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
             Sports Coaching Disciplines
           </h3>
         </div>
@@ -179,14 +179,14 @@ export const SportsVisualSlider: React.FC<SportsVisualSliderProps> = ({
         {/* Left Editorial Column */}
         <div className="lg:col-span-6 flex flex-col justify-between gap-6 py-1 min-w-0">
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-blue-700 font-['Space_Grotesk']">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-blue-700">
               <SportIcon sportId={activeSport.id} size={15} />
               <span>Coaching Track &amp; Methodology</span>
               <span aria-hidden="true" className="text-slate-400">·</span>
               <span>Sport {activeIndex + 1} of {sports.length}</span>
             </div>
 
-            <h2 className="text-[clamp(1.85rem,3.8vw,3rem)] font-extrabold text-slate-950 font-['Azonix'] leading-[1.1] tracking-[0.02em]">
+            <h2 className="text-[clamp(1.85rem,3.8vw,3rem)] font-extrabold text-slate-950 leading-[1.1] tracking-[0.02em]">
               {activeSport.name}
             </h2>
 
@@ -197,7 +197,7 @@ export const SportsVisualSlider: React.FC<SportsVisualSliderProps> = ({
             {/* Clean Light Curriculum & Competencies Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div className="p-4 rounded-2xl bg-[#faf8f5] border border-stone-200 space-y-2">
-                <div className="text-[11px] font-bold text-blue-700 uppercase tracking-wider flex items-center gap-1.5 font-['Space_Grotesk']">
+                <div className="text-[11px] font-bold text-blue-700 uppercase tracking-wider flex items-center gap-1.5">
                   <GraduationCap className="w-3.5 h-3.5 text-[#245BFF]" />
                   <span>Core Curriculum Modules</span>
                 </div>
@@ -212,7 +212,7 @@ export const SportsVisualSlider: React.FC<SportsVisualSliderProps> = ({
               </div>
 
               <div className="p-4 rounded-2xl bg-[#faf8f5] border border-stone-200 space-y-2">
-                <div className="text-[11px] font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5 font-['Space_Grotesk']">
+                <div className="text-[11px] font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-[#245BFF]" />
                   <span>Coach Competencies</span>
                 </div>
@@ -360,7 +360,7 @@ export const SportsVisualSlider: React.FC<SportsVisualSliderProps> = ({
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#245BFF] truncate">
                   Coaching Track &amp; Methodology
                 </div>
-                <h3 className="text-base sm:text-lg font-extrabold font-['Azonix'] leading-snug line-clamp-1 text-slate-950">
+                <h3 className="text-base sm:text-lg font-extrabold leading-snug line-clamp-1 text-slate-950">
                   {activeSport.name}
                 </h3>
                 <p className="text-xs text-slate-600 line-clamp-1">
@@ -433,7 +433,7 @@ export const SportsVisualSlider: React.FC<SportsVisualSliderProps> = ({
                 {/* Card Title & Topics */}
                 <div className="p-2.5">
                   <div className="flex items-center justify-between">
-                    <h4 className={`text-xs font-bold font-['Azonix'] truncate ${
+                    <h4 className={`text-xs font-bold truncate ${
                       isActive ? 'text-blue-900' : 'text-slate-800'
                     }`}>
                       {sport.name}

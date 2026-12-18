@@ -794,7 +794,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                 Course: {course.title}
               </span>
             </div>
-            <h3 className="font-extrabold text-lg text-slate-900 font-['Space_Grotesk'] mt-0.5">
+            <h3 className="font-extrabold text-lg text-slate-900 mt-0.5">
               {unit ? `Edit Unit: ${unit.title}` : 'Build New Course Unit & Content'}
             </h3>
           </div>
@@ -1331,7 +1331,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
             <div className="space-y-6">
               <div className="p-4 rounded-2xl bg-blue-50/60 border border-blue-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h4 className="font-bold text-blue-900 text-xs flex items-center gap-1.5 mb-1 font-['Space_Grotesk']">
+                  <h4 className="font-bold text-blue-900 text-xs flex items-center gap-1.5 mb-1">
                     <Layers className="w-4 h-4 text-blue-600" />
                     <span>Curriculum Topics & In-Depth Study Modules ({topics.length})</span>
                   </h4>
@@ -1353,7 +1353,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className={`w-2.5 h-2.5 rounded-full ${editingTopicId ? 'bg-amber-500 animate-pulse' : 'bg-blue-600'}`} />
-                    <span className="font-bold text-slate-900 text-xs uppercase tracking-wider font-['Space_Grotesk']">
+                    <span className="font-bold text-slate-900 text-xs uppercase tracking-wider">
                       {editingTopicId ? 'Edit Content for This Specific Topic' : '+ Add New Topic with In-Depth Content'}
                     </span>
                   </div>
@@ -2044,7 +2044,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
             <div className="space-y-6">
               <div className="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h4 className="font-bold text-indigo-900 text-xs flex items-center gap-1.5 mb-1 font-['Space_Grotesk']">
+                  <h4 className="font-bold text-indigo-900 text-xs flex items-center gap-1.5 mb-1">
                     <Download className="w-4 h-4 text-indigo-600" />
                     <span>Downloadable Resources, Slides, Documents & Data ({resources.length})</span>
                   </h4>
@@ -2067,7 +2067,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                 <div className="p-5 rounded-2xl bg-slate-900 text-white space-y-4 shadow-lg border border-slate-800 animate-in fade-in">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h5 className="font-bold text-xs uppercase tracking-wider text-indigo-400 font-['Space_Grotesk'] flex items-center gap-2">
+                      <h5 className="font-bold text-xs uppercase tracking-wider text-indigo-400 flex items-center gap-2">
                         <Database className="w-4 h-4" />
                         <span>Curated Cloud Sources & Research Repositories</span>
                       </h5>
@@ -2116,7 +2116,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
 
               {/* Add Resource Form with Local File Upload Dropzone */}
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
-                <span className="font-bold text-slate-900 block text-xs uppercase tracking-wider font-['Space_Grotesk']">
+                <span className="font-bold text-slate-900 block text-xs uppercase tracking-wider">
                   + Add Downloadable Resource
                 </span>
 

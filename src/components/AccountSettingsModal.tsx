@@ -306,7 +306,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
               {activeTab === 'security' ? <ShieldCheck className="w-5 h-5" /> : <User className="w-5 h-5" />}
             </div>
             <div>
-              <h3 className="font-bold text-lg text-slate-900 font-['Space_Grotesk'] leading-tight">
+              <h3 className="font-bold text-lg text-slate-900 leading-tight">
                 Account Settings
               </h3>
               <p className="text-xs text-slate-500">

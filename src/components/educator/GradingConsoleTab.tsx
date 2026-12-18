@@ -143,7 +143,7 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-slate-900 font-['Space_Grotesk']">
+            <h2 className="text-lg font-bold text-slate-900">
               Learner Evaluation & Grading Console
             </h2>
             <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${isAdmin ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
@@ -176,14 +176,14 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
           <span className="text-xs text-slate-500 block">Total Submissions</span>
-          <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-['Space_Grotesk'] mt-1">
+          <div className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
             {metrics.total}
           </div>
         </div>
 
         <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
           <span className="text-xs text-slate-500 block">Pending Review</span>
-          <div className="text-2xl sm:text-3xl font-extrabold text-blue-600 font-['Space_Grotesk'] mt-1 flex items-center gap-2">
+          <div className="text-2xl sm:text-3xl font-extrabold text-blue-600 mt-1 flex items-center gap-2">
             <span>{metrics.pending}</span>
             {metrics.pending > 0 && (
               <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
@@ -193,14 +193,14 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
 
         <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
           <span className="text-xs text-slate-500 block">Graded & Completed</span>
-          <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 font-['Space_Grotesk'] mt-1">
+          <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">
             {metrics.graded}
           </div>
         </div>
 
         <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs">
           <span className="text-xs text-slate-500 block">Cohort Average Score</span>
-          <div className="text-2xl sm:text-3xl font-extrabold text-indigo-600 font-['Space_Grotesk'] mt-1">
+          <div className="text-2xl sm:text-3xl font-extrabold text-indigo-600 mt-1">
             {metrics.avgScore > 0 ? `${metrics.avgScore}%` : '—'}
           </div>
         </div>
@@ -378,7 +378,7 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
                     <td className="py-3.5 px-4">
                       {sub.status === 'graded' && sub.score !== undefined ? (
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-slate-900 font-['Space_Grotesk'] text-sm">
+                          <span className="font-bold text-slate-900 text-sm">
                             {sub.score}/{sub.maxScore}
                           </span>
                           <span className="px-1.5 py-0.2 rounded font-bold text-[10px] bg-slate-100 text-slate-800 border border-slate-200">

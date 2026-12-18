@@ -1237,7 +1237,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     <div className="px-3 py-2 border-b border-stone-100 flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
                         <LifeBuoy className="w-4 h-4 text-[#245BFF]" />
-                        <span className="text-xs font-bold text-slate-900 font-['Space_Grotesk']">
+                        <span className="text-xs font-bold text-slate-900">
                           Podcast Studio Desk
                         </span>
                       </div>
@@ -1374,7 +1374,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                       closeAllHeaderMenus();
                       onOpenAuthModal('signup');
                     }}
-                    className="px-2.5 min-[390px]:px-3 sm:px-3.5 lg:px-4 py-1.5 lg:py-2 rounded-full bg-slate-950 hover:bg-[#245BFF] text-white font-bold text-[11px] min-[390px]:text-xs sm:text-[13px] flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                    className="px-2.5 min-[390px]:px-3 sm:px-3.5 lg:px-4 py-1.5 lg:py-2 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-[11px] min-[390px]:text-xs sm:text-[13px] flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                   >
                     <UserPlus className="hidden sm:block w-3.5 h-3.5 shrink-0" />
                     {/* Short label on phones so the top bar fits */}
@@ -2249,12 +2249,12 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-6 lg:gap-10 py-2 sm:py-6">
             {/* Editorial Pitch */}
             <div className="lg:col-span-6 flex flex-col justify-center space-y-5">
-              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-700 font-['Space_Grotesk']">
+              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-700">
                 <Mic className="w-3.5 h-3.5 shrink-0" />
                 <span>{content.eyebrow}</span>
               </div>
 
-              <h2 className="text-[clamp(1.35rem,2.8vw,2.35rem)] font-extrabold font-['Azonix'] tracking-[0.02em] leading-[1.16] line-clamp-2 text-slate-950">
+              <h2 className="text-[clamp(1.35rem,2.8vw,2.35rem)] font-extrabold tracking-[0.02em] leading-[1.16] line-clamp-2 text-slate-950">
                 {content.headline}
               </h2>
 
@@ -2298,7 +2298,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           ? 'Shared Broadcast Ready · Free Member Access'
                           : 'Members-Only Content'}
                       </div>
-                      <h2 className="text-2xl sm:text-3xl font-extrabold font-['Azonix'] text-slate-950 tracking-tight leading-tight">
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
                         {initialTalkId || initialShowcaseId
                           ? 'Sign In or Sign Up to Open This Shared Episode'
                           : 'Get Started to Watch & Listen'}
@@ -2344,7 +2344,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         <MailCheck className="w-3.5 h-3.5" />
                         <span>Email Verification Required</span>
                       </div>
-                      <h2 className="text-2xl sm:text-3xl font-extrabold font-['Azonix'] text-slate-950 tracking-tight leading-tight">
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
                         Verify Your Email to Unlock Content
                       </h2>
                       <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -2443,7 +2443,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>1-Click Free Activation</span>
                       </div>
-                      <h2 className="text-2xl sm:text-3xl font-extrabold font-['Azonix'] text-slate-950 tracking-tight leading-tight">
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
                         Activate Sportech Podcast Access
                       </h2>
                       <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -2586,7 +2586,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           {/* Editorial Left Column */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-6 py-2">
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-700 font-['Space_Grotesk']">
+              <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-700">
                 <Mic className="w-3.5 h-3.5 shrink-0" />
                 <span>{content.eyebrow}</span>
                 {liveCount > 0 && (
@@ -2597,7 +2597,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 )}
               </div>
 
-              <h2 className="text-[clamp(1.4rem,2.9vw,2.4rem)] font-extrabold font-['Azonix'] tracking-[0.02em] leading-[1.16] line-clamp-2 text-slate-950">
+              <h2 className="text-[clamp(1.4rem,2.9vw,2.4rem)] font-extrabold tracking-[0.02em] leading-[1.16] line-clamp-2 text-slate-950">
                 {content.headline}
               </h2>
 
@@ -2668,25 +2668,25 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               {/* Below-Headline Editorial Metric Strip */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-stone-200">
                 <div>
-                  <div className="text-xl sm:text-2xl font-extrabold text-slate-950 font-['Space_Grotesk'] tabular-nums">
+                  <div className="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">
                     {videoCount}
                   </div>
                   <div className="text-[11px] font-medium text-slate-500">Video Podcasts</div>
                 </div>
                 <div>
-                  <div className="text-xl sm:text-2xl font-extrabold text-slate-950 font-['Space_Grotesk'] tabular-nums">
+                  <div className="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">
                     {videoHighlights.length + verticalShortsAndReels.length}
                   </div>
                   <div className="text-[11px] font-medium text-slate-500">Shorts, Reels &amp; Clips</div>
                 </div>
                 <div>
-                  <div className="text-xl sm:text-2xl font-extrabold text-slate-950 font-['Space_Grotesk'] tabular-nums">
+                  <div className="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">
                     {audioCount + audioSoundbites.length}
                   </div>
                   <div className="text-[11px] font-medium text-slate-500">Audio Podcasts</div>
                 </div>
                 <div>
-                  <div className="text-xl sm:text-2xl font-extrabold text-slate-950 font-['Space_Grotesk'] tabular-nums">
+                  <div className="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">
                     {liveCount > 0 ? liveCount : recordedCount}
                   </div>
                   <div className="text-[11px] font-medium text-slate-500">
@@ -2889,7 +2889,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           {currentHeroSlide.metaLine}
                         </div>
                       )}
-                      <h2 className="text-base sm:text-xl font-extrabold font-['Azonix'] leading-snug line-clamp-1 text-slate-950">
+                      <h2 className="text-base sm:text-xl font-extrabold leading-snug line-clamp-1 text-slate-950">
                         {currentHeroSlide?.title}
                       </h2>
                       {currentHeroSlide?.subtitle && (
@@ -2923,13 +2923,13 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           <section className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
               <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-700 font-['Space_Grotesk']">
+                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-700">
                   <Film className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     {videoHighlights.length > 0 ? content.highlightsBadge : 'Featured Video Previews'}
                   </span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 font-['Azonix'] tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
                   {content.highlightsTitle}
                 </h2>
               </div>
@@ -3045,7 +3045,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                       </>
                                     )}
                                   </div>
-                                  <h3 className="text-xl sm:text-2xl font-extrabold font-['Azonix'] leading-tight line-clamp-2 text-white">
+                                  <h3 className="text-xl sm:text-2xl font-extrabold leading-tight line-clamp-2 text-white">
                                     {lead.title}
                                   </h3>
                                   {lead.caption && (
@@ -3147,7 +3147,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                                 item.durationLabel ? ` · ${item.durationLabel}` : ''
                                               }${item.speakerName ? ` · ${item.speakerName}` : ''}`}
                                           </div>
-                                          <h3 className="text-base sm:text-lg font-bold font-['Azonix'] line-clamp-2 leading-snug text-white">
+                                          <h3 className="text-base sm:text-lg font-bold line-clamp-2 leading-snug text-white">
                                             {item.title}
                                           </h3>
                                         </div>
@@ -3249,7 +3249,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                         item.durationLabel ? ` · ${item.durationLabel}` : ''
                                       }${item.speakerName ? ` · ${item.speakerName}` : ''}`}
                                   </div>
-                                  <h3 className="text-sm sm:text-base font-bold font-['Azonix'] line-clamp-2 text-white">
+                                  <h3 className="text-sm sm:text-base font-bold line-clamp-2 text-white">
                                     {item.title}
                                   </h3>
                                 </div>
@@ -3310,7 +3310,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         <div className="text-[11px] font-semibold text-blue-200 truncate">
                           {getTalkDomainLabel(talk.domain)} · {talk.speakerName}
                         </div>
-                        <h3 className="text-base font-bold font-['Azonix'] line-clamp-2 text-white">
+                        <h3 className="text-base font-bold line-clamp-2 text-white">
                           {talk.title}
                         </h3>
                       </div>
@@ -3323,7 +3323,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               onOpenTalkStudio && (
                 <div className="p-6 sm:p-8 rounded-2xl bg-white border border-dashed border-stone-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <h3 className="text-base font-bold text-slate-900 font-['Azonix']">
+                    <h3 className="text-base font-bold text-slate-900">
                       Upload Video Highlights for Visitors
                     </h3>
                     <p className="text-xs text-slate-600 max-w-xl">
@@ -3351,11 +3351,11 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           <section className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
               <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-blue-700 font-['Space_Grotesk']">
+                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-blue-700">
                   <Smartphone className="w-3.5 h-3.5 shrink-0" />
                   <span>Vertical Studio Feed · 9:16 Portrait</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 font-['Azonix'] tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
                   Shorts &amp; Creator Reels
                 </h2>
               </div>
@@ -3443,7 +3443,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         {getTalkDomainLabel(item.domain)}
                         {item.durationLabel ? ` · ${item.durationLabel}` : ''}
                       </div>
-                      <h3 className="text-xs sm:text-sm font-bold font-['Azonix'] line-clamp-2 leading-snug">
+                      <h3 className="text-xs sm:text-sm font-bold line-clamp-2 leading-snug">
                         {item.title}
                       </h3>
                       {item.speakerName && (
@@ -3464,11 +3464,11 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           <section className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
               <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-700 font-['Space_Grotesk']">
+                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-700">
                   <Headphones className="w-3.5 h-3.5 shrink-0" />
                   <span>Pure Studio Listening · Episodes &amp; Soundbites</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 font-['Azonix'] tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
                   Audio Podcasts
                 </h2>
               </div>
@@ -3501,7 +3501,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               onOpenTalkStudio && (
                 <div className="p-6 sm:p-8 rounded-2xl bg-white border border-dashed border-violet-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <h3 className="text-base font-bold text-slate-900 font-['Azonix']">
+                    <h3 className="text-base font-bold text-slate-900">
                       Publish Your First Audio Podcast or Soundbite
                     </h3>
                     <p className="text-xs text-slate-600 max-w-xl">
@@ -3551,7 +3551,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           Audio Soundbite · {getTalkDomainLabel(bite.domain)}
                           {bite.durationLabel ? ` · ${bite.durationLabel}` : ''}
                         </div>
-                        <h3 className="text-sm font-bold text-slate-950 group-hover:text-violet-700 transition-colors line-clamp-2 font-['Azonix']">
+                        <h3 className="text-sm font-bold text-slate-950 group-hover:text-violet-700 transition-colors line-clamp-2">
                           {bite.title}
                         </h3>
                         {bite.speakerName && (
@@ -3631,7 +3631,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           {epTag ? ` · ${epTag}` : ''}
                           {talk.durationMinutes ? ` · ${talk.durationMinutes} min` : ''}
                         </div>
-                        <h3 className="text-sm font-bold text-slate-950 group-hover:text-violet-700 transition-colors line-clamp-2 font-['Azonix']">
+                        <h3 className="text-sm font-bold text-slate-950 group-hover:text-violet-700 transition-colors line-clamp-2">
                           {talk.title}
                         </h3>
                         <div className="text-[11px] text-slate-500 truncate">
@@ -3668,11 +3668,11 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           <section className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
               <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-amber-700 font-['Space_Grotesk']">
+                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-amber-700">
                   <ImageIcon className="w-3.5 h-3.5 shrink-0" />
                   <span>{content.upcomingBadge}</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 font-['Azonix'] tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
                   {content.upcomingTitle}
                 </h2>
               </div>
@@ -3694,7 +3694,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               onOpenTalkStudio && (
                 <div className="p-6 sm:p-8 rounded-2xl bg-white border border-dashed border-stone-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <h3 className="text-base font-bold text-slate-900 font-['Azonix']">
+                    <h3 className="text-base font-bold text-slate-900">
                       Showcase Upcoming Episodes with Event Posters &amp; Flyers
                     </h3>
                     <p className="text-xs text-slate-600 max-w-xl">
@@ -3807,7 +3807,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                 <span>{poster.eventDateLabel}</span>
                               </div>
                             )}
-                            <h3 className="text-base sm:text-lg font-extrabold font-['Azonix'] line-clamp-2 leading-snug text-white">
+                            <h3 className="text-base sm:text-lg font-extrabold line-clamp-2 leading-snug text-white">
                               {poster.title}
                             </h3>
                           </div>
@@ -3905,7 +3905,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                 : 'Upcoming Live Session'}
                             </span>
                           </div>
-                          <h3 className="text-base sm:text-lg font-extrabold font-['Azonix'] line-clamp-2 leading-snug text-white">
+                          <h3 className="text-base sm:text-lg font-extrabold line-clamp-2 leading-snug text-white">
                             {talk.title}
                           </h3>
                         </div>
@@ -3938,11 +3938,11 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         <section id="sportech-talks-directory" className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600 font-['Space_Grotesk']">
+              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600">
                 <Sparkles className="w-3.5 h-3.5 text-violet-600 shrink-0" />
                 <span>{content.directoryBadge}</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 font-['Azonix'] tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
                 {streamMode === 'video'
                   ? 'Video Podcasts & Reels Directory'
                   : streamMode === 'audio'
@@ -4162,7 +4162,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               ) : (
                 <Mic className="w-12 h-12 text-slate-300 mx-auto" />
               )}
-              <h3 className="text-lg font-bold text-slate-900 font-['Azonix']">
+              <h3 className="text-lg font-bold text-slate-900">
                 No {streamMode === 'audio' ? 'Audio' : streamMode === 'video' ? 'Video' : 'Podcast'} Episodes Match Your Filter
               </h3>
               <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
@@ -4307,7 +4307,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         {epTag ? `${epTag} · ` : ''}
                         {(talk.targetApps || ['all']).map(getTalkTargetAppLabel).join(' · ')}
                       </div>
-                      <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2 font-['Azonix']">
+                      <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
                         {talk.title}
                       </h3>
                       <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
@@ -4379,7 +4379,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   <div key={section.key} className="space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-stone-200 pb-3">
                       <div className="space-y-0.5 min-w-0">
-                        <h3 className="text-lg sm:text-xl font-extrabold text-slate-950 font-['Azonix'] tracking-tight">
+                        <h3 className="text-lg sm:text-xl font-extrabold text-slate-950 tracking-tight">
                           {section.title}
                         </h3>
                         <p className="text-xs text-slate-600">{section.description}</p>

@@ -453,7 +453,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
                   Public Admin Registration Blocked
                 </span>
               </div>
-              <h2 className="text-lg sm:text-xl font-bold font-['Space_Grotesk'] mt-1">
+              <h2 className="text-lg sm:text-xl font-bold mt-1">
                 Administrator Accounts &amp; Password Issuance
               </h2>
               <p className="text-xs text-slate-300 mt-1 leading-relaxed max-w-3xl">
@@ -464,7 +464,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
 
           <div className="flex items-center gap-2 shrink-0">
             <div className="px-3.5 py-2 rounded-2xl bg-white/10 border border-white/15 text-center">
-              <div className="text-lg font-extrabold font-['Space_Grotesk'] leading-none">{subAdminsCount}</div>
+              <div className="text-lg font-extrabold leading-none">{subAdminsCount}</div>
               <div className="text-[10px] text-slate-300 mt-1">Issued Admins</div>
             </div>
           </div>
@@ -489,7 +489,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
               <UserPlus className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+              <h3 className="text-sm font-bold text-slate-900">
                 Create Admin &amp; Issue Password
               </h3>
               <p className="text-[11px] text-slate-500">
@@ -737,7 +737,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
         <div className="xl:col-span-7 space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 font-['Space_Grotesk']">
+              <h3 className="text-sm font-bold text-slate-900">
                 Admin Directory &amp; Security Controls ({normalizedAdmins.length})
               </h3>
               <p className="text-[11px] text-slate-500">
@@ -792,7 +792,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="min-w-0 space-y-1.5">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-sm text-slate-900 font-['Space_Grotesk']">
+                        <span className="font-bold text-sm text-slate-900">
                           {admin.displayName}
                         </span>
                         {isRoot ? (
