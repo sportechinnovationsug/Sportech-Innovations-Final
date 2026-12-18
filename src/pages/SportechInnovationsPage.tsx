@@ -1138,16 +1138,17 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 aria-expanded={menuOpen}
                 aria-haspopup="true"
                 aria-label={menuOpen ? 'Close explore menu' : 'Open explore menu'}
-                className={`ml-0.5 sm:ml-1.5 lg:ml-2 px-3 sm:px-4.5 lg:px-5 py-1 sm:py-1.5 lg:py-2 rounded-full text-[11px] min-[390px]:text-xs sm:text-[13px] font-bold flex items-center gap-1 min-[390px]:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`ml-0.5 sm:ml-1.5 lg:ml-2 w-7 h-7 min-[390px]:w-7.5 min-[390px]:h-7.5 justify-center sm:w-auto sm:h-auto sm:justify-start sm:px-4.5 lg:px-5 sm:py-1.5 lg:py-2 rounded-full text-[11px] min-[390px]:text-xs sm:text-[13px] font-bold flex items-center gap-1 min-[390px]:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   menuOpen
                     ? 'bg-[#245BFF] text-white shadow-sm'
                     : 'bg-[#EEF2FF] hover:bg-[#245BFF] text-[#245BFF] hover:text-white border border-blue-200/80'
                 }`}
               >
                 <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                <span>Explore</span>
+                {/* Phones show the compass only, so the top bar fits without overlapping */}
+                <span className="hidden sm:inline">Explore</span>
                 <ChevronDown
-                  className={`hidden min-[440px]:block w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-200 shrink-0 ${
+                  className={`hidden sm:block w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-200 shrink-0 ${
                     menuOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -1327,8 +1328,10 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   onClick={openServiceChooser}
                   className="px-2.5 min-[390px]:px-3 sm:px-3.5 lg:px-4 py-1.5 lg:py-2 rounded-full bg-slate-950 hover:bg-[#245BFF] text-white font-bold text-[11px] min-[390px]:text-xs sm:text-[13px] flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                 >
-                  <UserPlus className="hidden min-[440px]:block w-3.5 h-3.5 shrink-0" />
-                  <span>{content.signupButtonText || 'Get started'}</span>
+                  <UserPlus className="hidden sm:block w-3.5 h-3.5 shrink-0" />
+                  {/* Short label on phones so the top bar fits */}
+                  <span className="hidden sm:inline">{content.signupButtonText || 'Get started'}</span>
+                  <span className="sm:hidden">Join</span>
                 </button>
               ) : (
                 <div ref={userMenuRef} className="relative">
@@ -1356,13 +1359,13 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                         'U'
                       )}
                     </div>
-                    <span className="text-xs lg:text-[13px] font-semibold text-slate-800 max-w-[96px] xl:max-w-[130px] truncate hidden sm:inline">
+                    <span className="text-xs lg:text-[13px] font-semibold text-slate-800 max-w-[96px] xl:max-w-[130px] truncate hidden xl:inline">
                       {profile?.displayName?.split(' ')[0] ||
                         user.displayName?.split(' ')[0] ||
                         user.email?.split('@')[0]}
                     </span>
                     <ChevronDown
-                      className={`hidden sm:block w-3.5 h-3.5 text-slate-400 transition-transform ${
+                      className={`hidden xl:block w-3.5 h-3.5 text-slate-400 transition-transform ${
                         userDropdownOpen ? 'rotate-180' : ''
                       }`}
                     />
