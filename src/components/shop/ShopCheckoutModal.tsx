@@ -183,10 +183,10 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
         updatedAt: new Date().toISOString(),
       };
 
-      const orderId = await placeShopOrder(newOrder);
+      const placedOrder = await placeShopOrder(newOrder);
       clearCart();
       setIsSubmitting(false);
-      onOrderSuccess({ ...newOrder, id: orderId });
+      onOrderSuccess(placedOrder);
     } catch (err: unknown) {
       console.error('Failed to place order:', err);
       setErrorMsg('Failed to record order. Please try again or contact support.');

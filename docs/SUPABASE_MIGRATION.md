@@ -15,7 +15,7 @@ Nothing changes for users until the cutover steps in section 8 are done.
 | Data layer for the app | `src/backend/supabase/` | Connection settings (`client.ts`), the collection-to-table registry (`tables.ts`), field-name conversion (`mapper.ts`), error-code compatibility (`errors.ts`) and Firestore-style reads, writes and live listeners (`repository.ts`). |
 | Switch | `VITE_BACKEND_PROVIDER` | `firebase` (default) or `supabase`. |
 | Data migration | `scripts/migration/` | `export-firestore.mjs` (read-only Firebase export) and `import-to-supabase.ts` (re-runnable import). |
-| Tests | `supabase/tests/database/`, `tests/supabaseSchemaCoverage.test.ts`, `tests/integration/` | 43 database security tests, a column-coverage test, and end-to-end tests for sign-in, platform content, Education and Podcast. |
+| Tests | `supabase/tests/database/`, `tests/supabaseSchemaCoverage.test.ts`, `tests/integration/` | 43 database security tests, a column-coverage test, and end-to-end tests for sign-in, platform content, Education, Podcast and Shop. |
 
 ### Design decisions
 
@@ -324,6 +324,30 @@ No app or database changes were needed: every Podcast screen (the public page, t
 
 **Unchanged on purpose (fixed later in the roadmap):** as on Firebase today, draft episodes can be read by anyone who asks for them (S1-07), any educator can author episodes (S4-01), and pin/answer updates are not field-checked (S4-03).
 
+### Shop step: status
+
+**One app change.** On Supabase, checkout (`placeShopOrder` in `src/services/shop/shopProductsService.ts`) now calls the database function `place_order` instead of the Firestore-style transaction. The old way could not work on Supabase: customers are not allowed to change product stock themselves. `place_order` re-prices every line and the delivery fee from the catalogue, checks stock and reduces it in one transaction, and returns the stored order. `placeShopOrder` now returns that stored order (on Firebase, the same order it saved), and the "Order Confirmed" screen (`ShopCheckoutModal.tsx`) shows it, so the receipt always matches what was recorded. With `VITE_BACKEND_PROVIDER=firebase` checkout behaves exactly as before.
+
+What was verified:
+
+- **Automated test** (`tests/integration/supabaseShop.integration.test.ts`), using the app's own Shop functions, **12/12 on the local stack and 12/12 on the cloud project** (3 cloud runs in a row):
+  - a Shop admin adds products (with sizes) and a pickup point; visitors browse the catalogue, filter by sport and see the pickup points;
+  - customers, a Podcast admin and visitors cannot change products, prices or stock;
+  - a customer checks out with doorstep delivery: subtotal, delivery fee (zone fee) and total are correct, the chosen size is kept, and stock goes down;
+  - **tampered prices are ignored**: a customer who sends a price of 1 is charged the catalogue price and the real delivery fee;
+  - free delivery in Kampala Central over USh 250,000, and free station pickup;
+  - overselling, an inactive product, a zero quantity and an empty cart are refused; no order is created and no stock changes, even for the lines that would have fitted;
+  - nobody can order on someone else's behalf (refused by the app and by the database), write an order directly, or order without signing in;
+  - customers see only their own orders, newest first; another customer and a Podcast admin see none of them; the Shop admin sees all;
+  - the Shop admin updates fulfilment (the customer sees the new status) and customers cannot; the admin restocks, removes a product and closes a pickup point.
+- **Browser** (local Supabase): a signed-in customer added a product to the bag, filled in the checkout and placed the order. The screen showed "Order Confirmed & Queued" with total USh 185,000; the database stored the same total, and stock went from 5 to 4. No refused requests.
+- **Whole suite:** all integration tests (sign-in, platform content, Education, Podcast, Shop) pass together locally, 63/63.
+- The tests remove everything they create; the cloud project was left with 0 users, 0 products and 0 orders.
+
+**Closed by this step:** roadmap issues S2 (the browser decided prices) and S3 (anyone could drain stock), once the switch to Supabase is made.
+
+**Noticed, not changed:** the Shop keeps the orders placed in the current browser tab in memory, and the admin order list merges them in, even after a sign-out in that tab. The list is only shown to Shop admins, and Firebase behaves the same.
+
 ## 7. Local development and tests (for developers)
 
 ```bash
@@ -360,7 +384,7 @@ The live app still runs on Firebase. Each step below is separate and can be reve
 2. **Platform and CMS:** site content, branding, logos, news, company pages, enquiries, error reports. **Done and tested** (see "Platform content step: status").
 3. **Sportech Education** (`educationService.ts`, the largest part). **Done and tested** (see "Education step: status").
 4. **Sportech Podcast** (`sportechTalksService.ts`). **Done and tested** (see "Podcast step: status").
-5. **Sportech Shop:** checkout switches to `place_order`.
+5. **Sportech Shop:** checkout switches to `place_order`. **Done and tested** (see "Shop step: status").
 6. **Final data sync and switch:**
    - announce a short maintenance window;
    - re-run the export and import to pick up recent changes;

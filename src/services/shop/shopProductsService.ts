@@ -9,7 +9,10 @@ import {
   where,
   runTransaction,
 } from '../../backend/compat/firestore';
-import { auth, db } from '../../backend/compat/instances';
+import { auth, db, BACKEND_PROVIDER } from '../../backend/compat/instances';
+import { callFunction } from '../../backend/supabase/repository';
+import { COLLECTIONS } from '../../backend/supabase/tables';
+import { fromRow } from '../../backend/supabase/mapper';
 import { assertAuthenticatedUidMatch } from '../../utils/rbac';
 import {
   ShopProduct,
@@ -237,7 +240,16 @@ export async function removeShopProduct(productId: string): Promise<{ success: b
   return { success: true };
 }
 
-export async function placeShopOrder(order: ShopOrder): Promise<string> {
+/**
+ * Places an order and returns it as stored.
+ *
+ * Supabase: the database function place_order() takes the order, re-prices
+ * every line and the delivery fee from the catalogue, checks and reduces stock
+ * in one transaction, and returns the stored order. Customers cannot write
+ * orders or stock directly, so the returned totals are the ones charged.
+ * Firebase: unchanged client-side transaction.
+ */
+export async function placeShopOrder(order: ShopOrder): Promise<ShopOrder> {
   const verifiedCustomerUid = assertAuthenticatedUidMatch(
     auth.currentUser?.uid,
     order.customerId,
@@ -255,6 +267,13 @@ export async function placeShopOrder(order: ShopOrder): Promise<string> {
     createdAt: order.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
+
+  if (BACKEND_PROVIDER === 'supabase') {
+    const row = await callFunction<Record<string, unknown>>('place_order', { p_order: orderToSave });
+    const stored = fromRow<ShopOrder>(COLLECTIONS.orders, row);
+    saveOrderLocally(stored);
+    return stored;
+  }
 
   let items: { productId: string; quantity: number }[] = [];
   try {
@@ -292,7 +311,7 @@ export async function placeShopOrder(order: ShopOrder): Promise<string> {
   });
 
   saveOrderLocally(orderToSave);
-  return orderId;
+  return orderToSave;
 }
 
 export async function fetchCustomerShopOrders(customerId: string): Promise<ShopOrder[]> {
