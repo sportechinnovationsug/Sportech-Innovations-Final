@@ -3,6 +3,16 @@ import { ArrowRight, Plus, Check, ChevronLeft, ChevronRight, ShoppingBag } from 
 import { ShopProduct, SportCategory } from '../../types';
 import { useCart } from '../../context/CartContext';
 import { formatUGX } from '../../services/shop/shopFormat';
+import {
+  cardChip,
+  cardIconButton,
+  cardInteractive,
+  cardMediaFallback,
+  cardMediaImage,
+  cardPrice,
+  cardSurface,
+  cardTitle,
+} from '../common/cardStyles';
 
 interface ShopDealsSectionProps {
   products: ShopProduct[];
@@ -98,53 +108,64 @@ export const ShopDealsSection: React.FC<ShopDealsSectionProps> = ({
             return (
               <div
                 key={product.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`${product.name}: view details`}
                 onClick={() => onSelectProduct(product)}
-                className="w-[196px] sm:w-[224px] shrink-0 snap-start bg-white rounded-2xl p-3 text-slate-900 shadow-sm hover:shadow-xl transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between cursor-pointer group border border-stone-200"
+                onKeyDown={(e) => {
+                  if (e.target !== e.currentTarget) return;
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectProduct(product);
+                  }
+                }}
+                className={`w-[196px] sm:w-[224px] shrink-0 snap-start p-3 flex flex-col justify-between ${cardSurface} ${cardInteractive(true)}`}
               >
-                <div className="relative w-full aspect-square bg-[#FAF8F5] rounded-xl overflow-hidden flex items-center justify-center border border-stone-100">
+                <div className="relative w-full aspect-square bg-white rounded-[12px] overflow-hidden flex items-center justify-center">
                   {product.imageUrl ? (
                     <img
                       src={product.imageUrl}
                       alt={product.name}
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className={cardMediaImage}
                       loading="lazy"
                     />
                   ) : (
-                    <ShoppingBag className="w-8 h-8 text-slate-400" />
+                    <div className={cardMediaFallback}>
+                      <ShoppingBag className="w-8 h-8" aria-hidden="true" />
+                    </div>
                   )}
 
                   {!isOutOfStock && (
                     <button
                       type="button"
                       onClick={(e) => handleQuickAdd(e, product)}
-                      className={`absolute top-2 right-2 w-8 h-8 rounded-full flex items-center justify-center shadow-md transition-colors cursor-pointer z-10 ${
-                        isAdded ? 'bg-emerald-600 text-white' : 'bg-[#0F172A] hover:bg-[#245BFF] text-white'
-                      }`}
+                      onKeyDown={(e) => e.stopPropagation()}
+                      className={`absolute top-2 right-2 z-10 ${cardIconButton} ${isAdded ? '!bg-[#10803F]' : ''}`}
                       title="Quick add to bag"
-                      aria-label={`Add ${product.name} to bag`}
+                      aria-label={isAdded ? `${product.name} added to bag` : `Add ${product.name} to bag`}
                     >
-                      {isAdded ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                      {isAdded ? <Check className="w-[18px] h-[18px]" /> : <Plus className="w-[18px] h-[18px]" />}
                     </button>
                   )}
 
                   {product.brand && (
-                    <div className="absolute bottom-1.5 left-1.5 bg-black/70 text-[10px] text-white font-semibold px-2 py-0.5 rounded">
-                      {product.brand}
+                    <div className="absolute bottom-2 left-2 right-2">
+                      <span className={cardChip}>{product.brand}</span>
                     </div>
                   )}
                 </div>
 
                 <div className="mt-2.5 flex-1 flex flex-col justify-between text-left">
-                  <h3 className="text-xs font-bold text-slate-900 leading-snug line-clamp-2 min-h-[2.2rem] group-hover:text-[#245BFF] transition-colors">
+                  <h3 className={`${cardTitle} min-h-[2.75em]`}>
                     {product.name}
                   </h3>
 
                   <div className="mt-1.5 flex items-center justify-between gap-2">
-                    <div className="font-bold text-sm text-slate-900 tabular-nums">
+                    <div className={`${cardPrice} tabular-nums`}>
                       {formatUGX(product.price)}
                     </div>
-                    <span className="text-[10px] font-semibold text-slate-500">
+                    <span className={`text-[12px] font-semibold ${isOutOfStock ? 'text-[#D21F2B]' : 'text-[#5E6168]'}`}>
                       {isOutOfStock ? 'Sold out' : `${product.stockQuantity} in stock`}
                     </span>
                   </div>
