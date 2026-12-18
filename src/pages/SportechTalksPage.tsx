@@ -129,6 +129,13 @@ import {
   topBarPrimaryButton,
   topBarAccountButton,
   topBarAvatar,
+  topBarPhoneMenu,
+  topBarPhoneMenuHeader,
+  topBarPhoneMenuTitle,
+  topBarPhoneMenuClose,
+  topBarPhoneMenuBody,
+  topBarPhoneMenuSection,
+  topBarPhoneMenuRow,
 } from '../components/common/topBarStyles';
 
 interface SportechTalksPageProps {
@@ -2172,28 +2179,30 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     ref={exploreMobilePanelRef}
                     role="dialog"
                     aria-label="Mobile Explore Menu"
-                    className="md:hidden pointer-events-auto bg-white border border-stone-200 rounded-2xl shadow-2xl max-h-[75dvh] overflow-y-auto p-3 space-y-2"
+                    className={topBarPhoneMenu}
                   >
-                    <div className="flex items-center justify-between px-2 pb-2 border-b border-stone-100">
-                      <span className="text-xs font-extrabold text-slate-950">
-                        Explore Sportech Podcast
-                      </span>
+                    <div className={topBarPhoneMenuHeader}>
+                      <div className={topBarPhoneMenuTitle}>
+                        <span className="font-scoreboard text-base tracking-[0.03em]">Explore</span>
+                        <span className="text-xs font-semibold text-[#9A9DA4] truncate">Sportech Podcast</span>
+                      </div>
                       <button
                         type="button"
                         onClick={closeAllHeaderMenus}
                         aria-label="Close explore menu"
-                        className="p-1 rounded-lg text-slate-400 hover:text-slate-900 cursor-pointer"
+                        className={topBarPhoneMenuClose}
                       >
-                        <X className="w-4 h-4" />
+                        <X className="w-5 h-5" />
                       </button>
                     </div>
+                    <div className={topBarPhoneMenuBody}>
                     {exploreHeadings.map((heading) => {
                       const Icon = heading.icon;
                       const isOpen = mobileExpandedHeading === heading.key;
                       return (
                         <div
                           key={heading.key}
-                          className="border border-stone-200/80 rounded-xl overflow-hidden bg-white"
+                          className={topBarPhoneMenuSection}
                         >
                           <button
                             type="button"
@@ -2202,13 +2211,11 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                 prev === heading.key ? null : heading.key
                               )
                             }
-                            className={`w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer ${
-                              isOpen ? 'bg-[#EEF2FF] text-[#245BFF]' : 'text-slate-900'
-                            }`}
+                            className={topBarPhoneMenuRow(isOpen)}
                           >
                             <span className="flex items-center gap-2.5 min-w-0">
                               <Icon className="w-4 h-4 shrink-0" />
-                              <span className="text-xs font-bold truncate">{heading.label}</span>
+                              <span className="text-sm font-bold truncate">{heading.label}</span>
                             </span>
                             <ChevronDown
                               className={`w-4 h-4 shrink-0 transition-transform ${
@@ -2224,6 +2231,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         </div>
                       );
                     })}
+                    </div>
                   </div>
                 </div>
               </div>

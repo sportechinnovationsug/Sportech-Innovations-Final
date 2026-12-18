@@ -66,6 +66,13 @@ import {
   topBarSearchSubmit,
   topBarDrawer,
   topBarDrawerInput,
+  topBarPhoneMenu,
+  topBarPhoneMenuHeader,
+  topBarPhoneMenuTitle,
+  topBarPhoneMenuClose,
+  topBarPhoneMenuBody,
+  topBarPhoneMenuSection,
+  topBarPhoneMenuRow,
 } from './common/topBarStyles';
 import { SportIcon } from './SportIcon';
 import type { AdminTab } from '../pages/AdminPage';
@@ -2386,23 +2393,20 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   ref={exploreMobilePanelRef}
                   role="dialog"
                   aria-label="Explore Sportech Mobile Navigation Menu"
-                  className="md:hidden pointer-events-auto bg-white border border-stone-200 rounded-2xl shadow-[0_24px_64px_-16px_rgba(15,23,42,0.22)] overflow-hidden"
+                  className={topBarPhoneMenu}
                 >
-                  <div className="px-4 py-3 bg-[#faf8f5] border-b border-stone-200 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs min-w-0">
-                      <span className="font-extrabold text-slate-950">
-                        Explore Sportech
-                      </span>
-                      <span className="text-stone-300" aria-hidden="true">·</span>
-                      <span className="font-semibold text-[#245BFF] truncate">{activePlatformLabel}</span>
+                  <div className={topBarPhoneMenuHeader}>
+                    <div className={topBarPhoneMenuTitle}>
+                      <span className="font-scoreboard text-base tracking-[0.03em]">Explore</span>
+                      <span className="text-xs font-semibold text-[#9A9DA4] truncate">{activePlatformLabel}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => closeAllMenus()}
                       aria-label="Close explore menu"
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-stone-200/70 transition-colors cursor-pointer"
+                      className={topBarPhoneMenuClose}
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-5 h-5" />
                     </button>
                   </div>
 
@@ -2418,7 +2422,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         onChange={(e) => setSearchQuery(e.target.value)}
                         onKeyDown={handleSearchKeyPress}
                         placeholder="Search courses, curricula, sports..."
-                        className="w-full pl-9 pr-16 py-2 bg-[#faf8f5] border border-stone-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF] focus:bg-white"
+                        className="w-full min-h-11 pl-9 pr-20 bg-[#faf8f5] border border-stone-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF] focus:bg-white"
                       />
                       <button
                         type="button"
@@ -2426,21 +2430,21 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           closeAllMenus();
                           onSearchSubmit(searchQuery);
                         }}
-                        className="absolute inset-y-1 right-1 px-2.5 rounded-lg bg-[#245BFF] text-white text-xs font-semibold cursor-pointer"
+                        className="absolute inset-y-1 right-1 px-3 rounded-lg bg-[#245BFF] hover:bg-[#1A46D6] text-white text-sm font-semibold cursor-pointer"
                       >
                         Search
                       </button>
                     </div>
                   </div>
 
-                  <div className="max-h-[calc(100dvh-13.5rem)] overflow-y-auto p-3 space-y-1.5 bg-white">
+                  <div className={topBarPhoneMenuBody}>
                     {exploreHeadings.map((heading) => {
                       const Icon = heading.icon;
                       const isExpanded = mobileExpandedHeading === heading.key;
                       return (
                         <div
                           key={heading.key}
-                          className="border border-stone-200/80 rounded-xl overflow-hidden bg-[#faf8f5]/60"
+                          className={topBarPhoneMenuSection}
                         >
                           <button
                             type="button"
@@ -2450,15 +2454,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                               )
                             }
                             aria-expanded={isExpanded}
-                            className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                              isExpanded ? 'bg-[#EEF2FF] text-[#245BFF]' : 'text-slate-800 hover:bg-white'
-                            }`}
+                            className={topBarPhoneMenuRow(isExpanded)}
                           >
                             <span className="flex items-center gap-2.5 min-w-0">
                               <Icon className={`w-4 h-4 shrink-0 ${isExpanded ? 'text-[#245BFF]' : 'text-slate-500'}`} />
                               <span className="min-w-0">
-                                <span className="block text-xs font-bold truncate">{heading.label}</span>
-                                <span className="block text-[11px] text-slate-500 truncate">{heading.countLabel}</span>
+                                <span className="block text-sm font-bold truncate">{heading.label}</span>
+                                <span className="block text-xs text-[#5E6168] truncate">{heading.countLabel}</span>
                               </span>
                             </span>
                             <ChevronDown

@@ -10,9 +10,12 @@ test('Standalone portals keep floating h-0 overflow-visible nav wrappers over he
   const innovations = readSrc('src/pages/SportechInnovationsPage.tsx');
   const talks = readSrc('src/pages/SportechTalksPage.tsx');
 
+  // The Innovations home takes its floating wrapper from the shared top bar styles (task 3.3d)
+  assert.match(innovations, /topBarWrapper\(true\)/);
+  assert.match(innovations, /topBarInset\(true\)/);
   assert.match(
-    innovations,
-    /sticky top-0 z-50 h-0 w-full max-w-full overflow-visible pointer-events-none/
+    readSrc('src/components/common/topBarStyles.ts'),
+    /sticky top-0 z-50 \$\{overlayHero \? 'h-0 overflow-visible ' : ''\}w-full max-w-full pointer-events-none/
   );
   // Podcast takes its floating wrapper from the shared top bar styles (task 3.3c)
   assert.match(talks, /topBarWrapper\(true\)/);

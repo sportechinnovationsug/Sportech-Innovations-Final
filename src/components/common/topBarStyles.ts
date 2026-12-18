@@ -69,3 +69,33 @@ export const topBarDrawer =
 /** Search field inside the phone drawer. */
 export const topBarDrawerInput =
   'w-full min-h-11 pl-10 pr-16 bg-[#1C1C1F] border border-[#2E2F33] rounded-[14px] text-sm text-white placeholder-[#9A9DA4] focus:outline-none focus:ring-2 focus:ring-[#245BFF]';
+
+/* ---------- Phone Explore menu (task 3.3d): covers the whole screen below md ---------- */
+
+/** The full-screen panel. Scrolls on its own; the header stays on top. */
+export const topBarPhoneMenu =
+  'md:hidden fixed inset-0 z-[60] pointer-events-auto bg-[#F7F7F2] text-black overflow-y-auto overscroll-contain';
+
+/** Black header of the phone menu, echoing the top bar. */
+export const topBarPhoneMenuHeader =
+  'sticky top-0 z-10 bg-black text-white px-4 min-[390px]:px-5 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] min-h-[64px] flex items-center justify-between gap-3';
+
+/** Title block in the header: "EXPLORE" in the scoreboard font, the service below it. */
+export const topBarPhoneMenuTitle = 'min-w-0 flex flex-col gap-0.5';
+
+/** Close button in the header (44 px). */
+export const topBarPhoneMenuClose =
+  `w-[44px] h-[44px] shrink-0 rounded-full flex items-center justify-center text-white shadow-[inset_0_0_0_1.5px_#3A3B40] hover:bg-[#1C1C1F] transition-colors cursor-pointer ${focusRing}`;
+
+/** Body under the header that holds the sections. */
+export const topBarPhoneMenuBody =
+  'p-3 min-[390px]:p-4 space-y-2 pb-[max(1rem,env(safe-area-inset-bottom))]';
+
+/** One section card (a heading and, when open, its links). */
+export const topBarPhoneMenuSection = 'rounded-[14px] overflow-hidden bg-white border border-[#E6E6E0]';
+
+/** A section's heading row: at least 56 px tall, blue while open. */
+export const topBarPhoneMenuRow = (active: boolean) =>
+  `w-full min-h-[56px] text-left px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${focusRing} ${
+    active ? 'bg-[#EEF2FF] text-[#245BFF]' : 'text-black hover:bg-[#F7F7F2]'
+  }`;

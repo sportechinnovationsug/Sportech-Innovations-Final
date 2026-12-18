@@ -87,6 +87,24 @@ import { PageHeroBanner } from '../components/common/PageHeroBanner';
 import { SocialLinks } from '../components/SocialLinks';
 import { FooterNewsletterSignup, FooterLegalBar } from '../components/common/FooterPrimitives';
 import { LegalPolicyModal, LegalPolicyTab } from '../components/modals/LegalPolicyModal';
+import {
+  topBarWrapper,
+  topBarInset,
+  topBarCapsule,
+  topBarRow,
+  topBarGhostButton,
+  topBarMenuButton,
+  topBarPrimaryButton,
+  topBarAccountButton,
+  topBarAvatar,
+  topBarPhoneMenu,
+  topBarPhoneMenuHeader,
+  topBarPhoneMenuTitle,
+  topBarPhoneMenuClose,
+  topBarPhoneMenuBody,
+  topBarPhoneMenuSection,
+  topBarPhoneMenuRow,
+} from '../components/common/topBarStyles';
 
 interface SportechInnovationsPageProps {
   onEnterEducation: () => void;
@@ -1100,16 +1118,16 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
 
   return (
     <div className="min-h-[100dvh] bg-white text-slate-900 font-['Plus_Jakarta_Sans'] selection:bg-[#245BFF] selection:text-white flex flex-col">
-      {/* FLOATING MILKY-WHITE ROUNDED NAV BAR — INSET FROM EDGES, FLOATING OVER HERO */}
-      <div className="sticky top-0 z-50 h-0 w-full max-w-full overflow-visible pointer-events-none">
-        <div className="w-full px-2 min-[380px]:px-3 sm:px-5 lg:px-10 pt-2 sm:pt-3 lg:pt-3.5">
-          <header className="pointer-events-auto relative z-50 mx-auto max-w-[1440px] rounded-full bg-[#faf8f5]/92 backdrop-blur-xl border border-white/85 shadow-[0_12px_32px_-10px_rgba(15,23,42,0.24)] px-2.5 min-[380px]:px-3.5 sm:px-5 lg:px-7">
-            <div className="h-[46px] sm:h-[54px] lg:h-[58px] 3xl:h-[62px] flex items-center justify-between gap-1 min-[390px]:gap-1.5 sm:gap-2.5 lg:gap-4 2xl:gap-6 3xl:gap-8 min-w-0">
+      {/* FLOATING BLACK ROUNDED TOP BAR — INSET FROM EDGES, FLOATING OVER HERO (shared top-bar styles) */}
+      <div className={topBarWrapper(true)}>
+        <div className={topBarInset(true)}>
+          <header className={topBarCapsule}>
+            <div className={topBarRow}>
             {/* TOP LEFT: Sportech Innovations Logo + Divider + Explore Trigger + Breadcrumb */}
             <div className="flex items-center gap-2.5 min-[390px]:gap-3 sm:gap-4 lg:gap-5 shrink min-w-0">
               <div className="shrink-0 flex items-center">
                 <SportechInnovationsLogo
-                  variant="light"
+                  variant="dark"
                   size="nav"
                   format="rectangular"
                   showBorder={false}
@@ -1118,7 +1136,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 />
               </div>
 
-              <span className="hidden xl:inline-block h-5 sm:h-6 w-px bg-stone-200 shrink-0" aria-hidden="true" />
+              <span className="hidden xl:inline-block h-6 w-px bg-[#2E2F33] shrink-0" aria-hidden="true" />
 
               <button
                 ref={menuToggleRef}
@@ -1138,13 +1156,9 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 aria-expanded={menuOpen}
                 aria-haspopup="true"
                 aria-label={menuOpen ? 'Close explore menu' : 'Open explore menu'}
-                className={`ml-0.5 sm:ml-1.5 lg:ml-2 w-7 h-7 min-[390px]:w-7.5 min-[390px]:h-7.5 justify-center sm:w-auto sm:h-auto sm:justify-start sm:px-4.5 lg:px-5 sm:py-1.5 lg:py-2 rounded-full text-[11px] min-[390px]:text-xs sm:text-[13px] font-bold flex items-center gap-1 min-[390px]:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  menuOpen
-                    ? 'bg-[#245BFF] text-white shadow-sm'
-                    : 'bg-[#EEF2FF] hover:bg-[#245BFF] text-[#245BFF] hover:text-white border border-blue-200/80'
-                }`}
+                className={`min-[390px]:ml-0.5 sm:ml-1 ${topBarMenuButton(menuOpen)}`}
               >
-                <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <Compass className="w-[18px] h-[18px] shrink-0" />
                 {/* Phones show the compass only, so the top bar fits without overlapping */}
                 <span className="hidden sm:inline">Explore</span>
                 <ChevronDown
@@ -1155,16 +1169,16 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               </button>
 
               {activeMenuPage && (
-                <div className="hidden xl:flex items-center gap-2 text-xs text-slate-500 pl-2.5 border-l border-stone-200 min-w-0">
+                <div className="hidden xl:flex items-center gap-2 text-xs text-[#9A9DA4] pl-2.5 border-l border-[#2E2F33] min-w-0">
                   <button
                     type="button"
                     onClick={navigateToOverview}
-                    className="hover:text-[#245BFF] transition-colors cursor-pointer whitespace-nowrap font-medium"
+                    className="hover:text-white transition-colors cursor-pointer whitespace-nowrap font-medium"
                   >
                     Overview
                   </button>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-300 shrink-0" />
-                  <span className="text-slate-950 font-bold truncate max-w-[160px]">{activeMenuPage.label}</span>
+                  <ChevronRight className="w-3.5 h-3.5 text-[#5E6168] shrink-0" />
+                  <span className="text-white font-bold truncate max-w-[160px]">{activeMenuPage.label}</span>
                 </div>
               )}
             </div>
@@ -1172,10 +1186,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
             {/* RIGHT ZONE: Share + Enquire + Help Desk + Edit in Admin + Get started OR Authenticated Account Dropdown */}
             <div className="flex items-center gap-1 min-[390px]:gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
               <ShareButton
-                variant="outline"
-                size="sm"
-                pillOnMobile
-                className="sm:rounded-full"
+                variant="topbar"
                 title={
                   activeMenuPage
                     ? `Share ${activeMenuPage.label}`
@@ -1198,10 +1209,10 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                     closeAllHeaderMenus();
                     onOpenEnquiryModal();
                   }}
-                  className="hidden md:inline-flex items-center gap-1.5 px-3 lg:px-3.5 py-1.5 lg:py-2 rounded-full text-xs lg:text-[13px] font-semibold text-slate-700 hover:text-[#245BFF] hover:bg-blue-50 border border-stone-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className={`hidden md:inline-flex ${topBarGhostButton}`}
                   title="Send Partnership, Services or Portal Enquiry"
                 >
-                  <Mail className="w-3.5 h-3.5 text-slate-500" />
+                  <Mail className="w-4 h-4" />
                   <span className="hidden lg:inline">Enquire</span>
                 </button>
               )}
@@ -1216,12 +1227,13 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                     setHelpDropdownOpen((prev) => !prev);
                   }}
                   aria-expanded={helpDropdownOpen}
-                  className="w-7 h-7 min-[390px]:w-7.5 min-[390px]:h-7.5 sm:w-auto sm:h-auto sm:px-3 lg:px-3.5 sm:py-1.5 lg:py-2 rounded-full border border-stone-200 text-slate-700 hover:border-blue-300 hover:bg-blue-50/50 text-xs lg:text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  aria-label="Help Desk"
+                  className={`inline-flex ${topBarGhostButton}`}
                 >
-                  <HelpCircle className="w-3.5 h-3.5 text-[#245BFF]" />
+                  <HelpCircle className="w-[18px] h-[18px]" />
                   <span className="hidden lg:inline">Help Desk</span>
                   <ChevronDown
-                    className={`hidden sm:block w-3.5 h-3.5 text-slate-400 transition-transform ${
+                    className={`hidden lg:block w-3.5 h-3.5 text-[#9A9DA4] transition-transform ${
                       helpDropdownOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -1315,9 +1327,9 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                     closeAllHeaderMenus();
                     onOpenAdminEditor();
                   }}
-                  className="hidden xl:inline-flex items-center gap-1.5 px-3 lg:px-3.5 py-1.5 lg:py-2 rounded-full bg-blue-50 hover:bg-[#245BFF] text-[#245BFF] hover:text-white border border-blue-200 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className={`hidden xl:inline-flex ${topBarGhostButton} shadow-[inset_0_0_0_1.5px_#3A3B40]`}
                 >
-                  <Edit3 className="w-3.5 h-3.5 shrink-0" />
+                  <Edit3 className="w-4 h-4 shrink-0" />
                   <span>Edit in Admin</span>
                 </button>
               )}
@@ -1326,7 +1338,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 <button
                   type="button"
                   onClick={openServiceChooser}
-                  className="px-2.5 min-[390px]:px-3 sm:px-3.5 lg:px-4 py-1.5 lg:py-2 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-[11px] min-[390px]:text-xs sm:text-[13px] flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                  className={topBarPrimaryButton}
                 >
                   <UserPlus className="hidden sm:block w-3.5 h-3.5 shrink-0" />
                   {/* Short label on phones so the top bar fits */}
@@ -1343,9 +1355,10 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                       setUserDropdownOpen((prev) => !prev);
                     }}
                     aria-expanded={userDropdownOpen}
-                    className="flex items-center gap-1.5 sm:gap-2 p-0.5 sm:px-2 lg:px-2.5 sm:py-1 rounded-full border border-stone-200 hover:border-blue-300 hover:bg-blue-50/40 transition-colors cursor-pointer shrink-0"
+                    aria-label="Account menu"
+                    className={topBarAccountButton}
                   >
-                    <div className="w-7 h-7 sm:w-7.5 sm:h-7.5 lg:w-8 lg:h-8 rounded-full bg-[#245BFF] flex items-center justify-center text-[11px] font-bold text-white shadow-2xs overflow-hidden shrink-0">
+                    <div className={topBarAvatar}>
                       {profile?.photoURL || user.photoURL ? (
                         <img
                           src={profile?.photoURL || user.photoURL || ''}
@@ -1359,13 +1372,13 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                         'U'
                       )}
                     </div>
-                    <span className="text-xs lg:text-[13px] font-semibold text-slate-800 max-w-[96px] xl:max-w-[130px] truncate hidden xl:inline">
+                    <span className="text-sm font-semibold text-white max-w-[130px] truncate hidden xl:inline">
                       {profile?.displayName?.split(' ')[0] ||
                         user.displayName?.split(' ')[0] ||
                         user.email?.split('@')[0]}
                     </span>
                     <ChevronDown
-                      className={`hidden xl:block w-3.5 h-3.5 text-slate-400 transition-transform ${
+                      className={`hidden xl:block w-3.5 h-3.5 text-[#9A9DA4] transition-transform ${
                         userDropdownOpen ? 'rotate-180' : ''
                       }`}
                     />
@@ -1622,13 +1635,12 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   ref={menuMobilePanelRef}
                   role="dialog"
                   aria-label="Sportech Innovations Mobile Menu"
-                  className="md:hidden pointer-events-auto bg-white border border-stone-200 rounded-2xl shadow-[0_24px_64px_-16px_rgba(15,23,42,0.22)] overflow-hidden"
+                  className={topBarPhoneMenu}
                 >
-                  <div className="px-4 py-3 bg-[#faf8f5] border-b border-stone-200 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs min-w-0">
-                      <span className="font-extrabold text-slate-950">Explore</span>
-                      <span className="text-stone-300" aria-hidden="true">·</span>
-                      <span className="font-semibold text-[#245BFF] truncate">
+                  <div className={topBarPhoneMenuHeader}>
+                    <div className={topBarPhoneMenuTitle}>
+                      <span className="font-scoreboard text-base tracking-[0.03em]">Explore</span>
+                      <span className="text-xs font-semibold text-[#9A9DA4] truncate">
                         {activeMenuPage ? activeMenuPage.label : 'Sportech Innovations'}
                       </span>
                     </div>
@@ -1636,13 +1648,13 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                       type="button"
                       onClick={closeMenu}
                       aria-label="Close explore menu"
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-stone-200/70 transition-colors cursor-pointer"
+                      className={topBarPhoneMenuClose}
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-5 h-5" />
                     </button>
                   </div>
 
-                  <div className="max-h-[calc(100dvh-11rem)] overflow-y-auto p-3 space-y-1.5 bg-white">
+                  <div className={topBarPhoneMenuBody}>
                     {exploreNavItems.map((item) => {
                       const Icon = getNavIconBySlug(item.slug);
                       const isSelected = activePageSlug === item.slug;
@@ -1658,14 +1670,14 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                       return (
                         <div
                           key={item.id}
-                          className="border border-stone-200/80 rounded-xl overflow-hidden bg-[#faf8f5]/60"
+                          className={topBarPhoneMenuSection}
                         >
                           <div className="flex items-center">
                             <button
                               type="button"
                               onClick={() => navigateToMenuPage(item)}
-                              className={`flex-1 text-left px-3.5 py-2.5 flex items-center gap-2.5 min-w-0 transition-colors cursor-pointer ${
-                                isSelected ? 'bg-[#EEF2FF] text-[#245BFF]' : 'text-slate-800 hover:bg-white'
+                              className={`flex-1 min-h-[56px] text-left px-4 py-3 flex items-center gap-2.5 min-w-0 transition-colors cursor-pointer ${
+                                isSelected ? 'bg-[#EEF2FF] text-[#245BFF]' : 'text-black hover:bg-[#F7F7F2]'
                               }`}
                             >
                               <Icon
@@ -1674,8 +1686,8 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                                 }`}
                               />
                               <span className="min-w-0">
-                                <span className="block text-xs font-bold truncate">{item.label}</span>
-                                <span className="block text-[11px] text-slate-500 truncate">
+                                <span className="block text-sm font-bold truncate">{item.label}</span>
+                                <span className="block text-xs text-[#5E6168] truncate">
                                   {hasSubItems ? `${subCount} ${subCount === 1 ? 'item' : 'items'}` : 'Page'}
                                 </span>
                               </span>
@@ -1688,7 +1700,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                                 onClick={() =>
                                   setMobileExpandedNavId((prev) => (prev === item.id ? null : item.id))
                                 }
-                                className="px-3 py-2.5 text-slate-400 hover:text-[#245BFF] cursor-pointer"
+                                className="min-w-[56px] min-h-[56px] flex items-center justify-center text-[#5E6168] hover:text-[#245BFF] cursor-pointer"
                               >
                                 <ChevronDown
                                   className={`w-4 h-4 transition-transform duration-200 ${
