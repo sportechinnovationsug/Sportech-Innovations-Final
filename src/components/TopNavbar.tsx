@@ -51,6 +51,22 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { Course, CourseCategory, ServiceId, Sport } from '../types';
 import { SportechInnovationsLogo } from './SportechInnovationsLogo';
+import {
+  topBarWrapper,
+  topBarInset,
+  topBarCapsule,
+  topBarRow,
+  topBarIconButton,
+  topBarGhostButton,
+  topBarMenuButton,
+  topBarPrimaryButton,
+  topBarAccountButton,
+  topBarAvatar,
+  topBarSearchInput,
+  topBarSearchSubmit,
+  topBarDrawer,
+  topBarDrawerInput,
+} from './common/topBarStyles';
 import { SportIcon } from './SportIcon';
 import type { AdminTab } from '../pages/AdminPage';
 
@@ -523,24 +539,16 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   ];
 
   return (
-    <div
-      className={`sticky top-0 z-50 ${
-        overlayHero ? 'h-0 overflow-visible ' : ''
-      }w-full max-w-full pointer-events-none`}
-    >
-      <div
-        className={`w-full px-2 min-[380px]:px-3 sm:px-5 lg:px-10 pt-2 sm:pt-3 lg:pt-3.5${
-          overlayHero ? '' : ' pb-1.5'
-        }`}
-      >
-        {/* Main Floating Top Header Bar — Milky-white rounded-full capsule inset from edges */}
-        <header className="pointer-events-auto relative z-50 mx-auto max-w-[1440px] rounded-full bg-[#faf8f5]/92 backdrop-blur-xl border border-white/85 shadow-[0_12px_32px_-10px_rgba(15,23,42,0.24)] px-2.5 min-[380px]:px-3.5 sm:px-5 lg:px-7">
-          <div className="h-[46px] sm:h-[54px] lg:h-[58px] 3xl:h-[62px] flex items-center justify-between gap-1 min-[390px]:gap-1.5 sm:gap-2.5 lg:gap-4 2xl:gap-6 3xl:gap-8 min-w-0">
+    <div className={topBarWrapper(overlayHero)}>
+      <div className={topBarInset(overlayHero)}>
+        {/* Shared Sportech top bar (black capsule); styles live in common/topBarStyles.ts */}
+        <header className={topBarCapsule}>
+          <div className={topBarRow}>
           {/* Left Zone: Sportech Innovations Parent Brand Logo + Explore Trigger */}
           <div className="flex items-center gap-2.5 min-[390px]:gap-3 sm:gap-4 lg:gap-5 shrink min-w-0">
             <div className="shrink-0 flex items-center">
               <SportechInnovationsLogo
-                variant="light"
+                variant="dark"
                 size="nav"
                 format="rectangular"
                 showBorder={false}
@@ -549,7 +557,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               />
             </div>
 
-            <span className="hidden xl:inline-block h-5 sm:h-6 w-px bg-stone-200 shrink-0" aria-hidden="true" />
+            <span className="hidden xl:inline-block h-6 w-px bg-[#2E2F33] shrink-0" aria-hidden="true" />
 
             {/* Organized Top Explore Mega-Menu Trigger */}
             <button
@@ -573,13 +581,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               aria-expanded={exploreOpen}
               aria-haspopup="true"
               aria-label="Explore"
-              className={`ml-0.5 sm:ml-1.5 lg:ml-2 w-7 h-7 min-[390px]:w-7.5 min-[390px]:h-7.5 justify-center sm:w-auto sm:h-auto sm:justify-start sm:px-4.5 lg:px-5 sm:py-1.5 lg:py-2 rounded-full text-[11px] min-[390px]:text-xs sm:text-[13px] font-bold flex items-center gap-1 min-[390px]:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                exploreOpen
-                  ? 'bg-[#245BFF] text-white shadow-sm'
-                  : 'bg-[#EEF2FF] hover:bg-[#245BFF] text-[#245BFF] hover:text-white border border-blue-200/80'
-              }`}
+              className={`min-[390px]:ml-0.5 sm:ml-1 ${topBarMenuButton(exploreOpen)}`}
             >
-              <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              <Compass className="w-4 h-4 shrink-0" />
               {/* Narrow phones show the compass only, so the top bar fits without overlapping */}
               <span className="hidden sm:inline">Explore</span>
               <ChevronDown
@@ -593,8 +597,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           {/* Center Zone: Fluid Course & Curriculum Search Bar */}
           <div className="flex-1 max-w-sm lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl 3xl:max-w-3xl hidden md:block min-w-0">
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <Search className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#9A9DA4]">
+                <Search className="w-4 h-4" />
               </div>
               <input
                 type="text"
@@ -602,14 +606,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={handleSearchKeyPress}
                 placeholder="What do you want to learn today? Search courses, sports..."
-                className="w-full pl-9 lg:pl-10 pr-20 py-1.5 lg:py-2 bg-white/80 border border-stone-200 rounded-full text-xs lg:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF] focus:bg-white transition-all"
+                className={topBarSearchInput}
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear search"
-                  className="absolute inset-y-0 right-11 px-1.5 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer"
+                  className="absolute inset-y-0 right-12 px-1.5 flex items-center text-[#9A9DA4] hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -618,7 +622,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 type="button"
                 onClick={() => onSearchSubmit(searchQuery)}
                 aria-label="Search"
-                className="absolute inset-y-1 right-1 px-3 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] text-white text-xs font-semibold flex items-center justify-center transition-colors cursor-pointer"
+                className={topBarSearchSubmit}
               >
                 <Search className="w-3.5 h-3.5" />
               </button>
@@ -636,9 +640,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 setMobileSearchOpen((prev) => !prev);
               }}
               aria-label="Toggle search bar"
-              className="md:hidden w-7 h-7 min-[390px]:w-7.5 min-[390px]:h-7.5 flex items-center justify-center rounded-full text-slate-600 hover:text-[#245BFF] hover:bg-blue-50 border border-stone-200 transition-colors cursor-pointer shrink-0"
+              className={`md:hidden ${topBarIconButton}`}
             >
-              <Search className="w-3.5 h-3.5" />
+              <Search className="w-[18px] h-[18px]" />
             </button>
 
             {/* Quick Enquiry Action */}
@@ -648,10 +652,11 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 closeAllMenus();
                 openEnquiryModal();
               }}
-              className="hidden md:inline-flex items-center gap-1.5 px-3 lg:px-3.5 py-1.5 lg:py-2 rounded-full text-xs lg:text-[13px] font-semibold text-slate-700 hover:text-[#245BFF] hover:bg-blue-50 border border-stone-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className={`hidden md:inline-flex ${topBarGhostButton}`}
               title="Send Institutional or Student Enquiry"
+              aria-label="Enquire"
             >
-              <Mail className="w-3.5 h-3.5 text-slate-500" />
+              <Mail className="w-4 h-4" />
               <span className="hidden lg:inline">Enquire</span>
             </button>
 
@@ -665,12 +670,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   setHelpDropdownOpen((prev) => !prev);
                 }}
                 aria-expanded={helpDropdownOpen}
-                className="w-7 h-7 min-[390px]:w-7.5 min-[390px]:h-7.5 sm:w-auto sm:h-auto sm:px-3 lg:px-3.5 sm:py-1.5 lg:py-2 rounded-full border border-stone-200 text-slate-700 hover:border-blue-300 hover:bg-blue-50/50 text-xs lg:text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                aria-label="Help Desk"
+                className={`inline-flex ${topBarGhostButton}`}
               >
-                <HelpCircle className="w-3.5 h-3.5 text-[#245BFF]" />
+                <HelpCircle className="w-[18px] h-[18px]" />
                 <span className="hidden lg:inline">Help Desk</span>
                 <ChevronDown
-                  className={`hidden sm:block w-3.5 h-3.5 text-slate-400 transition-transform ${
+                  className={`hidden lg:block w-3.5 h-3.5 text-[#9A9DA4] transition-transform ${
                     helpDropdownOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -831,7 +837,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   closeAllMenus();
                   openAuthModal('signup');
                 }}
-                className="px-2.5 min-[390px]:px-3 sm:px-3.5 lg:px-4 py-1.5 lg:py-2 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-[11px] min-[390px]:text-xs sm:text-[13px] flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                className={topBarPrimaryButton}
               >
                 <UserPlus className="hidden sm:block w-3.5 h-3.5 shrink-0" />
                 {/* Short label on narrow phones so the top bar fits */}
@@ -848,9 +854,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     setUserDropdownOpen((prev) => !prev);
                   }}
                   aria-expanded={userDropdownOpen}
-                  className="flex items-center gap-1.5 sm:gap-2 p-0.5 sm:px-2 lg:px-2.5 sm:py-1 rounded-full border border-stone-200 hover:border-blue-300 hover:bg-blue-50/40 transition-colors cursor-pointer shrink-0"
+                  aria-label="Account menu"
+                  className={topBarAccountButton}
                 >
-                  <div className="w-7 h-7 sm:w-7.5 sm:h-7.5 lg:w-8 lg:h-8 rounded-full bg-[#245BFF] flex items-center justify-center text-[11px] font-bold text-white shadow-2xs overflow-hidden shrink-0">
+                  <div className={topBarAvatar}>
                     {profile?.photoURL || user.photoURL ? (
                       <img
                         src={profile?.photoURL || user.photoURL || ''}
@@ -864,13 +871,13 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       'U'
                     )}
                   </div>
-                  <span className="text-xs lg:text-[13px] font-semibold text-slate-800 max-w-[96px] xl:max-w-[130px] truncate hidden xl:inline">
+                  <span className="text-sm font-semibold text-white max-w-[130px] truncate hidden xl:inline">
                     {profile?.displayName?.split(' ')[0] ||
                       user.displayName?.split(' ')[0] ||
                       user.email?.split('@')[0]}
                   </span>
                   <ChevronDown
-                    className={`hidden xl:block w-3.5 h-3.5 text-slate-400 transition-transform ${
+                    className={`hidden xl:block w-3.5 h-3.5 text-[#9A9DA4] transition-transform ${
                       userDropdownOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -995,7 +1002,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         {mobileSearchOpen && (
           <div
             ref={mobileSearchPanelRef}
-            className="md:hidden pointer-events-auto mx-auto max-w-[1440px] mt-2 rounded-2xl bg-[#faf8f5]/95 backdrop-blur-xl border border-white/85 shadow-[0_14px_36px_-10px_rgba(15,23,42,0.22)] p-2.5"
+            className={`md:hidden ${topBarDrawer}`}
           >
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -1008,7 +1015,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={handleSearchKeyPress}
                 placeholder="Search courses, curricula, sports..."
-                className="w-full pl-9 pr-16 py-2 bg-white border border-stone-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
+                aria-label="Search courses"
+                className={topBarDrawerInput}
               />
               <button
                 type="button"
@@ -1016,7 +1024,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   setMobileSearchOpen(false);
                   onSearchSubmit(searchQuery);
                 }}
-                className="absolute inset-y-1 right-1 px-2.5 rounded-lg bg-[#245BFF] text-white text-xs font-semibold cursor-pointer"
+                className="absolute inset-y-1 right-1 px-3.5 rounded-[10px] bg-[#245BFF] hover:bg-[#1A46D6] text-white text-sm font-semibold cursor-pointer"
               >
                 Go
               </button>
