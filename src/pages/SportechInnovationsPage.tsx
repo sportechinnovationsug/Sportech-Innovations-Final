@@ -2141,14 +2141,14 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
           />
 
           {/* 1B. OUR SPORTS OFFER HORIZONTAL MARQUEE (LEFT TO RIGHT), JUST BEFORE OUR SERVICES.
-              Hidden from visitors while empty; admins still see it with its Add button. */}
-          {(sportLogos.length > 0 || isAdmin) && (
-          <section className="py-8 sm:py-10 bg-[#faf8f5] border-t border-stone-200">
+              Always shown, as on the Education page. */}
+          <section className="py-8 sm:py-10 bg-[#F7F7F2] border-t border-[#E6E6E0]">
             <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
               <PartnerLogosMarquee
-                title="Our Sports Offer"
+                title="Our sports offer"
                 ariaLabel="Our Sports Offer"
                 emptyMessage="Sports discipline logos will slide here once added in the Admin Console."
+                visitorEmptyMessage="Our sports line-up is coming soon."
                 addButtonLabel="Add Sports Logos"
                 direction="ltr"
                 logos={sportLogos}
@@ -2158,7 +2158,6 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               />
             </div>
           </section>
-          )}
 
           {/* 2. OUR SERVICES — DEDICATED PER-SERVICE HIGHLIGHT CAROUSELS */}
           <section
@@ -2471,13 +2470,13 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
           </section>
 
           {/* 8. PARTNER ORGANIZATIONS HORIZONTAL MARQUEE, AT THE BOTTOM JUST BEFORE THE FOOTER (NO HEADING).
-              Hidden from visitors while empty; admins still see it with its Add button. */}
-          {(partnerLogos.length > 0 || isAdmin) && (
-          <section className="py-8 sm:py-10 bg-[#faf8f5] border-t border-stone-200">
+              Always shown, as on the Education page. */}
+          <section className="py-8 sm:py-10 bg-[#F7F7F2] border-t border-[#E6E6E0]">
             <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
               <PartnerLogosMarquee
                 ariaLabel="Partner Organizations"
                 emptyMessage="Partner and benchmark organization logos will slide here once added in the Admin Console."
+                visitorEmptyMessage="Our partner organizations will be shown here soon."
                 addButtonLabel="Add Partner Logos"
                 logos={partnerLogos}
                 loading={loadingPartnerLogos}
@@ -2486,7 +2485,6 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               />
             </div>
           </section>
-          )}
         </main>
       )}
 

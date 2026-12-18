@@ -762,6 +762,7 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
             <PartnerLogosMarquee
               ariaLabel="Partner Organizations"
               emptyMessage="Partner and benchmark organization logos will appear here once added in the Admin Console."
+              visitorEmptyMessage="Our partner organizations will be shown here soon."
               addButtonLabel="Add Partner Logos"
               logos={partnerLogos}
               loading={loadingPartnerLogos}
