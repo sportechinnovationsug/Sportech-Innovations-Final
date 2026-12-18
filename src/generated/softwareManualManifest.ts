@@ -55,8 +55,8 @@ export interface SoftwareManualManifest {
 export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
   "appName": "Sportech Education",
   "appDescription": "Empowering athletes, coaches, and digital innovators across Uganda and East Africa through Sportech Code Academy, Athlete Education, and Coach Education.",
-  "fingerprint": "30b16ffb997b",
-  "lastSyncedAt": "2026-12-18T18:57:52.879Z",
+  "fingerprint": "526c29f75ae7",
+  "lastSyncedAt": "2026-12-16T08:18:11.138Z",
   "pages": [
     {
       "name": "AboutUsPage",
@@ -194,12 +194,6 @@ export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
       "group": "core",
       "file": "src/components/PartnerLogosMarquee.tsx",
       "summary": "Continuous right-to-left seamless logo marquee with uniform icon sizing, pause-on-hover/focus, and tooltip labels."
-    },
-    {
-      "name": "PasswordRecoveryModal",
-      "group": "core",
-      "file": "src/components/PasswordRecoveryModal.tsx",
-      "summary": "Password Recovery Modal (core) interactive UI component."
     },
     {
       "name": "PopupMessageNotice",
@@ -436,12 +430,6 @@ export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
       "summary": "Course Advertisement Billboard (ads) interactive UI component."
     },
     {
-      "name": "EmptyState",
-      "group": "common",
-      "file": "src/components/common/EmptyState.tsx",
-      "summary": "Empty State (common) interactive UI component."
-    },
-    {
       "name": "FooterPrimitives",
       "group": "common",
       "file": "src/components/common/FooterPrimitives.tsx",
@@ -464,30 +452,6 @@ export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
       "group": "common",
       "file": "src/components/common/ShareContentModal.tsx",
       "summary": "Share Content Modal (common) interactive UI component."
-    },
-    {
-      "name": "cardStyles",
-      "group": "common",
-      "file": "src/components/common/cardStyles.ts",
-      "summary": "card Styles (common) interactive UI component."
-    },
-    {
-      "name": "formStyles",
-      "group": "common",
-      "file": "src/components/common/formStyles.ts",
-      "summary": "form Styles (common) interactive UI component."
-    },
-    {
-      "name": "topBarStyles",
-      "group": "common",
-      "file": "src/components/common/topBarStyles.ts",
-      "summary": "top Bar Styles (common) interactive UI component."
-    },
-    {
-      "name": "AcademyCourseCard",
-      "group": "courses",
-      "file": "src/components/courses/AcademyCourseCard.tsx",
-      "summary": "Academy Course Card (courses) interactive UI component."
     },
     {
       "name": "CourseCategoriesCarousel",
@@ -1316,24 +1280,9 @@ export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
     "/orders/",
     "/pickup_locations/"
   ],
-  "utilCount": 40,
+  "utilCount": 39,
   "serviceCount": 8,
   "detectedChanges": [
-    {
-      "date": "2026-12-18",
-      "fingerprint": "30b16ffb997b",
-      "summary": "Automatically detected 7 addition(s) and 0 removal(s) in application modules/schema.",
-      "addedItems": [
-        "Component: PasswordRecoveryModal",
-        "Component: EmptyState",
-        "Component: cardStyles",
-        "Component: formStyles",
-        "Component: topBarStyles",
-        "Component: AcademyCourseCard",
-        "Util: siteOrigin"
-      ],
-      "removedItems": []
-    },
     {
       "date": "2026-12-16",
       "fingerprint": "526c29f75ae7",
@@ -1558,6 +1507,13 @@ export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
     {
       "date": "2026-12-07",
       "fingerprint": "d6984ddaf085",
+      "summary": "Updated application source files, rules, or configuration detected.",
+      "addedItems": [],
+      "removedItems": []
+    },
+    {
+      "date": "2026-12-06",
+      "fingerprint": "db9eb2d5ca52",
       "summary": "Updated application source files, rules, or configuration detected.",
       "addedItems": [],
       "removedItems": []
