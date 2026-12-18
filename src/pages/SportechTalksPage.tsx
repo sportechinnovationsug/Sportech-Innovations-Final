@@ -4430,12 +4430,12 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
       </main>
 
       {/* Complete Production 3-Tier Sportech Podcast Footer */}
-      <footer className="bg-linear-to-b from-[#1e1b4b] via-[#172554] to-[#090f1d] text-white border-t border-white/10">
+      <footer className="bg-black text-white border-t border-[#2E2F33]">
         {/* Tier 1: Broadcast Portal CTA & Episode Dispatch Newsletter */}
-        <div className="border-b border-white/15">
+        <div className="border-b border-[#2E2F33]">
           <div className="max-w-[1680px] 3xl:max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-3">
-              <p className="text-xs font-semibold text-violet-200 tracking-wide">
+              <p className="text-xs font-semibold text-white tracking-wide">
                 Sportech Broadcast Division · Kampala Studio &amp; Live Streams
               </p>
               <h4 className="text-white font-bold text-lg sm:text-xl lg:text-2xl tracking-tight leading-snug text-balance max-w-2xl">
@@ -4451,7 +4451,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                       onOpenAuthModal?.('signup');
                     }
                   }}
-                  className="px-5 py-2.5 rounded-xl bg-white hover:bg-violet-50 text-[#172554] font-bold text-xs sm:text-sm transition-colors shadow-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-xs sm:text-sm transition-colors shadow-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <span>{hasPodcastAccess ? 'Browse Episodes Directory' : 'Join Podcast Portal'}</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
@@ -4460,9 +4460,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   <button
                     type="button"
                     onClick={onOpenEnquiryModal}
-                    className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/20 font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl bg-[#1C1C1F] hover:bg-[#2E2F33] text-white border border-[#2E2F33] font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
                   >
-                    <Mic className="w-4 h-4 text-violet-300 shrink-0" />
+                    <Mic className="w-4 h-4 text-[#245BFF] shrink-0" />
                     <span>Studio &amp; Guest Inquiries</span>
                   </button>
                 )}
@@ -4483,9 +4483,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         <div className="max-w-[1680px] 3xl:max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Column 1: Division + Borderless Group Logos, Studio Contact & Socials */}
           <div className="sm:col-span-2 lg:col-span-4 space-y-4">
-            <div className="flex flex-wrap items-center gap-4 pb-3 border-b border-white/15">
+            <div className="flex flex-wrap items-center gap-4 pb-3 border-b border-[#2E2F33]">
               <SportechPodcastLogo variant="dark" size="md" showBorder={false} />
-              <span className="h-6 w-px bg-white/20 hidden sm:inline-block" aria-hidden="true" />
+              <span className="h-6 w-px bg-[#1C1C1F] hidden sm:inline-block" aria-hidden="true" />
               <SportechInnovationsLogo
                 variant="dark"
                 size="sm"
@@ -4494,20 +4494,20 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               />
             </div>
             {content.footerTagline && (
-              <p className="text-xs sm:text-sm text-blue-100/90 max-w-md leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#9A9DA4] max-w-md leading-relaxed">
                 {content.footerTagline}
               </p>
             )}
-            <div className="space-y-2 text-xs sm:text-sm text-blue-50">
+            <div className="space-y-2 text-xs sm:text-sm text-[#9A9DA4]">
               {content.footerLocation && (
                 <div className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-violet-300 shrink-0 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-[#245BFF] shrink-0 mt-0.5" />
                   <span>{content.footerLocation}</span>
                 </div>
               )}
               {content.footerContactEmail && (
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Mail className="w-4 h-4 text-violet-300 shrink-0" />
+                  <Mail className="w-4 h-4 text-[#245BFF] shrink-0" />
                   <a
                     href={sanitizeMailtoHref(content.footerContactEmail)}
                     className="hover:text-white underline underline-offset-4 min-w-0 break-all"
@@ -4516,13 +4516,13 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   </a>
                 </div>
               )}
-              <div className="flex items-center gap-2.5 text-blue-100/85">
-                <Clock className="w-4 h-4 text-violet-300 shrink-0" />
+              <div className="flex items-center gap-2.5 text-[#9A9DA4]">
+                <Clock className="w-4 h-4 text-[#245BFF] shrink-0" />
                 <span>Broadcast Desk: Mon–Sat · 8:00 AM – 6:00 PM EAT</span>
               </div>
             </div>
             <div className="pt-1 space-y-2.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-violet-200">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-white">
                 Connect With Us
               </div>
               <SocialLinks variant="footer" />
@@ -4531,7 +4531,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
 
           {/* Column 2: Sportech Ecosystem & Navigation */}
           <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-violet-200 pb-2.5 border-b border-white/15">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
               Sportech Ecosystem
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm">
@@ -4540,7 +4540,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   <button
                     type="button"
                     onClick={onBackToInnovations}
-                    className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                    className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                   >
                     Sportech Innovations
                   </button>
@@ -4551,7 +4551,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   <button
                     type="button"
                     onClick={onEnterEducation}
-                    className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                    className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                   >
                     Sportech Education
                   </button>
@@ -4562,7 +4562,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   <button
                     type="button"
                     onClick={onEnterShop}
-                    className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                    className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                   >
                     Sportech Shop
                   </button>
@@ -4578,7 +4578,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                       onOpenAuthModal?.('signup');
                     }
                   }}
-                  className="text-left text-violet-300 font-bold hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                  className="text-left text-white font-bold hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   Episodes Directory
                 </button>
@@ -4588,7 +4588,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   <button
                     type="button"
                     onClick={onOpenDocsModal}
-                    className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                    className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                   >
                     Documentation
                   </button>
@@ -4599,7 +4599,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   <button
                     type="button"
                     onClick={onOpenEnquiryModal}
-                    className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                    className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                   >
                     Studio Enquiries
                   </button>
@@ -4610,7 +4610,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
 
           {/* Column 3: Governance & Legal */}
           <div className="lg:col-span-2 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-violet-200 pb-2.5 border-b border-white/15">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
               Governance &amp; Trust
             </h4>
             <ul className="space-y-2.5 text-xs sm:text-sm">
@@ -4618,7 +4618,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 <button
                   type="button"
                   onClick={() => openPolicy('privacy')}
-                  className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                  className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   Privacy Policy
                 </button>
@@ -4627,7 +4627,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 <button
                   type="button"
                   onClick={() => openPolicy('terms')}
-                  className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                  className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   Terms of Service
                 </button>
@@ -4636,7 +4636,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 <button
                   type="button"
                   onClick={() => openPolicy('safeguarding')}
-                  className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                  className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   Broadcast Ethics
                 </button>
@@ -4645,7 +4645,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 <button
                   type="button"
                   onClick={() => openPolicy('cookies')}
-                  className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                  className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   Cookie Preferences
                 </button>
@@ -4654,7 +4654,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 <button
                   type="button"
                   onClick={() => openPolicy('accessibility')}
-                  className="text-left text-blue-100/85 hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                  className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   Accessibility
                 </button>
@@ -4664,23 +4664,23 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
 
           {/* Column 4: Podcast Studio Access */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-violet-200 pb-2.5 border-b border-white/15">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
               Podcast Studio Access
             </h4>
             {isStaff && onOpenTalkStudio ? (
               <button
                 type="button"
                 onClick={onOpenTalkStudio}
-                className="w-full text-left p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 transition-colors cursor-pointer space-y-1"
+                className="w-full text-left p-3.5 rounded-xl bg-[#1C1C1F] hover:bg-[#2E2F33] border border-[#2E2F33] transition-colors cursor-pointer space-y-1"
               >
                 <div className="flex items-center justify-between gap-2 text-xs font-bold text-white">
                   <span className="flex items-center gap-1.5">
-                    <Mic className="w-3.5 h-3.5 text-violet-300" />
+                    <Mic className="w-3.5 h-3.5 text-[#245BFF]" />
                     <span>Open Podcast Studio</span>
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-violet-300" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#245BFF]" />
                 </div>
-                <p className="text-[11px] text-blue-100/85">
+                <p className="text-[11px] text-[#9A9DA4]">
                   Publish live YouTube episodes, highlights &amp; upcoming posters
                 </p>
               </button>
@@ -4688,32 +4688,32 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenAuthModal('signup')}
-                className="w-full text-left p-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 transition-colors cursor-pointer space-y-1"
+                className="w-full text-left p-3.5 rounded-xl bg-[#1C1C1F] hover:bg-[#2E2F33] border border-[#2E2F33] transition-colors cursor-pointer space-y-1"
               >
                 <div className="flex items-center justify-between gap-2 text-xs font-bold text-white">
                   <span className="flex items-center gap-1.5">
-                    <Radio className="w-3.5 h-3.5 text-violet-300" />
+                    <Radio className="w-3.5 h-3.5 text-[#245BFF]" />
                     <span>{user ? 'Unlock Podcast Access' : 'Get started'}</span>
                   </span>
-                  <ArrowRight className="w-3.5 h-3.5 text-violet-300" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#245BFF]" />
                 </div>
-                <p className="text-[11px] text-blue-100/85">
+                <p className="text-[11px] text-[#9A9DA4]">
                   Register or log in inside Sportech Podcast for episodes &amp; live Q&amp;A
                 </p>
               </button>
             ) : (
-              <div className="p-3.5 rounded-xl bg-white/10 border border-white/15 space-y-1">
+              <div className="p-3.5 rounded-xl bg-[#1C1C1F] border border-[#2E2F33] space-y-1">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-white">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
                   <span>Podcast Access Active</span>
                 </div>
-                <p className="text-[11px] text-blue-100/85">
+                <p className="text-[11px] text-[#9A9DA4]">
                   You have full access to live broadcasts, highlights &amp; replays.
                 </p>
               </div>
             )}
-            <div className="flex items-center gap-2 text-[11px] text-blue-200 pt-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-violet-300 shrink-0" />
+            <div className="flex items-center gap-2 text-[11px] text-white pt-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#245BFF] shrink-0" />
               <span>Sportech Broadcast Division</span>
             </div>
           </div>
