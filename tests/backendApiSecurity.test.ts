@@ -214,7 +214,7 @@ test('D. Origin validation blocks untrusted CSRF sites and allows trusted app/pr
     true
   );
   assert.equal(isTrustedApiOrigin('https://sportech-education.sportechinnovationsug.workers.dev'), true);
-  assert.equal(isTrustedApiOrigin('https://sportech-innovations.sportechinnovationsug.workers.dev'), true);
+  assert.equal(isTrustedApiOrigin('https://sportech-innovations-final.sportechinnovationsug.workers.dev'), true);
   assert.equal(isTrustedApiOrigin('http://localhost:3000'), true);
 });
 
