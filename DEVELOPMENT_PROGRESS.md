@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 3. Design system and UI
-- **Current task:** 3.3a Shared top bar on Education: ⏳ awaiting owner review
-- **Next recommended task:** 3.3b Shared top bar on Shop (after 3.3a is approved)
+- **Current task:** none in progress
+- **Next recommended task:** 3.3b Shared top bar on Shop: ⏳ awaiting owner approval to start
 
 ## Phases and tasks
 
@@ -35,7 +35,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 |---|---|---|
 | 3.1 | Present design direction (colours, type, components) for approval | ✅ approved 18 Dec 2026 (v2) |
 | 3.2 | Colours, typography, buttons | ✅ approved 18 Dec 2026 |
-| 3.3a | Shared top bar styles (`common/topBarStyles.ts`), used on Education | ⏳ awaiting review |
+| 3.3a | Shared top bar styles (`common/topBarStyles.ts`), used on Education | ✅ approved 18 Dec 2026 |
 | 3.3b | Shared top bar on Shop | ⬜ |
 | 3.3c | Shared top bar on Podcast | ⬜ |
 | 3.3d | Shared top bar on the Innovations home, then the phone menu | ⬜ |
