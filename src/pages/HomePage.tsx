@@ -265,7 +265,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   containerBgClass="bg-blue-600"
                   onSelectCourse={handleCarouselSelect}
                   onSeeAll={() => onSelectPlatform(learnerApp)}
-                  emptyMessage={`No real courses have been published in ${getAppDisplayName(learnerApp)} yet. New courses added by the Admin will appear here automatically.`}
+                  emptyMessage={`${getAppDisplayName(learnerApp)} courses will appear here as soon as they are published.`}
                 />
               ) : (
                 [
@@ -325,7 +325,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 containerBgClass="bg-blue-600"
                 onSelectCourse={handleCarouselSelect}
                 onSeeAll={() => onSelectPlatform('code-academy')}
-                emptyMessage="No courses published in Sportech Code Academy yet. Ready for Admin course additions."
+                emptyMessage="Sportech Code Academy courses will appear here as soon as they are published."
               />
 
               {/* GROUP 2: SPORTECH ATHLETE ACADEMY CAROUSEL */}
@@ -341,7 +341,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 containerBgClass="bg-blue-600"
                 onSelectCourse={handleCarouselSelect}
                 onSeeAll={() => onSelectPlatform('athlete-education')}
-                emptyMessage="No courses published in Sportech Athlete Academy yet. Ready for Admin course additions."
+                emptyMessage="Sportech Athlete Academy courses will appear here as soon as they are published."
               />
 
               {/* GROUP 3: SPORTECH COACHES ACADEMY CAROUSEL */}
@@ -357,7 +357,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 containerBgClass="bg-blue-600"
                 onSelectCourse={handleCarouselSelect}
                 onSeeAll={() => onSelectPlatform('coach-education')}
-                emptyMessage="No courses published in Sportech Coaches Academy yet. Ready for Admin course additions."
+                emptyMessage="Sportech Coaches Academy courses will appear here as soon as they are published."
               />
 
               {/* GROUP 4: SPORTECH REFEREES ACADEMY CAROUSEL */}
@@ -373,7 +373,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 containerBgClass="bg-blue-600"
                 onSelectCourse={handleCarouselSelect}
                 onSeeAll={() => onSelectPlatform('referees-academy')}
-                emptyMessage="No courses published in Sportech Referees Academy yet. Ready for Admin course additions."
+                emptyMessage="Sportech Referees Academy courses will appear here as soon as they are published."
               />
             </>
           )}

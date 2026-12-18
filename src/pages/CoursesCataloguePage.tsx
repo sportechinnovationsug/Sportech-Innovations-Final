@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { EmptyState } from '../components/common/EmptyState';
 import {
   BookOpen,
   Search,
@@ -922,25 +923,19 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
 
       {/* Courses Content */}
       {filteredCourses.length === 0 ? (
-        <div className="text-center py-16 p-8 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-          <BookOpen className="w-12 h-12 text-slate-400 mx-auto" />
-          <h3 className="text-base font-bold text-slate-900">No courses found matching your query</h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Try choosing another category from the categories menu or resetting your search.
-          </p>
-          <button
-            onClick={() => {
-              setSearchTerm('');
-              setSelectedCategory('all');
-              setSelectedSubcategory('all');
-              setSelectedSport('all');
-              setSelectedLevel('all');
-            }}
-            className="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold text-xs transition-colors hover:bg-blue-700 cursor-pointer"
-          >
-            Show All Courses
-          </button>
-        </div>
+        <EmptyState
+          icon={BookOpen}
+          title="No courses match your search"
+          message="Try another category, or clear your search to see every course."
+          actionLabel="Show all courses"
+          onAction={() => {
+            setSearchTerm('');
+            setSelectedCategory('all');
+            setSelectedSubcategory('all');
+            setSelectedSport('all');
+            setSelectedLevel('all');
+          }}
+        />
       ) : viewMode === 'grouped' ? (
         /* Grouped by Category View */
         <div className="space-y-12">
