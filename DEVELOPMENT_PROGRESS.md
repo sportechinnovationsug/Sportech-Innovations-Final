@@ -4,9 +4,9 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 ## Current position
 
-- **Current phase:** 1. Foundation complete; next: 2/3
-- **Current task:** none in progress
-- **Next recommended task:** 3.1 Present the design direction for approval: ⏳ awaiting owner approval to start
+- **Current phase:** 3. Design system and UI
+- **Current task:** 3.1 Design direction proposal: ⏳ awaiting owner review (canvas "Sportech design direction" in Claude)
+- **Next recommended task:** 3.2 Colours, fonts and buttons in the app (after 3.1 is approved)
 
 ## Phases and tasks
 
@@ -33,7 +33,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 3: Design system and shared UI
 | # | Task | Status |
 |---|---|---|
-| 3.1 | Present design direction (colours, type, components) for approval | ⬜ |
+| 3.1 | Present design direction (colours, type, components) for approval | ⏳ awaiting review |
 | 3.2 | Colours, typography, buttons | ⬜ |
 | 3.3 | Top bar and phone menu | ⬜ |
 | 3.4 | Parent home page | ⬜ |
