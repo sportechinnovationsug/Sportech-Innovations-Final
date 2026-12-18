@@ -6,7 +6,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 - **Current phase:** 3. Design system and UI
 - **Current task:** none in progress
-- **Next recommended task:** 3.3c Shared top bar on Podcast: ⏳ awaiting owner approval to start
+- **Next recommended task:** 3.3d Shared top bar on the Innovations home, plus the full-screen phone menu: ⏳ awaiting owner approval to start
 
 ## Phases and tasks
 
@@ -37,7 +37,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 3.2 | Colours, typography, buttons | ✅ approved 18 Dec 2026 |
 | 3.3a | Shared top bar styles (`common/topBarStyles.ts`), used on Education | ✅ approved 18 Dec 2026 |
 | 3.3b | Shared top bar on Shop (black bar, Bag badge; Help Desk folds into the phone Explore menu below 440px) | ✅ approved 18 Dec 2026 |
-| 3.3c | Shared top bar on Podcast | ⬜ |
+| 3.3c | Shared top bar on Podcast (black bar; Share button gets a top-bar look) | ✅ approved 18 Dec 2026 |
 | 3.3d | Shared top bar on the Innovations home, then the phone menu | ⬜ |
 | 3.4 | Parent home page | ⬜ |
 | 3.5 | Cards, forms, loading, empty and error states | ⬜ |

@@ -14,10 +14,9 @@ test('Standalone portals keep floating h-0 overflow-visible nav wrappers over he
     innovations,
     /sticky top-0 z-50 h-0 w-full max-w-full overflow-visible pointer-events-none/
   );
-  assert.match(
-    talks,
-    /sticky top-0 z-50 h-0 w-full max-w-full overflow-visible pointer-events-none/
-  );
+  // Podcast takes its floating wrapper from the shared top bar styles (task 3.3c)
+  assert.match(talks, /topBarWrapper\(true\)/);
+  assert.match(talks, /topBarInset\(true\)/);
 });
 
 test('TopNavbar and ShopTopHeader support overlayHero h-0 overflow-visible floating mode', () => {
