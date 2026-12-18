@@ -1,0 +1,444 @@
+/**
+ * Sportech Podcast on the Supabase backend, exercised through the SAME
+ * service functions the app calls (sportechTalksService), against a running stack.
+ *
+ *   SUPABASE_IT=1 npx tsx --test tests/integration/supabasePodcast.integration.test.ts
+ *
+ * Journey: a Podcast admin publishes an episode and keeps another as a draft;
+ * visitors find the published one. The admin takes the episode live, and the open
+ * page follows without reloading. A learner asks a question in the episode chat,
+ * which an open chat receives live; the admin pins and answers it. The admin
+ * publishes a highlight and a poster for the showcase, ends the episode with a
+ * recording and deletes it (its chat goes with it). An educator authors an episode
+ * of their own. Learners, other educators, Shop admins and visitors are kept out.
+ * Every row and account it creates is removed afterwards.
+ *
+ * Uses SUPABASE_IT_URL / _PUBLISHABLE_KEY / _SECRET_KEY if set (else the local stack).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+
+const enabled = process.env.SUPABASE_IT === '1';
+
+function keys(): { url: string; publishable: string; secret: string } {
+  if (process.env.SUPABASE_IT_URL) {
+    return {
+      url: process.env.SUPABASE_IT_URL,
+      publishable: process.env.SUPABASE_IT_PUBLISHABLE_KEY || '',
+      secret: process.env.SUPABASE_IT_SECRET_KEY || '',
+    };
+  }
+  const out = execFileSync('npx', ['supabase', 'status', '-o', 'json'], { encoding: 'utf8' });
+  const status = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1));
+  return { url: status.API_URL, publishable: status.PUBLISHABLE_KEY, secret: status.SECRET_KEY };
+}
+
+function installStorage(): void {
+  const make = () => {
+    const m = new Map<string, string>();
+    return {
+      getItem: (k: string) => (m.has(k) ? m.get(k)! : null),
+      setItem: (k: string, v: string) => void m.set(k, String(v)),
+      removeItem: (k: string) => void m.delete(k),
+      clear: () => m.clear(),
+      key: (i: number) => [...m.keys()][i] ?? null,
+      get length() {
+        return m.size;
+      },
+    };
+  };
+  const g = globalThis as Record<string, unknown>;
+  if (!g.localStorage) g.localStorage = make();
+  if (!g.sessionStorage) g.sessionStorage = make();
+}
+
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function until(check: () => boolean, ms = 15000): Promise<boolean> {
+  for (let i = 0; i < ms / 250 && !check(); i++) await wait(250);
+  return check();
+}
+
+test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to run' }, async (t) => {
+  const k = keys();
+  process.env.VITE_BACKEND_PROVIDER = 'supabase';
+  process.env.VITE_SUPABASE_URL = k.url;
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY = k.publishable;
+  installStorage();
+
+  const A = await import('../../src/backend/compat/auth');
+  const { auth } = await import('../../src/backend/compat/instances');
+  const { sportechTalksService: P } = await import('../../src/services/sportechTalksService');
+  const { createClient } = await import('@supabase/supabase-js');
+  const admin = createClient(k.url, k.secret, { auth: { persistSession: false } });
+
+  const suffix = Date.now().toString(36);
+  const password = 'Podcast-Passw0rd!' + suffix;
+  const userIds: string[] = [];
+  const talkId = `it-talk-${suffix}`;
+  const draftId = `it-talk-draft-${suffix}`;
+  const educatorTalkId = `it-talk-edu-${suffix}`;
+  const highlightId = `it-show-hl-${suffix}`;
+  const posterId = `it-show-poster-${suffix}`;
+  const talkIds = [talkId, draftId, educatorTalkId];
+
+  async function makeUser(label: string, role: string): Promise<{ id: string; email: string }> {
+    const email = `it-pod-${label}-${suffix}@example.test`;
+    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    if (error) throw error;
+    const id = data.user.id;
+    userIds.push(id);
+    const p = await admin.from('profiles').insert({
+      id,
+      app_uid: id,
+      email,
+      role,
+      display_name: `IT ${label}`,
+      email_verified: true,
+    });
+    if (p.error) throw p.error;
+    return { id, email };
+  }
+
+  async function makeEducator(label: string): Promise<{ id: string; email: string }> {
+    const u = await makeUser(label, 'educator');
+    const ed = await admin.from('educators').insert({
+      id: u.id,
+      uid: u.id,
+      username: `it-pod-${label}-${suffix}`,
+      email: u.email,
+      display_name: `IT ${label}`,
+      title: 'Coach',
+      assigned_services: ['code-academy'],
+      status: 'active',
+    });
+    if (ed.error) throw ed.error;
+    return u;
+  }
+
+  async function makeAdmin(label: string, platform: string): Promise<{ id: string; email: string }> {
+    const u = await makeUser(label, 'admin');
+    const a = await admin.from('admins').insert({
+      id: u.id,
+      email: u.email,
+      status: 'active',
+      assigned_platforms: [platform],
+    });
+    if (a.error) throw a.error;
+    return u;
+  }
+
+  t.after(async () => {
+    await A.signOut(auth).catch(() => undefined);
+    await admin.from('sportech_talk_showcase').delete().in('id', [highlightId, posterId]);
+    await admin.from('sportech_talk_messages').delete().in('talk_id', talkIds);
+    await admin.from('sportech_talks').delete().in('id', talkIds);
+    for (const id of userIds) {
+      await admin.from('admins').delete().eq('id', id);
+      await admin.from('educators').delete().eq('id', id);
+      await admin.auth.admin.deleteUser(id).catch(() => undefined);
+    }
+  });
+
+  const podAdmin = await makeAdmin('admin', 'sportech-podcast');
+  const shopAdmin = await makeAdmin('shop', 'sportech-shop');
+  const educator = await makeEducator('educator');
+  const otherEducator = await makeEducator('other-educator');
+  const learner = await makeUser('learner', 'learner');
+  const otherLearner = await makeUser('other', 'learner');
+
+  const signIn = async (email: string) => {
+    await A.signOut(auth).catch(() => undefined);
+    await A.signInWithEmailAndPassword(auth, email, password);
+  };
+
+  const episode = {
+    id: talkId,
+    title: `IT Episode ${suffix}`,
+    topicTheme: 'Data in grassroots football',
+    description: 'Integration test episode.',
+    domain: 'sports_tech',
+    language: 'Luganda',
+    podcastCategory: 'sports_tech',
+    sportTopic: 'Football',
+    deliveryMode: 'youtube_live',
+    seriesName: 'IT Series',
+    seasonNumber: 1,
+    episodeNumber: 3,
+    tags: ['data', 'football'],
+    targetApps: ['all'],
+    speakerName: 'IT Speaker',
+    speakerRole: 'Analyst',
+    status: 'scheduled',
+    scheduledStart: new Date(Date.now() + 86400000).toISOString(),
+    durationMinutes: 45,
+    publicationStatus: 'published',
+    featured: true,
+    createdBy: '',
+    createdByName: 'IT Podcast admin',
+  } as never as Parameters<typeof P.saveSportechTalk>[0] & { createdBy: string };
+
+  await t.test('Podcast admin publishes an episode and keeps a draft', async () => {
+    await signIn(podAdmin.email);
+    const uid = auth.currentUser!.uid;
+    const saved = await P.saveSportechTalk({ ...episode, createdBy: uid });
+    assert.equal(saved.id, talkId);
+    await P.saveSportechTalk({
+      ...episode,
+      id: draftId,
+      title: `IT Draft ${suffix}`,
+      publicationStatus: 'draft',
+      featured: false,
+      createdBy: uid,
+    });
+    const { data } = await admin.from('sportech_talks').select('*').eq('id', talkId).single();
+    assert.equal(data?.language, 'Luganda');
+    assert.equal(data?.media_kind, 'video');
+    assert.equal(data?.podcast_format, 'live_stream');
+    assert.deepEqual(data?.tags, ['data', 'football']);
+    assert.deepEqual(data?.target_apps, ['all']);
+    assert.equal(Number(data?.episode_number), 3);
+  });
+
+  await t.test('visitor finds the published episode, not the draft', async () => {
+    await A.signOut(auth);
+    const talks = await P.getSportechTalks();
+    const mine = talks.find((x) => x.id === talkId);
+    assert.ok(mine, 'published episode listed');
+    assert.equal(mine.title, episode.title);
+    assert.equal(mine.seriesName, 'IT Series');
+    assert.equal(mine.featured, true);
+    assert.ok(!talks.some((x) => x.id === draftId), 'draft hidden by default');
+    // PARITY GAP (S1-07): as on Firebase, drafts are readable when asked for.
+    const all = await P.getSportechTalks({ includeDrafts: true });
+    assert.ok(all.some((x) => x.id === draftId), 'draft readable with includeDrafts (unchanged from Firebase)');
+  });
+
+  await t.test('visitors, learners, Shop admins and other educators cannot change episodes', async () => {
+    await A.signOut(auth);
+    await assert.rejects(P.updateSportechTalkStatus(talkId, 'live'));
+    await signIn(learner.email);
+    await assert.rejects(P.updateSportechTalkStatus(talkId, 'live'));
+    await assert.rejects(
+      P.saveSportechTalk({ ...episode, id: `it-talk-learner-${suffix}`, createdBy: auth.currentUser!.uid }),
+    );
+    await signIn(shopAdmin.email);
+    await assert.rejects(P.saveSportechTalk({ ...episode, title: 'Hacked by shop', createdBy: auth.currentUser!.uid }));
+    await assert.rejects(P.deleteSportechTalk(talkId));
+    await signIn(otherEducator.email);
+    await assert.rejects(P.updateSportechTalkStatus(talkId, 'ended'));
+    const { data } = await admin.from('sportech_talks').select('title,status').eq('id', talkId).single();
+    assert.equal(data?.title, episode.title, 'title unchanged');
+    assert.equal(data?.status, 'scheduled', 'status unchanged');
+    const { count } = await admin
+      .from('sportech_talks')
+      .select('id', { count: 'exact', head: true })
+      .eq('id', `it-talk-learner-${suffix}`);
+    assert.equal(count, 0, 'learner episode not created');
+  });
+
+  await t.test('admin takes the episode live; the open page follows', async () => {
+    await A.signOut(auth);
+    const seen: (string | undefined)[] = [];
+    const stop = P.subscribeTalkById(talkId, (talk) => seen.push(talk?.status));
+    const stopList = P.subscribeSportechTalks(() => undefined);
+    t.after(() => {
+      stop();
+      stopList();
+    });
+    assert.ok(await until(() => seen.includes('scheduled')), 'page loaded the episode');
+    // The first load arrives before the live connection is open; let it open, as the other live checks do.
+    await wait(3000);
+
+    await signIn(podAdmin.email);
+    await P.updateSportechTalkStatus(talkId, 'live', { streamUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
+    assert.ok(await until(() => seen.includes('live')), 'the open page saw the episode go live');
+    const { data } = await admin.from('sportech_talks').select('status,started_at,stream_url').eq('id', talkId).single();
+    assert.equal(data?.status, 'live');
+    assert.ok(data?.started_at, 'start time recorded');
+    assert.ok(String(data?.stream_url).includes('youtube'), 'stream link stored');
+    const read = (await P.getSportechTalks()).find((x) => x.id === talkId);
+    assert.ok(read?.startedAt && !Number.isNaN(Date.parse(read.startedAt)), 'start time reads back as a date');
+  });
+
+  let questionId = '';
+  await t.test('learner asks a question; the open chat receives it live', async () => {
+    await A.signOut(auth);
+    const seen: string[] = [];
+    const stop = P.subscribeTalkMessages(talkId, (msgs) => msgs.forEach((m) => seen.push(m.text)));
+    t.after(() => stop());
+    await wait(3000);
+
+    await signIn(learner.email);
+    const uid = auth.currentUser!.uid;
+    const msg = await P.sendTalkMessage(talkId, {
+      userId: uid,
+      senderName: 'IT learner',
+      senderRole: 'learner',
+      type: 'question',
+      text: `question ${suffix}`,
+    } as never);
+    questionId = msg.id;
+    assert.ok(await until(() => seen.includes(`question ${suffix}`)), 'the open chat received the question live');
+
+    // Learners cannot post a highlight, pose as someone else, or moderate.
+    await assert.rejects(
+      P.sendTalkMessage(talkId, { userId: uid, senderName: 'IT learner', senderRole: 'learner', type: 'highlight', text: 'x' } as never),
+    );
+    await assert.rejects(
+      P.sendTalkMessage(talkId, { userId: otherLearner.id, senderName: 'Fake', senderRole: 'learner', type: 'comment', text: 'x' } as never),
+    );
+    await assert.rejects(P.updateTalkMessageFlags(talkId, questionId, { isPinned: true }));
+
+    // Visitors cannot post.
+    await A.signOut(auth);
+    await assert.rejects(
+      P.sendTalkMessage(talkId, { userId: 'anon', senderName: 'Visitor', senderRole: 'learner', type: 'comment', text: 'x' } as never),
+    );
+    const { data } = await admin.from('sportech_talk_messages').select('id,is_pinned').eq('talk_id', talkId);
+    assert.equal(data?.length, 1, 'only the real question stored');
+    assert.equal(data?.[0].is_pinned, false);
+  });
+
+  await t.test('admin pins and answers the question and posts a highlight', async () => {
+    await signIn(podAdmin.email);
+    await P.updateTalkMessageFlags(talkId, questionId, { isPinned: true, isAnswered: true });
+    await P.sendTalkMessage(talkId, {
+      userId: auth.currentUser!.uid,
+      senderName: 'IT Podcast admin',
+      senderRole: 'admin',
+      type: 'highlight',
+      text: `highlight ${suffix}`,
+    } as never);
+    const { data } = await admin
+      .from('sportech_talk_messages')
+      .select('type,is_pinned,is_answered')
+      .eq('talk_id', talkId)
+      .order('created_at');
+    assert.equal(data?.length, 2);
+    assert.equal(data?.[0].is_pinned, true);
+    assert.equal(data?.[0].is_answered, true);
+    assert.equal(data?.[1].type, 'highlight');
+  });
+
+  await t.test('another learner cannot delete the question; its author can', async () => {
+    await signIn(otherLearner.email);
+    await P.deleteTalkMessage(talkId, questionId).catch(() => undefined);
+    let { count } = await admin.from('sportech_talk_messages').select('id', { count: 'exact', head: true }).eq('id', questionId);
+    assert.equal(count, 1, 'still there after another learner tried');
+    await signIn(learner.email);
+    await P.deleteTalkMessage(talkId, questionId);
+    ({ count } = await admin.from('sportech_talk_messages').select('id', { count: 'exact', head: true }).eq('id', questionId));
+    assert.equal(count, 0, 'author deleted their own question');
+  });
+
+  await t.test('admin publishes a highlight and a poster; visitors see them live', async () => {
+    await A.signOut(auth);
+    const seen: string[][] = [];
+    const stop = P.subscribeTalkShowcaseItems((items) => seen.push(items.map((i) => i.id)));
+    t.after(() => stop());
+    await wait(2000);
+
+    await signIn(podAdmin.email);
+    const uid = auth.currentUser!.uid;
+    await P.saveTalkShowcaseItem({
+      id: highlightId,
+      kind: 'video_highlight',
+      title: `IT Highlight ${suffix}`,
+      caption: 'Best moments',
+      domain: 'sports_tech',
+      targetApps: ['all'],
+      videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      linkedTalkId: talkId,
+      actionButtons: [{ id: 'b1', label: 'Watch', actionType: 'open_linked_talk', variant: 'primary' }],
+      featured: true,
+      displayOrder: 1,
+      publicationStatus: 'published',
+      createdBy: uid,
+    } as never);
+    await P.saveTalkShowcaseItem({
+      id: posterId,
+      kind: 'upcoming_poster',
+      title: `IT Poster ${suffix}`,
+      domain: 'sports',
+      targetApps: ['sportech-education'],
+      imageUrl: 'https://example.com/poster.png',
+      eventDateLabel: 'Next Friday',
+      displayOrder: 2,
+      publicationStatus: 'draft',
+      createdBy: uid,
+    } as never);
+    assert.ok(await until(() => seen.some((ids) => ids.includes(highlightId))), 'open page received the highlight live');
+
+    await A.signOut(auth);
+    let items = await P.getTalkShowcaseItems();
+    const hl = items.find((i) => i.id === highlightId);
+    assert.ok(hl, 'highlight listed');
+    assert.equal(hl.actionButtons?.[0].label, 'Watch');
+    assert.equal(hl.contentFormat, 'highlight');
+    assert.ok(!items.some((i) => i.id === posterId), 'draft poster hidden');
+
+    await signIn(podAdmin.email);
+    await P.updateTalkShowcaseItem(posterId, { publicationStatus: 'published', eventDateLabel: 'Friday 7pm' });
+    await A.signOut(auth);
+    items = await P.getTalkShowcaseItems({ kind: 'upcoming_poster' });
+    assert.equal(items.find((i) => i.id === posterId)?.eventDateLabel, 'Friday 7pm', 'poster published');
+
+    await signIn(learner.email);
+    await assert.rejects(P.updateTalkShowcaseItem(highlightId, { title: 'Hacked' }));
+    await assert.rejects(P.deleteTalkShowcaseItem(highlightId).then(async () => {
+      const { count } = await admin.from('sportech_talk_showcase').select('id', { count: 'exact', head: true }).eq('id', highlightId);
+      if (count === 1) throw new Error('not deleted');
+    }));
+    await signIn(shopAdmin.email);
+    await assert.rejects(P.updateTalkShowcaseItem(highlightId, { title: 'Hacked by shop' }));
+    const { data } = await admin.from('sportech_talk_showcase').select('title').eq('id', highlightId).single();
+    assert.equal(data?.title, `IT Highlight ${suffix}`, 'highlight unchanged');
+  });
+
+  await t.test('educator authors an episode of their own (unchanged from Firebase)', async () => {
+    // PARITY GAP (S4-01): any educator may author podcast episodes, as on Firebase today.
+    await signIn(educator.email);
+    const uid = auth.currentUser!.uid;
+    await P.saveSportechTalk({
+      ...episode,
+      id: educatorTalkId,
+      title: `IT Educator episode ${suffix}`,
+      deliveryMode: 'audio_upload',
+      audioUrl: 'https://example.com/episode.mp3',
+      status: 'recorded',
+      featured: false,
+      createdBy: uid,
+    });
+    await P.updateSportechTalkStatus(educatorTalkId, 'recorded', { durationMinutes: 30 });
+    const { data } = await admin.from('sportech_talks').select('media_kind,podcast_format,duration_minutes').eq('id', educatorTalkId).single();
+    assert.equal(data?.media_kind, 'audio');
+    assert.equal(data?.podcast_format, 'audio_episode');
+    assert.equal(Number(data?.duration_minutes), 30);
+    // An educator cannot claim someone else's name on a new episode.
+    await assert.rejects(
+      P.saveSportechTalk({ ...episode, id: `it-talk-edu2-${suffix}`, createdBy: podAdmin.id }),
+    );
+    // Another educator cannot change it.
+    await signIn(otherEducator.email);
+    await assert.rejects(P.updateSportechTalkStatus(educatorTalkId, 'ended'));
+    const list = await P.getSportechTalks({ createdBy: uid });
+    assert.deepEqual(list.map((x) => x.id), [educatorTalkId], 'filter by author');
+  });
+
+  await t.test('admin ends the episode with a recording, then deletes it with its chat', async () => {
+    await signIn(podAdmin.email);
+    await P.updateSportechTalkStatus(talkId, 'ended', { recordingUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' });
+    let { data } = await admin.from('sportech_talks').select('status,ended_at,recording_url').eq('id', talkId).single();
+    assert.equal(data?.status, 'ended');
+    assert.ok(data?.ended_at, 'end time recorded');
+    assert.ok(data?.recording_url, 'recording stored');
+
+    await P.deleteSportechTalk(talkId);
+    ({ data } = await admin.from('sportech_talks').select('id').eq('id', talkId).maybeSingle());
+    assert.equal(data, null, 'episode deleted');
+    const { count } = await admin.from('sportech_talk_messages').select('id', { count: 'exact', head: true }).eq('talk_id', talkId);
+    assert.equal(count, 0, 'its chat went with it');
+  });
+});

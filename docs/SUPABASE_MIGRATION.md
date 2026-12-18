@@ -15,7 +15,7 @@ Nothing changes for users until the cutover steps in section 8 are done.
 | Data layer for the app | `src/backend/supabase/` | Connection settings (`client.ts`), the collection-to-table registry (`tables.ts`), field-name conversion (`mapper.ts`), error-code compatibility (`errors.ts`) and Firestore-style reads, writes and live listeners (`repository.ts`). |
 | Switch | `VITE_BACKEND_PROVIDER` | `firebase` (default) or `supabase`. |
 | Data migration | `scripts/migration/` | `export-firestore.mjs` (read-only Firebase export) and `import-to-supabase.ts` (re-runnable import). |
-| Tests | `supabase/tests/database/`, `tests/supabaseSchemaCoverage.test.ts`, `tests/integration/` | 43 database security tests, a column-coverage test and an end-to-end API test. |
+| Tests | `supabase/tests/database/`, `tests/supabaseSchemaCoverage.test.ts`, `tests/integration/` | 43 database security tests, a column-coverage test, and end-to-end tests for sign-in, platform content, Education and Podcast. |
 
 ### Design decisions
 
@@ -304,6 +304,26 @@ No app or database changes were needed: Education's screens already go through t
 
 **Noticed, not a backend issue:** for a signed-in learner, the course catalogue may start with a filter that hides some courses until "Show All Courses" is pressed. This happens on Firebase too.
 
+### Podcast step: status
+
+No app or database changes were needed: every Podcast screen (the public page, the episode player and chat, the showcase, and the Podcast admin and educator tabs) goes through `sportechTalksService.ts`, which already uses the shared data layer. What was verified:
+
+- **Automated test** (`tests/integration/supabasePodcast.integration.test.ts`), using the app's own `sportechTalksService` functions, **11/11 on the local stack and 11/11 on the cloud project** (3 cloud runs in a row):
+  - a Podcast admin publishes an episode (language, series, season/episode, tags, target apps all stored) and keeps another as a draft; visitors see the published one and not the draft;
+  - visitors, learners, Shop admins and other educators cannot change or delete episodes;
+  - the admin takes the episode live; an open episode page follows without reloading, and the start time is recorded;
+  - a learner asks a question and an open chat receives it live; learners cannot post highlights, post in someone else's name or pin messages; visitors cannot post;
+  - the admin pins and answers the question and posts a highlight; another learner cannot delete the question, its author can;
+  - the admin publishes a video highlight (with its buttons) and a poster for the showcase; an open page receives them live; the draft poster stays hidden until published; learners and Shop admins cannot change them;
+  - an educator authors and updates an episode of their own, cannot put someone else's name on one, and other educators cannot change it;
+  - the admin ends the episode with a recording and deletes it; its chat is deleted with it.
+- **Browser** (local Supabase): a signed-in learner activated Podcast access, saw the episode, and the page switched to "1 LIVE NOW" / "LIVE ON YOUTUBE" by itself when the episode went live; no errors from the app and no refused requests.
+- The test removes everything it creates; the cloud project was left with 0 users and 0 Podcast rows.
+
+**Test note:** a live listener needs about 3 seconds to connect after the page first loads. The test waits for that before making changes, as the Education test does. In the app, the person watching and the admin are in different browsers, so this does not affect users.
+
+**Unchanged on purpose (fixed later in the roadmap):** as on Firebase today, draft episodes can be read by anyone who asks for them (S1-07), any educator can author episodes (S4-01), and pin/answer updates are not field-checked (S4-03).
+
 ## 7. Local development and tests (for developers)
 
 ```bash
@@ -339,7 +359,7 @@ The live app still runs on Firebase. Each step below is separate and can be reve
 1. **Authentication** (`AuthContext.tsx`, `AuthModal`). Everything depends on this. **Done and tested** (see "Sign-in step: status").
 2. **Platform and CMS:** site content, branding, logos, news, company pages, enquiries, error reports. **Done and tested** (see "Platform content step: status").
 3. **Sportech Education** (`educationService.ts`, the largest part). **Done and tested** (see "Education step: status").
-4. **Sportech Podcast** (`sportechTalksService.ts`).
+4. **Sportech Podcast** (`sportechTalksService.ts`). **Done and tested** (see "Podcast step: status").
 5. **Sportech Shop:** checkout switches to `place_order`.
 6. **Final data sync and switch:**
    - announce a short maintenance window;
