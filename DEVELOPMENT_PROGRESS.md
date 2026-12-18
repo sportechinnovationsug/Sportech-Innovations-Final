@@ -4,9 +4,9 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 ## Current position
 
-- **Current phase:** 1. Foundation complete; next: 2/3
+- **Current phase:** 3. Design system and UI
 - **Current task:** none in progress
-- **Next recommended task:** 3.1 Present the design direction for approval: ⏳ awaiting owner approval to start
+- **Next recommended task:** 3.2 Colours, fonts and buttons in the app: ⏳ awaiting owner approval to start
 
 ## Phases and tasks
 
@@ -33,7 +33,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 3: Design system and shared UI
 | # | Task | Status |
 |---|---|---|
-| 3.1 | Present design direction (colours, type, components) for approval | ⬜ |
+| 3.1 | Present design direction (colours, type, components) for approval | ✅ approved 18 Dec 2026 (v2) |
 | 3.2 | Colours, typography, buttons | ⬜ |
 | 3.3 | Top bar and phone menu | ⬜ |
 | 3.4 | Parent home page | ⬜ |
@@ -124,6 +124,9 @@ database functions to confirm. Free plan: no backups.
 | Dec 2026 | Email: Gmail SMTP; email confirmation required |
 | Dec 2026 | Certificate and share links use the site's own address |
 | Dec 2026 | Work one task at a time with approval (owner's master prompt) |
+| 18 Dec 2026 | Design direction v2 (canvas "Sportech design direction" in Claude): colours Sportech Blue #245BFF (actions), Black #000000 (text, bars, heroes), Milky White #F7F7F2 (background; cards white), Signal Red #D21F2B only for live/errors/sold out, Pitch Green #10803F only for success; secondary text #5E6168 |
+| 18 Dec 2026 | Type: Azonix as the "scoreboard" voice (1–4 words: hero/section titles, service names, numbers, logo; min 16 px; sizes desktop 96/48/56/28/18, tablet 64/36/44/24/16, phone 40/28/36/20/16); Plus Jakarta Sans for all reading and UI text, sentence case; Space Grotesk dropped |
+| 18 Dec 2026 | Components: one shared top bar; blue main button, outlined second button, 44–48 px touch targets; radii 28 (big surfaces) / 20 (cards) / 14 (controls) / pill (chips, tags); services told apart by name, not colour; phone tab bar Learn / Listen / Shop / Me; motion only in response to taps, reduced-motion respected |
 
 ## Installed skills and plugins
 
