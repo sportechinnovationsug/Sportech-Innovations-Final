@@ -82,6 +82,9 @@ and `SUPABASE_IT_SECRET_KEY`; they create and delete their own test users. Don't
 
 - Work on a `claude/...` branch, open a pull request into `main`, merge when the owner approves.
 - Commit at sensible milestones with clear messages.
-- Deploy: Cloudflare builds `main` (`bun run build`, then `npx wrangler deploy`). Automatic builds on
-  push are not working yet, so start a build through the Cloudflare API after merging, then check the live site.
+- Deploy: every push to `main` runs `.github/workflows/deploy.yml`, which calls a Cloudflare deploy hook
+  (repository secret `CLOUDFLARE_DEPLOY_HOOK`); Cloudflare then builds (`bun run build`) and deploys
+  (`npx wrangler deploy`). After merging, check the Cloudflare build result and the live site.
+  Cloudflare's own GitHub app does not receive push notifications for this repository, so its preview
+  builds for other branches don't run.
 - The original repository `sportech-education` and its old Firebase site must not be changed.

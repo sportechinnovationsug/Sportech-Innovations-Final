@@ -138,7 +138,7 @@ connections work; the Design plugin's extra connections (Figma, Slack, etc.) are
 |---|---|
 | App runs on Supabase | ✅ |
 | Email sending | ✅ |
-| Automatic deploys | ❌ manual builds |
+| Automatic deploys | ✅ on merge into main (GitHub workflow + Cloudflare deploy hook) |
 | Payments | ❌ none |
 | Backups | ❌ Free plan |
 | Own domain | ❌ workers.dev |
