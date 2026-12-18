@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { AcademyCourseCard } from '../components/courses/AcademyCourseCard';
 import {
   Scale,
   ArrowRight,
-  Clock,
 } from 'lucide-react';
 import { AcademyHeroContent, Course } from '../types';
-import { resolveCoursePricing, useForexRate } from '../utils/forex';
+import { useForexRate } from '../utils/forex';
 import { educationService } from '../services/educationService';
 import {
   getCachedSiteContent,
@@ -143,71 +143,16 @@ export const RefereesAcademyPage: React.FC<RefereesAcademyPageProps> = ({
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {refCourses.map((c) => (
-              <div
+              <AcademyCourseCard
                 key={c.id}
-                onClick={() => setSelectedCourse(c)}
-                className="group cursor-pointer rounded-2xl bg-white border border-slate-200 hover:border-amber-400 hover:shadow-lg transition-all overflow-hidden flex flex-col justify-between"
-              >
-                <div>
-                  <div className="relative h-44 overflow-hidden bg-slate-900">
-                    {c.thumbnail && (
-                      <img
-                        src={c.thumbnail}
-                        alt={c.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    )}
-                    <div className="absolute top-3 left-3">
-                      <span className="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-bold uppercase tracking-wider shadow-xs">
-                        {c.category || 'Match Officiating'}
-                      </span>
-                    </div>
-                    {c.duration && (
-                      <div className="absolute bottom-3 left-3 flex items-center gap-1 text-[11px] font-medium text-white bg-black/50 px-2 py-0.5 rounded">
-                        <Clock className="w-3.5 h-3.5 text-amber-300" />
-                        <span>{c.duration}</span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-5 space-y-2">
-                    <h3 className="text-sm font-bold text-slate-900 line-clamp-2 group-hover:text-amber-600 transition-colors">
-                      {c.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 line-clamp-2">
-                      {c.description || 'Certified referee pedagogy and practical incident analysis.'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-5 pt-0">
-                  <div className="flex items-center justify-between text-xs text-slate-500 pt-3 border-t border-slate-100 gap-2">
-                    {(() => {
-                      const pricing = resolveCoursePricing(c, rateData.ugxPerUsd);
-                      return pricing.isFree ? (
-                        <div className="flex items-center gap-1.5">
-                          <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold uppercase text-[10px]">
-                            FREE
-                          </span>
-                          <span className="text-[11px] font-semibold text-emerald-700">UGX 0 / $0.00</span>
-                        </div>
-                      ) : (
-                        <div className="flex flex-col">
-                          <span className="font-bold text-amber-700 text-sm">
-                            {pricing.ugxFormatted}
-                          </span>
-                          <span className="text-[11px] font-bold text-emerald-700">
-                            &asymp; {pricing.usdFormatted} USD
-                          </span>
-                        </div>
-                      );
-                    })()}
-                    <span className="flex items-center gap-1 font-semibold text-blue-600 group-hover:translate-x-0.5 transition-transform shrink-0">
-                      <span>View Course</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                </div>
-              </div>
+                course={c}
+                ugxPerUsd={rateData.ugxPerUsd}
+                onOpen={setSelectedCourse}
+                actionLabel="View course"
+                categoryFallback="Match Officiating"
+                descriptionFallback="Certified referee pedagogy and practical incident analysis."
+                showInstructor={false}
+              />
             ))}
           </div>
         )}
