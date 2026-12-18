@@ -2360,7 +2360,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     }
   };
 
-  const platformScopedEnquiries = useMemo(() => {
+  // Plain computation, not useMemo: this runs after the early returns above (loading /
+  // access-restricted screens), and a hook here crashed the page when those screens
+  // appeared (React error #300). filteredEnquiries is rebuilt every render anyway.
+  const platformScopedEnquiries = (() => {
     if (!isAdmin || effectiveAdminPlatform === 'sportech-education') {
       return filteredEnquiries.filter(
         (e) =>
@@ -2383,7 +2386,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         (activePlatformMeta.label &&
           e.subject?.toLowerCase().includes(activePlatformMeta.label.toLowerCase()))
     );
-  }, [isAdmin, effectiveAdminPlatform, filteredEnquiries, enquiries, activePlatformMeta.label]);
+  })();
 
   const platformEnquiriesScopeLabel =
     isAdmin && effectiveAdminPlatform === 'sportech-innovations'
