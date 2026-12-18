@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 1. Foundation
-- **Current task:** none in progress
-- **Next recommended task:** 1.4 Fix the phone top bar: ⏳ awaiting owner approval to start
+- **Current task:** 1.4 Fix the phone top bar: ⏳ awaiting owner review
+- **Next recommended task:** 1.5 Check the "Confirmation link expired" reports
 
 ## Phases and tasks
 
@@ -22,7 +22,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 1.2 | Automatic deploys on merge into main (GitHub workflow + Cloudflare deploy hook); tested 18 Dec (approved 18 Dec 2026) | ✅ |
 | 1.2b | Test copy (second Supabase project + test worker): deferred by owner, revisit before Phase 4 database changes | ⬜ |
 | 1.3 | Fix the admin-console crash (React error #300 logged on the live site): crashed on sign-out from the console; fixed and tested locally (approved 18 Dec 2026) | ✅ |
-| 1.4 | Fix the phone top bar ("Explore" button icons overlap its text) | ⬜ |
+| 1.4 | Fix the phone top bar ("Explore" button icons overlap its text): fixed in all 4 top bars; tested at 17 screen widths | ⏳ |
 | 1.5 | Check the "Confirmation link expired" reports during registration | ⬜ |
 
 ### Phase 2: Tools and workflow
@@ -102,7 +102,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 
 | Bug | Where | Found |
 |---|---|---|
-| Phone top bar: "Explore" button icons overlap the text | Top bar, every page | 18 Dec, screenshots |
+| Phone top bar: "Explore" button icons overlap the text | Top bar, every page | 18 Dec, screenshots; **fix awaiting review (task 1.4)** |
 | "Confirmation link expired" shown during registration (2 reports) | Registration / email link | 18 Dec, live error reports |
 
 ## Open security gaps (copied from Firebase on purpose; no real users or payments yet)
