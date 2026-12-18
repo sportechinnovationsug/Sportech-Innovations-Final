@@ -10,6 +10,7 @@ import {
 } from './talkHelpers';
 import { buildCertificateVerifyUrl } from './certificateConfig';
 import { buildTranscriptVerifyUrl } from './transcriptConfig';
+import { getSiteHostLabel, getSiteOrigin } from './siteOrigin';
 
 export type ShareContentKind =
   | 'podcast_episode'
@@ -105,7 +106,7 @@ export function getShareBrandTheme(payload: SharePayload): ShareBrandTheme {
           : 'Sportech Education Registry',
       shortLabel:
         payload.kind === 'transcript' ? 'Official Transcript' : 'Verified Credential',
-      displayUrlLabel: 'sporteched.org/verify',
+      displayUrlLabel: getSiteHostLabel(),
       accentHex: '#059669',
       secondaryHex: '#0F172A',
       surfaceClass: 'bg-slate-950 text-white',
@@ -121,7 +122,7 @@ export function getShareBrandTheme(payload: SharePayload): ShareBrandTheme {
       section: 'sportech-podcast',
       brandName: 'Sportech Podcast',
       shortLabel: 'Studio Broadcast',
-      displayUrlLabel: 'sportechpodcast.org',
+      displayUrlLabel: getSiteHostLabel(),
       accentHex: '#6366F1',
       secondaryHex: '#090D16',
       surfaceClass: 'bg-[#090D16] text-white',
@@ -137,7 +138,7 @@ export function getShareBrandTheme(payload: SharePayload): ShareBrandTheme {
       section: 'sportech-innovations',
       brandName: 'Sportech Innovations',
       shortLabel: 'Parent Portal',
-      displayUrlLabel: 'sportechinnovations.org',
+      displayUrlLabel: getSiteHostLabel(),
       accentHex: '#E11D48',
       secondaryHex: '#0B0F1A',
       surfaceClass: 'bg-[#0B0F1A] text-white',
@@ -162,7 +163,7 @@ export function getShareBrandTheme(payload: SharePayload): ShareBrandTheme {
     section: 'sportech-education',
     brandName: getAcademyDisplayName(payload.serviceId),
     shortLabel: 'Accredited Academy',
-    displayUrlLabel: 'sportecheducation.org',
+    displayUrlLabel: getSiteHostLabel(),
     accentHex: academyAccent.hex,
     secondaryHex: '#0F172A',
     surfaceClass: 'bg-slate-950 text-white',
@@ -174,10 +175,7 @@ export function getShareBrandTheme(payload: SharePayload): ShareBrandTheme {
 }
 
 function getOrigin(): string {
-  if (typeof window !== 'undefined' && window.location?.origin) {
-    return window.location.origin;
-  }
-  return 'https://sportecheducation.org';
+  return getSiteOrigin();
 }
 
 export function buildPodcastPortalShareUrl(talkId?: string, showcaseId?: string): string {

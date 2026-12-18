@@ -10,6 +10,7 @@ import {
   LearnerCourseReport,
   percentageToGradeLetter,
 } from './learnerProgressReporting';
+import { getSiteOrigin } from './siteOrigin';
 
 export const TRANSCRIPT_GPA_SCALE = '4.00 Scale';
 
@@ -147,10 +148,7 @@ export function isTranscriptCredentialId(rawInput: string): boolean {
 
 export function buildTranscriptVerifyUrl(verificationId: string): string {
   const cleanId = normalizeTranscriptId(verificationId);
-  const origin =
-    typeof window !== 'undefined' && window.location?.origin
-      ? window.location.origin
-      : 'https://sportecheducation.org';
+  const origin = getSiteOrigin();
   return `${origin}/?verifyTranscript=${encodeURIComponent(cleanId)}`;
 }
 
