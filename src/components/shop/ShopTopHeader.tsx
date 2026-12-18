@@ -60,6 +60,13 @@ import {
   topBarSearchSubmit,
   topBarDrawer,
   topBarDrawerInput,
+  topBarPhoneMenu,
+  topBarPhoneMenuHeader,
+  topBarPhoneMenuTitle,
+  topBarPhoneMenuClose,
+  topBarPhoneMenuBody,
+  topBarPhoneMenuSection,
+  topBarPhoneMenuRow,
 } from '../common/topBarStyles';
 import { ShopSportIcon, getShopSportDisplayName } from './ShopSportIcon';
 
@@ -1303,29 +1310,31 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                 ref={exploreMobilePanelRef}
                 role="dialog"
                 aria-label="Mobile Explore Sportech Shop Menu"
-                className="md:hidden pointer-events-auto bg-white border border-stone-200 rounded-2xl shadow-2xl max-h-[75dvh] overflow-y-auto p-3 space-y-2"
+                className={topBarPhoneMenu}
               >
-                <div className="flex items-center justify-between px-2 pb-2 border-b border-stone-100">
-                  <span className="text-xs font-extrabold text-slate-950">
-                    Explore Sportech Shop
-                  </span>
+                <div className={topBarPhoneMenuHeader}>
+                  <div className={topBarPhoneMenuTitle}>
+                    <span className="font-scoreboard text-base tracking-[0.03em]">Explore</span>
+                    <span className="text-xs font-semibold text-[#9A9DA4] truncate">Sportech Shop</span>
+                  </div>
                   <button
                     type="button"
                     onClick={closeAllMenus}
                     aria-label="Close explore menu"
-                    className="p-1 rounded-lg text-slate-400 hover:text-slate-900 cursor-pointer"
+                    className={topBarPhoneMenuClose}
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-5 h-5" />
                   </button>
                 </div>
 
+                <div className={topBarPhoneMenuBody}>
                 {exploreHeadings.map((heading) => {
                   const Icon = heading.icon;
                   const isOpen = mobileExpandedHeading === heading.key;
                   return (
                     <div
                       key={heading.key}
-                      className="border border-stone-200/80 rounded-xl overflow-hidden bg-white"
+                      className={topBarPhoneMenuSection}
                     >
                       <button
                         type="button"
@@ -1334,13 +1343,11 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                             prev === heading.key ? null : heading.key
                           )
                         }
-                        className={`w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer ${
-                          isOpen ? 'bg-[#EEF2FF] text-[#245BFF]' : 'text-slate-900'
-                        }`}
+                        className={topBarPhoneMenuRow(isOpen)}
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
                           <Icon className="w-4 h-4 shrink-0" />
-                          <span className="text-xs font-bold truncate">{heading.label}</span>
+                          <span className="text-sm font-bold truncate">{heading.label}</span>
                         </span>
                         <ChevronDown
                           className={`w-4 h-4 shrink-0 transition-transform ${
@@ -1358,10 +1365,10 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                 })}
 
                 {/* Help Desk links for narrow phones, where the bar hides its Help Desk button. */}
-                <div className="min-[440px]:hidden border border-stone-200/80 rounded-xl overflow-hidden bg-white">
-                  <div className="px-3 py-2.5 flex items-center gap-2.5 text-slate-900">
+                <div className={`min-[440px]:hidden ${topBarPhoneMenuSection}`}>
+                  <div className="px-4 min-h-[56px] flex items-center gap-2.5 text-black">
                     <HelpCircle className="w-4 h-4 shrink-0" />
-                    <span className="text-xs font-bold">Help Desk</span>
+                    <span className="text-sm font-bold">Help Desk</span>
                   </div>
                   <div className="p-2 border-t border-stone-100 space-y-0.5">
                     {dynamicMenuItems.map((item) => (
@@ -1376,6 +1383,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                       </button>
                     ))}
                   </div>
+                </div>
                 </div>
               </div>
             </div>
