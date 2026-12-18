@@ -1,0 +1,87 @@
+# Sportech Innovations: project guide for Claude
+
+Sportech Innovations is a sports-technology ecosystem: a parent site plus three services:
+**Sportech Education** (Code, Athlete, Coach and Referees academies), **Sportech Podcast** and
+**Sportech Shop**. This repository holds all of them in one web app.
+
+## How we work (owner's rules; always follow)
+
+- **One task at a time:** plan → explain → implement → test → present → **wait for approval**.
+  Approval of one task is never approval of the next. Don't add unrelated changes.
+- **Owner is not a programmer:** explain in simple language, ask one question at a time, and
+  give numbered steps for anything they must do outside Claude Code.
+- **End every task with the report format:** TASK, OBJECTIVE, IMPLEMENTATION, FILES AFFECTED,
+  TESTING, ISSUES, NEXT RECOMMENDED TASK, MY APPROVAL.
+- **Update `DEVELOPMENT_PROGRESS.md`** after every completed task.
+- **Preserve working features.** Inspect before changing; no rewrites or stack changes
+  without approval. Supabase is the backend; don't move back to Firebase or add another backend.
+- **Ask first** before: production data changes, database schema changes on the cloud project,
+  deploys of risky changes, live payments, installing tools that need account access, or
+  anything irreversible. Read-only SQL on the cloud project is fine.
+- **Report serious security problems immediately**, before continuing other work.
+- **Never put secrets in code, GitHub or chat** (Supabase secret/service-role key, database
+  password, SMTP password, OAuth secrets, payment keys). The owner enters secrets in dashboards.
+
+## Stack
+
+| Part | What it is |
+|---|---|
+| Frontend | React 19 + TypeScript + Vite + Tailwind CSS 4, single-page app (`src/`) |
+| Backend | Supabase project **Sportech Education** (ref `rrzyyvwdkvpvknfvhseo`, West EU): Postgres with row-level security, Auth, Realtime, Storage |
+| Server code | Cloudflare Worker `worker.ts` (`/api/*`: error reports, auth security checks, file validation, YouTube live status). `server.ts` is the local dev server (Express, port 3000) with the same endpoints. |
+| Hosting | Cloudflare Workers, worker `sportech-innovations-final` → https://sportech-innovations-final.sportechinnovationsug.workers.dev (static files from `dist/`) |
+| Email | Supabase Auth via Gmail SMTP (sender "Sportech Innovations"); branded templates in `supabase/templates/` |
+
+## Project structure
+
+- `src/App.tsx`: top-level app and section switching (`?section=sportech-education|sportech-podcast|sportech-shop|sportech-innovations`).
+- `src/pages/`: page-level views (academies, courses, dashboard, shop, podcast, admin).
+- `src/components/`: UI, grouped by area (`admin/`, `education/`, `educator/`, `talks/` = Podcast, `shop/`, `innovations/`, `common/`, `modals/`).
+- `src/context/AuthContext.tsx`: sign-in state, roles and profile. `CartContext.tsx`: Shop cart.
+- `src/services/`: data access per service (`educationService.ts`, `sportechTalksService.ts`, `shop/`).
+- `src/backend/compat/`: Firebase-style API (`auth`, `firestore`) implemented on Supabase, so the
+  original app code runs unchanged. `BACKEND_PROVIDER` comes from `VITE_BACKEND_PROVIDER`.
+- `src/backend/supabase/`: Supabase client, table map (`tables.ts`), row mapping (`mapper.ts`),
+  generated columns (`columns.generated.ts`), `callFunction` for database functions.
+- `src/utils/`: shared helpers. `rbac.ts` = roles/permissions in the UI; `siteOrigin.ts` = public site address.
+- `supabase/migrations/`: the database (tables, access rules, functions). The source of truth for schema.
+- `tests/`: unit tests; `tests/integration/`: end-to-end tests against Supabase.
+- `docs/`: `ECOSYSTEM_AUDIT.md`, `IMPLEMENTATION_ROADMAP.md`, `SUPABASE_MIGRATION.md`.
+
+Large files that touch every service: `src/pages/AdminPage.tsx`, `src/context/AuthContext.tsx`, `src/App.tsx`. Change them carefully.
+
+## Commands
+
+```bash
+npm install                 # .npmrc sets legacy-peer-deps
+npm run dev                 # local app + API on http://localhost:3000
+npm run build               # production build into dist/ (uses .env.production → Supabase)
+npm run lint                # TypeScript type check (tsc --noEmit)
+npx eslint .                # lint
+npx tsx --test tests/*.test.ts          # unit tests
+npm run supabase:start                  # local Supabase (needs Docker)
+npm run test:supabase-it                # integration tests against local Supabase
+```
+
+Integration tests can target the cloud project with `SUPABASE_IT_URL`, `SUPABASE_IT_PUBLISHABLE_KEY`
+and `SUPABASE_IT_SECRET_KEY`; they create and delete their own test users. Don't leave test data behind.
+
+## Conventions
+
+- **Schema changes go in a new migration** in `supabase/migrations/` (never edit applied ones);
+  test locally first, then apply to the cloud project only with approval.
+- Access is enforced by row-level security in the database, not just the UI. Every new table gets RLS and policies.
+- Known weaknesses copied from Firebase are marked `PARITY GAP` in the migrations; fix them as roadmap tasks.
+- `.env.production` is committed on purpose and holds only public values. Never add secrets to it.
+- Don't commit regenerated files: `.manual-changelog.json`, `.manual-snapshot.json`,
+  `SOFTWARE_USER_GUIDE.md`, `src/generated/softwareManualManifest.ts` (restore with `git checkout --`).
+- Super admin = `sportechinnovationsug@gmail.com` with a confirmed email (set in the database).
+- Run the type check and unit tests before every commit; run integration tests when data access changes.
+
+## Git and deploys
+
+- Work on a `claude/...` branch, open a pull request into `main`, merge when the owner approves.
+- Commit at sensible milestones with clear messages.
+- Deploy: Cloudflare builds `main` (`bun run build`, then `npx wrangler deploy`). Automatic builds on
+  push are not working yet, so start a build through the Cloudflare API after merging, then check the live site.
+- The original repository `sportech-education` and its old Firebase site must not be changed.
