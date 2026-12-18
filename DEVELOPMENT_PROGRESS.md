@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 3. Design system and UI complete; next is 4. Education
-- **Current task:** 3.4b Move the two logo strips on the home page: ⏳ awaiting owner review
+- **Current task:** none in progress
 - **Next recommended task:** 4.1 Close the course-unlock and certificate gaps (start of Phase 4, Education): ⏳ awaiting owner approval to start
 
 ## Phases and tasks
@@ -40,7 +40,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 3.3c | Shared top bar on Podcast (black bar; Share button gets a top-bar look) | ✅ approved 18 Dec 2026 |
 | 3.3d | Shared top bar on the Innovations home; phone Explore menu is full-screen on all four pages | ✅ approved 18 Dec 2026 |
 | 3.4 | Parent home page (opening buttons, built-in service cards, admin-only empty sections, picture-less card panels, black closing banner) | ✅ approved 18 Dec 2026 |
-| 3.4b | Home page: sports logo strip just before Our services, partner logo strip just before the footer; both always shown, as on the Education page; shared logo strip restyled in the approved design, with visitor-friendly empty messages | ⏳ awaiting review |
+| 3.4b | Home page: sports logo strip just before Our services, partner logo strip just before the footer; both always shown, as on the Education page; shared logo strip restyled in the approved design, with visitor-friendly empty messages | ✅ approved 18 Dec 2026 |
 | 3.5a | Footer on all four pages: black with blue accents | ✅ approved 18 Dec 2026 |
 | 3.5b | Form fields: shared style (`formStyles.ts`), used on the sign-in and registration form | ✅ approved 18 Dec 2026 |
 | 3.5c | Course cards: shared style (`cardStyles.ts`); Education slider, catalogue and one shared academy-page card (`AcademyCourseCard.tsx`) | ✅ approved 18 Dec 2026 |
