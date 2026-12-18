@@ -1,4 +1,4 @@
-# Sportech Innovations: project guide
+# Sportech Innovations: project guide for Claude
 
 Sportech Innovations is a sports-technology ecosystem: a parent site plus three services:
 **Sportech Education** (Code, Athlete, Coach and Referees academies), **Sportech Podcast** and
