@@ -423,11 +423,12 @@ Each step is tested on staging with the existing test suite plus a manual run-th
 ### Your steps, in order
 
 **A. Before launch (needed for sign-ups to work for more than a couple of people)**
-1. **Email sender (SMTP).** Today Supabase's built-in sender allows **2 emails per hour**. Every new account needs a confirmation email, so without your own sender, registration stalls after the first couple of people.
-   - Supabase → Authentication → Emails → **SMTP Settings** → Enable custom SMTP.
-   - Enter host, port, username, password, sender email and sender name "Sportech Innovations". Zoho, Brevo, Resend or Google Workspace all work.
-   - Then raise **Authentication → Rate Limits → emails per hour**, for example to 100.
-   - After that, optionally paste the two templates from `supabase/templates/` under **Emails → Templates**.
+1. **Email sender (SMTP): done 18 Dec 2026.**
+   - **Sender:** Gmail, sportechinnovationsug@gmail.com, as "Sportech Innovations", through `smtp.gmail.com:465` with a Gmail app password (stored only in Supabase).
+   - **Limits:** 100 emails per hour, and at most one email per person every 60 seconds.
+   - **Templates:** the branded confirmation and password-reset templates from `supabase/templates/` are installed; their links work on any device.
+   - **Site URL:** the workers.dev address while the site lives there.
+   - **When the domain moves:** switch to a sender on that domain (e.g. noreply@sportecheducation.org through Brevo or Resend) and change the Site URL.
 2. **Google sign-in** (optional; until then the Google button shows an error). Follow section 4F, then turn on Supabase → Authentication → Sign In / Providers → **Google**. Add `https://sportecheducation.org` and the new workers.dev address as authorized JavaScript origins in Google Cloud.
 
 **B. Create the new Cloudflare worker from this repository**
