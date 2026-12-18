@@ -44,6 +44,23 @@ import {
   DEFAULT_HELP_CONTENT,
 } from '../../services/shop/shopSiteContent';
 import { SportechInnovationsLogo } from '../SportechInnovationsLogo';
+import {
+  topBarWrapper,
+  topBarInset,
+  topBarCapsule,
+  topBarRow,
+  topBarIconButton,
+  topBarGhostButton,
+  topBarMenuButton,
+  topBarPrimaryButton,
+  topBarAccountButton,
+  topBarAvatar,
+  topBarBadge,
+  topBarSearchInput,
+  topBarSearchSubmit,
+  topBarDrawer,
+  topBarDrawerInput,
+} from '../common/topBarStyles';
 import { ShopSportIcon, getShopSportDisplayName } from './ShopSportIcon';
 
 type ShopExploreHeadingKey =
@@ -598,24 +615,16 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
   };
 
   return (
-    <div
-      className={`sticky top-0 z-50 ${
-        overlayHero ? 'h-0 overflow-visible ' : ''
-      }w-full max-w-full pointer-events-none`}
-    >
-      <div
-        className={`w-full px-2 min-[380px]:px-3 sm:px-5 lg:px-10 pt-2 sm:pt-3 lg:pt-3.5${
-          overlayHero ? '' : ' pb-1.5'
-        }`}
-      >
-        {/* FLOATING MILKY-WHITE ROUNDED NAV CAPSULE (Consistent with Innovations, Education & Podcast) */}
-        <header className="pointer-events-auto relative z-50 mx-auto max-w-[1440px] rounded-full bg-[#faf8f5]/92 backdrop-blur-xl border border-white/85 shadow-[0_12px_32px_-10px_rgba(15,23,42,0.24)] px-2.5 min-[380px]:px-3.5 sm:px-5 lg:px-7">
-          <div className="h-[46px] sm:h-[54px] lg:h-[58px] 3xl:h-[62px] flex items-center justify-between gap-1 min-[390px]:gap-1.5 sm:gap-2.5 lg:gap-4 2xl:gap-6 3xl:gap-8 min-w-0">
+    <div className={topBarWrapper(overlayHero)}>
+      <div className={topBarInset(overlayHero)}>
+        {/* Shared Sportech top bar (black capsule); styles live in common/topBarStyles.ts */}
+        <header className={topBarCapsule}>
+          <div className={topBarRow}>
             {/* Left Zone: Sportech Innovations Logo + Divider + Explore Mega-Menu Trigger + Breadcrumb */}
             <div className="flex items-center gap-2.5 min-[390px]:gap-3 sm:gap-4 lg:gap-5 shrink min-w-0">
               <div className="shrink-0 flex items-center">
                 <SportechInnovationsLogo
-                  variant="light"
+                  variant="dark"
                   size="nav"
                   format="rectangular"
                   showBorder={false}
@@ -632,7 +641,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
               </div>
 
               <span
-                className="hidden xl:inline-block h-5 sm:h-6 w-px bg-stone-200 shrink-0"
+                className="hidden xl:inline-block h-6 w-px bg-[#2E2F33] shrink-0"
                 aria-hidden="true"
               />
 
@@ -653,13 +662,9 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                 aria-expanded={exploreOpen}
                 aria-haspopup="true"
                 aria-label="Explore"
-                className={`ml-0.5 sm:ml-1.5 lg:ml-2 w-7 h-7 min-[390px]:w-7.5 min-[390px]:h-7.5 justify-center sm:w-auto sm:h-auto sm:justify-start sm:px-4.5 lg:px-5 sm:py-1.5 lg:py-2 rounded-full text-[11px] min-[390px]:text-xs sm:text-[13px] font-bold flex items-center gap-1 min-[390px]:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  exploreOpen
-                    ? 'bg-[#245BFF] text-white shadow-sm'
-                    : 'bg-[#EEF2FF] hover:bg-[#245BFF] text-[#245BFF] hover:text-white border border-blue-200/80'
-                }`}
+                className={`min-[390px]:ml-0.5 sm:ml-1 ${topBarMenuButton(exploreOpen)}`}
               >
-                <Compass className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <Compass className="w-4 h-4 shrink-0" />
                 {/* Phones show the compass only, so the top bar fits without overlapping */}
                 <span className="hidden sm:inline">Explore</span>
                 <ChevronDown
@@ -670,16 +675,16 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
               </button>
 
               {activeScreen !== 'home' && (
-                <div className="hidden xl:flex items-center gap-2 text-xs text-slate-500 pl-2.5 border-l border-stone-200 min-w-0">
+                <div className="hidden xl:flex items-center gap-2 text-[13px] text-[#9A9DA4] pl-2.5 border-l border-[#2E2F33] min-w-0">
                   <button
                     type="button"
                     onClick={() => handleNavigateScreen('home')}
-                    className="hover:text-[#245BFF] transition-colors cursor-pointer whitespace-nowrap font-medium"
+                    className="hover:text-white transition-colors cursor-pointer whitespace-nowrap font-medium"
                   >
                     Home
                   </button>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-300 shrink-0" />
-                  <span className="text-slate-950 font-bold truncate max-w-[130px]">
+                  <ChevronRight className="w-3.5 h-3.5 text-[#5E6168] shrink-0" />
+                  <span className="text-white font-bold truncate max-w-[130px]">
                     {SCREEN_LABELS[activeScreen] || 'Catalog'}
                   </span>
                 </div>
@@ -689,8 +694,8 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
             {/* Center Zone: Fluid Gear Search Bar (Matches TopNavbar) */}
             <div className="flex-1 max-w-sm lg:max-w-lg xl:max-w-xl hidden md:block min-w-0">
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <Search className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#9A9DA4]">
+                  <Search className="w-4 h-4" />
                 </div>
                 <input
                   type="text"
@@ -704,14 +709,15 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   }}
                   onKeyDown={handleSearchKeyDown}
                   placeholder="Search cleats, kits, gear, sports..."
-                  className="w-full pl-9 lg:pl-10 pr-20 py-1.5 lg:py-2 bg-white/80 border border-stone-200 rounded-full text-xs lg:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF] focus:bg-white transition-all"
+                  aria-label="Search gear"
+                  className={topBarSearchInput}
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear search"
-                    className="absolute inset-y-0 right-11 px-1.5 flex items-center text-slate-400 hover:text-slate-700 cursor-pointer"
+                    className="absolute inset-y-0 right-12 px-1.5 flex items-center text-[#9A9DA4] hover:text-white cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -720,9 +726,9 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   type="button"
                   onClick={handleSearchSubmit}
                   aria-label="Search gear"
-                  className="absolute inset-y-1 right-1 px-3 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] text-white text-xs font-semibold flex items-center justify-center transition-colors cursor-pointer"
+                  className={topBarSearchSubmit}
                 >
-                  <Search className="w-3.5 h-3.5" />
+                  <Search className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -737,23 +743,25 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   setMobileSearchOpen((prev) => !prev);
                 }}
                 aria-label="Toggle search bar"
-                className="md:hidden w-7 h-7 min-[390px]:w-7.5 min-[390px]:h-7.5 flex items-center justify-center rounded-full text-slate-600 hover:text-[#245BFF] hover:bg-blue-50 border border-stone-200 transition-colors cursor-pointer shrink-0"
+                className={`md:hidden ${topBarIconButton}`}
               >
-                <Search className="w-3.5 h-3.5" />
+                <Search className="w-[18px] h-[18px]" />
               </button>
 
               <button
                 type="button"
                 onClick={() => handleNavigateScreen('contact')}
-                className="hidden lg:inline-flex items-center gap-1.5 px-3 lg:px-3.5 py-1.5 lg:py-2 rounded-full text-xs lg:text-[13px] font-semibold text-slate-700 hover:text-[#245BFF] hover:bg-blue-50 border border-stone-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className={`hidden lg:inline-flex ${topBarGhostButton}`}
                 title="Store Contact & Institutional Orders"
               >
-                <Mail className="w-3.5 h-3.5 text-slate-500" />
+                <Mail className="w-4 h-4" />
                 <span>Enquire</span>
               </button>
 
-              {/* Help Desk Dropdown (Matches Innovations, Education & Podcast) */}
-              <div className="relative shrink-0" ref={helpMenuRef}>
+              {/* Help Desk Dropdown (Matches Innovations, Education & Podcast).
+                  Below 440px the bar is too narrow for it next to the Bag; the same
+                  help links then appear at the bottom of the phone Explore menu. */}
+              <div className="relative shrink-0 hidden min-[440px]:block" ref={helpMenuRef}>
                 <button
                   type="button"
                   onClick={() => {
@@ -762,16 +770,15 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     setIsHelpDropdownOpen((prev) => !prev);
                   }}
                   aria-expanded={isHelpDropdownOpen}
-                  className={`w-7 h-7 min-[390px]:w-7.5 min-[390px]:h-7.5 sm:w-auto sm:h-auto sm:px-3 lg:px-3.5 sm:py-1.5 lg:py-2 rounded-full border text-xs lg:text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    activeScreen === 'help' || isHelpDropdownOpen
-                      ? 'text-[#245BFF] bg-[#EEF2FF] border-blue-200 font-bold'
-                      : 'text-slate-700 border-stone-200 hover:border-blue-300 hover:bg-blue-50/50'
+                  aria-label="Help Desk"
+                  className={`inline-flex ${topBarGhostButton} ${
+                    activeScreen === 'help' || isHelpDropdownOpen ? 'bg-[#1C1C1F]' : ''
                   }`}
                 >
-                  <HelpCircle className="w-3.5 h-3.5 text-[#245BFF] shrink-0" />
+                  <HelpCircle className="w-[18px] h-[18px] shrink-0" />
                   <span className="hidden lg:inline">Help Desk</span>
                   <ChevronDown
-                    className={`hidden sm:block w-3.5 h-3.5 text-slate-400 transition-transform ${
+                    className={`hidden lg:block w-3.5 h-3.5 text-[#9A9DA4] transition-transform ${
                       isHelpDropdownOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -879,14 +886,14 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   closeAllMenus();
                   setIsCartOpen(true);
                 }}
-                className="relative w-7 h-7 min-[390px]:w-7.5 min-[390px]:h-7.5 sm:w-auto sm:h-auto sm:px-3 lg:px-3.5 sm:py-1.5 lg:py-2 rounded-full border border-stone-200 hover:border-blue-300 hover:bg-blue-50/60 text-slate-700 hover:text-[#245BFF] text-xs lg:text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                className={`relative inline-flex ${topBarGhostButton}`}
                 aria-label="View Shopping Bag"
                 title="Shopping Bag"
               >
-                <ShoppingBag className="w-3.5 h-3.5 text-[#245BFF] shrink-0" />
+                <ShoppingBag className="w-[18px] h-[18px] shrink-0" />
                 <span className="hidden xl:inline">Bag</span>
                 {totalItems > 0 && (
-                  <span className="absolute -top-1 -right-1 sm:static bg-[#245BFF] text-white text-[10px] font-bold min-w-[18px] h-[18px] px-1 rounded-full flex items-center justify-center tabular-nums">
+                  <span className={topBarBadge}>
                     {totalItems}
                   </span>
                 )}
@@ -899,9 +906,9 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     closeAllMenus();
                     onOpenAdmin();
                   }}
-                  className="hidden xl:inline-flex items-center gap-1.5 px-3 lg:px-3.5 py-1.5 lg:py-2 rounded-full bg-blue-50 hover:bg-[#245BFF] text-[#245BFF] hover:text-white border border-blue-200 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className={`hidden xl:inline-flex ${topBarGhostButton} shadow-[inset_0_0_0_1.5px_#3A3B40]`}
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
                   <span>Shop Admin</span>
                 </button>
               )}
@@ -914,7 +921,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     closeAllMenus();
                     onOpenAccount();
                   }}
-                  className="px-2.5 min-[390px]:px-3 sm:px-3.5 lg:px-4 py-1.5 lg:py-2 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-[11px] min-[390px]:text-xs sm:text-[13px] flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                  className={topBarPrimaryButton}
                 >
                   <UserPlus className="hidden sm:block w-3.5 h-3.5 shrink-0" />
                   {/* Short label on phones so the top bar fits */}
@@ -931,9 +938,10 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                       setIsUserDropdownOpen((prev) => !prev);
                     }}
                     aria-expanded={isUserDropdownOpen}
-                    className="flex items-center gap-1.5 sm:gap-2 p-0.5 sm:px-2 lg:px-2.5 sm:py-1 rounded-full border border-stone-200 hover:border-blue-300 hover:bg-blue-50/40 transition-colors cursor-pointer shrink-0"
+                    aria-label="Account menu"
+                    className={topBarAccountButton}
                   >
-                    <div className="w-7 h-7 sm:w-7.5 sm:h-7.5 lg:w-8 lg:h-8 rounded-full bg-[#245BFF] flex items-center justify-center text-[11px] font-bold text-white shadow-2xs overflow-hidden shrink-0">
+                    <div className={topBarAvatar}>
                       {profile?.photoURL || user.photoURL ? (
                         <img
                           src={profile?.photoURL || user.photoURL || ''}
@@ -945,11 +953,11 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                         initials
                       )}
                     </div>
-                    <span className="text-xs lg:text-[13px] font-semibold text-slate-800 max-w-[96px] xl:max-w-[130px] truncate hidden xl:inline">
+                    <span className="text-sm font-semibold text-white max-w-[130px] truncate hidden xl:inline">
                       {firstName}
                     </span>
                     <ChevronDown
-                      className={`hidden xl:block w-3.5 h-3.5 text-slate-400 transition-transform ${
+                      className={`hidden xl:block w-3.5 h-3.5 text-[#9A9DA4] transition-transform ${
                         isUserDropdownOpen ? 'rotate-180' : ''
                       }`}
                     />
@@ -1078,10 +1086,10 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
         {mobileSearchOpen && (
           <div
             ref={mobileSearchPanelRef}
-            className="md:hidden pointer-events-auto mx-auto max-w-[1440px] mt-2 rounded-2xl bg-[#faf8f5]/95 backdrop-blur-xl border border-white/85 shadow-[0_14px_36px_-10px_rgba(15,23,42,0.22)] p-2.5"
+            className={`md:hidden ${topBarDrawer}`}
           >
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#9A9DA4]">
                 <Search className="w-4 h-4" />
               </div>
               <input
@@ -1097,12 +1105,13 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                 }}
                 onKeyDown={handleSearchKeyDown}
                 placeholder="Search cleats, kits, gear, sports..."
-                className="w-full pl-9 pr-16 py-2 bg-white border border-stone-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
+                aria-label="Search gear"
+                className={topBarDrawerInput}
               />
               <button
                 type="button"
                 onClick={handleSearchSubmit}
-                className="absolute inset-y-1 right-1 px-2.5 rounded-lg bg-[#245BFF] text-white text-xs font-semibold cursor-pointer"
+                className="absolute inset-y-1 right-1 px-3.5 rounded-[10px] bg-[#245BFF] hover:bg-[#1A46D6] text-white text-sm font-semibold cursor-pointer"
               >
                 Go
               </button>
@@ -1347,6 +1356,27 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     </div>
                   );
                 })}
+
+                {/* Help Desk links for narrow phones, where the bar hides its Help Desk button. */}
+                <div className="min-[440px]:hidden border border-stone-200/80 rounded-xl overflow-hidden bg-white">
+                  <div className="px-3 py-2.5 flex items-center gap-2.5 text-slate-900">
+                    <HelpCircle className="w-4 h-4 shrink-0" />
+                    <span className="text-xs font-bold">Help Desk</span>
+                  </div>
+                  <div className="p-2 border-t border-stone-100 space-y-0.5">
+                    {dynamicMenuItems.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handleNavigateScreen('help', item.id)}
+                        className="w-full min-h-[44px] px-3 py-2 flex items-center gap-2.5 hover:bg-blue-50/70 rounded-xl transition-colors text-left cursor-pointer"
+                      >
+                        <span className="shrink-0">{item.icon}</span>
+                        <span className="text-xs font-semibold text-slate-900 truncate">{item.title}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
