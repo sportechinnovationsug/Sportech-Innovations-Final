@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 1. Foundation
-- **Current task:** 1.1 Project guide (`CLAUDE.md`) and this tracker: ⏳ awaiting owner review
+- **Current task:** 1.1 Project guide (`sportech.md`) and this tracker: ⏳ awaiting owner review
 - **Next recommended task:** 1.2 Turn on automatic deploys and set up a staging copy for testing
 
 ## Phases and tasks
@@ -18,7 +18,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | # | Task | Status |
 |---|---|---|
 | 1.0 | Read-only project audit and roadmap (18 Dec 2026) | ✅ |
-| 1.1 | `CLAUDE.md` project guide and this progress tracker | ⏳ |
+| 1.1 | `sportech.md` project guide and this progress tracker | ⏳ |
 | 1.2 | Automatic deploys from GitHub; staging copy for testing | ⬜ |
 | 1.3 | Fix the admin-console crash (React error #300 logged on the live site) | ⬜ |
 | 1.4 | Fix the phone top bar ("Explore" button icons overlap its text) | ⬜ |
@@ -27,7 +27,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 2: Tools and workflow
 | # | Task | Status |
 |---|---|---|
-| 2.1 | Agree workflow and tools; record them in `CLAUDE.md` | ⬜ |
+| 2.1 | Agree workflow and tools; record them in `sportech.md` | ⬜ |
 
 ### Phase 3: Design system and shared UI
 | # | Task | Status |
