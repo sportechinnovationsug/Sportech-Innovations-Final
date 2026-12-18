@@ -945,10 +945,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
               )}
             </div>
-
-            <p className="hidden md:block text-[10px] text-slate-400 pt-2 border-t border-slate-200/80">
-              Secured with Firebase Auth &amp; Firestore Rules
-            </p>
           </div>
 
           {/* RIGHT PANEL: Mode Switcher, Credentials Form & Google OAuth */}
