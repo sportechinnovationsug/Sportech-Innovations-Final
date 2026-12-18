@@ -32,7 +32,7 @@ export function buildContentSecurityPolicy(options: { isDev?: boolean } = {}): s
     'https://firebasestorage.googleapis.com',
     'https://www.google.com',
     'https://www.recaptcha.net',
-    'https://sportech-innovations.sportechinnovationsug.workers.dev',
+    'https://sportech-innovations-final.sportechinnovationsug.workers.dev',
     'https://open.er-api.com',
     'https://cdn.jsdelivr.net',
     'https://latest.currency-api.pages.dev',
