@@ -10,6 +10,8 @@ interface PageHeroBannerProps {
   variant?: 'full' | 'podcast' | 'section';
   ariaLabel?: string;
   emphasizeFirstLine?: boolean;
+  /** Optional row of buttons under the subtitle (Innovations home, task 3.4). */
+  children?: React.ReactNode;
 }
 
 export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
@@ -22,6 +24,7 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
   variant = 'section',
   ariaLabel,
   emphasizeFirstLine = true,
+  children,
 }) => {
   const layoutClasses =
     variant === 'full'
@@ -85,6 +88,8 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
             {subtitle}
           </p>
         )}
+
+        {children}
       </div>
     </section>
   );

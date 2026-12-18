@@ -133,7 +133,7 @@ const getPageFallbackKind = (
   slug: string
 ): 'hero' | 'devices' | 'education' | 'company' | 'events' | 'team' | 'community' => {
   if (slug.includes('company')) return 'company';
-  if (slug.includes('event')) return 'events';
+  if (slug.includes('event') || slug.includes('news')) return 'events';
   if (slug.includes('team')) return 'team';
   if (slug.includes('support') || slug.includes('member')) return 'community';
   if (slug.includes('service')) return 'education';
@@ -2106,10 +2106,43 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
             imageUrl={content.heroBackdropUrl}
             eyebrow={content.heroEyebrow}
             title={content.heroTitle}
-            subtitle={content.heroSubtitle}
+            subtitle={
+              content.heroSubtitle?.trim() ||
+              'Sports education, podcasts and gear in one ecosystem, from Kampala to the world.'
+            }
+            actions={
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-3">
+                <button
+                  type="button"
+                  onClick={handleEnterEducationClean}
+                  className="min-h-[48px] px-3.5 min-[390px]:px-4 sm:px-6 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-sm sm:text-base inline-flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <GraduationCap className="w-[18px] h-[18px]" aria-hidden="true" />
+                  <span>Education</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleEnterPodcastClean}
+                  className="min-h-[48px] px-3.5 min-[390px]:px-4 sm:px-6 rounded-full bg-black/40 hover:bg-white hover:text-black text-white font-bold text-sm sm:text-base inline-flex items-center gap-1.5 sm:gap-2 shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.7)] backdrop-blur-sm transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <Mic className="w-[18px] h-[18px]" aria-hidden="true" />
+                  <span>Podcast</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleEnterShopClean}
+                  className="min-h-[48px] px-3.5 min-[390px]:px-4 sm:px-6 rounded-full bg-black/40 hover:bg-white hover:text-black text-white font-bold text-sm sm:text-base inline-flex items-center gap-1.5 sm:gap-2 shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.7)] backdrop-blur-sm transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <ShoppingBag className="w-[18px] h-[18px]" aria-hidden="true" />
+                  <span>Shop</span>
+                </button>
+              </div>
+            }
           />
 
-          {/* 1B. PARTNER ORGANIZATIONS HORIZONTAL MARQUEE (BEFORE OUR SERVICES, NO HEADING) */}
+          {/* 1B. PARTNER ORGANIZATIONS HORIZONTAL MARQUEE (BEFORE OUR SERVICES, NO HEADING).
+              Hidden from visitors while empty; admins still see it with its Add button. */}
+          {(partnerLogos.length > 0 || isAdmin) && (
           <section className="py-8 sm:py-10 bg-[#faf8f5] border-t border-stone-200">
             <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
               <PartnerLogosMarquee
@@ -2123,6 +2156,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               />
             </div>
           </section>
+          )}
 
           {/* 2. OUR SERVICES — DEDICATED PER-SERVICE HIGHLIGHT CAROUSELS */}
           <section
@@ -2188,11 +2222,62 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   items={serviceCarouselItems}
                 />
               ) : (
-                <div className="p-8 rounded-2xl bg-[#faf8f5] border border-stone-200 text-center space-y-2">
-                  <p className="text-sm font-bold text-slate-900">No services published yet</p>
-                  <p className="text-xs text-slate-600">
-                    Add services and platform highlight carousels in the Admin Console.
-                  </p>
+                <div className="space-y-4">
+                  {/* Built-in service cards, shown until service content is added in the Admin Console. */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                    {[
+                      {
+                        id: 'education',
+                        name: 'Sportech Education',
+                        text: 'Code, athlete, coach and referees academies, with certificates you can verify.',
+                        cta: 'Open Education',
+                        Icon: GraduationCap,
+                        onOpen: handleEnterEducationClean,
+                      },
+                      {
+                        id: 'podcast',
+                        name: 'Sportech Podcast',
+                        text: 'Live broadcasts, conversations and stories from the media studio.',
+                        cta: 'Open Podcast',
+                        Icon: Mic,
+                        onOpen: handleEnterPodcastClean,
+                      },
+                      {
+                        id: 'shop',
+                        name: 'Sportech Shop',
+                        text: 'Official sports gear, kits and club equipment, delivered or ready for pickup.',
+                        cta: 'Open Shop',
+                        Icon: ShoppingBag,
+                        onOpen: handleEnterShopClean,
+                      },
+                    ].map(({ id, name, text, cta, Icon, onOpen }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={onOpen}
+                        className="group text-left rounded-[20px] bg-black text-white p-6 sm:p-7 flex flex-col gap-5 min-h-[260px] hover:-translate-y-0.5 hover:shadow-[0_22px_44px_-20px_rgba(36,91,255,0.55)] transition-all cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
+                      >
+                        <span className="w-12 h-12 rounded-full bg-[#1C1C1F] ring-1 ring-[#2E2F33] flex items-center justify-center group-hover:bg-[#245BFF] group-hover:ring-[#245BFF] transition-colors">
+                          <Icon className="w-[22px] h-[22px]" aria-hidden="true" />
+                        </span>
+                        <span className="flex-1 space-y-2">
+                          <span className="block font-scoreboard text-lg sm:text-xl tracking-[0.03em] leading-tight">
+                            {name}
+                          </span>
+                          <span className="block text-sm text-[#9A9DA4] leading-relaxed">{text}</span>
+                        </span>
+                        <span className="inline-flex items-center gap-2 self-start min-h-[44px] px-4 rounded-full bg-[#245BFF] group-hover:bg-[#1A46D6] text-sm font-bold transition-colors">
+                          {cta}
+                          <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  {isAdmin && (
+                    <p className="text-xs text-[#5E6168]">
+                      Admins only: these built-in cards show until you add service carousels in the Admin Console.
+                    </p>
+                  )}
                 </div>
               )}
             </div>
@@ -2220,7 +2305,9 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
             </section>
           )}
 
-          {/* 3B. OUR SPORTS OFFER HORIZONTAL MARQUEE (LEFT TO RIGHT, RIGHT UNDER INSIDE SPORTECH INNOVATIONS) */}
+          {/* 3B. OUR SPORTS OFFER HORIZONTAL MARQUEE (LEFT TO RIGHT, RIGHT UNDER INSIDE SPORTECH INNOVATIONS).
+              Hidden from visitors while empty; admins still see it with its Add button. */}
+          {(sportLogos.length > 0 || isAdmin) && (
           <section className="py-8 sm:py-10 bg-[#faf8f5] border-t border-stone-200">
             <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
               <PartnerLogosMarquee
@@ -2236,6 +2323,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               />
             </div>
           </section>
+          )}
 
           {/* 4. MULTI-DEVICE & ECOSYSTEM SHOWCASE CAROUSEL (CRISP WHITE CANVAS) */}
           {(content.devicesSectionTitle?.trim() ||
@@ -2366,13 +2454,20 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
             </section>
           )}
 
-          {/* 7. BOTTOM CONVERSION STRIP (WARM OFF-WHITE WITH COBALT CTA) */}
-          <section className="py-14 bg-[#faf8f5] border-t border-stone-200">
+          {/* 7. BOTTOM CONVERSION STRIP (BLACK, AZONIX "GET STARTED", BLUE CTA — design v2) */}
+          <section className="py-16 sm:py-20 bg-black text-white">
             <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-4">
-              <h2 className="text-xl sm:text-3xl font-extrabold text-slate-950 tracking-tight line-clamp-2 text-balance">
-                {content.bottomCtaTitle}
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600">{content.bottomCtaSubtitle}</p>
+              <p className="font-scoreboard text-base sm:text-lg tracking-[0.08em] text-[#245BFF]">
+                Get started
+              </p>
+              {content.bottomCtaTitle?.trim() && (
+                <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight line-clamp-2 text-balance">
+                  {content.bottomCtaTitle}
+                </h2>
+              )}
+              {content.bottomCtaSubtitle?.trim() && (
+                <p className="text-sm sm:text-base text-[#9A9DA4]">{content.bottomCtaSubtitle}</p>
+              )}
               <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                 <button
                   type="button"
@@ -2380,7 +2475,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                     if (user) handleEnterEducationClean();
                     else openServiceChooser();
                   }}
-                  className="px-7 py-3.5 rounded-xl bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-sm sm:text-base inline-flex items-center gap-2 transition-colors shadow-md cursor-pointer whitespace-nowrap"
+                  className="min-h-[48px] px-7 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-sm sm:text-base inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <span>
                     {user
