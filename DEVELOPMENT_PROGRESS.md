@@ -6,7 +6,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 - **Current phase:** 3. Design system and UI
 - **Current task:** none in progress
-- **Next recommended task:** 3.5b Cards and form fields in the approved design: ⏳ awaiting owner approval to start
+- **Next recommended task:** 3.5c Cards in the approved design: ⏳ awaiting owner approval to start
 
 ## Phases and tasks
 
@@ -41,8 +41,9 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 3.3d | Shared top bar on the Innovations home; phone Explore menu is full-screen on all four pages | ✅ approved 18 Dec 2026 |
 | 3.4 | Parent home page (opening buttons, built-in service cards, admin-only empty sections, picture-less card panels, black closing banner) | ✅ approved 18 Dec 2026 |
 | 3.5a | Footer on all four pages: black with blue accents | ✅ approved 18 Dec 2026 |
-| 3.5b | Cards and form fields | ⬜ |
-| 3.5c | Loading, empty and error messages | ⬜ |
+| 3.5b | Form fields: shared style (`formStyles.ts`), used on the sign-in and registration form | ✅ approved 18 Dec 2026 |
+| 3.5c | Cards | ⬜ |
+| 3.5d | Loading, empty and error messages | ⬜ |
 
 ### Phase 4: Sportech Education
 | # | Task | Status |

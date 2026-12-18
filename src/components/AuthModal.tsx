@@ -32,6 +32,16 @@ import { getActionableErrorDetails } from '../firebase/errors';
 import { InnovationsServiceItem, ServiceId } from '../types';
 import { educationService } from '../services/educationService';
 import { PopupMessageNotice } from './PopupMessageNotice';
+import {
+  fieldButtonRight,
+  fieldErrorText,
+  fieldIconLeft,
+  fieldInput,
+  fieldLabel,
+  fieldLabelNote,
+  fieldSelect,
+  fieldWrap,
+} from './common/formStyles';
 import { dispatchRuntimeNotice } from '../utils/safeHelpers';
 import {
   GENERIC_LOGIN_ERROR,
@@ -646,6 +656,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const signupPasswordCheck = mode === 'signup'
     ? validateStrongPassword(password, [emailOrUsername, displayName])
     : null;
+  // Only flag a mismatch once the confirmation is at least as long as the
+  // password, so the field doesn't turn red while the person is still typing.
+  const confirmMismatch =
+    mode === 'signup' &&
+    confirmPassword.length > 0 &&
+    confirmPassword.length >= password.length &&
+    confirmPassword !== password;
 
   if (!isOpen) return null;
 
@@ -1131,10 +1148,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  <label htmlFor="sportech-auth-mfa" className={fieldLabel}>
                     6-Digit Verification Code *
                   </label>
                   <input
+                    id="sportech-auth-mfa"
                     type="text"
                     inputMode="numeric"
                     autoComplete="one-time-code"
@@ -1143,7 +1161,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={mfaCode}
                     onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="000000"
-                    className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-center font-mono text-base tracking-[0.4em] text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#245BFF]"
+                    className={fieldInput({ extra: 'text-center font-mono tracking-[0.4em]' })}
                   />
                 </div>
 
@@ -1304,34 +1322,37 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </div>
 
                   {mode === 'signup' && (
-                    <div className={`grid grid-cols-1 ${isPodcastDestination || isShopDestination ? '' : 'min-[360px]:grid-cols-2'} gap-2 md:gap-2.5`}>
+                    <div className={`grid grid-cols-1 ${isPodcastDestination || isShopDestination ? '' : 'sm:grid-cols-2'} gap-2 md:gap-2.5`}>
                       <div className="min-w-0">
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                        <label htmlFor="sportech-auth-name" className={fieldLabel}>
                           Full Name *
                         </label>
-                        <div className="relative">
-                          <User className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
+                        <div className={fieldWrap}>
+                          <User className={fieldIconLeft} aria-hidden="true" />
                           <input
+                            id="sportech-auth-name"
                             type="text"
+                            autoComplete="name"
                             required
                             maxLength={80}
                             value={displayName}
                             onChange={(e) => setDisplayName(e.target.value)}
                             placeholder="Samuel Okello"
-                            className="w-full pl-8 pr-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#245BFF]"
+                            className={fieldInput({ iconLeft: true })}
                           />
                         </div>
                       </div>
 
                       {!isPodcastDestination && !isShopDestination && (
                         <div className="min-w-0">
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                          <label htmlFor="sportech-auth-focus" className={fieldLabel}>
                             Learner Focus
                           </label>
                           <select
+                            id="sportech-auth-focus"
                             value={learnerCategory}
                             onChange={(e) => setLearnerCategory(e.target.value)}
-                            className="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#245BFF]"
+                            className={fieldSelect()}
                           >
                             <option value="Youth Tech Innovator">Youth Tech Innovator</option>
                             <option value="Competitive Athlete (Student)">Competitive Athlete</option>
@@ -1347,8 +1368,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                   {/* Email or Username */}
                   <div>
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <label className="block text-[11px] font-semibold text-slate-700">
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="sportech-auth-email" className={fieldLabel}>
                         {selectedRole === 'educator'
                           ? isPodcastDestination
                             ? 'Host Username or Email *'
@@ -1356,19 +1377,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           : 'Email Address *'}
                       </label>
                       {mode === 'signup' && (
-                        <span className="text-[10px] text-[#245BFF] font-medium truncate">
+                        <span className="mb-[6px] text-[12px] text-[#5E6168] truncate">
                           Verification email sent
                         </span>
                       )}
                     </div>
-                    <div className="relative">
+                    <div className={fieldWrap}>
                       {selectedRole === 'educator' ? (
-                        <User className="absolute left-3 top-2.5 w-3.5 h-3.5 text-indigo-600" />
+                        <User className={fieldIconLeft} aria-hidden="true" />
                       ) : (
-                        <Mail className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
+                        <Mail className={fieldIconLeft} aria-hidden="true" />
                       )}
                       <input
+                        id="sportech-auth-email"
                         ref={emailInputRef}
+                        autoComplete={selectedRole === 'educator' ? 'username' : 'email'}
                         type={selectedRole === 'educator' ? 'text' : 'email'}
                         required
                         maxLength={120}
@@ -1381,7 +1404,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                               : 'arthur_educator or educator@sportech.com'
                             : 'name@example.com'
                         }
-                        className="w-full pl-8 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#245BFF]"
+                        className={fieldInput({ iconLeft: true })}
                       />
                     </div>
                   </div>
@@ -1389,14 +1412,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   {/* Passwords */}
                   {mode === 'signup' ? (
                     <div className="space-y-2">
-                      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 md:gap-2.5">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-2.5">
                         <div className="min-w-0">
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                            Password * <span className="text-slate-400 font-normal">(min {PASSWORD_MIN_LENGTH})</span>
+                          <label htmlFor="sportech-auth-new-password" className={fieldLabel}>
+                            Password * <span className={fieldLabelNote}>(min {PASSWORD_MIN_LENGTH})</span>
                           </label>
-                          <div className="relative">
-                            <Lock className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
+                          <div className={fieldWrap}>
+                            <Lock className={fieldIconLeft} aria-hidden="true" />
                             <input
+                              id="sportech-auth-new-password"
                               type={showPassword ? 'text' : 'password'}
                               required
                               maxLength={PASSWORD_MAX_LENGTH}
@@ -1404,26 +1428,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                               value={password}
                               onChange={(e) => setPassword(e.target.value)}
                               placeholder="12+ chars"
-                              className="w-full pl-8 pr-8 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#245BFF]"
+                              className={fieldInput({ iconLeft: true, iconRight: true })}
                             />
                             <button
                               type="button"
                               onClick={() => setShowPassword(!showPassword)}
-                              className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+                              className={fieldButtonRight}
                               title={showPassword ? 'Hide password' : 'Show password'}
+                              aria-label={showPassword ? 'Hide password' : 'Show password'}
                             >
-                              {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                              {showPassword ? <EyeOff className="w-[16px] h-[16px]" /> : <Eye className="w-[16px] h-[16px]" />}
                             </button>
                           </div>
                         </div>
 
                         <div className="min-w-0">
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                          <label htmlFor="sportech-auth-confirm-password" className={fieldLabel}>
                             Confirm Password *
                           </label>
-                          <div className="relative">
-                            <KeyRound className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
+                          <div className={fieldWrap}>
+                            <KeyRound className={fieldIconLeft} aria-hidden="true" />
                             <input
+                              id="sportech-auth-confirm-password"
+                              aria-invalid={confirmMismatch || undefined}
+                              aria-describedby={confirmMismatch ? 'sportech-auth-confirm-error' : undefined}
                               type={showPassword ? 'text' : 'password'}
                               required
                               maxLength={PASSWORD_MAX_LENGTH}
@@ -1431,9 +1459,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                               value={confirmPassword}
                               onChange={(e) => setConfirmPassword(e.target.value)}
                               placeholder="Confirm password"
-                              className="w-full pl-8 pr-2.5 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#245BFF]"
+                              className={fieldInput({ iconLeft: true, invalid: confirmMismatch })}
                             />
                           </div>
+                          {confirmMismatch && (
+                            <p id="sportech-auth-confirm-error" className={fieldErrorText}>
+                              Passwords don't match yet.
+                            </p>
+                          )}
                         </div>
                       </div>
 
@@ -1479,34 +1512,37 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     </div>
                   ) : mode === 'signin' ? (
                     <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <label className="text-[11px] font-semibold text-slate-700">Password *</label>
+                      <div className="flex items-center justify-between">
+                        <label htmlFor="sportech-auth-password" className={fieldLabel}>Password *</label>
                         <button
                           type="button"
                           onClick={() => switchMode('reset')}
-                          className="text-[11px] text-[#245BFF] hover:underline cursor-pointer"
+                          className="mb-[6px] text-[13px] font-medium text-[#245BFF] hover:underline cursor-pointer"
                         >
                           Forgot password?
                         </button>
                       </div>
-                      <div className="relative">
-                        <Lock className="absolute left-3 top-2.5 w-3.5 h-3.5 text-slate-400" />
+                      <div className={fieldWrap}>
+                        <Lock className={fieldIconLeft} aria-hidden="true" />
                         <input
+                          id="sportech-auth-password"
+                          autoComplete="current-password"
                           type={showPassword ? 'text' : 'password'}
                           required
                           maxLength={PASSWORD_MAX_LENGTH}
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
                           placeholder="••••••••"
-                          className="w-full pl-8 pr-9 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#245BFF]"
+                          className={fieldInput({ iconLeft: true, iconRight: true })}
                         />
                         <button
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
-                          className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+                          className={fieldButtonRight}
                           title={showPassword ? 'Hide password' : 'Show password'}
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
                         >
-                          {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          {showPassword ? <EyeOff className="w-[16px] h-[16px]" /> : <Eye className="w-[16px] h-[16px]" />}
                         </button>
                       </div>
                     </div>
@@ -1515,7 +1551,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="submit"
                     disabled={loading}
-                    className={`w-full mt-1 py-2.5 px-4 font-semibold text-xs rounded-xl transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-50 text-white cursor-pointer whitespace-nowrap ${
+                    className={`w-full mt-1 min-h-[44px] py-2.5 px-4 font-semibold text-[14px] rounded-[12px] transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-50 text-white cursor-pointer whitespace-nowrap ${
                       selectedRole === 'educator'
                         ? 'bg-indigo-600 hover:bg-indigo-700'
                         : selectedRole === 'admin'
@@ -1570,7 +1606,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       type="button"
                       onClick={handleGoogleSignIn}
                       disabled={loading}
-                      className="w-full py-2 px-4 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
+                      className="w-full min-h-[44px] py-2 px-4 bg-white hover:bg-[#F7F7F2] border border-[#C9CAC4] rounded-[12px] text-[14px] font-semibold text-black hover:text-slate-900 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-60"
                     >
                       {googleSigningIn ? (
                         <>
