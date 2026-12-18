@@ -216,7 +216,7 @@ export function validateSafeOutboundHttpsUrl(
 
 const TRUSTED_ORIGIN_PATTERNS: RegExp[] = [
   /^https:\/\/(?:[a-z0-9-]+\.)*sportech(?:innovations|education)\.(?:com|ug|org)$/i,
-  /^https:\/\/sportech-education\.sportechinnovationsug\.workers\.dev$/i,
+  /^https:\/\/sportech-(?:education|innovations)\.sportechinnovationsug\.workers\.dev$/i,
   /^https:\/\/ais-(?:dev|pre)-[a-z0-9-]+(?:\.[a-z0-9-]+)?\.run\.app$/i,
   /^http:\/\/(?:localhost|127\.0\.0\.1):3000$/i,
 ];
