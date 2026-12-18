@@ -24,9 +24,13 @@ test('TopNavbar and ShopTopHeader support overlayHero h-0 overflow-visible float
   const topNavbar = readSrc('src/components/TopNavbar.tsx');
   const shopHeader = readSrc('src/components/shop/ShopTopHeader.tsx');
 
+  // TopNavbar takes the floating-mode classes from the shared top bar styles (task 3.3)
+  const topBarStyles = readSrc('src/components/common/topBarStyles.ts');
   assert.match(topNavbar, /overlayHero\?: boolean/);
-  assert.match(topNavbar, /overlayHero \? 'h-0 overflow-visible ' : ''/);
-  assert.match(topNavbar, /overlayHero \? '' : ' pb-1\.5'/);
+  assert.match(topNavbar, /topBarWrapper\(overlayHero\)/);
+  assert.match(topNavbar, /topBarInset\(overlayHero\)/);
+  assert.match(topBarStyles, /overlayHero \? 'h-0 overflow-visible ' : ''/);
+  assert.match(topBarStyles, /overlayHero \? '' : ' pb-1\.5'/);
 
   assert.match(shopHeader, /overlayHero\?: boolean/);
   assert.match(shopHeader, /overlayHero \? 'h-0 overflow-visible ' : ''/);
