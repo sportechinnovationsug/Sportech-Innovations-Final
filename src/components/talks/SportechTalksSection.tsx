@@ -41,6 +41,7 @@ import {
   buildPodcastPortalSharePayload,
 } from '../../utils/shareHelpers';
 import { ShareButton } from '../common/ShareButton';
+import { EmptyState } from '../common/EmptyState';
 import { SportechTalkPlayerModal } from './SportechTalkPlayerModal';
 
 interface SportechTalksSectionProps {
@@ -420,39 +421,29 @@ export const SportechTalksSection: React.FC<SportechTalksSectionProps> = ({
           ))}
         </div>
       ) : displayedTalks.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-2.5">
-          {streamFilter === 'audio' ? (
-            <Headphones className="w-9 h-9 text-violet-400 mx-auto" />
-          ) : (
-            <Mic className="w-9 h-9 text-slate-400 mx-auto" />
-          )}
-          <h3 className="text-sm font-bold text-slate-900">
-            {talks.length > 0
-              ? `No ${streamFilter === 'audio' ? 'Audio' : 'Video'} Episodes in This Space Yet`
-              : 'No Podcast Episodes Published for This Space Yet'}
-          </h3>
-          <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-            Professionals and pundits from sports, technology, and teenager education can stream live via YouTube or upload recorded video and audio podcast episodes here.
-          </p>
-          {talks.length > 0 && streamFilter !== 'all' ? (
-            <button
-              type="button"
-              onClick={() => setStreamFilter('all')}
-              className="mt-1 px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <span>Show All Episodes ({talks.length})</span>
-            </button>
-          ) : isStaff && onManageTalks ? (
+        <EmptyState
+          icon={streamFilter === 'audio' ? Headphones : Mic}
+          title={
+            talks.length > 0
+              ? `No ${streamFilter === 'audio' ? 'audio' : 'video'} episodes here yet`
+              : 'Podcast episodes are coming soon'
+          }
+          message="Live sessions and recorded audio and video episodes from sports and technology voices will appear here."
+          actionLabel={talks.length > 0 && streamFilter !== 'all' ? `Show all episodes (${talks.length})` : undefined}
+          onAction={talks.length > 0 && streamFilter !== 'all' ? () => setStreamFilter('all') : undefined}
+          className="!py-8"
+        >
+          {!(talks.length > 0 && streamFilter !== 'all') && isStaff && onManageTalks ? (
             <button
               type="button"
               onClick={onManageTalks}
-              className="mt-1 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] px-5 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] text-white text-[14px] font-semibold inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Launch First Episode in Studio</span>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>Launch first episode in Studio</span>
             </button>
           ) : null}
-        </div>
+        </EmptyState>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {displayedTalks.map((talk) => {

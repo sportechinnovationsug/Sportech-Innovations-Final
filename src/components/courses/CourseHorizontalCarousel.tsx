@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { EmptyState } from '../common/EmptyState';
 import { BookOpen, ChevronLeft, ChevronRight, Plus, Star } from 'lucide-react';
 import { Course, ServiceId } from '../../types';
 import { useAuth } from '../../context/AuthContext';
@@ -59,7 +60,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
   loading = false,
   isAdmin = false,
   onAddCourse,
-  emptyMessage = 'No courses published in this academy yet. Real courses added by the Admin will appear here.',
+  emptyMessage = 'Courses for this academy will appear here as soon as they are published.',
 }) => {
   const { isAdmin: authIsAdmin, isEducator } = useAuth();
   const isStaffUser = isAdmin || authIsAdmin || isEducator;
@@ -290,25 +291,26 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
           ))}
         </div>
       ) : unitSequence.length === 0 ? (
-        /* Clean Empty State with Room for Real Courses */
-        <div className="relative z-10 rounded-2xl bg-white/10 border border-white/25 px-5 py-8 sm:px-8 sm:py-10 text-center flex flex-col items-center justify-center gap-3 backdrop-blur-xs">
-          <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center">
-            <BookOpen className="w-5 h-5 text-white" />
-          </div>
-          <p className="text-xs sm:text-sm text-blue-50 max-w-lg leading-relaxed font-medium">
-            {emptyMessage}
-          </p>
+        /* Empty state (task 3.5e): visitors see a short "coming soon" note;
+           admins also get the Add course button. */
+        <EmptyState
+          icon={BookOpen}
+          tone="onColor"
+          title="Courses coming soon"
+          message={emptyMessage}
+          className="relative z-10 !py-8"
+        >
           {isAdmin && onAddCourse && (
             <button
               type="button"
               onClick={onAddCourse}
-              className="mt-1 px-4 py-2 rounded-full bg-white text-blue-700 hover:bg-blue-50 text-xs font-bold shadow-sm transition-all cursor-pointer flex items-center gap-1.5"
+              className="mt-1 min-h-[44px] px-5 rounded-full bg-white text-[#245BFF] hover:bg-[#F7F7F2] text-[14px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Real Course</span>
+              <Plus className="w-4 h-4" />
+              <span>Add real course</span>
             </button>
           )}
-        </div>
+        </EmptyState>
       ) : (
         /* Course Slider / Row */
         <div className="relative z-10 group/slider w-full min-w-0">

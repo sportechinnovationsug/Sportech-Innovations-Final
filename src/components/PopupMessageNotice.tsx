@@ -19,6 +19,9 @@ interface PopupMessageNoticeProps {
   className?: string;
 }
 
+// Approved palette (task 3.5e): white notice with a coloured left edge.
+// Signal Red for errors, black for warnings, Pitch Green for success,
+// Sportech Blue for information.
 const VARIANT_STYLES: Record<
   PopupNoticeVariant,
   {
@@ -32,39 +35,39 @@ const VARIANT_STYLES: Record<
   }
 > = {
   error: {
-    container: 'bg-red-50/85 border-red-200/90 text-red-950',
-    iconWell: 'bg-white text-[#D92D20] border-red-200/90',
-    title: 'text-red-950',
-    text: 'text-red-900/90',
-    nextStep: 'text-red-800 border-red-200/70',
-    dismissBtn: 'text-red-600 hover:text-red-900 hover:bg-red-100/80',
+    container: 'border-l-[#D21F2B]',
+    iconWell: 'bg-[#D21F2B]/10 text-[#D21F2B]',
+    title: 'text-black',
+    text: 'text-[#3A3B40]',
+    nextStep: 'text-black border-[#EDEDE7]',
+    dismissBtn: 'text-[#5E6168] hover:text-black hover:bg-[#F7F7F2]',
     Icon: AlertCircle,
   },
   warning: {
-    container: 'bg-amber-50/85 border-amber-200/90 text-amber-950',
-    iconWell: 'bg-white text-amber-600 border-amber-200/90',
-    title: 'text-amber-950',
-    text: 'text-amber-900/90',
-    nextStep: 'text-amber-800 border-amber-200/70',
-    dismissBtn: 'text-amber-700 hover:text-amber-950 hover:bg-amber-100/80',
+    container: 'border-l-black',
+    iconWell: 'bg-black/[0.06] text-black',
+    title: 'text-black',
+    text: 'text-[#3A3B40]',
+    nextStep: 'text-black border-[#EDEDE7]',
+    dismissBtn: 'text-[#5E6168] hover:text-black hover:bg-[#F7F7F2]',
     Icon: AlertTriangle,
   },
   success: {
-    container: 'bg-emerald-50/90 border-emerald-200/90 text-emerald-950',
-    iconWell: 'bg-white text-[#16803C] border-emerald-200/90',
-    title: 'text-emerald-950',
-    text: 'text-emerald-900/90',
-    nextStep: 'text-emerald-800 border-emerald-200/70',
-    dismissBtn: 'text-emerald-700 hover:text-emerald-950 hover:bg-emerald-100/80',
+    container: 'border-l-[#10803F]',
+    iconWell: 'bg-[#10803F]/10 text-[#10803F]',
+    title: 'text-black',
+    text: 'text-[#3A3B40]',
+    nextStep: 'text-black border-[#EDEDE7]',
+    dismissBtn: 'text-[#5E6168] hover:text-black hover:bg-[#F7F7F2]',
     Icon: CheckCircle2,
   },
   info: {
-    container: 'bg-blue-50/85 border-blue-200/90 text-slate-900',
-    iconWell: 'bg-white text-[#245BFF] border-blue-200/90',
-    title: 'text-slate-900',
-    text: 'text-slate-700',
-    nextStep: 'text-slate-600 border-blue-200/70',
-    dismissBtn: 'text-slate-500 hover:text-slate-900 hover:bg-blue-100/70',
+    container: 'border-l-[#245BFF]',
+    iconWell: 'bg-[#245BFF]/10 text-[#245BFF]',
+    title: 'text-black',
+    text: 'text-[#3A3B40]',
+    nextStep: 'text-black border-[#EDEDE7]',
+    dismissBtn: 'text-[#5E6168] hover:text-black hover:bg-[#F7F7F2]',
     Icon: Info,
   },
 };
@@ -84,10 +87,10 @@ export const PopupMessageNotice: React.FC<PopupMessageNoticeProps> = ({
   return (
     <div
       role={variant === 'error' || variant === 'warning' ? 'alert' : 'status'}
-      className={`rounded-xl border p-3.5 flex items-start gap-3 transition-opacity duration-150 ${styles.container} ${className}`}
+      className={`rounded-[12px] bg-white border border-[#E6E6E0] border-l-4 p-3.5 flex items-start gap-3 shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-opacity duration-150 ${styles.container} ${className}`}
     >
       <div
-        className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 shadow-2xs ${styles.iconWell}`}
+        className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${styles.iconWell}`}
       >
         <Icon className="w-4 h-4" />
       </div>
@@ -96,22 +99,22 @@ export const PopupMessageNotice: React.FC<PopupMessageNoticeProps> = ({
         {(title || locationLabel) && (
           <div className="flex items-center gap-1.5 flex-wrap">
             {title && (
-              <span className={`text-xs font-bold leading-snug ${styles.title}`}>
+              <span className={`text-[14px] font-bold leading-snug ${styles.title}`}>
                 {title}
               </span>
             )}
             {title && locationLabel && (
-              <span className="text-[11px] opacity-60" aria-hidden="true">·</span>
+              <span className="text-[12px] text-[#5E6168]" aria-hidden="true">·</span>
             )}
             {locationLabel && (
-              <span className="text-[11px] font-semibold opacity-85">
+              <span className="text-[12px] font-semibold text-[#5E6168]">
                 {locationLabel}
               </span>
             )}
           </div>
         )}
         <p
-          className={`text-xs leading-relaxed wrap-break-word ${
+          className={`text-[13px] leading-relaxed wrap-break-word ${
             title || locationLabel ? 'mt-0.5' : ''
           } ${styles.text}`}
         >
@@ -119,7 +122,7 @@ export const PopupMessageNotice: React.FC<PopupMessageNoticeProps> = ({
         </p>
         {nextStep && (
           <p
-            className={`mt-2 pt-2 border-t text-[11px] font-medium leading-relaxed ${styles.nextStep}`}
+            className={`mt-2 pt-2 border-t text-[12px] font-semibold leading-relaxed ${styles.nextStep}`}
           >
             {nextStep}
           </p>
@@ -130,7 +133,7 @@ export const PopupMessageNotice: React.FC<PopupMessageNoticeProps> = ({
         <button
           type="button"
           onClick={onDismiss}
-          className={`p-1 rounded-lg transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${styles.dismissBtn}`}
+          className={`-m-1 w-9 h-9 rounded-full flex items-center justify-center transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40 ${styles.dismissBtn}`}
           aria-label="Dismiss message"
         >
           <X className="w-4 h-4" />

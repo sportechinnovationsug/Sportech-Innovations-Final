@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { EmptyState } from '../components/common/EmptyState';
 import { AcademyCourseCard } from '../components/courses/AcademyCourseCard';
 import {
   Trophy,
@@ -136,13 +137,11 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
         </div>
 
         {sports.length === 0 ? (
-          <div className="p-10 text-center rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-            <Trophy className="w-9 h-9 text-slate-400 mx-auto" />
-            <h3 className="text-base font-bold text-slate-800">No Sporting Disciplines Added Yet</h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto">
-              Admins can add sporting disciplines and coaching curricula from the Admin Portal.
-            </p>
-          </div>
+          <EmptyState
+            icon={Trophy}
+            title="No sports added yet"
+            message="Coaching programmes for each sport are coming soon."
+          />
         ) : (
         <div className="grid grid-cols-2 sm:grid-cols-5 xl:grid-cols-10 gap-2.5">
           {sports.map((sport) => {
@@ -274,19 +273,13 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
         </div>
 
         {sportCourses.length === 0 ? (
-          <div className="p-10 text-center rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-            <Trophy className="w-10 h-10 text-slate-400 mx-auto" />
-            <h3 className="text-base font-bold text-slate-800">No Coaching Courses Published Yet</h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto">
-              This space is ready for real coaching courses added by the Admin for {activeSport?.name || 'this sport'}.
-            </p>
-            <button
-              onClick={openEnquiryModal}
-              className="mt-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs cursor-pointer"
-            >
-              Request Cohort Notification
-            </button>
-          </div>
+          <EmptyState
+            icon={Trophy}
+            title="No coaching courses published yet"
+            message={`Coaching courses for ${activeSport?.name || 'this sport'} are coming soon. Ask to be notified when the next cohort opens.`}
+            actionLabel="Notify me"
+            onAction={openEnquiryModal}
+          />
         ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {sportCourses.map((course) => (

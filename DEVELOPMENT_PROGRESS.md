@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 3. Design system and UI
-- **Current task:** none in progress
-- **Next recommended task:** 3.5e Loading, empty and error messages: ⏳ awaiting owner approval to start
+- **Current task:** 3.5e Loading, empty and error messages: ⏳ awaiting owner review
+- **Next recommended task:** 4.1 Close the course-unlock and certificate gaps (start of Phase 4, Education)
 
 ## Phases and tasks
 
@@ -44,7 +44,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 3.5b | Form fields: shared style (`formStyles.ts`), used on the sign-in and registration form | ✅ approved 18 Dec 2026 |
 | 3.5c | Course cards: shared style (`cardStyles.ts`); Education slider, catalogue and one shared academy-page card (`AcademyCourseCard.tsx`) | ✅ approved 18 Dec 2026 |
 | 3.5d | Podcast episode and Shop product cards (catalogue card and Store Highlights card) in the shared card style | ✅ approved 18 Dec 2026 |
-| 3.5e | Loading, empty and error messages | ⬜ |
+| 3.5e | Empty and error messages: shared `EmptyState.tsx`, restyled shared notice (`PopupMessageNotice.tsx`), visitor-friendly wording on academy, catalogue, home sliders and Podcast | ⏳ awaiting review |
 
 ### Phase 4: Sportech Education
 | # | Task | Status |

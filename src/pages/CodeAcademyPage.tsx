@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { EmptyState } from '../components/common/EmptyState';
 import { AcademyCourseCard } from '../components/courses/AcademyCourseCard';
 import {
   Code2,
@@ -116,19 +117,13 @@ export const CodeAcademyPage: React.FC<CodeAcademyPageProps> = ({
         </div>
 
         {codeCourses.length === 0 ? (
-          <div className="p-10 text-center rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-            <Code2 className="w-10 h-10 text-slate-400 mx-auto" />
-            <h3 className="text-base font-bold text-slate-800">No Code Academy Courses Published Yet</h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto">
-              This space is ready for real software engineering and tech courses added by the Admin.
-            </p>
-            <button
-              onClick={openEnquiryModal}
-              className="mt-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs cursor-pointer"
-            >
-              Register Interest
-            </button>
-          </div>
+          <EmptyState
+            icon={Code2}
+            title="No Code Academy courses published yet"
+            message="Software engineering and tech courses are coming soon. Register your interest and we'll let you know when they open."
+            actionLabel="Register interest"
+            onAction={openEnquiryModal}
+          />
         ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {codeCourses.map((course) => (

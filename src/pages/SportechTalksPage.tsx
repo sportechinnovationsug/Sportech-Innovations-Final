@@ -10,6 +10,7 @@ import {
   cardText,
   cardTitle,
 } from '../components/common/cardStyles';
+import { EmptyState } from '../components/common/EmptyState';
 import {
   Mic,
   Play,
@@ -4181,44 +4182,30 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               ))}
             </div>
           ) : visibleTalks.length === 0 ? (
-            <div className="p-12 rounded-3xl bg-white border border-stone-200 text-center space-y-3">
-              {streamMode === 'audio' ? (
-                <Headphones className="w-12 h-12 text-violet-300 mx-auto" />
-              ) : (
-                <Mic className="w-12 h-12 text-slate-300 mx-auto" />
-              )}
-              <h3 className="text-lg font-bold text-slate-900">
-                No {streamMode === 'audio' ? 'Audio' : streamMode === 'video' ? 'Video' : 'Podcast'} Episodes Match Your Filter
-              </h3>
-              <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-                Try clearing the Language, Category, Sport, or Format dropdowns to browse all sessions.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+            <EmptyState
+              icon={streamMode === 'audio' ? Headphones : Mic}
+              title={`No ${streamMode === 'audio' ? 'audio' : streamMode === 'video' ? 'video' : 'podcast'} episodes match your filters`}
+              message="Clear the language, category, sport or format filters to see every episode."
+              actionLabel="Show all episodes"
+              onAction={() => {
+                setStreamMode('all');
+                setPodcastFormatFilter('all');
+                setSelectedLanguage('all');
+                setSelectedCategory('all');
+                setSelectedSportTopic('all');
+              }}
+            >
+              {isStaff && onOpenTalkStudio && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setStreamMode('all');
-                    setPodcastFormatFilter('all');
-                    setSelectedLanguage('all');
-                    setSelectedCategory('all');
-                    setSelectedSportTopic('all');
-                  }}
-                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer"
+                  onClick={onOpenTalkStudio}
+                  className="min-h-[44px] px-5 rounded-full border border-[#C9CAC4] bg-white hover:border-black text-black text-[14px] font-semibold flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
                 >
-                  Reset Filters
+                  <Plus className="w-4 h-4" aria-hidden="true" />
+                  <span>Create podcast episode</span>
                 </button>
-                {isStaff && onOpenTalkStudio && (
-                  <button
-                    type="button"
-                    onClick={onOpenTalkStudio}
-                    className="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Create Podcast Episode</span>
-                  </button>
-                )}
-              </div>
-            </div>
+              )}
+            </EmptyState>
           ) : (() => {
             const renderEpisodeCard = (talk: SportechTalk) => {
               const mediaKind = inferTalkMediaKind(talk);
