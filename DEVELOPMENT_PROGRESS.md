@@ -5,8 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 1. Foundation
-- **Current task:** none in progress
-- **Next recommended task:** 1.2 Turn on automatic deploys and set up a staging copy for testing: ⏳ awaiting owner approval to start
+- **Current task:** 1.2 Automatic deploys and a staging copy for testing: 🔄 in progress
 
 ## Phases and tasks
 
@@ -19,7 +18,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 |---|---|---|
 | 1.0 | Read-only project audit and roadmap (18 Dec 2026) | ✅ |
 | 1.1 | `CLAUDE.md` project guide and this progress tracker (approved 18 Dec 2026) | ✅ |
-| 1.2 | Automatic deploys from GitHub; staging copy for testing | ⬜ |
+| 1.2 | Automatic deploys from GitHub; staging copy for testing | 🔄 |
 | 1.3 | Fix the admin-console crash (React error #300 logged on the live site) | ⬜ |
 | 1.4 | Fix the phone top bar ("Explore" button icons overlap its text) | ⬜ |
 | 1.5 | Check the "Confirmation link expired" reports during registration | ⬜ |
