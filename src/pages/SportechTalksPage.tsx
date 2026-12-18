@@ -1,5 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  cardChip,
+  cardDivider,
+  cardInteractive,
+  cardMediaFallback,
+  cardMediaImage,
+  cardMeta,
+  cardSurface,
+  cardText,
+  cardTitle,
+} from '../components/common/cardStyles';
+import {
   Mic,
   Play,
   Clock,
@@ -4226,58 +4237,60 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               return (
                 <article
                   key={talk.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${talk.title}: ${talk.status === 'live' ? 'watch live' : isAudio ? 'listen' : 'watch'}`}
                   onClick={() => setActiveTalk(talk)}
-                  className={`group cursor-pointer rounded-2xl bg-white border overflow-hidden flex flex-col justify-between transition-all shadow-xs hover:shadow-lg ${
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveTalk(talk);
+                    }
+                  }}
+                  className={`overflow-hidden flex flex-col justify-between ${cardInteractive()} ${
                     talk.status === 'live'
-                      ? 'border-red-400 ring-1 ring-red-200'
-                      : isAudio
-                      ? 'border-violet-200/80 hover:border-violet-500'
-                      : 'border-stone-200 hover:border-blue-400'
+                      ? `${cardSurface.replace('border-[#E6E6E0]', 'border-[#D21F2B]')} ring-1 ring-[#D21F2B]/30`
+                      : cardSurface
                   }`}
                 >
                   <div>
-                    <div className="relative aspect-video overflow-hidden bg-slate-900">
+                    <div className="relative aspect-video overflow-hidden bg-black rounded-t-[15px]">
                       {visualImg ? (
                         <img
                           src={visualImg}
                           alt={talk.title}
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          className={cardMediaImage}
                         />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950 flex items-center justify-center">
-                          <Mic className="w-8 h-8 text-violet-300/60" />
+                        <div className={cardMediaFallback}>
+                          <Mic className="w-8 h-8" aria-hidden="true" />
                         </div>
                       )}
-                      <div
-                        className={`absolute inset-0 bg-linear-to-t ${
-                          isAudio
-                            ? 'from-slate-950/95 via-violet-950/45 to-transparent'
-                            : 'from-slate-950/90 via-slate-950/25 to-transparent'
-                        }`}
-                      />
+                      <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/25 to-transparent" />
 
                       {talk.status === 'live' ? (
                         <div className="absolute top-3 left-3">
-                          <span className="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-xs">
-                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
-                            <span>LIVE NOW</span>
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full bg-[#D21F2B] text-white text-[11px] font-bold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping motion-reduce:animate-none" />
+                            <span>Live now</span>
                           </span>
                         </div>
                       ) : isAudio ? (
                         <div className="absolute top-3 left-3">
-                          <span className="px-2.5 py-1 rounded-lg bg-violet-600/95 text-white text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 shadow-xs">
+                          <span className={cardChip}>
                             <Headphones className="w-3 h-3" />
                             <span>{getPodcastFormatLabel(podcastFmt, true)}</span>
                           </span>
                         </div>
                       ) : (
                         <div className="absolute top-3 left-3">
-                          <span className="px-2.5 py-1 rounded-lg bg-slate-950/85 text-white text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 backdrop-blur-xs">
+                          <span className={cardChip}>
                             {isVertical ? (
-                              <Smartphone className="w-3 h-3 text-blue-300" />
+                              <Smartphone className="w-3 h-3" />
                             ) : (
-                              <Film className="w-3 h-3 text-blue-300" />
+                              <Film className="w-3 h-3" />
                             )}
                             <span>{getPodcastFormatLabel(podcastFmt, true)}</span>
                           </span>
@@ -4300,15 +4313,15 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           {talk.status !== 'live' ? ` · ${getTalkStatusLabel(talk.status)}` : ''}
                           {talk.publicationStatus === 'draft' ? ' · Draft' : ''}
                         </span>
-                        <span className="shrink-0 flex items-center gap-1 text-slate-200">
+                        <span className="shrink-0 flex items-center gap-1 text-white">
                           {talk.durationMinutes ? (
                             <>
-                              <Clock className="w-3 h-3 text-blue-300" />
+                              <Clock className="w-3 h-3" />
                               <span>{talk.durationMinutes} min</span>
                             </>
                           ) : talk.scheduledStart ? (
                             <>
-                              <Calendar className="w-3 h-3 text-blue-300" />
+                              <Calendar className="w-3 h-3" />
                               <span>{formatScheduledDateTime(talk.scheduledStart)}</span>
                             </>
                           ) : null}
@@ -4317,26 +4330,26 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     </div>
 
                     <div className="p-5 space-y-2">
-                      <div className="text-[11px] font-medium text-slate-500 truncate tabular-nums">
+                      <div className={`truncate tabular-nums ${cardMeta}`}>
                         {epTag ? `${epTag} · ` : ''}
                         {(talk.targetApps || ['all']).map(getTalkTargetAppLabel).join(' · ')}
                       </div>
-                      <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                      <h3 className={cardTitle}>
                         {talk.title}
                       </h3>
-                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                      <p className={`line-clamp-2 ${cardText}`}>
                         {talk.description || talk.topicTheme}
                       </p>
                     </div>
                   </div>
 
-                  <div className="px-5 py-3.5 border-t border-stone-100 flex items-center justify-between gap-3">
+                  <div className={`px-5 py-3.5 flex items-center justify-between gap-3 ${cardDivider}`}>
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5 truncate">
-                        <UserCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                      <div className="text-[13px] font-bold text-black flex items-center gap-1.5 truncate">
+                        <UserCheck className="w-3.5 h-3.5 text-[#245BFF] shrink-0" />
                         <span className="truncate">{talk.speakerName}</span>
                       </div>
-                      <div className="text-[11px] text-slate-500 truncate flex items-center gap-1">
+                      <div className={`truncate flex items-center gap-1 ${cardMeta}`}>
                         <span>{talk.speakerRole}</span>
                         {talk.speakerOrganization && (
                           <>
@@ -4349,10 +4362,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     </div>
 
                     <span
-                      className={`px-3 py-1.5 rounded-xl text-white transition-colors text-xs font-bold flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
-                        isAudio
-                          ? 'bg-violet-600 group-hover:bg-violet-700'
-                          : 'bg-slate-950 group-hover:bg-blue-600'
+                      className={`min-h-[36px] px-3.5 rounded-full text-white transition-colors text-[13px] font-semibold flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+                        talk.status === 'live' ? 'bg-[#D21F2B]' : 'bg-[#245BFF] group-hover:bg-[#1A46D6]'
                       }`}
                     >
                       {isAudio ? (
