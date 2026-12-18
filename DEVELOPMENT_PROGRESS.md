@@ -18,7 +18,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 |---|---|---|
 | 1.0 | Read-only project audit and roadmap (18 Dec 2026) | ✅ |
 | 1.1 | `CLAUDE.md` project guide and this progress tracker (approved 18 Dec 2026) | ✅ |
-| 1.2 | Automatic deploys from GitHub; staging copy for testing | 🔄 |
+| 1.2 | Automatic deploys from GitHub; staging copy for testing (Cloudflare repository link reconnected 18 Dec 13:32 UTC) | 🔄 |
 | 1.3 | Fix the admin-console crash (React error #300 logged on the live site) | ⬜ |
 | 1.4 | Fix the phone top bar ("Explore" button icons overlap its text) | ⬜ |
 | 1.5 | Check the "Confirmation link expired" reports during registration | ⬜ |
