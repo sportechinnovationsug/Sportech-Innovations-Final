@@ -114,7 +114,8 @@ describe('Educator Course Access & Role Privileges', () => {
     const adminSrc = readWorkspaceFile('src/pages/AdminPage.tsx');
     assert.match(adminSrc, /'educator-courses'/);
     assert.match(adminSrc, /<EducatorCoursesWorkspaceTab/);
-    assert.match(adminSrc, /Active Course Scope:/);
+    // The course selector bar (labelled "Course:" since task 4.7).
+    assert.match(adminSrc, /Course:\s*<\/span>\s*<select/);
     assert.match(adminSrc, /isCourseAssignedToEducator\(educatorIdentity,\s*c,\s*units\)/);
     assert.doesNotMatch(adminSrc, /const inAssignedAcademy = educatorAssignedServices\.includes\(c\.serviceId\)/);
     // All educator sub-tabs receive strictly filteredCourses / permitted datasets

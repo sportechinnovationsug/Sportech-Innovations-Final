@@ -70,6 +70,7 @@ import {
 } from '../utils/rbac';
 import { getActiveEducators, resolveActiveInstructor } from '../utils/instructorResolver';
 import { SportIcon } from '../components/SportIcon';
+import { EducatorSectionNav } from '../components/educator/EducatorSectionNav';
 import { EducatorCoursesWorkspaceTab } from '../components/educator/EducatorCoursesWorkspaceTab';
 import { LearningMaterialsTab } from '../components/educator/LearningMaterialsTab';
 import { GradingConsoleTab } from '../components/educator/GradingConsoleTab';
@@ -2453,7 +2454,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       )}
 
       {/* Top Banner with Official App Branding */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6 p-4 sm:p-8 rounded-3xl bg-white border border-stone-200/90 shadow-xs">
+      <div className={`flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6 rounded-3xl bg-white border border-stone-200/90 shadow-xs ${isAdmin ? 'p-4 sm:p-8' : 'p-4 sm:p-6'}`}>
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 min-w-0 flex-1 w-full">
           {isAdmin && effectiveAdminPlatform === 'sportech-innovations' ? (
             <div className="w-36 sm:w-44 shrink-0 flex flex-col items-center text-center">
@@ -2489,7 +2490,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 <Layers className="w-8 h-8 text-slate-400" />
               )}
             </div>
-          ) : (
+          ) : !isAdmin ? null : (
             <SportechLogo
               format="circular-emblem"
               size="md"
@@ -2507,6 +2508,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           )}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap mb-1">
+              {isAdmin && (
               <span
                 className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                   isAdmin ? 'bg-slate-900 text-white' : 'bg-indigo-100 text-indigo-900 border border-indigo-200'
@@ -2520,6 +2522,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   ? 'Podcast Host Console'
                   : 'Educator Console'}
               </span>
+              )}
               {isAdmin && (
                 <span
                   className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${
@@ -2543,7 +2546,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               {isEducator && !isAdmin
                 ? activeTab === 'sportech-talks'
                   ? 'Podcast Host & Broadcast Console'
-                  : 'Educator & Course Console'
+                  : 'Educator workspace'
                 : `${activePlatformMeta.label} Admin Console`}
             </h1>
 
@@ -2551,35 +2554,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               {isEducator && !isAdmin
                 ? activeTab === 'sportech-talks'
                   ? 'Scoped Host Workspace: publish video and audio podcast episodes, shorts, reels, live YouTube stages, and upcoming show posters.'
-                  : 'Scoped Instructor Workspace: submit learning materials, grade learners, reply to concerns directed to you, and suggest course additions or corrections (all subject to Administrator approval).'
+                  : 'Materials and grades you send are checked by an Education admin before learners see them.'
                 : activePlatformMeta.subtitle}
             </p>
 
-            {/* Educator Privileges Summary Bar */}
-            {isEducator && !isAdmin && (
-              <div className="flex items-center gap-2 mt-2.5 flex-wrap text-[10px]">
-                <span className="px-2 py-0.5 rounded font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  <span>Add Learning Materials (Admin Approval)</span>
-                </span>
-                <span className="px-2 py-0.5 rounded font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  <span>Grade Students (Admin Approval)</span>
-                </span>
-                <span className="px-2 py-0.5 rounded font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  <span>My Directed Student Concerns & Replies</span>
-                </span>
-                <span className="px-2 py-0.5 rounded font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                  <span>Course Additions & Corrections</span>
-                </span>
-                <span className="px-2 py-0.5 rounded font-semibold bg-slate-100 text-slate-600 border border-slate-200 flex items-center gap-1">
-                  <Lock className="w-3 h-3 text-slate-400" />
-                  <span>Admin Actions Restricted</span>
-                </span>
-              </div>
-            )}
           </div>
         </div>
 
@@ -2824,44 +2802,32 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       ) : (
         <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-bold uppercase tracking-wider text-slate-500">
-              Assigned Academy:
+            <span className="font-semibold text-slate-500">
+              Your academy:
             </span>
             <span className="font-bold text-slate-900">
               {getServiceLabel(selectedAdminService)}
             </span>
           </div>
-          <span className="px-2.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
-            Exclusive Academy Access
-          </span>
         </div>
       )}
 
       {/* ACTIVE MODULE BANNER */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-white border border-stone-200/90 shadow-xs">
+      <div className={`flex flex-col justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-white border border-stone-200/90 shadow-xs ${isAdmin ? 'sm:flex-row sm:items-center' : ''}`}>
         <div className="flex items-center gap-3 flex-wrap">
           {!isAdmin ? (
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-indigo-600 text-white shadow-xs flex items-center gap-1.5">
-                {activeTab === 'sportech-talks' ? (
-                  <Mic className="w-3.5 h-3.5" />
-                ) : (
-                  <GraduationCap className="w-3.5 h-3.5" />
-                )}
-                <span>{activeTab === 'sportech-talks' ? 'Host Workspace' : 'Instructor Workspace'}</span>
-              </span>
-              <ChevronRight className="w-4 h-4 text-slate-400" />
-              <span className="text-sm sm:text-base font-bold text-slate-900">
-                {activeTab === 'educator-courses' && `My Assigned Courses & Workspace (${filteredCourses.length})`}
-                {activeTab === 'materials' && `Learning Materials (${permittedMaterials.length})`}
-                {activeTab === 'grading' && `Grade Learners (${permittedSubmissions.filter((s) => s.status === 'pending').length} pending)`}
-                {activeTab === 'interactions' && `My Student Concerns & Replies`}
-                {activeTab === 'suggestions' && `Course Additions & Corrections (${permittedSuggestions.length})`}
-                {activeTab === 'progress-reports' && `Learner Progress Tracking & Reporting`}
-                {activeTab === 'live-lectures' && `Live Streaming Lectures & Broadcast Studio`}
+              <h2 className="text-base sm:text-lg font-bold text-black">
+                {activeTab === 'educator-courses' && `My courses (${filteredCourses.length})`}
+                {activeTab === 'materials' && `Learning materials (${permittedMaterials.length})`}
+                {activeTab === 'grading' && `Grading (${permittedSubmissions.filter((s) => s.status === 'pending').length} waiting)`}
+                {activeTab === 'interactions' && `Learner questions`}
+                {activeTab === 'suggestions' && `Course suggestions (${permittedSuggestions.length})`}
+                {activeTab === 'progress-reports' && `Learner progress`}
+                {activeTab === 'live-lectures' && `Live lectures`}
                 {activeTab === 'sportech-talks' && `Sportech Podcast Studio (Episodes, Highlights & Posters)`}
-                {activeTab === 'password-security' && `Account Password & Security`}
-              </span>
+                {activeTab === 'password-security' && `Password and security`}
+              </h2>
             </div>
           ) : (activeTab === 'materials' || activeTab === 'grading' || activeTab === 'courses' || activeTab === 'categories' || activeTab === 'sports' || activeTab === 'educators' || activeTab === 'logos-slogans' || activeTab === 'partner-logos' || activeTab === 'sport-logos' || activeTab === 'service-carousels' || activeTab === 'page-editor' || activeTab === 'innovations-cms' || activeTab === 'company-cms' || activeTab === 'podcast-cms' || activeTab === 'shop-admin' || activeTab === 'platform-service-admin' || activeTab === 'approvals' || activeTab === 'admin-accounts') ? (
             <div className="flex items-center gap-2 flex-wrap">
@@ -2943,7 +2909,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-colors whitespace-nowrap shrink-0"
                 >
                   <Radio className="w-3.5 h-3.5" />
-                  <span>Start Live YouTube Lecture</span>
+                  <span>{isAdmin ? 'Start Live YouTube Lecture' : 'Start live lecture'}</span>
                 </button>
               )}
             </div>
@@ -2952,104 +2918,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
         {/* Role & Platform-Scoped Quick Switcher */}
         {!isAdmin ? (
-          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 overflow-x-auto text-xs">
-            <button
-              type="button"
-              onClick={() => setActiveTab('educator-courses')}
-              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                activeTab === 'educator-courses'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-              }`}
-            >
-              <GraduationCap className="w-3.5 h-3.5" />
-              <span>Courses &amp; Workspace</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('materials')}
-              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                activeTab === 'materials'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>Materials</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('grading')}
-              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                activeTab === 'grading'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-              }`}
-            >
-              <Award className="w-3.5 h-3.5" />
-              <span>Grading</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('interactions')}
-              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                activeTab === 'interactions'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-              }`}
-            >
-              <MessageSquare className="w-3.5 h-3.5" />
-              <span>My Student Concerns</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('suggestions')}
-              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                activeTab === 'suggestions'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Course Suggestions</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('progress-reports')}
-              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                activeTab === 'progress-reports'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-              }`}
-            >
-              <BarChart3 className="w-3.5 h-3.5" />
-              <span>Progress &amp; Reports</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('live-lectures')}
-              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                activeTab === 'live-lectures'
-                  ? 'bg-red-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-              }`}
-            >
-              <Radio className="w-3.5 h-3.5" />
-              <span>Live Lectures</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('password-security')}
-              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                activeTab === 'password-security'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-              }`}
-            >
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>Password &amp; Security</span>
-            </button>
-          </div>
+          <EducatorSectionNav activeTab={activeTab} onSelect={(tab) => setActiveTab(tab as AdminTab)} />
         ) : effectiveAdminPlatform === 'sportech-innovations' ? (
           <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full text-xs">
             {canManageAdmins && (
@@ -3725,8 +3594,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       {!isAdmin && isEducator && activeTab !== 'educator-courses' && activeTab !== 'sportech-talks' && activeTab !== 'password-security' && (
         <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 flex-wrap min-w-0 flex-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500 shrink-0">
-              Active Course Scope:
+            <span className="text-xs font-semibold text-slate-500 shrink-0">
+              Course:
             </span>
             <select
               value={activeSelectedCourseId}
