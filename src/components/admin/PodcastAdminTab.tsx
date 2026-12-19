@@ -9,6 +9,7 @@ import {
   Save,
   Upload,
   Users,
+  Lightbulb,
 } from 'lucide-react';
 import { ServiceId, SportechPodcastPageContent } from '../../types';
 import {
@@ -26,6 +27,7 @@ import { dispatchRuntimeNotice } from '../../utils/safeHelpers';
 import { SportechTalksAdminTab } from './SportechTalksAdminTab';
 import { PodcastLogoCrudSection } from './PodcastLogoCrudSection';
 import { PodcastTeamSection } from './PodcastTeamSection';
+import { AdminTopicProposals } from '../talks/PodcastTopicProposalsSection';
 
 interface PodcastAdminTabProps {
   isAdmin: boolean;
@@ -36,7 +38,7 @@ interface PodcastAdminTabProps {
     email?: string;
     role: 'educator' | 'admin';
   };
-  initialSection?: 'studio' | 'team' | 'logo' | 'cms';
+  initialSection?: 'studio' | 'team' | 'topics' | 'logo' | 'cms';
   onPreviewPodcastPage?: () => void;
 }
 
@@ -47,7 +49,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
   initialSection = 'studio',
   onPreviewPodcastPage,
 }) => {
-  const [section, setSection] = useState<'studio' | 'team' | 'logo' | 'cms'>(initialSection);
+  const [section, setSection] = useState<'studio' | 'team' | 'topics' | 'logo' | 'cms'>(initialSection);
   const [content, setContent] = useState<SportechPodcastPageContent>(
     () => getCachedSiteContent().podcast || DEFAULT_PODCAST_PAGE_CONTENT
   );
@@ -167,6 +169,22 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
             </button>
           )}
 
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setSection('topics')}
+              aria-pressed={section === 'topics'}
+              className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer ${
+                section === 'topics'
+                  ? 'bg-violet-600 text-white shadow-xs'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              <Lightbulb className="w-4 h-4" />
+              <span>Topic proposals</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setSection('logo')}
@@ -217,6 +235,9 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
 
       {/* Podcast team (task 5.2a) */}
       {section === 'team' && isAdmin && <PodcastTeamSection />}
+
+      {/* Topic proposals (task 5.2b) */}
+      {section === 'topics' && isAdmin && <AdminTopicProposals />}
 
       {/* Section 2: Podcast Logo CRUD */}
       {section === 'logo' && <PodcastLogoCrudSection />}

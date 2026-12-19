@@ -117,6 +117,7 @@ import { InnovationsAdminTab } from '../components/admin/InnovationsAdminTab';
 import { PlatformServiceAdminTab } from '../components/admin/PlatformServiceAdminTab';
 import { PodcastAdminTab } from '../components/admin/PodcastAdminTab';
 import { PodcastTeamGate } from '../components/talks/PodcastTeamGate';
+import { PodcastMemberStudio } from '../components/talks/PodcastMemberStudio';
 import { ServiceCarouselsAdminTab } from '../components/admin/ServiceCarouselsAdminTab';
 import { NewsAdminTab } from '../components/admin/NewsAdminTab';
 import { CompanyAdminTab } from '../components/admin/CompanyAdminTab';
@@ -6066,6 +6067,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       {/* EDUCATOR PODCAST STUDIO TAB */}
       {!isAdmin && isEducator && activeTab === 'sportech-talks' && (
         <PodcastTeamGate userId={user?.uid}>
+          <PodcastMemberStudio userId={user?.uid || ''}>
           <SportechTalksAdminTab
             isAdmin={false}
             selectedService={selectedAdminService}
@@ -6077,6 +6079,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               role: 'educator',
             }}
           />
+          </PodcastMemberStudio>
         </PodcastTeamGate>
       )}
 

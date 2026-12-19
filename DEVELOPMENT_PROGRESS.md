@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 5. Podcast
-- **Current task:** none in progress
-- **Next recommended task:** 5.2b Topic proposals and admin approval
+- **Current task:** 5.2b Topic proposals and admin approval: ⏳ awaiting owner review
+- **Next recommended task:** 5.2c Episodes: team members prepare drafts, only a Podcast admin publishes
 
 ## Phases and tasks
 
@@ -68,7 +68,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 5.1 | Hide draft episodes from the public (S1-07): the database shows only published episodes, showcase items (highlights and posters) and episode chat to visitors and listeners; Podcast admins and the host who created a draft still see it. Migration `20261219000017` applied live | ✅ approved 19 Dec 2026 |
 | 5.2 | Podcast team, topics and review (S4-01, S4-03), in three parts. Owner's direction: hosts are Sportech staff with accounts, roles and podcast categories; their topics need admin approval | 🔄 in progress |
 | 5.2a | Podcast team accounts and roles: new "Podcast team" section for Podcast admins (staff account, role Host or Producer, categories Tech / Sports / Sports Tech, status Active or Paused). Only active team members can create or change episodes, highlights and posters; Education-only educators lose Podcast access. Migration `20261219000018` applied live | ✅ approved 19 Dec 2026 |
-| 5.2b | Topic proposals: team members propose topics in their categories; a Podcast admin approves or rejects with a note | ⬜ |
+| 5.2b | Topic proposals: team members propose topics (title, category from their own, summary, planned guests and date) and follow the decision; a Podcast admin approves, rejects with a note, or reopens. Only Podcast admins decide; the wording stays the member's. Migration `20261219000019` (local only so far) | ⏳ awaiting review |
 | 5.2c | Episodes: team members prepare drafts in their categories and send them for review; only a Podcast admin publishes. Chat moderation fields validated (S4-03) | ⬜ |
 | 5.3 | Episode pages and audio player | ⬜ |
 | 5.4 | Publishing workflow | ⬜ |
