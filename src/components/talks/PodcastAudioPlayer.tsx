@@ -121,7 +121,7 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
             />
           )}
           <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-violet-300">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-blue-300">
               <Headphones className="w-3.5 h-3.5 shrink-0" />
               <span>{resolvedSource.providerLabel}</span>
               {episodeTag && (
@@ -200,15 +200,15 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
               className="w-full h-full object-cover"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-violet-950">
-              <Headphones className="w-10 h-10 text-violet-300" />
+            <div className="w-full h-full flex items-center justify-center bg-slate-950">
+              <Headphones className="w-10 h-10 text-blue-300" />
             </div>
           )}
           <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md bg-slate-950/85 border border-white/15 flex items-end gap-0.5 h-5">
             {[0.45, 0.9, 0.65, 1, 0.55].map((heightRatio, idx) => (
               <span
                 key={idx}
-                className={`w-0.5 rounded-full bg-violet-400 transition-all ${
+                className={`w-0.5 rounded-full bg-[#245BFF] transition-all ${
                   isPlaying ? 'animate-pulse' : 'opacity-60'
                 }`}
                 style={{
@@ -221,7 +221,7 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
         </div>
 
         <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-violet-300">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-blue-300">
             <Headphones className="w-3.5 h-3.5 shrink-0" />
             <span>{directSrc ? resolvedSource.providerLabel || 'Audio Studio Player' : 'Audio Pending'}</span>
             {episodeTag && (
@@ -250,13 +250,13 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
             disabled={!directSrc || duration <= 0}
             onChange={(e) => handleSeek(Number(e.target.value))}
             aria-label="Audio playback progress"
-            className="w-full accent-violet-500 cursor-pointer h-1.5 rounded-lg bg-slate-800"
+            className="w-full accent-[#245BFF] cursor-pointer h-1.5 rounded-lg bg-slate-800"
           />
           <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 tabular-nums">
             <span>{formatAudioTime(currentTime)}</span>
             <div className="flex-1 mx-3 h-1 rounded-full bg-white/10 overflow-hidden hidden sm:block">
               <div
-                className="h-full bg-linear-to-r from-[#245BFF] to-violet-500 transition-all duration-150"
+                className="h-full bg-linear-to-r from-[#245BFF] to-[#245BFF] transition-all duration-150"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -282,7 +282,7 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
               disabled={!directSrc}
               onClick={togglePlay}
               aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
-              className="w-11 h-11 rounded-full bg-[#245BFF] hover:bg-violet-600 text-white flex items-center justify-center shadow-lg cursor-pointer transition-colors disabled:opacity-40"
+              className="w-11 h-11 rounded-full bg-[#245BFF] hover:bg-[#245BFF] text-white flex items-center justify-center shadow-lg cursor-pointer transition-colors disabled:opacity-40"
             >
               {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
             </button>
