@@ -894,7 +894,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 </button>
 
                 {userDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-[min(92vw,16.5rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-xl p-2 z-50 text-slate-800">
+                  <div className="absolute right-0 top-full mt-2 w-[min(92vw,16.5rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-xl p-2 z-50 text-slate-800">
                     <AccountMenuHeader
                       name={profile?.displayName || user.displayName || user.email?.split('@')[0] || 'Member'}
                       email={user.email}

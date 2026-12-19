@@ -323,4 +323,48 @@ test('Innovations platform content on Supabase', { skip: !enabled && 'set SUPABA
       assert.equal(sup.reports, 1, 'super admin reads error reports');
     }
   });
+
+  await t.test('task 7.5: footer updates sign-ups are saved; only that service\'s admins read them', async () => {
+    const { createClient: cc } = await import('@supabase/supabase-js');
+    const shopEmail = `it-sub-shop-${suffix}@example.test`;
+    const innovEmail = `it-sub-innov-${suffix}@example.test`;
+    t.after(async () => {
+      await admin.from('updates_signups').delete().in('email', [shopEmail, innovEmail]);
+    });
+    const visitor = cc(k.url, k.publishable, { auth: { persistSession: false } });
+
+    // A visitor signs up twice (no error, one row) and cannot read the list.
+    assert.equal((await visitor.rpc('subscribe_to_updates', { p_email: `  ${shopEmail.toUpperCase()} `, p_service: 'shop' })).error, null);
+    assert.equal((await visitor.rpc('subscribe_to_updates', { p_email: shopEmail, p_service: 'shop' })).error, null, 'signing up again is quietly accepted');
+    assert.equal((await visitor.rpc('subscribe_to_updates', { p_email: innovEmail, p_service: 'innovations' })).error, null);
+    const { data: rows } = await admin.from('updates_signups').select('email, service, user_id').in('email', [shopEmail, innovEmail]);
+    assert.equal(rows?.length, 2, 'one row per email and service, saved in lower case');
+    assert.ok(rows!.every((r) => r.user_id === null), 'a visitor sign-up is not linked to an account');
+    assert.ok((await visitor.rpc('subscribe_to_updates', { p_email: 'not-an-email', p_service: 'shop' })).error, 'invalid email refused');
+    assert.ok((await visitor.rpc('subscribe_to_updates', { p_email: shopEmail, p_service: 'casino' })).error, 'unknown service refused');
+    const { data: visitorSees } = await visitor.from('updates_signups').select('id');
+    assert.equal(visitorSees?.length || 0, 0, 'a visitor cannot read the list');
+    const direct = await visitor.from('updates_signups').insert({ email: `it-direct-${suffix}@example.test`, service: 'shop' });
+    assert.ok(direct.error, 'nobody writes the table directly');
+
+    const as = async (email: string) => {
+      const c = cc(k.url, k.publishable, { auth: { persistSession: false } });
+      const { error } = await c.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      const { data } = await c.from('updates_signups').select('email').in('email', [shopEmail, innovEmail]);
+      return { c, seen: (data || []).map((r) => r.email).sort() };
+    };
+    const shop = await as(shopAdmin);
+    assert.deepEqual(shop.seen, [shopEmail], 'Shop admin sees only Shop sign-ups');
+    const innov = await as(innovationsAdmin);
+    assert.deepEqual(innov.seen, [innovEmail], 'Innovations admin sees only Innovations sign-ups');
+    const del = await shop.c.from('updates_signups').delete().eq('email', innovEmail).select('id');
+    assert.equal(del.data?.length || 0, 0, 'Shop admin cannot remove an Innovations sign-up');
+    const del2 = await shop.c.from('updates_signups').delete().eq('email', shopEmail).select('id');
+    assert.equal(del2.data?.length, 1, 'Shop admin removes a Shop sign-up');
+    if (dbUrl) {
+      const sup = await as(superEmail);
+      assert.deepEqual(sup.seen, [innovEmail], 'super admin sees every service');
+    }
+  });
 });

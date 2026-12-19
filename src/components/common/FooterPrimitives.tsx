@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, Mail } from 'lucide-react';
 import { LegalPolicyTab } from '../modals/LegalPolicyModal';
+import { isValidUpdatesEmail, updatesSignupsService, type UpdatesService } from '../../services/updatesSignupsService';
 
-const NEWSLETTER_STORAGE_KEY = 'sportech_newsletter_subscribers_v1';
+const serviceFromLabel = (label: string): UpdatesService =>
+  /education/i.test(label) ? 'education' : /podcast/i.test(label) ? 'podcast' : /shop/i.test(label) ? 'shop' : 'innovations';
 
 interface FooterNewsletterSignupProps {
   title?: string;
@@ -22,32 +24,24 @@ export const FooterNewsletterSignup: React.FC<FooterNewsletterSignupProps> = ({
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [subscribedEmail, setSubscribedEmail] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleaned = email.trim().toLowerCase();
-    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleaned);
-    if (!valid) {
+    if (!isValidUpdatesEmail(cleaned)) {
       setError('Please enter a valid email address.');
       return;
     }
-
+    setSaving(true);
     try {
-      const raw = window.localStorage.getItem(NEWSLETTER_STORAGE_KEY);
-      const parsed: { email: string; source: string; subscribedAt: string }[] = raw
-        ? JSON.parse(raw)
-        : [];
-      const filtered = Array.isArray(parsed)
-        ? parsed.filter((entry) => entry?.email !== cleaned)
-        : [];
-      filtered.unshift({
-        email: cleaned,
-        source: sourceLabel,
-        subscribedAt: new Date().toISOString(),
-      });
-      window.localStorage.setItem(NEWSLETTER_STORAGE_KEY, JSON.stringify(filtered.slice(0, 50)));
-    } catch {
-      // Continue safely even if localStorage is unavailable
+      // Task 7.5: saved in the database for this service's admins.
+      await updatesSignupsService.subscribe(cleaned, serviceFromLabel(sourceLabel));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save your sign-up. Please try again.');
+      return;
+    } finally {
+      setSaving(false);
     }
 
     setError(null);
@@ -70,7 +64,7 @@ export const FooterNewsletterSignup: React.FC<FooterNewsletterSignupProps> = ({
           <span className="inline-flex items-center gap-2 min-w-0">
             <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
             <span className="truncate">
-              Subscribed <strong className="font-semibold">{subscribedEmail}</strong>
+              Signed up: <strong className="font-semibold">{subscribedEmail}</strong>
             </span>
           </span>
           <button
@@ -106,9 +100,10 @@ export const FooterNewsletterSignup: React.FC<FooterNewsletterSignupProps> = ({
             </div>
             <button
               type="submit"
-              className="h-10 px-4 rounded-xl bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+              disabled={saving}
+              className="h-10 px-4 disabled:opacity-60 rounded-xl bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors shrink-0 whitespace-nowrap cursor-pointer"
             >
-              <span>{buttonLabel}</span>
+              <span>{saving ? 'Saving…' : buttonLabel}</span>
               <ArrowRight className="w-3.5 h-3.5 shrink-0" />
             </button>
           </div>
@@ -117,6 +112,9 @@ export const FooterNewsletterSignup: React.FC<FooterNewsletterSignupProps> = ({
               {error}
             </p>
           )}
+          <p className="text-[11px] text-[#9A9DA4] leading-relaxed">
+            We only use your email for {sourceLabel} updates. You can ask us to remove it at any time.
+          </p>
         </form>
       )}
     </div>
