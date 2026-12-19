@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Copy, Check, ArrowRight, MapPin, Truck } from 'lucide-react';
 import { ShopOrder, OrderItemSnapshot } from '../../types';
-import { formatUGX, formatShopDate } from '../../services/shop/shopFormat';
+import { formatUGX, formatShopDate, shopPaymentInstruction } from '../../services/shop/shopFormat';
 
 interface ShopOrderConfirmationModalProps {
   order: ShopOrder | null;
@@ -125,6 +125,11 @@ export const ShopOrderConfirmationModal: React.FC<ShopOrderConfirmationModalProp
               <span className="text-slate-600 text-xs">Total Amount</span>
               <span className="text-base text-[#245BFF] tabular-nums">{formatUGX(order.totalAmount)}</span>
             </div>
+
+            <p className="text-xs text-slate-700 bg-[#EEF3FF] border border-blue-200 rounded-xl px-3 py-2 leading-relaxed">
+              <span className="font-bold">How you pay: </span>
+              {shopPaymentInstruction(order.fulfillmentType)} Nothing has been charged online.
+            </p>
 
             <div className="pt-2 flex items-center gap-3">
               <button

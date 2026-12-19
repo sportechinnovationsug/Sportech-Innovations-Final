@@ -569,7 +569,11 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "order_status",
     "created_at",
     "updated_at",
-    "extra"
+    "extra",
+    "payment_method",
+    "payment_status",
+    "paid_at",
+    "paid_by"
   ],
   "partner_logos": [
     "id",
@@ -1075,7 +1079,8 @@ export const TIMESTAMP_COLUMNS: Record<string, readonly string[]> = {
   ],
   "orders": [
     "created_at",
-    "updated_at"
+    "updated_at",
+    "paid_at"
   ],
   "partner_logos": [
     "created_at",

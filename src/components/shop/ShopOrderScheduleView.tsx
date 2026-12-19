@@ -8,7 +8,7 @@ import {
   cancelMyShopOrder,
 } from '../../services/shop/shopProductsService';
 import { pickupLocationsService } from '../../services/shop/shopPickupLocations';
-import { formatUGX, formatShopDate } from '../../services/shop/shopFormat';
+import { formatUGX, formatShopDate, shopPaymentShortLabel } from '../../services/shop/shopFormat';
 
 interface ShopOrderScheduleViewProps {
   onNavigateToCatalog: () => void;
@@ -257,8 +257,17 @@ export const ShopOrderScheduleView: React.FC<ShopOrderScheduleViewProps> = ({
                       <span className="text-slate-500 font-mono text-[11px]">
                         {formatShopDate(ord.createdAt)}
                       </span>
-                      <span className="font-bold text-[#111111] tabular-nums">
-                        {formatUGX(ord.totalAmount)}
+                      <span className="text-right">
+                        <span className="font-bold text-[#111111] tabular-nums block">
+                          {formatUGX(ord.totalAmount)}
+                        </span>
+                        <span
+                          className={`text-[10px] font-semibold ${
+                            ord.paymentStatus === 'paid' ? 'text-[#16803C]' : 'text-slate-500'
+                          }`}
+                        >
+                          {shopPaymentShortLabel(ord)}
+                        </span>
                       </span>
                     </div>
 

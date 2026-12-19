@@ -6,7 +6,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 - **Current phase:** 6. Shop
 - **Current task:** none in progress
-- **Next recommended task:** 6.3 Checkout says honestly how and when to pay
+- **Next recommended task:** 6.4 Shop wording, labelled cart buttons, browse and fill the bag before signing in
 
 ## Phases and tasks
 
@@ -81,7 +81,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 |---|---|---|
 | 6.1 | Inspect and plan (survey only, no changes). Works: server-side prices and stock in `place_order`, delivery fees, own-orders-only, order confirmation, phone layout. Found: cancelling doesn't return stock; customers can't cancel; checkout never says how or when to pay; visitors must sign in to add to bag; jargon button "PROCEED TO ORDER FULFILLMENT"; 4 cart buttons have no text label; no pickup points set up | ✅ approved 19 Dec 2026 |
 | 6.2 | Stock returned when an order is cancelled or a waiting order is deleted; a cancelled order can't be reopened; customers cancel their own waiting orders (`cancel_my_order`, migration `20261219000021`) | ✅ approved 19 Dec 2026 |
-| 6.3 | Checkout says honestly how and when to pay (until Phase 8 payments) | ⬜ |
+| 6.3 | Pay on delivery or pickup (owner's choice, until Phase 8): checkout, confirmation and order list say how to pay; orders start unpaid; only a Shop admin marks paid (database stamps who and when); cancelled orders can't be marked paid (migration `20261219000022`) | ✅ approved 19 Dec 2026 |
 | 6.4 | Shop wording, labelled cart buttons, browse and fill the bag before signing in | ⬜ |
 | 6.5 | Shop admin: orders, stock and delivery screens, approved colours | ⬜ |
 | 6.6 | Sales reports | ⬜ |

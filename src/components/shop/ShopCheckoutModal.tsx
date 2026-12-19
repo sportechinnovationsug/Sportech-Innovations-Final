@@ -11,7 +11,7 @@ import {
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { UGANDAN_DISTRICTS } from '../../data/shopData';
-import { formatUGX, generateShopOrderNumber } from '../../services/shop/shopFormat';
+import { formatUGX, generateShopOrderNumber, shopPaymentInstruction } from '../../services/shop/shopFormat';
 import {
   ShopOrder,
   OrderItemSnapshot,
@@ -245,6 +245,17 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
               </div>
             </div>
 
+            <div
+              className="p-4 rounded-2xl bg-[#EEF3FF] border border-blue-200 space-y-1"
+              aria-label="How you pay"
+            >
+              <p className="text-xs font-bold text-[#111111]">How you pay</p>
+              <p className="text-xs text-slate-700 leading-relaxed">
+                {shopPaymentInstruction(fulfillmentType)} Nothing is charged online, and you pay{' '}
+                <span className="font-bold tabular-nums">{formatUGX(totalAmount)}</span> only when you receive your order.
+              </p>
+            </div>
+
             <div className="space-y-3">
               <label className="text-xs font-bold text-slate-900 uppercase tracking-wider block">
                 1. Choose Fulfillment Method
@@ -441,7 +452,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
                   </>
                 ) : (
                   <>
-                    <span>Confirm &amp; Place Order</span>
+                    <span>{fulfillmentType === 'pickup' ? 'Place order, pay at pickup' : 'Place order, pay on delivery'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </>
                 )}

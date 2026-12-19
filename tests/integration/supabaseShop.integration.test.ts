@@ -422,6 +422,44 @@ test('Sportech Shop on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to run'
     assert.equal(await stock(ballId), 10, 'stock back after deleting a waiting order');
   });
 
+  await t.test('orders start unpaid (pay on handover); only the Shop admin records payment (task 6.3)', async () => {
+    await signIn(shopAdmin.email);
+    await S.saveShopProduct(product(ballId, ball.name, ball.price, 10));
+    await signIn(customer.email);
+    const uid = auth.currentUser!.uid;
+    // The browser tries to claim the order is already paid: ignored.
+    const placed = await S.placeShopOrder(
+      order(uid, [snapshot(ball, 1)], { paymentStatus: 'paid', paidAt: new Date().toISOString(), paymentMethod: 'card' })
+    );
+    const row = async () =>
+      (await admin.from('orders').select('payment_method, payment_status, paid_at, paid_by').eq('id', placed.id!).single()).data!;
+    assert.deepEqual(
+      { ...(await row()) },
+      { payment_method: 'pay_on_handover', payment_status: 'unpaid', paid_at: null, paid_by: null },
+      'new orders are unpaid, pay on handover'
+    );
+    assert.equal(placed.paymentStatus, 'unpaid', 'the app sees it as unpaid');
+
+    // The customer cannot mark their own order as paid.
+    await assert.rejects(S.updateShopOrderPayment(placed.id!, 'paid'));
+    assert.equal((await row()).payment_status, 'unpaid');
+
+    // The Shop admin records the payment: who and when are stamped by the database.
+    await signIn(shopAdmin.email);
+    await S.updateShopOrderPayment(placed.id!, 'paid');
+    const paid = await row();
+    assert.equal(paid.payment_status, 'paid');
+    assert.ok(paid.paid_at, 'paid time recorded');
+    assert.equal(paid.paid_by, auth.currentUser!.uid, 'admin recorded as the one who took payment');
+    await S.updateShopOrderPayment(placed.id!, 'unpaid');
+    assert.equal((await row()).paid_at, null, 'undo clears the payment time');
+
+    // A cancelled order cannot be marked as paid.
+    await S.updateShopOrderFulfillment(placed.id!, 'cancelled');
+    await assert.rejects(S.updateShopOrderPayment(placed.id!, 'paid'));
+    assert.equal((await row()).payment_status, 'unpaid');
+  });
+
   await t.test('Shop admin restocks, retires a product and closes the pickup point', async () => {
     await signIn(shopAdmin.email);
     await S.saveShopProduct(product(bootsId, boots.name, boots.price, 20));

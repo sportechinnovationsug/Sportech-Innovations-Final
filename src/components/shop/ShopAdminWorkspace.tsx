@@ -35,8 +35,9 @@ import {
   saveShopProduct,
   removeShopProduct,
   updateShopOrderFulfillment,
+  updateShopOrderPayment,
 } from '../../services/shop/shopProductsService';
-import { formatUGX, formatShopDate } from '../../services/shop/shopFormat';
+import { formatUGX, formatShopDate, shopPaymentShortLabel } from '../../services/shop/shopFormat';
 import { SPORTS_LIST, SEGMENTS_LIST } from '../../data/shopData';
 import {
   shopSiteContentService,
@@ -497,6 +498,28 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
       setProductNotice({
         type: 'error',
         message: getReadableErrorMessage(err, 'Unable to update order fulfillment status.'),
+      });
+    }
+  };
+
+  const handleUpdateOrderPayment = async (ord: ShopOrder, paid: boolean) => {
+    if (!hasShopAdmin || !ord.id) return;
+    const question = paid
+      ? `Record that ${ord.customerName} has paid ${formatUGX(ord.totalAmount)} for order ${ord.orderNumber}?`
+      : `Mark order ${ord.orderNumber} as not paid again?`;
+    if (!window.confirm(question)) return;
+    try {
+      await updateShopOrderPayment(ord.id, paid ? 'paid' : 'unpaid');
+      await loadData();
+      setProductNotice({
+        type: 'success',
+        message: paid ? `Payment recorded for ${ord.orderNumber}.` : `${ord.orderNumber} is marked as not paid.`,
+      });
+      setTimeout(() => setProductNotice(null), 3000);
+    } catch (err) {
+      setProductNotice({
+        type: 'error',
+        message: getReadableErrorMessage(err, 'Unable to record the payment.'),
       });
     }
   };
@@ -1105,13 +1128,14 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                   <th className="py-2.5 px-3">Customer</th>
                   <th className="py-2.5 px-3">Fulfillment</th>
                   <th className="py-2.5 px-3 text-right">Total</th>
+                  <th className="py-2.5 px-3">Payment</th>
                   <th className="py-2.5 px-3">Order Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
                 {filteredOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-slate-400">
+                    <td colSpan={6} className="py-8 text-center text-slate-400">
                       No orders found.
                     </td>
                   </tr>
@@ -1159,6 +1183,28 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                       </td>
                       <td className="py-3 px-3 text-right font-black text-[#111111] tabular-nums">
                         {formatUGX(ord.totalAmount)}
+                      </td>
+                      <td className="py-3 px-3">
+                        <div className="flex flex-col items-start gap-1">
+                          <span
+                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+                              ord.paymentStatus === 'paid'
+                                ? 'bg-[#EDF7F0] text-[#16803C] border-[#BBF7D0]'
+                                : 'bg-stone-100 text-stone-600 border-stone-200'
+                            }`}
+                          >
+                            {shopPaymentShortLabel(ord)}
+                          </span>
+                          {ord.orderStatus !== 'cancelled' && (
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateOrderPayment(ord, ord.paymentStatus !== 'paid')}
+                              className="text-[11px] font-semibold text-[#245BFF] hover:underline cursor-pointer"
+                            >
+                              {ord.paymentStatus === 'paid' ? 'Undo' : 'Mark as paid'}
+                            </button>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3 px-3">
                         <select
