@@ -71,6 +71,7 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
   const { auth } = await import('../../src/backend/compat/instances');
   const { sportechTalksService: P } = await import('../../src/services/sportechTalksService');
   const { createClient } = await import('@supabase/supabase-js');
+  const { getSupabase: getSupabaseClient } = await import('../../src/backend/supabase/client');
   const admin = createClient(k.url, k.secret, { auth: { persistSession: false } });
 
   const suffix = Date.now().toString(36);
@@ -210,9 +211,20 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
     assert.equal(mine.seriesName, 'IT Series');
     assert.equal(mine.featured, true);
     assert.ok(!talks.some((x) => x.id === draftId), 'draft hidden by default');
-    // PARITY GAP (S1-07): as on Firebase, drafts are readable when asked for.
+    // Task 5.1 (S1-07): asking for drafts no longer reveals them.
     const all = await P.getSportechTalks({ includeDrafts: true });
-    assert.ok(all.some((x) => x.id === draftId), 'draft readable with includeDrafts (unchanged from Firebase)');
+    assert.ok(!all.some((x) => x.id === draftId), 'visitor cannot read drafts even when asking for them');
+    const { data: direct } = await getSupabaseClient().from('sportech_talks').select('id').eq('id', draftId);
+    assert.equal(direct?.length ?? 0, 0, 'visitor cannot read a draft directly');
+  });
+
+  await t.test('drafts stay visible to the Podcast admin, not to learners or other educators (task 5.1)', async () => {
+    await signIn(learner.email);
+    assert.ok(!(await P.getSportechTalks({ includeDrafts: true })).some((x) => x.id === draftId), 'learner cannot read the draft');
+    await signIn(otherEducator.email);
+    assert.ok(!(await P.getSportechTalks({ includeDrafts: true })).some((x) => x.id === draftId), 'another educator cannot read the draft');
+    await signIn(podAdmin.email);
+    assert.ok((await P.getSportechTalks({ includeDrafts: true })).some((x) => x.id === draftId), 'Podcast admin still sees the draft');
   });
 
   await t.test('visitors, learners, Shop admins and other educators cannot change episodes', async () => {

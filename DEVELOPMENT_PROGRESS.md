@@ -6,7 +6,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 - **Current phase:** 4. Education
 - **Current task:** none in progress
-- **Next recommended task:** 5.1 Hide draft podcast episodes from the public (S1-07)
+- **Next recommended task:** 5.2 Podcast roles separate from educators (S4-01, S4-03)
 
 ## Phases and tasks
 
@@ -65,7 +65,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 5: Sportech Podcast
 | # | Task | Status |
 |---|---|---|
-| 5.1 | Hide draft episodes from the public (S1-07) | ⬜ |
+| 5.1 | Hide draft episodes from the public (S1-07): the database shows only published episodes, showcase items (highlights and posters) and episode chat to visitors and listeners; Podcast admins and the host who created a draft still see it. Migration `20261219000017` applied live | ✅ approved 19 Dec 2026 |
 | 5.2 | Podcast roles separate from educators (S4-01, S4-03) | ⬜ |
 | 5.3 | Episode pages and audio player | ⬜ |
 | 5.4 | Publishing workflow | ⬜ |
@@ -117,7 +117,6 @@ None open. The three bugs found in the audit were fixed in tasks 1.3, 1.4 and 1.
 ## Open security gaps (copied from Firebase on purpose; no real users or payments yet)
 
 S1-04 admins read all enquiries · S1-05 Education admins edit the parent brand · S1-06 admin with no platform = Education admin ·
-S1-07 drafts public ·
 S4-01/S4-03 any educator publishes podcasts. Supabase advisor: leaked-password protection off; 5 browser-callable
 database functions to confirm. Free plan: no backups.
 
