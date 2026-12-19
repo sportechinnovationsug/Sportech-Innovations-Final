@@ -4,7 +4,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 ## Current position
 
-- **Current phase:** 4. Education
+- **Current phase:** 5. Podcast
 - **Current task:** none in progress
 - **Next recommended task:** 5.2 Podcast roles separate from educators (S4-01, S4-03)
 
