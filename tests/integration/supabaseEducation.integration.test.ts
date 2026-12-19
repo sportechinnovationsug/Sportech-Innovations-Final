@@ -389,8 +389,9 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
       }),
       'no certificate without completed units'
     );
-    // One unit done is still not enough.
-    await S.updateLessonProgress(otherUid, courseId, lessons[0].id, true);
+    // One unit done is still not enough. (Unit 1 holds an assignment this
+    // learner has not submitted, so unit 2 is the one they can complete.)
+    await S.updateLessonProgress(otherUid, courseId, lessons[1].id, true);
     await assert.rejects(
       S.issueOrGetCanonicalCertificate({
         course, userId: otherUid, recipientName: 'IT other',
@@ -419,6 +420,36 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
       }),
       'issue date cannot be in the future'
     );
+  });
+
+  await t.test('a unit is completed only once its assessed work is submitted (task 4.2b)', async () => {
+    // Unit 1 holds the published assignment from the journey above.
+    await signIn(other.email);
+    const otherUid = auth.currentUser!.uid;
+    await assert.rejects(
+      S.updateLessonProgress(otherUid, courseId, lessons[0].id, true),
+      'cannot complete a unit with an unsubmitted assignment'
+    );
+    const direct = await getSupabaseClient().from('progress').upsert({
+      id: `${otherUid}_${courseId}_${lessons[0].id}`, user_id: otherUid, course_id: courseId,
+      lesson_id: lessons[0].id, completion_status: 'completed',
+    }).select();
+    assert.ok(direct.error, 'a direct database write is refused too');
+    // In progress is still fine.
+    await S.updateLessonProgress(otherUid, courseId, lessons[0].id, false);
+
+    // After submitting the assignment, the unit can be completed.
+    await S.saveSubmission({
+      id: `it-sub-other-${suffix}`, materialId, materialTitle: 'Assignment 1', courseId,
+      courseTitle: course.title, serviceId: 'code-academy', userId: otherUid,
+      learnerName: 'IT other', learnerEmail: other.email, submissionType: 'assignment',
+      submittedAt: new Date().toISOString(), content: 'My answer', status: 'pending', maxScore: 10,
+    } as never);
+    await S.updateLessonProgress(otherUid, courseId, lessons[0].id, true);
+    const { data } = await admin.from('progress').select('completion_status')
+      .eq('id', `${otherUid}_${courseId}_${lessons[0].id}`).single();
+    assert.equal(data?.completion_status, 'completed');
+    await admin.from('submissions').delete().eq('id', `it-sub-other-${suffix}`);
   });
 
   await t.test('learner earns a certificate that anyone can verify', async () => {
