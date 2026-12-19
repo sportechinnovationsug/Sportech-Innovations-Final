@@ -175,27 +175,27 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
     switch (type) {
       case 'assignment':
         return {
-          label: 'Graded Assignment',
+          label: 'Assignment',
           icon: FileText,
-          cls: 'bg-blue-50 text-blue-700 border-blue-200',
+          cls: 'bg-[#245BFF]/10 text-[#245BFF] border-[#245BFF]/30',
         };
       case 'test':
         return {
-          label: 'Graded Test / Exam',
+          label: 'Test',
           icon: Award,
-          cls: 'bg-rose-50 text-rose-700 border-rose-200',
+          cls: 'bg-black/5 text-black/70 border-black/10',
         };
       case 'project':
         return {
-          label: 'Graded Project',
+          label: 'Project',
           icon: Sparkles,
-          cls: 'bg-amber-50 text-amber-700 border-amber-200',
+          cls: 'bg-black/5 text-black/70 border-black/10',
         };
       case 'quiz':
         return {
-          label: 'Interactive Quiz',
+          label: 'Quiz',
           icon: HelpCircle,
-          cls: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+          cls: 'bg-black/5 text-black/70 border-black/10',
         };
       case 'question':
         return {
@@ -207,19 +207,19 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
         return {
           label: 'Tactical Video',
           icon: Video,
-          cls: 'bg-purple-50 text-purple-700 border-purple-200',
+          cls: 'bg-black/5 text-black/70 border-black/10',
         };
       case 'audio':
         return {
           label: 'Audio Lecture',
           icon: Volume2,
-          cls: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+          cls: 'bg-black/5 text-black/70 border-black/10',
         };
       case 'tactical_diagram':
         return {
           label: 'Tactical Playbook',
           icon: Layers,
-          cls: 'bg-teal-50 text-teal-700 border-teal-200',
+          cls: 'bg-black/5 text-black/70 border-black/10',
         };
       case 'document':
       default:
@@ -238,16 +238,16 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-lg font-bold text-slate-900">
-              Learning Materials &amp; Curriculum Content
+              Learning materials
             </h2>
-            <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${isAdmin ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
-              {isAdmin ? 'Admin Full Control' : 'Requires Admin Approval'}
+            <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${isAdmin ? 'bg-[#245BFF]/10 text-[#245BFF] border-[#245BFF]/30' : 'bg-black/5 text-black/70 border-black/10'}`}>
+              {isAdmin ? 'Admin' : 'Checked by an admin'}
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-1">
             {isAdmin
               ? 'Create, update, publish, and manage assignments, interactive quizzes, discussion questions, and multimedia resources across all active courses.'
-              : 'Author and submit learning materials, assignments, and quizzes for your courses. Submitted materials remain staged until reviewed and approved by an Administrator.'}
+              : 'Add notes, videos, assignments and quizzes to your courses. Learners see them once an Education admin approves them.'}
           </p>
         </div>
 
@@ -256,10 +256,10 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
             setEditingMaterial(null);
             setModalOpen(true);
           }}
-          className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-xs shrink-0"
+          className="px-4 py-2.5 rounded-xl bg-[#245BFF] hover:bg-[#1d4ed8] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-xs shrink-0"
         >
           <Plus className="w-4 h-4" />
-          <span>Create Learning Material</span>
+          <span>Create material</span>
         </button>
       </div>
 
@@ -280,7 +280,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
             placeholder="Search learning materials by title, content, or course..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+            className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
           />
         </div>
 
@@ -290,9 +290,9 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
             <select
               value={selectedSubcategoryFilter}
               onChange={(e) => setSelectedSubcategoryFilter(e.target.value)}
-              className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-indigo-600 font-medium"
+              className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-black/10 font-medium"
             >
-              <option value="all">All Subcategories</option>
+              <option value="all">All subcategories</option>
               {subcategoryOptions.map((subName) => (
                 <option key={subName} value={subName}>
                   {subName}
@@ -305,7 +305,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
           <select
             value={selectedCourseFilter}
             onChange={(e) => setSelectedCourseFilter(e.target.value)}
-            className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-blue-600"
+            className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-[#245BFF]"
           >
             <option value="all">All Courses</option>
             {courses.map((c) => (
@@ -319,21 +319,21 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
           <select
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value as any)}
-            className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-blue-600 capitalize font-medium"
+            className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-700 focus:outline-none focus:border-[#245BFF] capitalize font-medium"
           >
-            <option value="all">All Content Types</option>
-            <optgroup label="📚 Study Materials (Ungraded)">
-              <option value="document">📄 Documents / Notes / PDFs</option>
-              <option value="video">🎬 Tactical Videos & Streams</option>
-              <option value="audio">🎧 Audio Lectures & Podcasts</option>
-              <option value="tactical_diagram">📋 Tactical Playbooks</option>
-              <option value="question">❓ Discussion Questions</option>
+            <option value="all">All types</option>
+            <optgroup label="Study materials (not graded)">
+              <option value="document">Documents and notes</option>
+              <option value="video">Videos</option>
+              <option value="audio">Audio lectures</option>
+              <option value="tactical_diagram">Tactical boards</option>
+              <option value="question">Discussion questions</option>
             </optgroup>
-            <optgroup label="🎯 Graded Assessments (Marks)">
-              <option value="assignment">📝 Graded Assignments</option>
-              <option value="test">⏱️ Graded Tests / Exams</option>
-              <option value="project">🚀 Graded Projects</option>
-              <option value="quiz">🏆 Graded Quizzes</option>
+            <optgroup label="Graded work">
+              <option value="assignment">Assignments</option>
+              <option value="test">Tests</option>
+              <option value="project">Projects</option>
+              <option value="quiz">Quizzes</option>
             </optgroup>
           </select>
         </div>
@@ -345,14 +345,14 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
           <BookOpen className="w-10 h-10 text-slate-300 mx-auto" />
           <h3 className="font-bold text-sm text-slate-800">No Learning Materials Found</h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            No materials match your current filters. Click &quot;Create Learning Material&quot; to author a new assignment, quiz, or study resource.
+            No materials match your current filters. Click &quot;Create material&quot; to author a new assignment, quiz, or study resource.
           </p>
           <button
             onClick={() => {
               setEditingMaterial(null);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#245BFF] hover:bg-[#1d4ed8] text-white text-xs font-semibold cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Create First Material</span>
@@ -376,22 +376,22 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span
-                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border flex items-center gap-1.5 ${badge.cls}`}
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border flex items-center gap-1.5 ${badge.cls}`}
                       >
                         <Icon className="w-3.5 h-3.5" />
                         <span>{badge.label}</span>
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
                           isMaterialApproved(mat)
                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             : mat.approvalStatus === 'rejected'
                             ? 'bg-rose-50 text-rose-700 border-rose-200'
-                            : 'bg-amber-50 text-amber-800 border-amber-200'
+                            : 'bg-black/5 text-black/70 border-black/10'
                         }`}
                       >
                         {isMaterialApproved(mat)
-                          ? 'Approved & Live'
+                          ? 'Approved and live'
                           : mat.approvalStatus === 'rejected'
                           ? 'Rejected — Needs Revision'
                           : 'Pending Admin Approval'}
@@ -399,8 +399,8 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
                     </div>
 
                     {isGradedAssessment ? (
-                      <div className="flex items-center gap-1 text-[11px] text-amber-700 font-bold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                        <Award className="w-3.5 h-3.5 text-amber-600" />
+                      <div className="flex items-center gap-1 text-[11px] text-black/70 font-bold bg-black/5 px-2 py-0.5 rounded border border-black/10">
+                        <Award className="w-3.5 h-3.5 text-black/70" />
                         <span>Graded: {mat.totalPoints} pts</span>
                       </div>
                     ) : (
@@ -417,25 +417,25 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
                     </h3>
                     <div className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
                       {(mat.category || matchedCourse?.category) && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-indigo-50 text-indigo-800 border border-indigo-200 font-semibold">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-black/5 text-black/70 border border-black/10 font-semibold">
                           {mat.category || matchedCourse?.category}
                           {(mat.subcategory || matchedCourse?.subcategory) ? ` › ${mat.subcategory || matchedCourse?.subcategory}` : ''}
                         </span>
                       )}
                       <span>Course: {mat.courseTitle || matchedCourse?.title || mat.courseId}</span>
                       {mat.lessonTitle && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-blue-50 text-blue-700 border border-blue-200 font-semibold">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#245BFF]/10 text-[#245BFF] border border-[#245BFF]/30 font-semibold">
                           Unit: {mat.lessonTitle}
                         </span>
                       )}
                       {(mat.year || mat.semester) && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-teal-50 text-teal-800 border border-teal-200 font-semibold">
+                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-black/5 text-black/70 border border-black/10 font-semibold">
                           {mat.year || 'Year 1'}{mat.semester ? ` • ${mat.semester}` : ''}
                         </span>
                       )}
                       {mat.topicTitle && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-purple-50 text-purple-700 border border-purple-200 font-semibold flex items-center gap-1">
-                          <Layers className="w-3 h-3 text-purple-600" />
+                        <span className="px-1.5 py-0.5 rounded text-[10px] bg-black/5 text-black/70 border border-black/10 font-semibold flex items-center gap-1">
+                          <Layers className="w-3 h-3 text-black/70" />
                           <span>Topic: {mat.topicTitle}</span>
                         </span>
                       )}
@@ -452,7 +452,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
                     {mat.description || mat.content}
                   </p>
                   {mat.approvalNotes && (
-                    <div className="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200 text-[11px] text-amber-900">
+                    <div className="p-2.5 rounded-lg bg-black/5 border border-black/10 text-[11px] text-black/70">
                       <span className="font-bold">Admin Review Note: </span>
                       <span>{mat.approvalNotes}</span>
                     </div>
@@ -467,7 +467,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
                       </span>
                     )}
                     {mat.type === 'quiz' && mat.quizData?.questions && (
-                      <span className="flex items-center gap-1 text-indigo-700 font-medium">
+                      <span className="flex items-center gap-1 text-black/70 font-medium">
                         <HelpCircle className="w-3 h-3" />
                         <span>{mat.quizData.questions.length} Questions</span>
                       </span>
@@ -486,7 +486,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
                   <button
                     type="button"
                     onClick={() => setPreviewMaterial(mat)}
-                    className="text-xs text-slate-600 hover:text-blue-600 font-semibold flex items-center gap-1 transition-colors"
+                    className="text-xs text-slate-600 hover:text-[#245BFF] font-semibold flex items-center gap-1 transition-colors"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     <span>Inspect Details</span>
@@ -549,7 +549,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
           <div className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
             <div className="flex items-start justify-between">
               <div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700">
+                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
                   {previewMaterial.type}
                 </span>
                 <h3 className="text-xl font-bold text-slate-900 mt-1">
@@ -582,8 +582,8 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
             </div>
 
             {previewMaterial.resourceLinks && previewMaterial.resourceLinks.length > 0 && (
-              <div className="space-y-2 p-3.5 bg-blue-50/50 rounded-xl border border-blue-200/80">
-                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+              <div className="space-y-2 p-3.5 bg-[#245BFF]/5 rounded-xl border border-[#245BFF]/30/80">
+                <h4 className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                   <ExternalLink className="w-3.5 h-3.5 text-[#245BFF]" />
                   <span>Attached Resource Links ({previewMaterial.resourceLinks.length})</span>
                 </h4>
@@ -614,7 +614,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
 
             {previewMaterial.quizData?.questions && (
               <div className="space-y-2">
-                <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-slate-800">
                   Quiz Questions ({previewMaterial.quizData.questions.length})
                 </h4>
                 {previewMaterial.quizData.questions.map((q, i) => (

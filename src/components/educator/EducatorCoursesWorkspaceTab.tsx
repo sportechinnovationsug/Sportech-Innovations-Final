@@ -37,6 +37,27 @@ import { isMaterialApproved } from '../../utils/approvalHelpers';
 import { EducatorAssignmentIdentity, getEducatorCourseAssignmentRole } from '../../utils/rbac';
 import { UnitRichContentViewer } from '../education/UnitRichContentViewer';
 
+
+/** Course picture, or a black panel with a book icon when there is none. */
+const CourseThumb: React.FC<{ src: string; alt: string; className: string }> = ({ src, alt, className }) => {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) {
+    return (
+      <div className={`${className} shrink-0 bg-black text-white/80 flex items-center justify-center`} aria-hidden="true">
+        <BookOpen className="w-6 h-6" />
+      </div>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={alt}
+      onError={() => setFailed(true)}
+      className={`${className} shrink-0 object-cover border border-black/10 bg-black/5`}
+    />
+  );
+};
+
 export type EducatorCourseActionTab =
   | 'materials'
   | 'live-lectures'
@@ -228,10 +249,10 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-slate-900">
-            Educator Courses &amp; Teaching Workspace
+            Your courses
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Select any course assigned to you to inspect its syllabus and QA standards, author learning materials, host live lectures, grade learners, respond to student enquiries, or propose curriculum updates.
+            Choose a course to see its units, add materials, run live lectures and follow your learners.
           </p>
         </div>
       </div>
@@ -249,10 +270,10 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
         <button
           type="button"
           onClick={() => activeCourse && onNavigateTab('materials', activeCourse.id)}
-          className="text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-blue-300 shadow-2xs transition-colors cursor-pointer"
+          className="text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-[#245BFF]/30 shadow-2xs transition-colors cursor-pointer"
         >
           <div className="text-[11px] font-medium text-slate-500">Learning Materials</div>
-          <div className="text-xl font-extrabold text-blue-600 mt-1 tabular-nums">
+          <div className="text-xl font-extrabold text-[#245BFF] mt-1 tabular-nums">
             {workspaceTotals.materialsCount}
           </div>
           <div className="text-[11px] text-slate-500 mt-0.5">
@@ -275,10 +296,10 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
         <button
           type="button"
           onClick={() => activeCourse && onNavigateTab('interactions', activeCourse.id)}
-          className="text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 shadow-2xs transition-colors cursor-pointer"
+          className="text-left p-3.5 rounded-xl bg-white border border-slate-200 hover:border-black/30 shadow-2xs transition-colors cursor-pointer"
         >
           <div className="text-[11px] font-medium text-slate-500">Student Questions</div>
-          <div className="text-xl font-extrabold text-indigo-700 mt-1 tabular-nums">
+          <div className="text-xl font-extrabold text-black/70 mt-1 tabular-nums">
             {workspaceTotals.openConcerns}
           </div>
           <div className="text-[11px] text-slate-500 mt-0.5">Open enquiries</div>
@@ -340,14 +361,14 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search assigned courses..."
-                  className="w-full pl-8 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
+                  className="w-full pl-8 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#245BFF]"
                 />
               </div>
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 aria-label="Filter courses by category"
-                className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 font-medium focus:outline-none focus:border-blue-600"
+                className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-800 font-medium focus:outline-none focus:border-[#245BFF]"
               >
                 <option value="all">All Categories</option>
                 {categoryOptions.map((cat) => (
@@ -388,30 +409,21 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                     type="button"
                     onClick={() => onSelectCourse(course.id)}
                     className={`w-full text-left p-3.5 transition-colors flex items-start gap-3 cursor-pointer ${
-                      isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
+                      isSelected ? 'bg-[#245BFF]/5' : 'hover:bg-slate-50'
                     }`}
                   >
-                    <img
-                      src={getCourseCoverImage(course)}
-                      alt={course.title}
-                      className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 bg-slate-100"
-                      onError={(e) => {
-                        const t = e.currentTarget;
-                        t.onerror = null;
-                        t.src = getCourseCoverImage(undefined, course.serviceId);
-                      }}
-                    />
+                    <CourseThumb src={getCourseCoverImage(course)} alt={course.title} className="w-12 h-12 rounded-xl" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <h4
                           className={`text-xs font-bold leading-snug line-clamp-2 ${
-                            isSelected ? 'text-blue-700' : 'text-slate-900'
+                            isSelected ? 'text-[#245BFF]' : 'text-slate-900'
                           }`}
                         >
                           {course.title}
                         </h4>
                         {isSelected && (
-                          <ChevronRight className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                          <ChevronRight className="w-4 h-4 text-[#245BFF] shrink-0 mt-0.5" />
                         )}
                       </div>
                       <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
@@ -434,7 +446,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                         {pendingSubCount > 0 && (
                           <>
                             <span aria-hidden="true">&middot;</span>
-                            <span className="font-semibold text-amber-700">
+                            <span className="font-semibold text-black/70">
                               {pendingSubCount} to grade
                             </span>
                           </>
@@ -442,7 +454,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                         {assignmentRole && (
                           <>
                             <span aria-hidden="true">&middot;</span>
-                            <span className={`font-semibold ${assignmentRole === 'lead' ? 'text-emerald-700' : 'text-blue-700'}`}>
+                            <span className={`font-semibold ${assignmentRole === 'lead' ? 'text-emerald-700' : 'text-[#245BFF]'}`}>
                               {assignmentRole === 'lead' ? 'Lead Instructor' : 'Unit Instructor'}
                             </span>
                           </>
@@ -471,19 +483,14 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
               {/* Course Summary & Educator Command Actions */}
               <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-5">
                 <div className="flex flex-col sm:flex-row gap-4">
-                  <img
+                  <CourseThumb
                     src={getCourseCoverImage(activeCourse)}
                     alt={activeCourse.title}
-                    className="w-full sm:w-32 h-32 sm:h-24 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100"
-                    onError={(e) => {
-                      const t = e.currentTarget;
-                      t.onerror = null;
-                      t.src = getCourseCoverImage(undefined, activeCourse.serviceId);
-                    }}
+                    className="w-full sm:w-32 h-32 sm:h-24 rounded-xl"
                   />
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500 flex-wrap">
-                      <span className="text-blue-700 font-bold">
+                      <span className="text-[#245BFF] font-bold">
                         {getAcademyShortLabel(activeCourse.serviceId)}
                       </span>
                       <span aria-hidden="true">&middot;</span>
@@ -544,22 +551,22 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
 
                 {/* Course-Scoped Action Grid: Everything an Educator Performs on This Course */}
                 <div className="pt-4 border-t border-slate-100 space-y-2.5">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Educator Actions for This Course
+                  <div className="text-[11px] font-bold text-slate-500">
+                    Actions for this course
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                     <button
                       type="button"
                       onClick={() => onNavigateTab('materials', activeCourse.id)}
-                      className="text-left p-3 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 transition-colors cursor-pointer group"
+                      className="text-left p-3 rounded-xl bg-slate-50 hover:bg-[#245BFF]/10 border border-slate-200 hover:border-[#245BFF]/30 transition-colors cursor-pointer group"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <FileText className="w-4 h-4 text-blue-600" />
+                        <FileText className="w-4 h-4 text-[#245BFF]" />
                         <span className="text-[11px] font-bold text-slate-500 tabular-nums">
                           {activeCourseStats.materials.length} items
                         </span>
                       </div>
-                      <div className="text-xs font-bold text-slate-900 group-hover:text-blue-700 mt-1.5">
+                      <div className="text-xs font-bold text-slate-900 group-hover:text-[#245BFF] mt-1.5">
                         Materials &amp; Video Lectures
                       </div>
                       <div className="text-[11px] text-slate-500 mt-0.5">
@@ -608,15 +615,15 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                     <button
                       type="button"
                       onClick={() => onNavigateTab('interactions', activeCourse.id)}
-                      className="text-left p-3 rounded-xl bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 transition-colors cursor-pointer group"
+                      className="text-left p-3 rounded-xl bg-slate-50 hover:bg-black/10 border border-slate-200 hover:border-black/30 transition-colors cursor-pointer group"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <MessageSquare className="w-4 h-4 text-indigo-600" />
+                        <MessageSquare className="w-4 h-4 text-black/70" />
                         <span className="text-[11px] font-bold text-slate-500 tabular-nums">
                           {activeCourseStats.openConcerns} open
                         </span>
                       </div>
-                      <div className="text-xs font-bold text-slate-900 group-hover:text-indigo-700 mt-1.5">
+                      <div className="text-xs font-bold text-slate-900 group-hover:text-black mt-1.5">
                         Student Q&amp;A &amp; Praise
                       </div>
                       <div className="text-[11px] text-slate-500 mt-0.5">
@@ -627,13 +634,13 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                     <button
                       type="button"
                       onClick={() => onNavigateTab('progress-reports', activeCourse.id)}
-                      className="text-left p-3 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 transition-colors cursor-pointer group"
+                      className="text-left p-3 rounded-xl bg-slate-50 hover:bg-[#245BFF]/10 border border-slate-200 hover:border-[#245BFF]/30 transition-colors cursor-pointer group"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <BarChart3 className="w-4 h-4 text-blue-700" />
+                        <BarChart3 className="w-4 h-4 text-[#245BFF]" />
                         <span className="text-[11px] font-bold text-slate-500">Cohort</span>
                       </div>
-                      <div className="text-xs font-bold text-slate-900 group-hover:text-blue-700 mt-1.5">
+                      <div className="text-xs font-bold text-slate-900 group-hover:text-[#245BFF] mt-1.5">
                         Learner Progress
                       </div>
                       <div className="text-[11px] text-slate-500 mt-0.5">
@@ -644,13 +651,13 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                     <button
                       type="button"
                       onClick={() => onNavigateTab('suggestions', activeCourse.id)}
-                      className="text-left p-3 rounded-xl bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 transition-colors cursor-pointer group"
+                      className="text-left p-3 rounded-xl bg-slate-50 hover:bg-black/10 border border-slate-200 hover:border-black/30 transition-colors cursor-pointer group"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <Lightbulb className="w-4 h-4 text-amber-600" />
+                        <Lightbulb className="w-4 h-4 text-black/70" />
                         <span className="text-[11px] font-bold text-slate-500">Admin Gate</span>
                       </div>
-                      <div className="text-xs font-bold text-slate-900 group-hover:text-amber-800 mt-1.5">
+                      <div className="text-xs font-bold text-slate-900 group-hover:text-black mt-1.5">
                         Suggest Syllabus Update
                       </div>
                       <div className="text-[11px] text-slate-500 mt-0.5">
@@ -670,7 +677,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                     activeCourseQaSpec.qualityWatchpoints.length > 0))) && (
                 <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
+                    <ShieldCheck className="w-4 h-4 text-[#245BFF] shrink-0" />
                     <h4 className="text-sm font-bold text-slate-900">
                       Course Pedagogy &amp; Curriculum QA Brief
                     </h4>
@@ -694,7 +701,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                     {activeCourseQaSpec && activeCourseQaSpec.learningOutcomes.length > 0 && (
                       <div className="space-y-1.5">
                         <div className="font-bold text-slate-700 flex items-center gap-1.5">
-                          <Target className="w-3.5 h-3.5 text-blue-600" />
+                          <Target className="w-3.5 h-3.5 text-[#245BFF]" />
                           <span>Learning Outcomes</span>
                         </div>
                         <ul className="space-y-1 text-slate-600 list-disc pl-4">
@@ -708,7 +715,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                     {activeCourseQaSpec && activeCourseQaSpec.competences.length > 0 && (
                       <div className="space-y-1.5">
                         <div className="font-bold text-slate-700 flex items-center gap-1.5">
-                          <Award className="w-3.5 h-3.5 text-indigo-600" />
+                          <Award className="w-3.5 h-3.5 text-black/70" />
                           <span>Target Competences</span>
                         </div>
                         <ul className="space-y-1 text-slate-600 list-disc pl-4">
@@ -722,7 +729,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                     {activeCourseQaSpec && activeCourseQaSpec.learningTools.length > 0 && (
                       <div className="space-y-1.5">
                         <div className="font-bold text-slate-700 flex items-center gap-1.5">
-                          <Wrench className="w-3.5 h-3.5 text-amber-600" />
+                          <Wrench className="w-3.5 h-3.5 text-black/70" />
                           <span>Required Learning Tools</span>
                         </div>
                         <ul className="space-y-1 text-slate-600 list-disc pl-4">
@@ -740,9 +747,9 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
               <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-4">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <Layers className="w-4 h-4 text-blue-600 shrink-0" />
+                    <Layers className="w-4 h-4 text-[#245BFF] shrink-0" />
                     <h4 className="text-sm font-bold text-slate-900">
-                      Course Syllabus, Units &amp; Staff Content Preview ({activeUnits.length})
+                      Units and content ({activeUnits.length})
                     </h4>
                   </div>
                   <span className="text-[11px] text-slate-500">
@@ -767,12 +774,12 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                   <div className="space-y-4">
                     {groupUnitsByYearAndSemester(activeUnits, activeCourse).map((yearGroup) => (
                       <div key={yearGroup.yearLabel} className="space-y-3">
-                        <div className="text-xs font-bold text-slate-700 uppercase tracking-wider border-b border-slate-200 pb-1">
+                        <div className="text-xs font-bold text-slate-700 border-b border-slate-200 pb-1">
                           {yearGroup.yearLabel}
                         </div>
                         {yearGroup.semesters.map((semGroup) => (
                           <div key={`${yearGroup.yearLabel}_${semGroup.semesterLabel}`} className="space-y-2">
-                            <div className="text-[11px] font-semibold text-blue-700">
+                            <div className="text-[11px] font-semibold text-[#245BFF]">
                               {semGroup.semesterLabel} &middot; {semGroup.units.length} {semGroup.units.length === 1 ? 'Unit' : 'Units'}
                             </div>
                             <div className="space-y-2.5">
@@ -792,7 +799,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                                       className="w-full p-3.5 text-left flex items-center justify-between gap-3 bg-white hover:bg-slate-50 transition-colors cursor-pointer"
                                     >
                                       <div className="flex items-center gap-3 min-w-0">
-                                        <span className="w-6 h-6 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold flex items-center justify-center shrink-0">
+                                        <span className="w-6 h-6 rounded-lg bg-[#245BFF]/10 text-[#245BFF] border border-[#245BFF]/30 text-xs font-bold flex items-center justify-center shrink-0">
                                           {globalIndex + 1}
                                         </span>
                                         <div className="min-w-0">

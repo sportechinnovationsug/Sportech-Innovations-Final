@@ -697,6 +697,7 @@ function AppContent() {
         'progress-reports',
         'live-lectures',
         'sportech-talks',
+        'password-security',
       ];
       if (!allowedEducatorTabs.includes(safeTab)) {
         safeTab = 'educator-courses';
@@ -930,7 +931,7 @@ function AppContent() {
 
   useEffect(() => {
     if (user && isEducator && !isAdmin) {
-      const allowedEducatorTabs: AdminTab[] = ['educator-courses', 'materials', 'grading', 'interactions', 'suggestions', 'progress-reports', 'live-lectures', 'sportech-talks'];
+      const allowedEducatorTabs: AdminTab[] = ['educator-courses', 'materials', 'grading', 'interactions', 'suggestions', 'progress-reports', 'live-lectures', 'sportech-talks', 'password-security'];
       if (!allowedEducatorTabs.includes(adminActiveTab)) {
         setAdminActiveTab('educator-courses');
       }

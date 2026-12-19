@@ -681,7 +681,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
         <div className="p-5 sm:p-6 border-b border-slate-200 flex items-center justify-between shrink-0 bg-slate-50 rounded-t-2xl">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border ${isAdmin ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-amber-50 text-amber-800 border-amber-200'}`}>
+              <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${isAdmin ? 'bg-black/5 text-black/70 border-black/10' : 'bg-black/5 text-black/70 border-black/10'}`}>
                 {isAdmin ? 'Admin Curriculum Module' : 'Educator Submission (Admin Approval Required)'}
               </span>
               <span className="text-xs text-slate-500 font-medium">
@@ -715,15 +715,15 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
           {(categoryFilterOptions.length > 0 || subcategoryFilterOptions.length > 0) && (
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-indigo-600" />
+                <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5 text-black/70" />
                   <span>Curriculum Placement (Category › Subcategory › Course › Unit)</span>
                 </span>
                 {(() => {
                   const chosen = courses.find((c) => c.id === courseId);
                   if (!chosen) return null;
                   return (
-                    <span className="text-[11px] font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 rounded-lg">
+                    <span className="text-[11px] font-semibold text-black/70 bg-black/5 border border-black/10 px-2.5 py-0.5 rounded-lg">
                       {chosen.category}
                       {chosen.subcategory ? ` › ${chosen.subcategory}` : ''}
                     </span>
@@ -799,7 +799,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                   setTopicTitle('');
                   setCustomTopicTitle('');
                 }}
-                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
               >
                 {availableCourses.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -812,7 +812,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
                 <span>Assigned Course Unit *</span>
-                {loadingLessons && <span className="text-[10px] text-blue-600">Loading units...</span>}
+                {loadingLessons && <span className="text-[10px] text-[#245BFF]">Loading units...</span>}
               </label>
               <select
                 value={lessonId}
@@ -823,9 +823,9 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                   setTopicTitle('');
                   setCustomTopicTitle('');
                 }}
-                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-medium"
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF] font-medium"
               >
-                <option value="">-- Select Course Unit --</option>
+                <option value="">Select a unit</option>
                 {courseLessons.map((l, idx) => (
                   <option key={l.id} value={l.id}>
                     Unit #{idx + 1}{l.year || l.semester ? ` [${l.year || 'Year 1'} • ${l.semester || 'Semester 1'}]` : ''}: {l.title} {l.instructorName ? `(${l.instructorName})` : ''}
@@ -844,20 +844,20 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
               <select
                 value={type}
                 onChange={(e) => handleTypeChange(e.target.value as MaterialType)}
-                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-medium"
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF] font-medium"
               >
-                <optgroup label="📚 Study & Lecture Resources (Ungraded)">
-                  <option value="document">📄 Document / Lecture Notes / PDF / Google Doc</option>
-                  <option value="video">🎬 Tactical Video Demonstration / Stream / YouTube</option>
-                  <option value="audio">🎧 Audio Lecture / Commentary / Podcast</option>
-                  <option value="tactical_diagram">📋 Tactical Board & Drill Playbook</option>
-                  <option value="question">❓ Reflection Question / Discussion Prompt</option>
+                <optgroup label="Study materials (not graded)">
+                  <option value="document">Document or notes (PDF, Google Doc)</option>
+                  <option value="video">Video (YouTube or stream)</option>
+                  <option value="audio">Audio lecture</option>
+                  <option value="tactical_diagram">Tactical board or drill</option>
+                  <option value="question">Discussion question</option>
                 </optgroup>
-                <optgroup label="🎯 Graded Assessments (Marks Assigned)">
-                  <option value="assignment">📝 Graded Assignment (Practical Drill / Case Study)</option>
-                  <option value="test">⏱️ Graded Test / Unit Examination</option>
-                  <option value="project">🚀 Graded Project / Capstone Portfolio</option>
-                  <option value="quiz">🏆 Graded Interactive Quiz (MCQ Assessment)</option>
+                <optgroup label="Graded work">
+                  <option value="assignment">Assignment (practical task or case study)</option>
+                  <option value="test">Test or unit exam</option>
+                  <option value="project">Project</option>
+                  <option value="quiz">Quiz (multiple choice, marked automatically)</option>
                 </optgroup>
               </select>
             </div>
@@ -871,10 +871,10 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <label className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5 text-blue-600" />
+                    <Layers className="w-3.5 h-3.5 text-[#245BFF]" />
                     <span>Assigned Unit Topic {isAssessment && <span className="text-red-500">*</span>}</span>
                     {isAssessment && (
-                      <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-300">
+                      <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-black/5 text-black/70 border border-black/10">
                         Required for Assessments
                       </span>
                     )}
@@ -885,8 +885,8 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                 </div>
 
                 {!lessonId ? (
-                  <div className="p-2.5 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-800 text-[11px] flex items-center gap-2">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+                  <div className="p-2.5 rounded-lg bg-black/5 border border-black/10 text-black/70 text-[11px] flex items-center gap-2">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0 text-black/70" />
                     <span>Please select an <strong>Assigned Course Unit</strong> above to view its syllabus topics.</span>
                   </div>
                 ) : (
@@ -894,7 +894,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                     <div>
                       <label className="block text-[11px] font-medium text-slate-700 mb-1 flex items-center justify-between">
                         <span>Select Topic from Unit ({resolvedUnitTopics.length} available):</span>
-                        {loadingLessons && <span className="text-[10px] text-blue-600 font-normal">Loading topics...</span>}
+                        {loadingLessons && <span className="text-[10px] text-[#245BFF] font-normal">Loading topics...</span>}
                       </label>
                       <select
                         value={topicId}
@@ -914,15 +914,15 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                             setTopicTitle('');
                           }
                         }}
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-medium"
+                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF] font-medium"
                       >
-                        <option value="">-- Choose Unit Topic ({resolvedUnitTopics.length} available) --</option>
+                        <option value="">Choose a topic ({resolvedUnitTopics.length} available)</option>
                         {resolvedUnitTopics.map((top, idx) => (
                           <option key={top.id || idx} value={top.id || `topic_${idx}`}>
                             {top.title.startsWith('Topic') ? top.title : `Topic #${idx + 1}: ${top.title}`}
                           </option>
                         ))}
-                        <option value="__custom__">➕ Create / Type Custom Topic Name</option>
+                        <option value="__custom__">Type a new topic name</option>
                       </select>
                     </div>
 
@@ -944,7 +944,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                           }
                         }}
                         placeholder="Enter topic title (e.g. Topic 1: Tactical Defensive Strategy & Drills)"
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-medium"
+                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF] font-medium"
                       />
                     </div>
                   </div>
@@ -975,15 +975,15 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                           }
                           setQaHighlightError(false);
                         }}
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-medium"
+                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF] font-medium"
                       >
-                        <option value="">-- Entire Topic (All Subtopics) --</option>
+                        <option value="">Whole topic (all subtopics)</option>
                         {availableSubtopics.map((sub, sIdx) => (
                           <option key={sub.id} value={sub.id}>
                             Subtopic {sIdx + 1}: {sub.title}
                           </option>
                         ))}
-                        <option value="__custom__">➕ Specify Custom Subtopic</option>
+                        <option value="__custom__">Type a new subtopic</option>
                       </select>
                     </div>
 
@@ -1003,7 +1003,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                           }
                         }}
                         placeholder="e.g. Subtopic 1.2: Trigger Press Angles"
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
                       />
                     </div>
                   </div>
@@ -1029,15 +1029,15 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
           )}
 
           {/* UNIVERSAL IN-APP PRIMARY SOURCE LINK / GOOGLE DRIVE / STREAM URL */}
-          <div className="p-4 rounded-xl bg-linear-to-r from-blue-50/80 via-slate-50 to-indigo-50/60 border border-blue-200 space-y-3">
+          <div className="p-4 rounded-xl bg-linear-to-r from-blue-50/80 via-slate-50 to-black/5 border border-[#245BFF]/30 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
               <div className="flex items-center gap-2">
-                <LinkIcon className="w-4 h-4 text-blue-600" />
+                <LinkIcon className="w-4 h-4 text-[#245BFF]" />
                 <label className="font-bold text-slate-900 text-xs">
                   Primary Material Source Link (Google Drive, Docs, Video, or Audio URL)
                 </label>
               </div>
-              <span className="text-[10px] font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded uppercase self-start sm:self-auto">
+              <span className="text-[10px] font-bold text-[#245BFF] bg-[#245BFF]/10 px-2 py-0.5 rounded self-start sm:self-auto">
                 Embeds & Plays in Study Room
               </span>
             </div>
@@ -1051,13 +1051,13 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                 placeholder="https://drive.google.com/file/d/... or https://docs.google.com/document/d/... or https://youtu.be/..."
                 value={mediaUrl}
                 onChange={(e) => setMediaUrl(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
               />
             </div>
 
             {/* Instant In-Modal Live Detection & Preview */}
             {mediaUrl.trim() && liveMediaInfo && (
-              <div className="p-3 bg-white rounded-xl border border-blue-200 space-y-2.5">
+              <div className="p-3 bg-white rounded-xl border border-[#245BFF]/30 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
@@ -1094,14 +1094,14 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                 ) : (
                   <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between">
                     <div className="flex items-center gap-2 truncate">
-                      <FileText className="w-4 h-4 text-blue-600 shrink-0" />
+                      <FileText className="w-4 h-4 text-[#245BFF] shrink-0" />
                       <span className="text-xs text-slate-700 font-mono truncate">{liveMediaInfo.embedUrl}</span>
                     </div>
                     <a
                       href={liveMediaInfo.embedUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-2 py-1 rounded bg-blue-50 text-blue-700 hover:bg-blue-100 text-[10px] font-semibold flex items-center gap-1 shrink-0"
+                      className="px-2 py-1 rounded bg-[#245BFF]/10 text-[#245BFF] hover:bg-[#245BFF]/10 text-[10px] font-semibold flex items-center gap-1 shrink-0"
                     >
                       <span>Test Link</span>
                       <ExternalLink className="w-3 h-3" />
@@ -1124,7 +1124,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. Tactical Periodisation Microcycle Plan or WADA Compliance Quiz"
-                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
               />
             </div>
 
@@ -1132,7 +1132,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Award className={`w-4 h-4 ${isGradable ? 'text-amber-600' : 'text-slate-400'}`} />
+                  <Award className={`w-4 h-4 ${isGradable ? 'text-black/70' : 'text-slate-400'}`} />
                   <div>
                     <span className="text-xs font-bold text-slate-900 block">
                       Assessment & Grading Configuration
@@ -1155,7 +1155,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                       if (checked && totalPoints === 0) setTotalPoints(100);
                       if (!checked) setTotalPoints(0);
                     }}
-                    className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
+                    className="w-4 h-4 text-[#245BFF] rounded border-slate-300 focus:ring-[#245BFF]"
                   />
                   <span className="text-xs font-semibold text-slate-700">Assign Grades / Marks</span>
                 </label>
@@ -1168,14 +1168,14 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                       Total Points / Marks *
                     </label>
                     <div className="relative">
-                      <Award className="absolute left-3 top-2.5 w-4 h-4 text-amber-500" />
+                      <Award className="absolute left-3 top-2.5 w-4 h-4 text-black/70" />
                       <input
                         type="number"
                         min="1"
                         max="1000"
                         value={safeFiniteNumber(totalPoints, 100)}
                         onChange={(e) => setTotalPoints(Math.max(1, Math.min(1000, safeFiniteNumber(e.target.value, 100))))}
-                        className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                        className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
                       />
                     </div>
                   </div>
@@ -1190,7 +1190,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                         type="date"
                         value={dueDate}
                         onChange={(e) => setDueDate(e.target.value)}
-                        className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                        className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
                       />
                     </div>
                   </div>
@@ -1203,13 +1203,13 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                       <select
                         value={publicationStatus}
                         onChange={(e) => setPublicationStatus(e.target.value as any)}
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
                       >
                         <option value="published">Published (Visible to Learners)</option>
                         <option value="draft">Draft (Educator Only)</option>
                       </select>
                     ) : (
-                      <div className="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">
+                      <div className="px-3 py-2 rounded-xl bg-black/5 border border-black/10 text-black/70 text-[11px] font-semibold">
                         Saved as Draft — Pending Administrator Approval before going live to students.
                       </div>
                     )}
@@ -1231,7 +1231,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                       <option value="draft">Draft</option>
                     </select>
                   ) : (
-                    <span className="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">
+                    <span className="px-2.5 py-1 rounded-lg bg-black/5 border border-black/10 text-black/70 text-[10px] font-bold">
                       Draft • Pending Admin Approval
                     </span>
                   )}
@@ -1250,7 +1250,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Brief overview explaining the core learning objective and expected outcome."
-              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
             />
           </div>
 
@@ -1277,21 +1277,21 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                   ? 'Video Embed Link (e.g. YouTube/Vimeo/Cloud Storage URL) and key tactical observation pointers.'
                   : 'Specify instructions, required submission format, microcycle days, or code requirements.'
               }
-              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 leading-relaxed font-mono text-[11px]"
+              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF] leading-relaxed font-mono text-[11px]"
             />
           </div>
 
           {/* 4b. MEDIA DURATION (for Video / Audio) OR DOCUMENT PAGE COUNT & EDUCATIONAL CONSULTANT TIME PACING */}
           {(type === 'video' || type === 'audio') ? (
-            <div className="p-4 rounded-xl bg-purple-50/60 border border-purple-200 space-y-2">
+            <div className="p-4 rounded-xl bg-black/5 border border-black/10 space-y-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-purple-700" />
+                  <Clock className="w-4 h-4 text-black/70" />
                   <span className="text-xs font-bold text-slate-900">
                     {type === 'video' ? 'Video Length & Synchronized Countdown' : 'Audio Length & Synchronized Countdown'}
                   </span>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-purple-800 border border-purple-200">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-black/70 border border-black/10">
                   Auto-Detected from Player
                 </span>
               </div>
@@ -1305,7 +1305,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                     value={duration}
                     onChange={(e) => setDuration(e.target.value)}
                     placeholder="Auto-detected on playback (e.g. 05:30)"
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-600"
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black/10"
                   />
                 </div>
                 <p className="text-[11px] text-slate-600 leading-relaxed">
@@ -1321,15 +1321,15 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                 description
               );
               return (
-                <div className="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-3">
+                <div className="p-4 rounded-xl bg-black/5 border border-black/10 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <GraduationCap className="w-4 h-4 text-indigo-700" />
+                      <GraduationCap className="w-4 h-4 text-black/70" />
                       <span className="text-xs font-bold text-slate-900">
                         Document Page Count & Educational Consultant Pacing
                       </span>
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-indigo-800 border border-indigo-200">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white text-black/70 border border-black/10">
                       {previewPacing.pageCount > 15 ? '> 15 Pages => 30 Min Minimum' : '≤ 15 Pages => 10 Min Minimum'}
                     </span>
                   </div>
@@ -1349,13 +1349,13 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                           setPageCount(val === '' ? '' : Math.max(1, parseInt(val, 10) || 1));
                         }}
                         placeholder={`Auto-estimated: ${previewPacing.pageCount} page(s)`}
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
                       />
                     </div>
 
-                    <div className="p-3 rounded-xl bg-white border border-indigo-100 text-[11px] text-slate-700 space-y-1">
-                      <div className="font-bold text-indigo-900 flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-indigo-600" />
+                    <div className="p-3 rounded-xl bg-white border border-black/10 text-[11px] text-slate-700 space-y-1">
+                      <div className="font-bold text-black/70 flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-black/70" />
                         <span>
                           Mandatory Min: {previewPacing.minimumRequiredMinutes} mins • Consultant Rec: {previewPacing.recommendedMinutes} mins
                         </span>
@@ -1375,9 +1375,9 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                    <HelpCircle className="w-4 h-4 text-blue-600" />
-                    <span>Interactive Quiz Questions ({quizQuestions.length})</span>
+                  <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <HelpCircle className="w-4 h-4 text-[#245BFF]" />
+                    <span>Quiz questions ({quizQuestions.length})</span>
                   </h4>
                   <p className="text-[11px] text-slate-500">
                     Add multiple-choice questions with options, explanations, and points.
@@ -1386,7 +1386,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                 <button
                   type="button"
                   onClick={handleAddQuizQuestion}
-                  className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+                  className="px-3 py-1.5 rounded-lg bg-[#245BFF] hover:bg-[#1d4ed8] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Question</span>
@@ -1501,7 +1501,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
           {/* 6. ATTACHED DOCUMENTS & RESOURCE LINKS */}
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+              <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
                 <LinkIcon className="w-3.5 h-3.5 text-[#245BFF]" />
                 <span>Supplementary Learning Resource Links</span>
               </h4>
@@ -1509,8 +1509,8 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
             </div>
 
             {/* Device upload policy notice per requirements */}
-            <div className="p-3 bg-blue-50/70 border border-blue-200/80 rounded-xl text-[11px] text-blue-900 space-y-0.5">
-              <div className="font-semibold flex items-center gap-1.5 text-blue-800">
+            <div className="p-3 bg-[#245BFF]/5 border border-[#245BFF]/30/80 rounded-xl text-[11px] text-[#245BFF] space-y-0.5">
+              <div className="font-semibold flex items-center gap-1.5 text-[#245BFF]">
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#245BFF]" />
                 <span>Direct Link Delivery Protocol</span>
               </div>
@@ -1527,7 +1527,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                     className="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200 text-xs"
                   >
                     <div className="flex items-center gap-2 truncate">
-                      <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold bg-slate-100 text-slate-700">
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
                         {link.fileType}
                       </span>
                       <span className="font-semibold text-slate-900 truncate">{link.title}</span>
@@ -1605,10 +1605,10 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                     {isAdmin
                       ? material
                         ? 'Save Changes'
-                        : 'Create Learning Material'
+                        : 'Create material'
                       : material
                       ? 'Submit Changes for Approval'
-                      : 'Submit Material for Approval'}
+                      : 'Send for approval'}
                   </span>
                 </>
               )}
