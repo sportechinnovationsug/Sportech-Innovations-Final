@@ -87,6 +87,7 @@ import { INITIAL_SERVICES, INITIAL_SPORTS, INITIAL_EDUCATORS } from '../firebase
 import { getActionableErrorDetails, handleFirestoreError, OperationType } from '../firebase/errors';
 import { isMaterialVisibleToLearner } from '../utils/approvalHelpers';
 import { assertAuthenticatedUidMatch } from '../utils/rbac';
+import { resolveCoursePricing } from '../utils/forex';
 import { normalizeExternalStreamUrl } from '../utils/streamEmbed';
 import {
   buildCertificateVerificationId,
@@ -538,17 +539,10 @@ export const educationService = {
 
       const allLessonIds = options.allLessons.map((l) => l.id);
       const prevPaidUnitIds = isCurrentlyActive ? (existingData?.paidUnitIds || []) : [];
-      const incomingIds = options.mode === 'full' ? allLessonIds : options.unitIds;
-      const mergedUnitIds = Array.from(new Set([...prevPaidUnitIds, ...incomingIds]));
-
-      const completesAllUnits =
-        options.mode === 'full' ||
-        (allLessonIds.length > 0 && allLessonIds.every((id) => mergedUnitIds.includes(id)));
-
-      const nextAccessScope: 'full' | 'partial_units' = completesAllUnits ? 'full' : 'partial_units';
       const nowIso = new Date().toISOString();
+      const isPaidOrder = !resolveCoursePricing(course).isFree && (options.amountUgx || 0) > 0;
 
-      const newOrder: UnitPaymentOrder = cleanFirestorePayload({
+      const orderBase = {
         id: `ord_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
         unitIds: options.mode === 'full'
           ? allLessonIds.filter((id) => !prevPaidUnitIds.includes(id))
@@ -558,15 +552,62 @@ export const educationService = {
         amountUsd: Math.max(0, Number((options.amountUsd || 0).toFixed(2))),
         exchangeRateUgxPerUsd: options.exchangeRateUgxPerUsd,
         percentagePaid: Number((options.percentagePaid || 0).toFixed(2)),
-        paymentMethod: options.paymentMethod || (options.amountUgx === 0 ? 'Free Enrolment' : 'Enrolment Request'),
         reference: options.reference,
+      } as const;
+
+      if (isPaidOrder) {
+        // Task 4.1: a paid course is never unlocked from the browser. The learner
+        // sends a request; an Education admin confirms the payment, which unlocks it.
+        const requestOrder: UnitPaymentOrder = cleanFirestorePayload({
+          ...orderBase,
+          paymentMethod: options.paymentMethod || 'Enrolment Request',
+          status: 'requested',
+          requestedAt: nowIso,
+        });
+        const keptOrders = (existingData?.paymentOrders || []).filter((o) => o.status !== 'requested');
+        const paymentOrders = [...keptOrders, requestOrder];
+
+        const requestPayload: Partial<Enrolment> = isCurrentlyActive
+          ? { paymentOrders, updatedAt: nowIso }
+          : cleanFirestorePayload({
+              id: enrolmentId,
+              userId: verifiedUid,
+              courseId: course.id,
+              courseTitle: course.title || 'Sportech Course',
+              serviceId: course.serviceId || 'code-academy',
+              status: 'pending_payment',
+              paymentOrders,
+              updatedAt: nowIso,
+            });
+        await setDoc(enrolmentRef, requestPayload, { merge: true });
+
+        const requestedEnrolment = { ...(existingData || {}), ...requestPayload } as Enrolment;
+        return {
+          success: true,
+          message: `Enrolment request sent for "${course.title}". The course unlocks as soon as your payment is confirmed by Sportech Education.`,
+          enrolment: requestedEnrolment,
+        };
+      }
+
+      const incomingIds = options.mode === 'full' ? allLessonIds : options.unitIds;
+      const mergedUnitIds = Array.from(new Set([...prevPaidUnitIds, ...incomingIds]));
+
+      const completesAllUnits =
+        options.mode === 'full' ||
+        (allLessonIds.length > 0 && allLessonIds.every((id) => mergedUnitIds.includes(id)));
+
+      const nextAccessScope: 'full' | 'partial_units' = completesAllUnits ? 'full' : 'partial_units';
+
+      const newOrder: UnitPaymentOrder = cleanFirestorePayload({
+        ...orderBase,
+        amountUgx: 0,
+        amountUsd: 0,
+        paymentMethod: 'Free Enrolment',
+        status: 'paid',
         paidAt: nowIso,
       });
 
       const prevOrders = isCurrentlyActive ? (existingData?.paymentOrders || []) : [];
-      const prevUgx = isCurrentlyActive ? (existingData?.paidAmountUgx || 0) : 0;
-      const prevUsd = isCurrentlyActive ? (existingData?.paidAmountUsd || 0) : 0;
-      const prevPct = isCurrentlyActive ? (existingData?.paidPercentage || 0) : 0;
 
       const updatedEnrolment: Enrolment = cleanFirestorePayload({
         id: enrolmentId,
@@ -577,9 +618,11 @@ export const educationService = {
         status: 'active',
         accessScope: nextAccessScope,
         paidUnitIds: mergedUnitIds,
-        paidAmountUgx: prevUgx + newOrder.amountUgx,
-        paidAmountUsd: Number((prevUsd + newOrder.amountUsd).toFixed(2)),
-        paidPercentage: completesAllUnits ? 100 : Math.min(100, Number((prevPct + newOrder.percentagePaid).toFixed(2))),
+        paidAmountUgx: 0,
+        paidAmountUsd: 0,
+        paidPercentage: completesAllUnits
+          ? 100
+          : Math.min(100, Number(((isCurrentlyActive ? existingData?.paidPercentage || 0 : 0) + orderBase.percentagePaid).toFixed(2))),
         paymentOrders: [...prevOrders, newOrder],
         enrolledAt: isCurrentlyActive && existingData?.enrolledAt ? existingData.enrolledAt : nowIso,
         updatedAt: nowIso,
@@ -595,6 +638,46 @@ export const educationService = {
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, `enrolments/${enrolmentId}`);
       return { success: false, message: 'Unable to complete your unit order. Please try again.' };
+    }
+  },
+
+  // Education admin confirms a payment request (task 4.1). The database only
+  // lets an Education admin of the course's academy make this change.
+  async confirmEnrolmentPayment(enrolment: Enrolment): Promise<{ success: boolean; message: string; enrolment?: Enrolment }> {
+    const adminUid = auth.currentUser?.uid;
+    if (!adminUid) return { success: false, message: 'Please sign in as an Education admin.' };
+    const request = [...(enrolment.paymentOrders || [])].reverse().find((o) => o.status === 'requested');
+    if (!request) return { success: false, message: 'This enrolment has no payment request waiting.' };
+
+    const nowIso = new Date().toISOString();
+    const wasActive = enrolment.status === 'active';
+    const prevUnitIds = wasActive ? enrolment.paidUnitIds || [] : [];
+    const isFull = request.scope === 'full' || (wasActive && (!enrolment.accessScope || enrolment.accessScope === 'full'));
+    const paidOrder: UnitPaymentOrder = { ...request, status: 'paid', paidAt: nowIso, confirmedById: adminUid };
+    const paymentOrders = (enrolment.paymentOrders || []).map((o) => (o.id === request.id ? paidOrder : o));
+
+    const updates: Partial<Enrolment> = cleanFirestorePayload({
+      status: 'active',
+      accessScope: isFull ? 'full' : 'partial_units',
+      paidUnitIds: Array.from(new Set([...prevUnitIds, ...(request.unitIds || [])])),
+      paidAmountUgx: (wasActive ? enrolment.paidAmountUgx || 0 : 0) + (request.amountUgx || 0),
+      paidAmountUsd: Number(((wasActive ? enrolment.paidAmountUsd || 0 : 0) + (request.amountUsd || 0)).toFixed(2)),
+      paidPercentage: isFull ? 100 : Math.min(100, Number(((wasActive ? enrolment.paidPercentage || 0 : 0) + (request.percentagePaid || 0)).toFixed(2))),
+      paymentOrders,
+      enrolledAt: wasActive && enrolment.enrolledAt ? enrolment.enrolledAt : nowIso,
+      updatedAt: nowIso,
+    });
+
+    try {
+      await updateDoc(doc(db, 'enrolments', enrolment.id), updates);
+      return {
+        success: true,
+        message: `Payment confirmed: "${enrolment.courseTitle}" is now unlocked for this learner.`,
+        enrolment: { ...enrolment, ...updates } as Enrolment,
+      };
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `enrolments/${enrolment.id}`);
+      return { success: false, message: 'Could not confirm this payment. Please try again.' };
     }
   },
 

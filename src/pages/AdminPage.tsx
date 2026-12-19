@@ -2342,6 +2342,29 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         return app === 'all' || app === selectedAdminService;
       });
 
+  // Task 4.1: an Education admin confirms a learner's payment request, which unlocks the course.
+  const [confirmingEnrolmentId, setConfirmingEnrolmentId] = useState<string | null>(null);
+  const handleConfirmEnrolmentPayment = async (enr: Enrolment) => {
+    const request = [...(enr.paymentOrders || [])].reverse().find((o) => o.status === 'requested');
+    if (!request) return;
+    const ok = window.confirm(
+      `Confirm that you have received ${formatUgx(request.amountUgx || 0)} for "${enr.courseTitle}"?\n\nThis unlocks the course for this learner.`
+    );
+    if (!ok) return;
+    setActionError(null);
+    setActionSuccess(null);
+    setConfirmingEnrolmentId(enr.id);
+    const res = await educationService.confirmEnrolmentPayment(enr);
+    setConfirmingEnrolmentId(null);
+    if (res.success && res.enrolment) {
+      const updated = res.enrolment;
+      setEnrolments((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
+      setActionSuccess(res.message);
+    } else {
+      setActionError(res.message);
+    }
+  };
+
   const filteredEnrolments = selectedAdminService === 'all'
     ? enrolments
     : enrolments.filter((e) => e.serviceId === selectedAdminService);
@@ -5319,7 +5342,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold text-slate-900">Learner Enrolment Audit</h2>
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-700 border border-slate-200">
-                  Read-Only Cohort Audit
+                  Cohort Audit &amp; Payment Confirmation
                 </span>
               </div>
               <p className="text-xs text-slate-500">Enrolment log for {getServiceLabel(selectedAdminService)}.</p>
@@ -5358,6 +5381,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   filteredEnrolments.map((enr) => {
                     const isCancelled = enr.status === 'cancelled';
                     const isPartial = enr.accessScope === 'partial_units';
+                    const paymentRequest = [...(enr.paymentOrders || [])].reverse().find((o) => o.status === 'requested');
+                    const isAwaitingPayment = enr.status === 'pending_payment';
                     return (
                       <tr key={enr.id} className="hover:bg-slate-50 transition-colors">
                         <td className="py-3 px-4 font-mono text-[11px] text-slate-500">{enr.userId}</td>
@@ -5366,11 +5391,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           <div className="text-[10px] text-slate-500 capitalize">{enr.serviceId}</div>
                         </td>
                         <td className="py-3 px-4">
+                          {!isAwaitingPayment && (
                           <div className="font-semibold text-slate-800">
                             {isPartial
                               ? `${enr.paidUnitIds?.length || 0} Units (${enr.paidPercentage ?? 0}%)`
                               : 'Full Course (100%)'}
                           </div>
+                          )}
+                          {paymentRequest && (
+                            <div className="text-[11px] text-black mt-0.5">
+                              Requested: {paymentRequest.scope === 'full' ? 'full course' : `${paymentRequest.unitIds?.length || 0} unit${(paymentRequest.unitIds?.length || 0) === 1 ? '' : 's'}`}
+                              {' · '}{formatUgx(paymentRequest.amountUgx || 0)}
+                            </div>
+                          )}
                           {typeof enr.paidAmountUgx === 'number' && (
                             <div className="text-[10px] text-slate-500">
                               {formatUgx(enr.paidAmountUgx)} ({formatUsd(enr.paidAmountUsd || 0)})
@@ -5382,14 +5415,28 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                             className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${
                               isCancelled
                                 ? 'bg-slate-100 text-slate-600 border-slate-300'
-                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : isAwaitingPayment
+                                  ? 'bg-white text-[#245BFF] border-[#245BFF]'
+                                  : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                             }`}
                           >
-                            {isCancelled ? 'Unenrolled' : enr.status}
+                            {isCancelled ? 'Unenrolled' : isAwaitingPayment ? 'Awaiting payment' : enr.status}
                           </span>
                         </td>
                         <td className="py-3 px-4 text-slate-500 text-[11px]">{safeFormatDate(enr.enrolledAt)}</td>
                         <td className="py-3 px-4 text-right">
+                          <div className="inline-flex flex-wrap justify-end gap-1.5">
+                          {paymentRequest && (
+                            <button
+                              type="button"
+                              onClick={() => handleConfirmEnrolmentPayment(enr)}
+                              disabled={confirmingEnrolmentId === enr.id}
+                              className="px-2.5 py-1 rounded-lg bg-[#245BFF] hover:bg-[#1A46D6] text-white text-xs font-semibold inline-flex items-center gap-1 transition-colors disabled:opacity-50 cursor-pointer"
+                            >
+                              <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                              <span>{confirmingEnrolmentId === enr.id ? 'Confirming…' : 'Mark as paid'}</span>
+                            </button>
+                          )}
                           <button
                             onClick={() => setActiveTab('grading')}
                             className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold inline-flex items-center gap-1 transition-colors"
@@ -5397,6 +5444,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                             <Award className="w-3 h-3" />
                             <span>Grade Submissions</span>
                           </button>
+                          </div>
                         </td>
                       </tr>
                     );

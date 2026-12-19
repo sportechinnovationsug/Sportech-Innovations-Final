@@ -4,9 +4,9 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 ## Current position
 
-- **Current phase:** 3. Design system and UI complete; next is 4. Education
-- **Current task:** none in progress
-- **Next recommended task:** 4.1 Close the course-unlock and certificate gaps (start of Phase 4, Education): ⏳ awaiting owner approval to start
+- **Current phase:** 4. Education
+- **Current task:** 4.1 Paid course unlock needs a confirmed payment: ⏳ awaiting owner review
+- **Next recommended task:** 4.1b Protect paid lesson content in the database
 
 ## Phases and tasks
 
@@ -50,7 +50,8 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 4: Sportech Education
 | # | Task | Status |
 |---|---|---|
-| 4.1 | Paid course unlock needs a real payment record (S1-12) | ⬜ |
+| 4.1 | Paid course unlock needs a real payment record (S1-12): learners send a request, an Education admin marks it paid (migration `20261219000009`) | ⏳ awaiting review |
+| 4.1b | Protect paid lesson content in the database (lessons and published materials are readable by anyone; only the screen hides them) | ⬜ |
 | 4.2 | Certificates issued by the system only, from real progress (S1-13) | ⬜ |
 | 4.3 | Educators see only their own learners (S1-08) | ⬜ |
 | 4.4 | Education home, course discovery and course pages | ⬜ |
