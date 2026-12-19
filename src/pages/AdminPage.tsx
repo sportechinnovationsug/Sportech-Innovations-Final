@@ -1,4 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { UpdatesSignupsPanel } from '../components/admin/UpdatesSignupsPanel';
+import { updatesServiceForPlatform } from '../services/updatesSignupsService';
 import {
   ShieldAlert,
   Database,
@@ -5209,6 +5211,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 </div>
               ))}
             </div>
+          )}
+
+          {/* Task 7.5: footer "updates" sign-ups for this platform */}
+          {updatesServiceForPlatform(effectiveAdminPlatform) && (
+            <UpdatesSignupsPanel service={updatesServiceForPlatform(effectiveAdminPlatform)!} />
           )}
         </div>
       )}
