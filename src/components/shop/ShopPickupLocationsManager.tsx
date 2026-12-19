@@ -156,11 +156,11 @@ export const ShopPickupLocationsManager: React.FC = () => {
               <MapPin className="w-5 h-5" />
             </span>
             <h2 className="text-base font-black text-slate-900 tracking-tight">
-              Customer Pickup Points &amp; Collection Hubs
+              Pickup points
             </h2>
           </div>
           <p className="text-xs text-slate-600 mt-1 max-w-xl">
-            Create and manage physical locations across Kampala and sports stadiums where athletes can collect their orders with 0 UGX delivery fee.
+            Places where customers collect their orders for free, such as shops or stadiums. Only open points are offered at checkout.
           </p>
         </div>
 
@@ -169,10 +169,10 @@ export const ShopPickupLocationsManager: React.FC = () => {
             <button
               type="button"
               onClick={handleStartAdd}
-              className="btn-primary px-4 py-2.5 text-xs uppercase tracking-wider rounded-xl flex items-center gap-1.5 cursor-pointer"
+              className="btn-primary px-4 py-2.5 text-xs rounded-xl flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Add Pickup Point</span>
+              <span>Add pickup point</span>
             </button>
           )}
           <button
@@ -344,7 +344,7 @@ export const ShopPickupLocationsManager: React.FC = () => {
       <div className="space-y-3">
         {locations.length === 0 ? (
           <div className="p-8 text-center bg-white border border-stone-200 rounded-2xl text-slate-400 text-xs">
-            No pickup points found. Click &quot;Add Pickup Point&quot; above to create one.
+            No pickup points yet. Press &quot;Add pickup point&quot; to create one.
           </div>
         ) : (
           locations.map((loc) => (

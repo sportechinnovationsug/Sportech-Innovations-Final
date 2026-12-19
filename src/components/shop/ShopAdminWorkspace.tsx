@@ -73,13 +73,31 @@ interface ShopAdminWorkspaceProps {
 
 const SHOP_ADMIN_TABS: Array<{ id: ShopAdminTab; label: string; icon: React.ReactNode }> = [
   { id: 'overview', label: 'Overview', icon: <Home className="w-4 h-4 shrink-0" /> },
-  { id: 'products', label: 'Products CRUD', icon: <Package className="w-4 h-4 shrink-0" /> },
+  { id: 'products', label: 'Products', icon: <Package className="w-4 h-4 shrink-0" /> },
   { id: 'orders', label: 'Orders', icon: <ShoppingBag className="w-4 h-4 shrink-0" /> },
   { id: 'pickup_points', label: 'Pickup Points', icon: <MapPin className="w-4 h-4 shrink-0" /> },
-  { id: 'home_cms', label: 'Home & Adverts CMS', icon: <Globe className="w-4 h-4 shrink-0" /> },
+  { id: 'home_cms', label: 'Home page and adverts', icon: <Globe className="w-4 h-4 shrink-0" /> },
   { id: 'content', label: 'About & Contact', icon: <FileText className="w-4 h-4 shrink-0" /> },
-  { id: 'help_center', label: 'Help Center CMS', icon: <HelpCircle className="w-4 h-4 shrink-0" /> },
+  { id: 'help_center', label: 'Help centre', icon: <HelpCircle className="w-4 h-4 shrink-0" /> },
 ];
+
+function matchesQuickFilter(
+  o: ShopOrder,
+  f: 'all' | 'handle' | 'unpaid' | 'paid' | 'cancelled'
+): boolean {
+  switch (f) {
+    case 'handle':
+      return ['pending', 'confirmed', 'processing'].includes(o.orderStatus);
+    case 'unpaid':
+      return o.orderStatus !== 'cancelled' && o.paymentStatus !== 'paid';
+    case 'paid':
+      return o.paymentStatus === 'paid';
+    case 'cancelled':
+      return o.orderStatus === 'cancelled';
+    default:
+      return true;
+  }
+}
 
 export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
   embedded = false,
@@ -168,6 +186,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [orderSearch, setOrderSearch] = useState('');
   const [orderStatusFilter, setOrderStatusFilter] = useState<string>('all');
+  const [orderQuickFilter, setOrderQuickFilter] = useState<'all' | 'handle' | 'unpaid' | 'paid' | 'cancelled'>('all');
 
   const loadData = async () => {
     if (!hasShopAdmin) return;
@@ -280,9 +299,17 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
     );
   }
 
-  const totalOrders = orders.length;
-  const totalRevenue = orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+  // Task 6.5: honest figures. Cancelled orders never count; sales are only paid orders.
+  const liveOrders = orders.filter((o) => o.orderStatus !== 'cancelled');
+  const paidOrders = liveOrders.filter((o) => o.paymentStatus === 'paid');
+  const unpaidOrders = liveOrders.filter((o) => o.paymentStatus !== 'paid');
+  const paidSales = paidOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+  const unpaidValue = unpaidOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+  const isToHandle = (o: ShopOrder) => ['pending', 'confirmed', 'processing'].includes(o.orderStatus);
+  const toHandleCount = orders.filter(isToHandle).length;
   const pendingOrders = orders.filter((o) => o.orderStatus === 'pending').length;
+  const activeProducts = products.filter((p) => p.isActive);
+  const sportsWithProducts = new Set(activeProducts.map((p) => p.sport)).size;
   const lowStockProducts = products.filter((p) => p.stockQuantity <= 10);
 
   const handleStartAddProduct = () => {
@@ -541,8 +568,69 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
       o.customerName.toLowerCase().includes(orderSearch.toLowerCase()) ||
       o.district.toLowerCase().includes(orderSearch.toLowerCase());
     const matchesFilter = orderStatusFilter === 'all' || o.orderStatus === orderStatusFilter;
-    return matchesSearch && matchesFilter;
+    return matchesSearch && matchesFilter && matchesQuickFilter(o, orderQuickFilter);
   });
+
+  const quickFilters: Array<{ id: typeof orderQuickFilter; label: string }> = [
+    { id: 'all', label: 'All' },
+    { id: 'handle', label: 'To handle' },
+    { id: 'unpaid', label: 'Not paid yet' },
+    { id: 'paid', label: 'Paid' },
+    { id: 'cancelled', label: 'Cancelled' },
+  ];
+
+  const renderPaymentControl = (ord: ShopOrder) => (
+    <div className="flex flex-col items-start gap-1">
+      <span
+        className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+          ord.paymentStatus === 'paid'
+            ? 'bg-[#EDF7F0] text-[#16803C] border-[#BBF7D0]'
+            : 'bg-stone-100 text-stone-600 border-stone-200'
+        }`}
+      >
+        {shopPaymentShortLabel(ord)}
+      </span>
+      {ord.orderStatus !== 'cancelled' && (
+        <button
+          type="button"
+          onClick={() => handleUpdateOrderPayment(ord, ord.paymentStatus !== 'paid')}
+          className="text-[11px] font-semibold text-[#245BFF] hover:underline cursor-pointer"
+        >
+          {ord.paymentStatus === 'paid' ? 'Undo' : 'Mark as paid'}
+        </button>
+      )}
+    </div>
+  );
+
+  const renderStatusSelect = (ord: ShopOrder) => (
+    <select
+      value={ord.orderStatus}
+      disabled={ord.orderStatus === 'cancelled'}
+      aria-label={`Status of order ${ord.orderNumber}`}
+      onChange={(e) =>
+        handleUpdateOrderStatus(
+          ord.id || '',
+          e.target.value as OrderStatus
+        )
+      }
+      className={`text-xs py-1 px-2 rounded-md font-semibold cursor-pointer border ${
+        ord.orderStatus === 'delivered'
+          ? 'bg-[#EDF7F0] text-[#16803C] border-[#BBF7D0]'
+          : ord.orderStatus === 'cancelled'
+          ? 'bg-stone-100 text-stone-500 border-stone-200 cursor-not-allowed'
+          : ord.orderStatus === 'dispatched'
+          ? 'bg-[#EEF3FF] text-[#245BFF] border-blue-200'
+          : 'bg-amber-50 text-amber-800 border-amber-200'
+      }`}
+    >
+      <option value="pending">Pending</option>
+      <option value="confirmed">Confirmed</option>
+      <option value="processing">Processing</option>
+      <option value="dispatched">Dispatched</option>
+      <option value="delivered">Delivered</option>
+      <option value="cancelled">Cancelled</option>
+    </select>
+  );
 
   const renderTabBody = () => (
     <div className="space-y-6">
@@ -551,45 +639,48 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="p-4 bg-white border border-stone-200 rounded-2xl shadow-2xs">
-              <p className="text-xs font-medium text-slate-500">Total Store Revenue</p>
+              <p className="text-xs font-medium text-slate-500">Paid sales</p>
               <p className="text-xl font-black text-[#111111] tabular-nums mt-1">
-                {formatUGX(totalRevenue)}
+                {formatUGX(paidSales)}
               </p>
               <p className="text-[11px] text-[#16803C] mt-1 flex items-center gap-1">
                 <TrendingUp className="w-3 h-3" />
-                <span>Submitted order value</span>
+                <span>
+                  {paidOrders.length} paid {paidOrders.length === 1 ? 'order' : 'orders'}
+                </span>
               </p>
             </div>
             <div className="p-4 bg-white border border-stone-200 rounded-2xl shadow-2xs">
-              <p className="text-xs font-medium text-slate-500">Total Customer Orders</p>
-              <p className="text-xl font-black text-[#111111] tabular-nums mt-1">{totalOrders}</p>
-              <p className="text-[11px] text-slate-500 mt-1">
-                {pendingOrders} awaiting fulfillment
-              </p>
-            </div>
-            <div className="p-4 bg-white border border-stone-200 rounded-2xl shadow-2xs">
-              <p className="text-xs font-medium text-slate-500">Active Athletic Catalog</p>
-              <p className="text-xl font-black text-[#245BFF] tabular-nums mt-1">
-                {products.filter((p) => p.isActive).length} items
+              <p className="text-xs font-medium text-slate-500">Waiting for payment</p>
+              <p className="text-xl font-black text-[#111111] tabular-nums mt-1">
+                {formatUGX(unpaidValue)}
               </p>
               <p className="text-[11px] text-slate-500 mt-1">
-                Across {SPORTS_LIST.length} sports disciplines
+                {unpaidOrders.length} {unpaidOrders.length === 1 ? 'order' : 'orders'} to collect on delivery or pickup
               </p>
             </div>
             <div className="p-4 bg-white border border-stone-200 rounded-2xl shadow-2xs">
-              <p className="text-xs font-medium text-slate-500">Low Stock Warnings</p>
+              <p className="text-xs font-medium text-slate-500">Orders to handle</p>
+              <p className="text-xl font-black text-[#245BFF] tabular-nums mt-1">{toHandleCount}</p>
+              <p className="text-[11px] text-slate-500 mt-1">
+                Waiting, confirmed or being prepared · {activeProducts.length} products on sale in{' '}
+                {sportsWithProducts} {sportsWithProducts === 1 ? 'sport' : 'sports'}
+              </p>
+            </div>
+            <div className="p-4 bg-white border border-stone-200 rounded-2xl shadow-2xs">
+              <p className="text-xs font-medium text-slate-500">Running low</p>
               <p className="text-xl font-black text-[#D92D20] tabular-nums mt-1">
                 {lowStockProducts.length} items
               </p>
-              <p className="text-[11px] text-[#D92D20] mt-1">Stock quantity &le; 10 units</p>
+              <p className="text-[11px] text-[#D92D20] mt-1">10 or fewer left in stock</p>
             </div>
           </div>
 
           <div className="p-5 bg-[#FAF8F5] border border-stone-200 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
-              <h3 className="font-bold text-[#111111] text-sm">Inventory &amp; Order Actions</h3>
+              <h3 className="font-bold text-[#111111] text-sm">Quick actions</h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Add sports equipment, modify prices, restock items, or fulfill orders.
+                Add products, change prices, restock, or work through orders.
               </p>
             </div>
             <div className="flex items-center gap-3">
@@ -602,23 +693,26 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                 className="btn-primary text-xs py-2 px-4 flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Sports Item</span>
+                <span>Add product</span>
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('orders')}
+                onClick={() => {
+                  setOrderQuickFilter('handle');
+                  setActiveTab('orders');
+                }}
                 className="btn-secondary text-xs py-2 px-4 cursor-pointer"
               >
-                <span>Review Orders</span>
+                <span>Orders to handle</span>
               </button>
             </div>
           </div>
 
           {lowStockProducts.length > 0 && (
             <div className="space-y-3">
-              <h4 className="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+              <h4 className="font-bold text-sm text-slate-700 flex items-center gap-1.5">
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                <span>Low Stock Watchlist</span>
+                <span>Running low</span>
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {lowStockProducts.slice(0, 6).map((lp) => (
@@ -917,7 +1011,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                     className="btn-primary px-4 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Add New Product</span>
+                    <span>Add product</span>
                   </button>
 
                   <select
@@ -1047,13 +1141,16 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                             <button
                               type="button"
                               onClick={() => handleToggleActive(p)}
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider cursor-pointer ${
-                                p.isActive
+                              title={p.isActive ? 'On sale: press to hide from the Shop' : 'Hidden: press to put on sale'}
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold cursor-pointer ${
+                                p.isActive && p.stockQuantity > 0
                                   ? 'bg-[#EDF7F0] text-[#16803C]'
+                                  : p.isActive
+                                  ? 'bg-stone-100 text-stone-600 border border-stone-300'
                                   : 'bg-stone-100 text-slate-500'
                               }`}
                             >
-                              {p.isActive ? 'Active' : 'Hidden'}
+                              {!p.isActive ? 'Hidden' : p.stockQuantity > 0 ? 'On sale' : 'Sold out'}
                             </button>
                           </td>
                           <td className="py-2.5 px-3 text-right">
@@ -1090,15 +1187,36 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
       {/* ORDERS MANAGEMENT TAB */}
       {activeTab === 'orders' && (
         <div className="space-y-4">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Quick order filters">
+            {quickFilters.map((qf) => {
+              const count = orders.filter((o) => matchesQuickFilter(o, qf.id)).length;
+              const active = orderQuickFilter === qf.id;
+              return (
+                <button
+                  key={qf.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setOrderQuickFilter(qf.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer transition-colors ${
+                    active
+                      ? 'bg-[#245BFF] text-white border-[#245BFF]'
+                      : 'bg-white text-slate-700 border-stone-200 hover:border-[#245BFF]'
+                  }`}
+                >
+                  {qf.label} <span className={active ? 'text-white/80' : 'text-slate-400'}>({count})</span>
+                </button>
+              );
+            })}
+          </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-500 font-semibold uppercase">Status:</span>
+              <span className="text-xs text-slate-500 font-semibold">Status:</span>
               <select
                 value={orderStatusFilter}
                 onChange={(e) => setOrderStatusFilter(e.target.value)}
                 className="text-xs bg-[#FAF8F5] border border-stone-200 rounded-lg px-2.5 py-1.5 text-[#111111] focus:bg-white focus:border-[#245BFF] focus:outline-none cursor-pointer"
               >
-                <option value="all">All Orders ({orders.length})</option>
+                <option value="all">All statuses</option>
                 <option value="pending">Pending</option>
                 <option value="confirmed">Confirmed</option>
                 <option value="processing">Processing</option>
@@ -1120,16 +1238,50 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
             </div>
           </div>
 
-          <div className="border border-stone-200 rounded-2xl overflow-x-auto bg-white shadow-2xs">
+          <ul className="md:hidden space-y-3" aria-label="Orders">
+            {filteredOrders.length === 0 ? (
+              <li className="py-8 text-center text-xs text-slate-400 bg-white border border-stone-200 rounded-2xl">
+                No orders found.
+              </li>
+            ) : (
+              filteredOrders.map((ord) => (
+                <li key={ord.id} className="p-4 bg-white border border-stone-200 rounded-2xl space-y-3 text-xs">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-mono font-bold text-[#111111]">{ord.orderNumber}</p>
+                      <p className="text-[10px] text-slate-400 font-mono">{formatShopDate(ord.createdAt)}</p>
+                    </div>
+                    <p className="font-black text-[#111111] tabular-nums">{formatUGX(ord.totalAmount)}</p>
+                  </div>
+                  <div>
+                    <p className="font-bold text-[#111111]">
+                      {ord.customerName} <span className="font-mono font-normal text-slate-500">· {ord.customerPhone}</span>
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      {ord.fulfillmentType === 'pickup'
+                        ? `Pickup: ${ord.pickupLocationName || 'pickup point'}`
+                        : `${ord.district} · ${ord.deliveryAddress}`}
+                    </p>
+                  </div>
+                  <div className="flex items-end justify-between gap-3 pt-2 border-t border-stone-100">
+                    {renderPaymentControl(ord)}
+                    {renderStatusSelect(ord)}
+                  </div>
+                </li>
+              ))
+            )}
+          </ul>
+
+          <div className="hidden md:block border border-stone-200 rounded-2xl overflow-x-auto bg-white shadow-2xs">
             <table className="w-full text-left text-xs min-w-[720px]">
-              <thead className="bg-[#FAF8F5] border-b border-stone-200 text-slate-600 font-bold uppercase tracking-wider text-[10px]">
+              <thead className="bg-[#FAF8F5] border-b border-stone-200 text-slate-600 font-bold text-[11px]">
                 <tr>
                   <th className="py-2.5 px-3">Order &amp; Date</th>
                   <th className="py-2.5 px-3">Customer</th>
-                  <th className="py-2.5 px-3">Fulfillment</th>
+                  <th className="py-2.5 px-3">Delivery</th>
                   <th className="py-2.5 px-3 text-right">Total</th>
                   <th className="py-2.5 px-3">Payment</th>
-                  <th className="py-2.5 px-3">Order Status</th>
+                  <th className="py-2.5 px-3">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
@@ -1161,7 +1313,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                           <div className="space-y-0.5">
                             <span className="inline-flex items-center gap-1 font-bold text-[#245BFF] bg-[#EEF3FF] border border-blue-200 px-1.5 py-0.5 rounded text-[10px] uppercase">
                               <MapPin className="w-3 h-3 shrink-0" />
-                              <span>Station Pickup</span>
+                              <span>Pickup</span>
                             </span>
                             <span className="font-bold text-[#111111] block text-xs mt-0.5">
                               {ord.pickupLocationName || 'Sportech Collection Hub'}
@@ -1185,55 +1337,10 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                         {formatUGX(ord.totalAmount)}
                       </td>
                       <td className="py-3 px-3">
-                        <div className="flex flex-col items-start gap-1">
-                          <span
-                            className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
-                              ord.paymentStatus === 'paid'
-                                ? 'bg-[#EDF7F0] text-[#16803C] border-[#BBF7D0]'
-                                : 'bg-stone-100 text-stone-600 border-stone-200'
-                            }`}
-                          >
-                            {shopPaymentShortLabel(ord)}
-                          </span>
-                          {ord.orderStatus !== 'cancelled' && (
-                            <button
-                              type="button"
-                              onClick={() => handleUpdateOrderPayment(ord, ord.paymentStatus !== 'paid')}
-                              className="text-[11px] font-semibold text-[#245BFF] hover:underline cursor-pointer"
-                            >
-                              {ord.paymentStatus === 'paid' ? 'Undo' : 'Mark as paid'}
-                            </button>
-                          )}
-                        </div>
+                        {renderPaymentControl(ord)}
                       </td>
                       <td className="py-3 px-3">
-                        <select
-                          value={ord.orderStatus}
-                          disabled={ord.orderStatus === 'cancelled'}
-                          aria-label={`Status of order ${ord.orderNumber}`}
-                          onChange={(e) =>
-                            handleUpdateOrderStatus(
-                              ord.id || '',
-                              e.target.value as OrderStatus
-                            )
-                          }
-                          className={`text-xs py-1 px-2 rounded-md font-semibold cursor-pointer border ${
-                            ord.orderStatus === 'delivered'
-                              ? 'bg-[#EDF7F0] text-[#16803C] border-[#BBF7D0]'
-                              : ord.orderStatus === 'cancelled'
-                              ? 'bg-stone-100 text-stone-500 border-stone-200 cursor-not-allowed'
-                              : ord.orderStatus === 'dispatched'
-                              ? 'bg-[#EEF3FF] text-[#245BFF] border-blue-200'
-                              : 'bg-amber-50 text-amber-800 border-amber-200'
-                          }`}
-                        >
-                          <option value="pending">Pending</option>
-                          <option value="confirmed">Confirmed</option>
-                          <option value="processing">Processing</option>
-                          <option value="dispatched">Dispatched</option>
-                          <option value="delivered">Delivered</option>
-                          <option value="cancelled">Cancelled</option>
-                        </select>
+                        {renderStatusSelect(ord)}
                       </td>
                     </tr>
                   ))
@@ -1916,6 +2023,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
+                aria-label="Shop admin sections"
                 className="md:hidden p-2 rounded-lg border border-stone-200 text-slate-600"
               >
                 <Menu className="w-4 h-4" />
@@ -1925,7 +2033,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                   {SHOP_ADMIN_TABS.find((t) => t.id === activeTab)?.label || 'Shop Management'}
                 </h2>
                 <p className="text-[11px] text-slate-500 truncate">
-                  Sportech Shop Catalog &amp; Logistics Console
+                  Shop admin
                 </p>
               </div>
             </div>
