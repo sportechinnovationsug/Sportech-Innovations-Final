@@ -117,7 +117,6 @@ None open. The three bugs found in the audit were fixed in tasks 1.3, 1.4 and 1.
 ## Open security gaps (copied from Firebase on purpose; no real users or payments yet)
 
 S1-04 admins read all enquiries · S1-05 Education admins edit the parent brand · S1-06 admin with no platform = Education admin ·
-S1-07 drafts public ·
 S4-01/S4-03 any educator publishes podcasts. Supabase advisor: leaked-password protection off; 5 browser-callable
 database functions to confirm. Free plan: no backups.
 
