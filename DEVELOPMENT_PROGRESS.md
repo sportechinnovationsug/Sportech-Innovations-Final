@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 4. Education
-- **Current task:** 4.5 Learner dashboard and progress: ⏳ awaiting owner review
+- **Current task:** none in progress
 - **Next recommended task:** 4.5b Real 30-day free trial, enforced by the database (plan first)
 
 ## Phases and tasks
@@ -57,7 +57,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 4.2c | Transcripts checked against real records by the database: enrolment, unit counts, completed units, every unit score (real average of graded, approved work), letters, GPAs, CGPA and totals must all match or the transcript is refused; the account's own name only (migration `20261219000014`, applied to the live database 19 Dec 2026) | ✅ approved 19 Dec 2026 |
 | 4.3 | Educators see only their own learners (S1-08): learner profiles, unit progress and submission files only for learners and courses of the educator's own academies (migration `20261219000012`, applied to the live database 19 Dec 2026) | ✅ approved 19 Dec 2026 |
 | 4.4 | Education home, course discovery and course pages: hero sentence and course search; calmer white academy panels; visitors see the unit outline (titles only, locked); empty course-page parts hidden; plain-language enrol buttons; free courses show only "Free"; fixed the catalogue hiding every course (empty sport filter) and a search crash on courses without a description | ✅ approved 19 Dec 2026 |
-| 4.5 | Learner dashboard and progress: removed the false 30-day free-trial promise (dashboard banner and counter, sign-up, app-access, help and Membership texts); compact welcome on phones; course card fixes (no repeated "Unit 1:", "1 of 2 units unlocked", plain-language buttons); three tabs with the transcript button inside Progress; "No grades yet" / "None yet" instead of a green "Pending" and 0/0; approved colours | ⏳ awaiting review |
+| 4.5 | Learner dashboard and progress: removed the false 30-day free-trial promise (dashboard banner and counter, sign-up, app-access, help and Membership texts); compact welcome on phones; course card fixes (no repeated "Unit 1:", "1 of 2 units unlocked", plain-language buttons); three tabs with the transcript button inside Progress; "No grades yet" / "None yet" instead of a green "Pending" and 0/0; approved colours | ✅ approved 19 Dec 2026 |
 | 4.5b | Real 30-day free trial for new learners, enforced by the database (owner asked for it after 4.5; plan first, needs a database change) | ⬜ |
 | 4.6 | Assessments, quizzes, certificates | ⬜ |
 | 4.7 | Instructor tools and course management | ⬜ |
