@@ -390,6 +390,18 @@ export async function fetchAllShopOrders(): Promise<ShopOrder[]> {
   return Array.from(orderMap.values()).sort((a, b) => parseTime(b.createdAt) - parseTime(a.createdAt));
 }
 
+/** Customer cancels their own order while it is still waiting (task 6.2).
+ *  The database checks ownership and status, and puts the stock back. */
+export async function cancelMyShopOrder(orderId: string): Promise<void> {
+  if (!auth.currentUser?.uid) {
+    const err = new Error('Please sign in to cancel an order.');
+    (err as any).code = 'auth/unauthenticated';
+    throw err;
+  }
+  await callFunction<Record<string, unknown>>('cancel_my_order', { p_order_id: orderId });
+  updateOrderLocally(orderId, 'cancelled');
+}
+
 export async function updateShopOrderFulfillment(
   orderId: string,
   orderStatus: ShopOrder['orderStatus']

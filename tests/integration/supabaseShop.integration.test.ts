@@ -377,6 +377,51 @@ test('Sportech Shop on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to run'
     assert.equal(mine.find((o) => o.id === firstOrderId)?.orderStatus, 'dispatched', 'customer sees the new status');
   });
 
+  await t.test('cancelling gives stock back; customers cancel only their own waiting orders (task 6.2)', async () => {
+    await signIn(shopAdmin.email);
+    await S.saveShopProduct(product(ballId, ball.name, ball.price, 10));
+    assert.equal(await stock(ballId), 10);
+
+    // Customer cancels their own waiting order: stock goes back.
+    await signIn(customer.email);
+    const uid = auth.currentUser!.uid;
+    const a = await S.placeShopOrder(order(uid, [snapshot(ball, 2)]));
+    assert.equal(await stock(ballId), 8);
+    await S.cancelMyShopOrder(a.id!);
+    const { data: aRow } = await admin.from('orders').select('order_status').eq('id', a.id!).single();
+    assert.equal(aRow?.order_status, 'cancelled');
+    assert.equal(await stock(ballId), 10, 'stock back after the customer cancels');
+    await assert.rejects(S.cancelMyShopOrder(a.id!), 'cannot cancel twice');
+    assert.equal(await stock(ballId), 10, 'stock not added twice');
+
+    // An order already being handled cannot be cancelled by the customer.
+    await assert.rejects(S.cancelMyShopOrder(firstOrderId), 'dispatched order refused');
+
+    // Nobody else can cancel the customer's order.
+    const b = await S.placeShopOrder(order(uid, [snapshot(ball, 1)]));
+    assert.equal(await stock(ballId), 9);
+    await signIn(otherCustomer.email);
+    await assert.rejects(S.cancelMyShopOrder(b.id!), "another customer's order refused");
+    await A.signOut(auth);
+    await assert.rejects(S.cancelMyShopOrder(b.id!), 'a visitor is refused');
+    assert.equal(await stock(ballId), 9, 'still 9');
+
+    // The Shop admin cancels: stock goes back, and a cancelled order stays cancelled.
+    await signIn(shopAdmin.email);
+    await S.updateShopOrderFulfillment(b.id!, 'cancelled');
+    assert.equal(await stock(ballId), 10, 'stock back after the admin cancels');
+    await assert.rejects(S.updateShopOrderFulfillment(b.id!, 'pending'), 'cannot reopen');
+    assert.equal(await stock(ballId), 10);
+
+    // Deleting an order before it is delivered also gives stock back.
+    await signIn(customer.email);
+    const c = await S.placeShopOrder(order(uid, [snapshot(ball, 3)]));
+    assert.equal(await stock(ballId), 7);
+    await signIn(shopAdmin.email);
+    await F.deleteDoc(F.doc(db, 'orders', c.id!));
+    assert.equal(await stock(ballId), 10, 'stock back after deleting a waiting order');
+  });
+
   await t.test('Shop admin restocks, retires a product and closes the pickup point', async () => {
     await signIn(shopAdmin.email);
     await S.saveShopProduct(product(bootsId, boots.name, boots.price, 20));
