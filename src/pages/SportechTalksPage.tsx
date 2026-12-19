@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../components/common/AccountMenuParts';
+import { NotificationBell } from '../components/common/NotificationBell';
 import {
   cardChip,
   cardDivider,
@@ -1413,7 +1414,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   </button>
                 )
               ) : (
-                <div ref={userMenuRef} className="relative">
+                <div ref={userMenuRef} className="relative flex items-center gap-1.5">
+                  <NotificationBell onOpen={() => { setUserDropdownOpen(false); setExploreOpen(false); setHelpDropdownOpen(false); }} />
                   <button
                     type="button"
                     onClick={() => {

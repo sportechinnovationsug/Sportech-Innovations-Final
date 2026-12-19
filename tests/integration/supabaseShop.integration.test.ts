@@ -116,6 +116,7 @@ test('Sportech Shop on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to run'
     await admin.from('pickup_locations').delete().eq('id', pickupId);
     for (const id of userIds) {
       await admin.from('admins').delete().eq('id', id);
+      await admin.from('notifications').delete().eq('user_id', id);
       await admin.auth.admin.deleteUser(id).catch(() => undefined);
     }
   });
@@ -458,6 +459,57 @@ test('Sportech Shop on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to run'
     await S.updateShopOrderFulfillment(placed.id!, 'cancelled');
     await assert.rejects(S.updateShopOrderPayment(placed.id!, 'paid'));
     assert.equal((await row()).payment_status, 'unpaid');
+  });
+
+  await t.test('the customer is notified about payment and delivery; only they can read it (task 7.4)', async () => {
+    await signIn(shopAdmin.email);
+    await S.saveShopProduct(product(ballId, ball.name, ball.price, 10));
+    await signIn(customer.email);
+    const uid = auth.currentUser!.uid;
+    const placed = await S.placeShopOrder(order(uid, [snapshot(ball, 1)]));
+    const mine = async () =>
+      (await admin.from('notifications').select('kind, title, link, read_at').eq('source_id', placed.id!).order('created_at')).data ?? [];
+    assert.equal((await mine()).length, 0, 'placing an order notifies nobody');
+
+    await signIn(shopAdmin.email);
+    await S.updateShopOrderPayment(placed.id!, 'paid');
+    await S.updateShopOrderFulfillment(placed.id!, 'dispatched');
+    const rows = await mine();
+    assert.deepEqual(
+      rows.map((r) => r.kind),
+      ['order_paid', 'order_dispatched'],
+      'payment and dispatch each create one notification'
+    );
+    assert.match(rows[1].title, /on its way/);
+    assert.equal(rows[1].link, 'shop-orders');
+    const { data: adminSees } = await getSupabase().from('notifications').select('id').eq('source_id', placed.id!);
+    assert.equal(adminSees?.length ?? 0, 0, 'the Shop admin cannot read the customer\'s notifications');
+
+    // Another customer and visitors see nothing.
+    await signIn(otherCustomer.email);
+    const { data: otherSees } = await getSupabase().from('notifications').select('id').eq('source_id', placed.id!);
+    assert.equal(otherSees?.length ?? 0, 0, 'another customer sees nothing');
+    await A.signOut(auth);
+    const { data: visitorSees } = await getSupabase().from('notifications').select('id').eq('source_id', placed.id!);
+    assert.equal(visitorSees?.length ?? 0, 0, 'a visitor sees nothing');
+
+    // The customer reads them, marks them read, and cannot rewrite or create one.
+    await signIn(customer.email);
+    const N = (await import('../../src/services/notificationsService')).notificationsService;
+    const listed = (await N.list()).filter((n) => rows.some((r) => r.title === n.title));
+    assert.equal(listed.length, 2, 'the customer sees both');
+    await N.markRead(listed.map((n) => n.id));
+    assert.ok((await mine()).every((r) => r.read_at), 'marked as read');
+    const rewrite = await getSupabase().from('notifications').update({ title: 'Free boots!' }).eq('id', listed[0].id);
+    assert.ok(rewrite.error, 'the text of a notification cannot be changed');
+    const fake = await getSupabase().from('notifications').insert({ user_id: uid, service: 'shop', kind: 'x', title: 'Fake' });
+    assert.ok(fake.error, 'nobody can create a notification from the browser');
+
+    // A customer's own cancel does not notify them about their own action.
+    const second = await S.placeShopOrder(order(uid, [snapshot(ball, 1)]));
+    await S.cancelMyShopOrder(second.id!);
+    const { count } = await admin.from('notifications').select('id', { count: 'exact', head: true }).eq('source_id', second.id!);
+    assert.equal(count, 0, 'no notification for your own cancel');
   });
 
   await t.test('Shop admin restocks, retires a product and closes the pickup point', async () => {

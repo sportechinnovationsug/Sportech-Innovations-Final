@@ -141,6 +141,7 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
     for (const id of userIds) {
       await admin.from('admins').delete().eq('id', id);
       await admin.from('educators').delete().eq('id', id);
+      await admin.from('notifications').delete().eq('user_id', id);
       await admin.auth.admin.deleteUser(id).catch(() => undefined);
     }
   });
@@ -635,6 +636,12 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
     assert.equal(row?.publication_status, 'published');
     assert.equal(row?.review_status, 'approved');
     assert.equal(row?.review_note, null);
+
+    // The host was told about both decisions (task 7.4).
+    const { data: told } = await admin.from('notifications').select('user_id, kind, link')
+      .eq('source_id', reviewTalkId).order('created_at');
+    assert.deepEqual((told ?? []).map((n) => n.kind), ['podcast_sent_back', 'podcast_published'], 'host notified');
+    assert.ok((told ?? []).every((n) => n.user_id === educator.id && n.link === 'podcast-studio'));
 
     // Once published, the host runs the broadcast but cannot change or unpublish it.
     await signIn(educator.email);
