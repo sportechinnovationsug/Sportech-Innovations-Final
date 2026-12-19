@@ -134,6 +134,20 @@ describe('B. Scoped Admin & Educator RBAC Boundaries', () => {
     status: 'active',
   };
 
+  it('an admin with no assigned platform has no platform (task 7.2, S1-06)', () => {
+    const noPlatformAdmin: RbacContext = {
+      uid: 'admin_none_1',
+      email: 'none.admin@example.com',
+      role: 'admin',
+      status: 'active',
+      isAdminFlag: true,
+      assignedPlatforms: [],
+    };
+    assert.equal(hasPlatformAdminAccess(noPlatformAdmin, 'sportech-education'), false);
+    assert.equal(hasPlatformAdminAccess(noPlatformAdmin, 'sportech-shop'), false);
+    assert.deepEqual(getAllowedAdminPlatforms(noPlatformAdmin), []);
+  });
+
   it('restricts platform admins strictly to assignedPlatforms and blocks Super Admin capabilities', () => {
     assert.deepEqual(getAllowedAdminPlatforms(shopOnlyAdmin), ['sportech-shop']);
     assert.equal(hasPlatformAdminAccess(shopOnlyAdmin, 'sportech-shop'), true);

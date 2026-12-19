@@ -253,8 +253,9 @@ export function getAllowedAdminPlatforms(
     return [];
   }
   const assigned = (ctx?.assignedPlatforms || []).map((p) => String(p || '').trim()).filter(Boolean);
+  // Task 7.2 (S1-06): no assigned platform means no platform.
   if (assigned.length === 0) {
-    return ['sportech-education'];
+    return [];
   }
   if (assigned.includes('all')) {
     return availablePlatformIds;
@@ -270,9 +271,7 @@ export function hasPlatformAdminAccess(ctx?: RbacContext | null, platformId?: st
   if (role !== 'admin' || !platformId) return false;
   const assigned = (ctx?.assignedPlatforms || []).map((p) => String(p || '').trim()).filter(Boolean);
   if (assigned.includes('all')) return true;
-  if (assigned.length === 0) {
-    return platformId === 'sportech-education';
-  }
+  // Task 7.2 (S1-06): an admin with no assigned platform has no platform.
   return assigned.includes(platformId);
 }
 

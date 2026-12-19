@@ -6084,7 +6084,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       )}
 
       {/* RUNTIME ERROR REPORTS & DEVELOPER QUEUE TAB */}
-      {isAdmin && effectiveAdminPlatform === 'sportech-education' && activeTab === 'error-reports' && (
+      {isSuperAdmin && effectiveAdminPlatform === 'sportech-education' && activeTab === 'error-reports' && (
         <ErrorReportsTab
           reports={errorReports}
           queuedCount={queuedErrorCount}
