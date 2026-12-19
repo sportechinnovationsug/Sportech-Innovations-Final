@@ -45,7 +45,7 @@ export interface LearnerCourseReport {
   courseTitle: string;
   serviceId: ServiceId;
   category: string;
-  enrolmentStatus: 'active' | 'completed' | 'cancelled';
+  enrolmentStatus: Enrolment['status'];
   accessScope: 'full' | 'partial_units' | 'none';
   enrolledAt: string;
   cancelledAt?: string;
@@ -208,6 +208,7 @@ export function buildLearnerProgressReport(
   const userEnrolments = enrolments.filter(
     (e) =>
       e.userId === userId &&
+      e.status !== 'pending_payment' && // a payment request is not an enrolment yet (task 4.1)
       (includeCancelledEnrolments || e.status !== 'cancelled') &&
       (filterServiceId === 'all' || e.serviceId === filterServiceId)
   );
@@ -519,6 +520,7 @@ export function buildCohortProgressReports(
   // Collect all unique learner IDs who have enrolments in allowed services & scoped courses
   const relevantEnrolments = enrolments.filter(
     (e) =>
+      e.status !== 'pending_payment' &&
       (includeCancelledEnrolments || e.status !== 'cancelled') &&
       (!visibleServiceSet || visibleServiceSet.has(e.serviceId)) &&
       Boolean(coursesMap[e.courseId])

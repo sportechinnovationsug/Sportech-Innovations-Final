@@ -445,9 +445,11 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
           <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
-              {orderSummary.willCompleteFullCourse
-                ? 'Unlocks full course access across all units.'
-                : 'Unlocks selected units immediately; add remaining units anytime.'}
+              {!isFreeOrder
+                ? 'Nothing is charged here. We confirm your payment with you, then the course unlocks.'
+                : orderSummary.willCompleteFullCourse
+                  ? 'Unlocks full course access across all units.'
+                  : 'Unlocks selected units immediately; add remaining units anytime.'}
             </span>
           </div>
           <div className="flex items-center justify-end gap-2">
@@ -468,7 +470,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
               {submitting ? (
                 <>
                   <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Processing Order...</span>
+                  <span>{isFreeOrder ? 'Processing Order...' : 'Sending request...'}</span>
                 </>
               ) : (
                 <>
@@ -476,7 +478,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                   <span>
                     {isFreeOrder
                       ? `Enrol Now (${orderSummary.willCompleteFullCourse ? 'All Units' : `${orderSummary.selectedUnitsCount} Unit${orderSummary.selectedUnitsCount === 1 ? '' : 's'}`})`
-                      : `Confirm Enrolment (${orderSummary.willCompleteFullCourse ? 'All Units' : `${orderSummary.selectedUnitsCount} Unit${orderSummary.selectedUnitsCount === 1 ? '' : 's'}`})`}
+                      : `Send enrolment request (${orderSummary.willCompleteFullCourse ? 'All Units' : `${orderSummary.selectedUnitsCount} Unit${orderSummary.selectedUnitsCount === 1 ? '' : 's'}`})`}
                   </span>
                 </>
               )}

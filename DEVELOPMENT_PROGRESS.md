@@ -4,9 +4,9 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 ## Current position
 
-- **Current phase:** 3. Design system and UI complete; next is 4. Education
+- **Current phase:** 4. Education
 - **Current task:** none in progress
-- **Next recommended task:** 4.1 Close the course-unlock and certificate gaps (start of Phase 4, Education): ⏳ awaiting owner approval to start
+- **Next recommended task:** 4.1b Protect paid lesson content in the database
 
 ## Phases and tasks
 
@@ -50,7 +50,8 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 4: Sportech Education
 | # | Task | Status |
 |---|---|---|
-| 4.1 | Paid course unlock needs a real payment record (S1-12) | ⬜ |
+| 4.1 | Paid course unlock needs a real payment record (S1-12): learners send a request, an Education admin marks it paid (migration `20261219000009`, applied to the live database 19 Dec 2026) | ✅ approved 19 Dec 2026 |
+| 4.1b | Protect paid lesson content in the database (lessons and published materials are readable by anyone; only the screen hides them) | ⬜ |
 | 4.2 | Certificates issued by the system only, from real progress (S1-13) | ⬜ |
 | 4.3 | Educators see only their own learners (S1-08) | ⬜ |
 | 4.4 | Education home, course discovery and course pages | ⬜ |
@@ -113,7 +114,7 @@ None open. The three bugs found in the audit were fixed in tasks 1.3, 1.4 and 1.
 ## Open security gaps (copied from Firebase on purpose; no real users or payments yet)
 
 S1-04 admins read all enquiries · S1-05 Education admins edit the parent brand · S1-06 admin with no platform = Education admin ·
-S1-07 drafts public · S1-08 educators read all progress · S1-12 self-declared course payment · S1-13 self-issued certificates ·
+S1-07 drafts public · S1-08 educators read all progress · S1-13 self-issued certificates ·
 S4-01/S4-03 any educator publishes podcasts. Supabase advisor: leaked-password protection off; 5 browser-callable
 database functions to confirm. Free plan: no backups.
 

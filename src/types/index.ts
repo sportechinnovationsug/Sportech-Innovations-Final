@@ -221,7 +221,13 @@ export interface UnitPaymentOrder {
   percentagePaid: number;
   paymentMethod?: string;
   reference?: string;
-  paidAt: string;
+  /** 'requested' = waiting for an admin to confirm payment; 'paid' = confirmed.
+   *  Orders saved before task 4.1 have no status and count as paid. */
+  status?: 'requested' | 'paid';
+  requestedAt?: string;
+  /** Set when the payment is confirmed (or for free enrolments). */
+  paidAt?: string;
+  confirmedById?: string;
 }
 
 export interface Enrolment {
@@ -230,7 +236,7 @@ export interface Enrolment {
   courseId: string;
   courseTitle: string;
   serviceId: ServiceId;
-  status: 'active' | 'completed' | 'cancelled';
+  status: 'active' | 'completed' | 'cancelled' | 'pending_payment';
   accessScope?: 'full' | 'partial_units';
   paidUnitIds?: string[];
   paidAmountUgx?: number;

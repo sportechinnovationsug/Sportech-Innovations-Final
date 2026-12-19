@@ -63,6 +63,7 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
   const { auth } = await import('../../src/backend/compat/instances');
   const { educationService: S } = await import('../../src/services/educationService');
   const { createClient } = await import('@supabase/supabase-js');
+  const { getSupabase: getSupabaseClient } = await import('../../src/backend/supabase/client');
   const admin = createClient(k.url, k.secret, { auth: { persistSession: false } });
 
   const suffix = Date.now().toString(36);
@@ -442,9 +443,9 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     assert.equal(verified.status, 'valid', `public transcript check: ${verified.status}`);
   });
 
-  await t.test('paid course: learner buys selected units', async () => {
+  await t.test('paid course: learner request needs an admin-confirmed payment (S1-12)', async () => {
     const paidId = `${courseId}-paid`;
-    const paidCourse = { ...course, id: paidId, slug: paidId, isFree: false, price: 50000 } as typeof course;
+    const paidCourse = { ...course, id: paidId, slug: paidId, isFree: false, priceUgx: 50000 } as typeof course;
     await signIn(eduAdmin.email);
     await S.saveCourse(paidCourse);
     const paidLessons = lessons.map((l, i) => ({ ...l, id: `${l.id}-paid`, courseId: paidId, sortOrder: i + 1 }));
@@ -456,6 +457,7 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     });
     await signIn(learner.email);
     const uid = auth.currentUser!.uid;
+    const enrolmentId = `${uid}_${paidId}`;
     const res = await S.enrolCourseUnitsOrFull(uid, paidCourse, {
       mode: 'selected_units',
       unitIds: [paidLessons[0].id],
@@ -468,8 +470,54 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
       reference: `IT-${suffix}`,
     });
     assert.equal(res.success, true, res.message);
-    const { data } = await admin.from('enrolments').select('access_scope,status').eq('id', `${uid}_${paidId}`).single();
-    assert.equal(data?.access_scope, 'partial_units', 'only the bought unit is unlocked');
+    let { data } = await admin.from('enrolments').select('status,access_scope,paid_amount_ugx,payment_orders').eq('id', enrolmentId).single();
+    assert.equal(data?.status, 'pending_payment', 'a paid order is only a request');
+    assert.equal(data?.access_scope, null, 'nothing unlocked by the request');
+    assert.equal(Number(data?.paid_amount_ugx || 0), 0, 'nothing recorded as paid');
+    assert.equal((data?.payment_orders as Array<{ status?: string }>).at(-1)?.status, 'requested');
+
+    // Direct attempts to unlock it from the browser are refused by the database.
+    const client = getSupabaseClient();
+    const selfActivate = await client.from('enrolments')
+      .update({ status: 'active', access_scope: 'full', paid_amount_ugx: 50000 }).eq('id', enrolmentId).select();
+    assert.ok(selfActivate.error || (selfActivate.data || []).length === 0, 'learner cannot activate a paid course');
+    const onlyStatus = await client.from('enrolments').update({ status: 'active' }).eq('id', enrolmentId).select();
+    assert.ok(onlyStatus.error || (onlyStatus.data || []).length === 0, 'learner cannot turn a request into access');
+    await admin.from('enrolments').delete().eq('id', enrolmentId);
+    const selfInsert = await client.from('enrolments').insert({
+      id: enrolmentId, user_id: uid, course_id: paidId, service_id: paidCourse.serviceId,
+      status: 'active', access_scope: 'full', paid_amount_ugx: 50000,
+    });
+    assert.ok(selfInsert.error, 'learner cannot insert a paid enrolment as active');
+    const selfInsertPending = await client.from('enrolments').insert({
+      id: enrolmentId, user_id: uid, course_id: paidId, service_id: paidCourse.serviceId,
+      status: 'pending_payment', access_scope: 'full', paid_amount_ugx: 50000,
+    });
+    assert.ok(selfInsertPending.error, 'a request cannot carry a self-declared payment');
+
+    // Send the request again through the app, then an Education admin confirms it.
+    const again = await S.enrolCourseUnitsOrFull(uid, paidCourse, {
+      mode: 'selected_units', unitIds: [paidLessons[0].id], allLessons: paidLessons,
+      amountUgx: 25000, amountUsd: 7, exchangeRateUgxPerUsd: 3700, percentagePaid: 50,
+    });
+    assert.equal(again.success, true, again.message);
+    await signIn(eduAdmin.email);
+    const { data: row } = await admin.from('enrolments').select('*').eq('id', enrolmentId).single();
+    const pending = (await S.getAllEnrolments()).find((e) => e.id === enrolmentId);
+    assert.ok(pending, `admin sees the request (${row?.status})`);
+    const confirmed = await S.confirmEnrolmentPayment(pending!);
+    assert.equal(confirmed.success, true, confirmed.message);
+    ({ data } = await admin.from('enrolments').select('status,access_scope,paid_amount_ugx,payment_orders').eq('id', enrolmentId).single());
+    assert.equal(data?.status, 'active', 'admin confirmation unlocks the course');
+    assert.equal(data?.access_scope, 'partial_units', 'only the requested unit is unlocked');
+    assert.equal(Number(data?.paid_amount_ugx), 25000);
+    assert.equal((data?.payment_orders as Array<{ status?: string }>).at(-1)?.status, 'paid');
+
+    // The learner still cannot raise the paid amount afterwards.
+    await signIn(learner.email);
+    const raise = await getSupabaseClient().from('enrolments')
+      .update({ paid_amount_ugx: 50000, access_scope: 'full' }).eq('id', enrolmentId).select();
+    assert.ok(raise.error || (raise.data || []).length === 0, 'learner cannot raise the paid amount');
   });
 
   await t.test('educator username sign-in lookup works before signing in', async () => {

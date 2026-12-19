@@ -103,6 +103,8 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
   const [loadingLessons, setLoadingLessons] = useState(true);
   const [materials, setMaterials] = useState<LearningMaterial[]>([]);
   const [activeEnrolment, setActiveEnrolment] = useState<Enrolment | null>(null);
+  // Task 4.1: a paid-course request waiting for payment confirmation (not access).
+  const [pendingPaymentRequest, setPendingPaymentRequest] = useState<Enrolment | null>(null);
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [enrolling] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
@@ -171,6 +173,10 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           ]);
           const matchedActive = userEnrolments.find((e) => e.courseId === course.id && e.status === 'active') || null;
           setActiveEnrolment(matchedActive);
+          const ownEnrolment = userEnrolments.find((e) => e.courseId === course.id) || null;
+          setPendingPaymentRequest(
+            ownEnrolment && ownEnrolment.paymentOrders?.some((o) => o.status === 'requested') ? ownEnrolment : null
+          );
           setIsEnrolled(Boolean(matchedActive));
           setCourseProgress(progressList);
 
@@ -529,6 +535,16 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
 
             {/* Staff Command Panel OR Learner Enrolment Action Box */}
             <div className="pt-4 border-t border-slate-100 space-y-3">
+              {pendingPaymentRequest && !isEducator && !isAdmin && (
+                <div className="p-3 rounded-[12px] bg-white border border-[#E6E6E0] border-l-4 border-l-[#245BFF] text-[13px] text-black flex items-start gap-2" role="status">
+                  <Clock className="w-4 h-4 shrink-0 text-[#245BFF] mt-0.5" aria-hidden="true" />
+                  <span>
+                    <strong className="font-semibold">Awaiting payment confirmation.</strong>{' '}
+                    Your enrolment request has been sent. The course unlocks as soon as Sportech Education confirms your payment.
+                  </span>
+                </div>
+              )}
+
               {successMsg && (
                 <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
@@ -1210,10 +1226,14 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           onClose={() => setOrderModalOpen(false)}
           onSuccess={(updatedEnrolment, message) => {
             if (updatedEnrolment) {
-              setActiveEnrolment(updatedEnrolment);
+              if (updatedEnrolment.status === 'active') setActiveEnrolment(updatedEnrolment);
               setIsEnrolled(updatedEnrolment.status === 'active');
+              setPendingPaymentRequest(
+                updatedEnrolment.paymentOrders?.some((o) => o.status === 'requested') ? updatedEnrolment : null
+              );
             }
-            setSuccessMsg(message);
+            // A paid-course request shows the "Awaiting payment confirmation" notice instead.
+            if (!updatedEnrolment || updatedEnrolment.status === 'active') setSuccessMsg(message);
             onEnrolSuccess();
           }}
         />
