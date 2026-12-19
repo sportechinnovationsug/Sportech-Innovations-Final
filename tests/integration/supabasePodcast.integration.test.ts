@@ -72,6 +72,7 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
   const { sportechTalksService: P } = await import('../../src/services/sportechTalksService');
   const { createClient } = await import('@supabase/supabase-js');
   const { getSupabase: getSupabaseClient } = await import('../../src/backend/supabase/client');
+  const { podcastTeamService: Team } = await import('../../src/services/podcastTeamService');
   const admin = createClient(k.url, k.secret, { auth: { persistSession: false } });
 
   const suffix = Date.now().toString(36);
@@ -409,10 +410,45 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
     assert.equal(data?.title, `IT Highlight ${suffix}`, 'highlight unchanged');
   });
 
-  await t.test('educator authors an episode of their own (unchanged from Firebase)', async () => {
-    // PARITY GAP (S4-01): any educator may author podcast episodes, as on Firebase today.
+  await t.test('only Podcast team members author episodes (task 5.2a)', async () => {
+    // An educator who is not on the Podcast team cannot create an episode.
     await signIn(educator.email);
     const uid = auth.currentUser!.uid;
+    await assert.rejects(
+      P.saveSportechTalk({ ...episode, id: educatorTalkId, publicationStatus: 'draft', createdBy: uid }),
+      'not on the team yet',
+    );
+    assert.equal(await Team.getMembership(uid), null);
+    // Educators, learners and Shop admins cannot add themselves or see the staff list.
+    await assert.rejects(Team.saveMember({ id: uid, role: 'host', categories: ['sports'], status: 'active' }));
+    await assert.rejects(Team.listStaffAccounts());
+    await signIn(shopAdmin.email);
+    await assert.rejects(Team.saveMember({ id: uid, role: 'host', categories: ['sports'], status: 'active' }));
+
+    // The Podcast admin sees the staff accounts and adds the educator as a host.
+    await signIn(podAdmin.email);
+    const staff = await Team.listStaffAccounts();
+    assert.ok(staff.some((s) => s.id === educator.id && s.email === educator.email), 'staff list');
+    await assert.rejects(
+      Team.saveMember({ id: educator.id, role: 'host', categories: [], status: 'active' }),
+      'at least one category',
+    );
+    await Team.saveMember({ id: educator.id, role: 'host', categories: ['sports', 'sports_tech'], status: 'active' });
+    const team = await Team.listTeam();
+    const row = team.find((m) => m.id === educator.id);
+    assert.equal(row?.role, 'host');
+    assert.deepEqual(row?.categories, ['sports', 'sports_tech']);
+    assert.equal(row?.addedBy, podAdmin.id, 'database records who added them');
+    const { error: badCategory } = await getSupabaseClient()
+      .from('podcast_team')
+      .update({ categories: ['cooking'] })
+      .eq('id', educator.id);
+    assert.ok(badCategory, 'unknown categories are refused');
+
+    // The host sees their own membership only.
+    await signIn(educator.email);
+    assert.equal((await Team.getMembership(uid))?.status, 'active');
+    assert.deepEqual((await Team.listTeam()).map((m) => m.id), [uid]);
     await P.saveSportechTalk({
       ...episode,
       id: educatorTalkId,
@@ -437,6 +473,22 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
     await assert.rejects(P.updateSportechTalkStatus(educatorTalkId, 'ended'));
     const list = await P.getSportechTalks({ createdBy: uid });
     assert.deepEqual(list.map((x) => x.id), [educatorTalkId], 'filter by author');
+
+    // A paused host can no longer change their episode; set active again, they can.
+    await signIn(podAdmin.email);
+    await Team.saveMember({ id: educator.id, role: 'host', categories: ['sports'], status: 'paused' });
+    await signIn(educator.email);
+    await assert.rejects(P.updateSportechTalkStatus(educatorTalkId, 'ended'), 'paused host');
+    await signIn(podAdmin.email);
+    await Team.saveMember({ id: educator.id, role: 'producer', categories: ['sports'], status: 'active' });
+    await signIn(educator.email);
+    await P.updateSportechTalkStatus(educatorTalkId, 'recorded', { durationMinutes: 31 });
+    // Taking them off the team keeps their episode.
+    await signIn(podAdmin.email);
+    await Team.removeMember(educator.id);
+    assert.equal((await Team.listTeam()).some((m) => m.id === educator.id), false);
+    const { data: kept } = await admin.from('sportech_talks').select('id').eq('id', educatorTalkId);
+    assert.equal(kept?.length, 1, 'episode kept');
   });
 
   await t.test('admin ends the episode with a recording, then deletes it with its chat', async () => {

@@ -163,6 +163,8 @@ interface SportechTalksPageProps {
   onOpenDocsModal?: () => void;
   initialTalkId?: string | null;
   initialShowcaseId?: string | null;
+  /** Podcast admin or an active Podcast team member: may edit episodes and showcase items. */
+  canManagePodcast?: boolean;
 }
 
 export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
@@ -177,6 +179,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
   onOpenDocsModal,
   initialTalkId,
   initialShowcaseId,
+  canManagePodcast = false,
 }) => {
   const {
     user,
@@ -2827,7 +2830,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           : portalSharePayload
                       }
                     />
-                    {isStaff && currentHeroSlide?.showcaseRef && (
+                    {canManagePodcast && currentHeroSlide?.showcaseRef && (
                       <div
                         onClick={(e) => e.stopPropagation()}
                         className="flex items-center gap-1 bg-white/95 border border-blue-200/80 rounded-xl p-1 backdrop-blur-xs shadow-xs"
@@ -2945,7 +2948,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         {/* ====================================================== */}
         {/* 2. VIDEO HIGHLIGHTS VISUAL BENTO SHOWREEL              */}
         {/* ====================================================== */}
-        {streamMode !== 'audio' && (videoHighlights.length > 0 || fallbackPlayableTalks.length > 0 || (isStaff && verticalShortsAndReels.length === 0)) && (
+        {streamMode !== 'audio' && (videoHighlights.length > 0 || fallbackPlayableTalks.length > 0 || (canManagePodcast && verticalShortsAndReels.length === 0)) && (
           <section className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
               <div className="space-y-1 min-w-0">
@@ -3017,7 +3020,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                 title={`Share ${lead.title}`}
                                 payload={buildShowcaseSharePayload(lead)}
                               />
-                              {isStaff && (
+                              {canManagePodcast && (
                                 <div className="flex items-center gap-1">
                                   <button
                                     type="button"
@@ -3133,7 +3136,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                         title={`Share ${item.title}`}
                                         payload={buildShowcaseSharePayload(item)}
                                       />
-                                      {isStaff && (
+                                      {canManagePodcast && (
                                         <div
                                           onClick={(e) => e.stopPropagation()}
                                           className="flex items-center gap-1"
@@ -3235,7 +3238,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                 title={`Share ${item.title}`}
                                 payload={buildShowcaseSharePayload(item)}
                               />
-                              {isStaff && (
+                              {canManagePodcast && (
                                 <div
                                   onClick={(e) => e.stopPropagation()}
                                   className="flex items-center gap-1"
