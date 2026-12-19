@@ -362,3 +362,13 @@ export function isOwnedUnitSequentiallyUnlocked(
     blockingUnitIndex: prevCompleted ? null : prevOwnedIdx,
   };
 }
+
+/**
+ * "Unit 2: Building the tracker" for display. Titles that already start with
+ * "Unit <number>" are shown as they are, so the number is not repeated.
+ */
+export function formatUnitLabel(index: number, title: string | undefined): string {
+  const clean = (title || '').trim();
+  if (/^unit\s*\d+\b/i.test(clean)) return clean;
+  return clean ? `Unit ${index + 1}: ${clean}` : `Unit ${index + 1}`;
+}

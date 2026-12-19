@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { formatUnitLabel } from '../../utils/unitPricing';
 import {
   Award,
   BarChart3,
@@ -174,11 +175,13 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
             <Award className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-2xl font-black text-emerald-700">
-              {report.overallAverageGradePercent !== null
-                ? `${report.overallAverageGradePercent}%`
-                : 'Pending'}
-            </span>
+            {report.overallAverageGradePercent !== null ? (
+              <span className="text-2xl font-black text-emerald-700">
+                {`${report.overallAverageGradePercent}%`}
+              </span>
+            ) : (
+              <span className="text-lg font-semibold text-[#6B6B66]">No grades yet</span>
+            )}
             {report.overallGradeLetter !== 'N/A' && (
               <span className="px-2 py-0.5 rounded-md text-xs font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
                 Grade {report.overallGradeLetter}
@@ -200,12 +203,16 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
             </span>
             <BookOpen className="w-4 h-4 text-indigo-600" />
           </div>
-          <div className="text-2xl font-black text-slate-900">
-            {report.completedStudyMaterials}
-            <span className="text-sm font-semibold text-slate-400">
-              /{report.totalStudyMaterials}
-            </span>
-          </div>
+          {report.totalStudyMaterials > 0 ? (
+            <div className="text-2xl font-black text-slate-900">
+              {report.completedStudyMaterials}
+              <span className="text-sm font-semibold text-slate-400">
+                /{report.totalStudyMaterials}
+              </span>
+            </div>
+          ) : (
+            <div className="text-lg font-semibold text-[#6B6B66]">None yet</div>
+          )}
           <p className="text-[11px] text-slate-500">
             Verified readings, videos &amp; audio completed
           </p>
@@ -218,10 +225,14 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
             </span>
             <FileText className="w-4 h-4 text-sky-600" />
           </div>
-          <div className="text-2xl font-black text-slate-900">
-            {report.submittedAssessments}
-            <span className="text-sm font-semibold text-slate-400">/{report.totalAssessments}</span>
-          </div>
+          {report.totalAssessments > 0 ? (
+            <div className="text-2xl font-black text-slate-900">
+              {report.submittedAssessments}
+              <span className="text-sm font-semibold text-slate-400">/{report.totalAssessments}</span>
+            </div>
+          ) : (
+            <div className="text-lg font-semibold text-[#6B6B66]">None yet</div>
+          )}
           <p className="text-[11px] text-slate-500">
             Submitted assignments, quizzes &amp; projects
           </p>
@@ -402,8 +413,10 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                       <span className="text-[10px] font-bold uppercase text-slate-400 block">
                         Materials
                       </span>
-                      <span className="text-sm font-bold text-slate-800">
-                        {course.completedStudyMaterials}/{course.totalStudyMaterials}
+                      <span className={`text-sm font-bold ${course.totalStudyMaterials > 0 ? 'text-slate-800' : 'text-[#6B6B66]'}`}>
+                        {course.totalStudyMaterials > 0
+                          ? `${course.completedStudyMaterials}/${course.totalStudyMaterials}`
+                          : 'None yet'}
                       </span>
                     </div>
 
@@ -411,10 +424,10 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                       <span className="text-[10px] font-bold uppercase text-slate-400 block">
                         Avg Grade
                       </span>
-                      <span className="text-sm font-bold text-emerald-700">
+                      <span className={`text-sm font-bold ${course.averageGradePercent !== null ? 'text-emerald-700' : 'text-[#6B6B66]'}`}>
                         {course.averageGradePercent !== null
                           ? `${course.averageGradePercent}% (${course.gradeLetter})`
-                          : 'Pending'}
+                          : 'No grades yet'}
                       </span>
                     </div>
 
@@ -454,7 +467,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                               <tr key={u.lessonId} className="hover:bg-slate-50/80 transition-colors">
                                 <td className="py-2.5 px-3.5">
                                   <div className="font-semibold text-slate-900">
-                                    Unit {u.unitNumber}: {u.unitTitle}
+                                    {formatUnitLabel(u.unitNumber - 1, u.unitTitle)}
                                   </div>
                                   {u.lastStudiedAt && (
                                     <div className="text-[10px] text-slate-400">
@@ -466,10 +479,10 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                                   {u.year} • {u.semester}
                                 </td>
                                 <td className="py-2.5 px-3 text-[11px] font-medium text-slate-700">
-                                  {u.materialsCompleted}/{u.materialsTotal}
+                                  {u.materialsTotal > 0 ? `${u.materialsCompleted}/${u.materialsTotal}` : '—'}
                                 </td>
                                 <td className="py-2.5 px-3 text-[11px] font-medium text-slate-700">
-                                  {u.assessmentsSubmitted}/{u.assessmentsTotal}
+                                  {u.assessmentsTotal > 0 ? `${u.assessmentsSubmitted}/${u.assessmentsTotal}` : '—'}
                                 </td>
                                 <td className="py-2.5 px-3">
                                   {u.averageGradePercent !== null ? (

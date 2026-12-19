@@ -79,7 +79,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
     ],
     rulesApplied: [
       'Isolated academy stream: transcripts & unit grades stay separate per academy',
-      'Starts with a 30-day free trial across curriculum, lecture rooms & assignments',
+      'Free courses open straight away; paid courses unlock once your payment is confirmed',
       'Already signed in? Add Code Academy in 1 click using the same verified email',
     ],
     primaryCtaLabel: 'Join Code Academy',
@@ -104,7 +104,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
     ],
     rulesApplied: [
       'Separate enrollment required even if registered in another academy',
-      '30-day free trial opens starter modules and live lecture rooms',
+      'Free courses open straight away; paid units unlock once your payment is confirmed',
       'One verified email can join multiple academies via 1-Click Enroll',
     ],
     primaryCtaLabel: 'Join Athlete Academy',
@@ -129,7 +129,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
     ],
     rulesApplied: [
       'Isolated coaching stream with independent unit grades and safeguarding records',
-      'Starts with a 30-day free platform trial upon academy signup',
+      'Free courses open straight away; paid courses unlock once your payment is confirmed',
       'Reuse your verified user email across Sportech Education and Podcasts',
     ],
     primaryCtaLabel: 'Join Coaches Academy',
@@ -154,7 +154,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
     ],
     rulesApplied: [
       'Separate officiating transcript isolated from other academies',
-      '30-day free trial unlocks full unit curriculum and live briefing rooms',
+      'Free courses open straight away; paid units unlock once your payment is confirmed',
       'Add this academy alongside existing enrollments with 1-Click Enroll',
     ],
     primaryCtaLabel: 'Join Referees Academy',
@@ -228,9 +228,9 @@ const USER_MEMBERSHIP_RULES = [
   },
   {
     number: '03',
-    title: 'Required Signup Info & 30-Day Trial',
+    title: 'Required signup info & enrolment',
     detail:
-      'Email/password registration requires Full Name, Email, Password (min 6 characters with confirmation), plus Learner Focus for Sportech Education, followed by inbox verification. Google Sign-In verifies immediately, and Education learners start with a 30-day free trial.',
+      'Email/password registration requires Full Name, Email, Password (min 6 characters with confirmation), plus Learner Focus for Sportech Education, followed by inbox verification. Google Sign-In verifies immediately. Free courses open straight away; paid courses unlock once your payment is confirmed.',
   },
 ];
 
@@ -338,7 +338,7 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
               ? 'Your verified user account is now registered for Sportech Podcasts.'
               : spec.targetPlatform === 'sportech-shop'
               ? 'Your verified user account is now registered for Sportech Shop.'
-              : `Your user account is now registered for ${spec.title} with full 30-day free trial access.`,
+              : `Your user account is now registered for ${spec.title} `,
         });
       } catch (err) {
         setFeedback({
@@ -611,7 +611,7 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
                   Sportech Education
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600">
-                  Pick the specific Sportech Education academy track you want to join. Each academy maintains an isolated transcript and opens with a 30-day free trial.
+                  Pick the specific Sportech Education academy track you want to join. Each academy maintains an isolated transcript. Free courses open straight away; paid courses unlock once your payment is confirmed.
                 </p>
               </div>
               {onEnterEducation && (

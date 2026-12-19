@@ -174,14 +174,14 @@ export const AppAccessGateModal: React.FC<AppAccessGateModalProps> = ({
             </div>
           )}
 
-          {/* 30-Day Free Platform Trial Offer */}
-          <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-1.5">
-            <div className="flex items-center gap-2 font-bold text-amber-900 text-xs">
-              <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>All Courses Open with 30-Day Free Platform Trial</span>
+          {/* How enrolment works */}
+          <div className="p-4 rounded-2xl bg-white border border-[#E6E6E0] space-y-1.5">
+            <div className="flex items-center gap-2 font-bold text-black text-xs">
+              <Sparkles className="w-4 h-4 text-[#245BFF] shrink-0" />
+              <span>Free and paid courses</span>
             </div>
             <p className="text-slate-600 text-[11px] leading-relaxed">
-              Every learner receives full access to course curriculum, lecture rooms, and assignments for 30 days without payment barriers.
+              Free courses open straight away; paid courses unlock once your payment is confirmed.
             </p>
           </div>
 
@@ -197,7 +197,7 @@ export const AppAccessGateModal: React.FC<AppAccessGateModalProps> = ({
                 className="w-full py-3 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
-                <span>Sign Up for {targetInfo.name} (Free 30-Day Pass)</span>
+                <span>Sign up for {targetInfo.name}</span>
               </button>
 
               <button
@@ -233,10 +233,10 @@ export const AppAccessGateModal: React.FC<AppAccessGateModalProps> = ({
               </button>
             </div>
           ) : (
-            /* User is logged in as Learner: Can activate this app with 1 click using their 30-day trial */
+            /* User is logged in as Learner: Can activate this app with 1 click */
             <div className="space-y-3 pt-2">
               <div className="text-xs text-slate-600">
-                Signed in as <span className="font-semibold text-slate-900">{profile?.displayName || user.email}</span>. Click below to sign up and activate your 30-day free access for this academy:
+                Signed in as <span className="font-semibold text-slate-900">{profile?.displayName || user.email}</span>. Click below to add this academy to your account:
               </div>
 
               <button
@@ -249,7 +249,7 @@ export const AppAccessGateModal: React.FC<AppAccessGateModalProps> = ({
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4" />
-                    <span>Activate 30-Day Free Access & Enter Academy</span>
+                    <span>Join this academy</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}

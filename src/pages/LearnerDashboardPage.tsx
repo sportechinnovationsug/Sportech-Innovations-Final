@@ -75,8 +75,7 @@ import { useForexRate } from '../utils/forex';
 import {
   getEnrolmentUnitAccess,
   isOwnedUnitSequentiallyUnlocked,
-  resolveUnitFeeAllocations,
-} from '../utils/unitPricing';
+  resolveUnitFeeAllocations, formatUnitLabel } from '../utils/unitPricing';
 import { SportechLogo } from '../components/SportechLogo';
 import { getCustomBranding, subscribeToBrandingChanges, BrandingConfig } from '../utils/branding';
 import { LearnerProgressReportSection } from '../components/progress/LearnerProgressReportSection';
@@ -721,19 +720,6 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     [enrolledLiveSessions]
   );
 
-  // 30-Day Free Trial Remaining Days Counter for Every Learner
-  const trialDaysRemaining = useMemo(() => {
-    const trialEnds = profile?.trialEndsAt
-      ? new Date(profile.trialEndsAt).getTime()
-      : profile?.createdAt
-      ? new Date(profile.createdAt).getTime() + 30 * 24 * 60 * 60 * 1000
-      : Date.now() + 30 * 24 * 60 * 60 * 1000;
-
-    const diffMs = trialEnds - Date.now();
-    const days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-    return Math.max(0, Math.min(30, days));
-  }, [profile]);
-
   const learnerProgressReport = useMemo(() => {
     const allProgressFlat = Object.values(progressMap).flat();
     return buildLearnerProgressReport({
@@ -837,28 +823,28 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     <div className="space-y-8 sm:space-y-10 pb-20 sm:pb-24 max-w-[1680px] 3xl:max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-5 sm:pt-8 bg-[#faf8f5] text-slate-900">
       
       {/* Learner Welcome Header with Official App Branding & Google Avatar */}
-      <div className="p-4 sm:p-8 rounded-3xl bg-white border border-stone-200/90 shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5 sm:gap-6">
+      <div className="p-4 sm:p-6 rounded-3xl bg-white border border-[#E6E6E0] shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 sm:gap-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 min-w-0 flex-1 w-full">
           {/* Authentic App Logo with Slogan Below */}
           <SportechLogo
             format="circular-emblem"
             size="md"
             activeService={currentService}
-            className="w-36 sm:w-44 shrink-0"
+            className="hidden sm:block w-36 shrink-0"
           />
 
           <div className="min-w-0 flex-1 w-full">
             <div className="flex items-center gap-2 flex-wrap mb-1">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F5F5F0] text-black border border-[#E6E6E0] capitalize">
                 {profile?.role || 'Learner'}
               </span>
             </div>
 
-            <h1 className="text-xl sm:text-3xl font-black text-slate-900 tracking-tight wrap-break-word">
+            <h1 className="text-xl sm:text-3xl font-bold text-black tracking-tight wrap-break-word">
               Welcome back, {profile?.displayName || user.displayName || user.email?.split('@')[0]}
             </h1>
 
-            <div className="flex items-start sm:items-center gap-3 mt-3 min-w-0">
+            <div className="hidden sm:flex items-start sm:items-center gap-3 mt-3 min-w-0">
               <div className="w-8 h-8 rounded-full overflow-hidden bg-slate-200 border border-slate-300 shrink-0">
                 {profile?.photoURL || user.photoURL ? (
                   <img
@@ -885,10 +871,10 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         <div className="flex items-center gap-3 w-full lg:w-auto">
           <button
             onClick={() => setCurrentView('courses')}
-            className="w-full lg:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+            className="btn-primary w-full lg:w-auto min-h-[44px] px-5 gap-2 text-sm"
           >
-            <BookOpen className="w-4 h-4" />
-            <span>Explore Courses</span>
+            <BookOpen className="w-4 h-4" aria-hidden="true" />
+            <span>Explore courses</span>
           </button>
         </div>
       </div>
@@ -924,73 +910,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         </div>
       )}
 
-      {/* 30-Day All-Access Free Trial Countdown Banner (Requirement: Open/Free for 30 days for every learner with counter) */}
-      <div className="relative overflow-hidden p-4 sm:p-7 rounded-3xl bg-linear-to-r from-blue-700 via-indigo-700 to-slate-900 text-white shadow-md border border-blue-500/30">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-blue-400/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-blue-200 text-xs font-bold uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>30-Day Full Platform Access: Free Trial Active</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            </div>
-
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-              All Courses Unlocked & 100% Free for Every Registered Learner
-            </h2>
-
-            <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed font-light">
-              Every learner who registers on Sportech receives a 30-day open learning period. You can enrol in any course across Code Academy, Athlete Academy, Coaches Academy, and Referees Academy, access unit syllabus materials, submit assignments & quizzes, and receive educator evaluations completely free.
-            </p>
-
-            <div className="pt-1 flex items-center gap-4 flex-wrap text-xs text-blue-200 font-medium">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>Zero Tuition Gate</span>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>Full Unit Study Rooms</span>
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>Official Faculty Marks</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Days Remaining Countdown Counter Widget */}
-          <div className="shrink-0 w-full sm:w-auto p-4 sm:p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex flex-col items-center justify-center text-center space-y-2 shadow-inner">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-blue-200 flex items-center gap-1">
-              <Clock className="w-3 h-3 text-amber-300" />
-              <span>Trial Days Remaining</span>
-            </span>
-            <div className="flex items-baseline gap-1 text-white">
-              <span className="text-4xl sm:text-5xl font-black tracking-tight text-amber-300">
-                {trialDaysRemaining}
-              </span>
-              <span className="text-sm font-bold text-blue-200 uppercase tracking-wide">
-                / 30 Days
-              </span>
-            </div>
-
-            <div className="w-36 h-2 bg-white/20 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-linear-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-500"
-                style={{ width: `${Math.max(5, (trialDaysRemaining / 30) * 100)}%` }}
-              />
-            </div>
-
-            <span className="text-[10px] text-blue-100 font-semibold">
-              {trialDaysRemaining > 0 ? `${trialDaysRemaining} Days Left in Free Period` : 'Trial Ended'}
-            </span>
-          </div>
-        </div>
-      </div>
-
       {/* RESUME LEARNING BANNER ("Begin From Where You Left Off") */}
       {lastJourneyPos && lastJourneyPos.lastCourseId && coursesMap[lastJourneyPos.lastCourseId] && (
-        <div className="p-5 sm:p-6 rounded-3xl bg-linear-to-r from-indigo-50 via-blue-50/70 to-white border border-blue-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E6E6E0] border-l-4 border-l-[#245BFF] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-4 min-w-0">
             <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
               <RotateCcw className="w-6 h-6" />
@@ -1001,7 +923,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                   Continue Learning • Begin Where You Left Off
                 </span>
                 {lastJourneyPos.timeSpentSeconds !== undefined && lastJourneyPos.timeSpentSeconds > 0 && (
-                  <span className="text-[11px] font-mono font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
+                  <span className="text-[11px] font-mono font-semibold text-[#245BFF] bg-[#245BFF]/10 px-2 py-0.5 rounded-full border border-[#245BFF]/20">
                     {learningSessionTracker.formatTime(lastJourneyPos.timeSpentSeconds)} studied
                   </span>
                 )}
@@ -1108,25 +1030,25 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
 
       {/* STARTING SOON BANNER WHEN INSTRUCTOR IS IN YOUTUBE STUDIO PREPARING BROADCAST */}
       {liveNowSessions.length === 0 && startingSoonSessions.length > 0 && (
-        <div className="p-4 sm:p-5 rounded-3xl bg-linear-to-r from-amber-500 via-orange-500 to-slate-900 text-white shadow-md border border-amber-300/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 rounded-3xl bg-black text-white shadow-md border border-black flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5 min-w-0">
             <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0 animate-pulse">
               <Radio className="w-6 h-6 text-white" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2 py-0.5 rounded-md bg-white text-amber-800 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                <span className="px-2 py-0.5 rounded-md bg-white text-black text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-ping" />
                   <span>LIVE LECTURE STARTING SOON</span>
                 </span>
-                <span className="text-xs font-semibold text-amber-100 truncate">
+                <span className="text-xs font-semibold text-white/80 truncate">
                   {startingSoonSessions[0].courseTitle}
                 </span>
               </div>
               <h3 className="text-base sm:text-lg font-bold truncate mt-1">
                 {startingSoonSessions[0].title}
               </h3>
-              <p className="text-xs text-amber-50/90 mt-0.5">
+              <p className="text-xs text-white/80 mt-0.5">
                 Instructor <strong>{startingSoonSessions[0].instructorName}</strong> is setting up in YouTube Studio — enter the classroom now and the video will start automatically.
               </p>
             </div>
@@ -1134,7 +1056,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
           <button
             type="button"
             onClick={() => setActiveLiveSession(startingSoonSessions[0])}
-            className="px-5 py-2.5 rounded-2xl bg-white hover:bg-amber-50 text-amber-900 font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm shrink-0 cursor-pointer"
+            className="px-5 py-2.5 rounded-2xl bg-white hover:bg-[#F5F5F0] text-black font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm shrink-0 cursor-pointer"
           >
             <Clock className="w-4 h-4" />
             <span>Join Waiting Room (Auto-Live)</span>
@@ -1142,105 +1064,84 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         </div>
       )}
 
-      {/* Dashboard View Switcher: Learning Workspace vs Live Lectures vs Progress Tracking & Reporting */}
-      <div className="p-2 rounded-2xl bg-white border border-stone-200/90 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-        <div className="flex items-center gap-1.5 flex-wrap w-full sm:w-auto">
+      {/* Dashboard tabs (task 4.5): my courses, live lectures, progress. */}
+      <div role="tablist" aria-label="Dashboard sections" className="p-1.5 rounded-2xl bg-white border border-[#E6E6E0] shadow-xs flex items-center gap-1 flex-wrap">
           <button
             type="button"
+            role="tab"
+            aria-selected={dashboardView === 'workspace'}
             onClick={() => setDashboardView('workspace')}
-            className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+            className={`min-h-[44px] px-3 sm:px-4 rounded-xl text-sm font-semibold flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
               dashboardView === 'workspace'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-[#245BFF] text-white'
+                : 'text-[#3A3A36] hover:text-black hover:bg-[#F5F5F0]'
             }`}
           >
-            <BookOpen className="w-4 h-4 shrink-0" />
-            <span>Learning Workspace ({displayedEnrolments.length})</span>
+            <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>My courses</span>
           </button>
-
           <button
             type="button"
+            role="tab"
+            aria-selected={dashboardView === 'live-lectures'}
             onClick={() => setDashboardView('live-lectures')}
-            className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+            className={`min-h-[44px] px-3 sm:px-4 rounded-xl text-sm font-semibold flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
               dashboardView === 'live-lectures'
-                ? 'bg-red-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-[#245BFF] text-white'
+                : 'text-[#3A3A36] hover:text-black hover:bg-[#F5F5F0]'
             }`}
           >
-            <Radio className="w-4 h-4 shrink-0" />
-            <span>Live Lectures</span>
-            <span
-              className={`px-2 py-0.5 rounded-md text-[10px] font-black ${
-                dashboardView === 'live-lectures'
-                  ? 'bg-white/20 text-white'
-                  : liveNowSessions.length > 0
-                  ? 'bg-red-600 text-white animate-pulse'
-                  : 'bg-slate-100 text-slate-700 border border-slate-200'
-              }`}
-            >
-              {liveNowSessions.length > 0 ? `${liveNowSessions.length} LIVE` : enrolledLiveSessions.length}
-            </span>
+            <Radio className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Live lectures</span>
+            {liveNowSessions.length > 0 ? (
+              <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#E5322D] text-white">
+                {liveNowSessions.length} live
+              </span>
+            ) : enrolledLiveSessions.length > 0 ? (
+              <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${dashboardView === 'live-lectures' ? 'bg-white/20 text-white' : 'bg-[#F5F5F0] text-black'}`}>
+                {enrolledLiveSessions.length}
+              </span>
+            ) : null}
           </button>
-
           <button
             type="button"
+            role="tab"
+            aria-selected={dashboardView === 'progress-reports'}
             onClick={() => setDashboardView('progress-reports')}
-            className={`px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+            className={`min-h-[44px] px-3 sm:px-4 rounded-xl text-sm font-semibold flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
               dashboardView === 'progress-reports'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-[#245BFF] text-white'
+                : 'text-[#3A3A36] hover:text-black hover:bg-[#F5F5F0]'
             }`}
           >
-            <BarChart3 className="w-4 h-4 shrink-0" />
-            <span>Progress Tracking &amp; Reports</span>
-            <span
-              className={`px-2 py-0.5 rounded-md text-[10px] font-black ${
-                dashboardView === 'progress-reports'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-blue-50 text-blue-700 border border-blue-200'
-              }`}
-            >
+            <BarChart3 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Progress</span>
+            <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${dashboardView === 'progress-reports' ? 'bg-white/20 text-white' : 'bg-[#F5F5F0] text-black'}`}>
               {learnerProgressReport.overallCompletionPercent}%
             </span>
           </button>
-        </div>
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          {!requiresEmailVerification && learnerProgressReport.completedUnitsTotal >= 1 && (
-            <button
-              type="button"
-              onClick={() => void handleOpenTranscript()}
-              className="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-            >
-              <FileText className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                {learnerProgressReport.completedUnitsTotal >= learnerProgressReport.totalUnitsAcrossCourses &&
-                learnerProgressReport.totalUnitsAcrossCourses > 0
-                  ? 'Full Transcript & CGPA'
-                  : 'Partial Transcript & CGPA'}
-              </span>
-            </button>
-          )}
-
+      {dashboardView === 'progress-reports' && !requiresEmailVerification && learnerProgressReport.completedUnitsTotal >= 1 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white border border-[#E6E6E0]">
+          <p className="text-sm text-[#3A3A36]">
+            Get an official, verifiable transcript of your completed units and grades.
+          </p>
           <button
             type="button"
-            onClick={() =>
-              downloadLearnerProgressReportPdf(
-                learnerProgressReport,
-                brandingConfig[currentService]
-                  ? `${brandingConfig[currentService].mainTitle} ${brandingConfig[currentService].serviceText}`.trim()
-                  : brandingConfig.global
-                  ? `${brandingConfig.global.mainTitle} ${brandingConfig.global.serviceText}`.trim()
-                  : 'Sportech Education'
-              )
-            }
-            className="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            onClick={() => void handleOpenTranscript()}
+            className="btn-secondary min-h-[44px] px-4 gap-2 text-sm"
           >
-            <Download className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-            <span>Download Progress PDF</span>
+            <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>
+              {learnerProgressReport.completedUnitsTotal >= learnerProgressReport.totalUnitsAcrossCourses &&
+              learnerProgressReport.totalUnitsAcrossCourses > 0
+                ? 'Full transcript & CGPA'
+                : 'Partial transcript & CGPA'}
+            </span>
           </button>
         </div>
-      </div>
+      )}
 
       {dashboardView === 'progress-reports' ? (
         <LearnerProgressReportSection
@@ -1297,7 +1198,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           <span>LIVE NOW</span>
                         </span>
                       ) : session.status === 'scheduled' && session.autoStartOnYouTubeLive ? (
-                        <span className="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                        <span className="px-2.5 py-0.5 rounded-md bg-[#F5F5F0] text-black border border-[#E6E6E0] text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
                           <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-ping" />
                           <span>STARTING SOON • AUTO-LIVE</span>
                         </span>
@@ -1438,7 +1339,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950" />
+                        <div className="w-full h-full bg-black flex items-center justify-center" aria-hidden="true">
+                          <GraduationCap className="w-10 h-10 text-[#245BFF]" strokeWidth={1.5} />
+                        </div>
                       )}
                       <div className="absolute inset-0 bg-linear-to-t from-slate-950/70 via-transparent to-transparent" />
                       
@@ -1447,7 +1350,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           {enrolment.serviceId}
                         </span>
                         {course?.category && (
-                          <span className="px-2 py-1 rounded text-[10px] font-bold bg-indigo-600/95 text-white shadow-xs border border-indigo-700">
+                          <span className="px-2 py-1 rounded text-[10px] font-bold bg-white/90 text-black shadow-xs border border-[#E6E6E0]">
                             {course.category}{course.subcategory ? ` › ${course.subcategory}` : ''}
                           </span>
                         )}
@@ -1459,10 +1362,10 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           <span>100% Completed</span>
                         </div>
                       ) : isPartial ? (
-                        <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 font-bold text-[10px] flex items-center gap-1 shadow-xs">
-                          <Percent className="w-3 h-3 text-amber-600" />
+                        <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-white text-black border border-[#E6E6E0] font-semibold text-[11px] flex items-center gap-1 shadow-xs">
+                          <Unlock className="w-3 h-3 text-[#245BFF]" aria-hidden="true" />
                           <span>
-                            {accessInfo.ownedUnitIds.size}/{lessons.length} Units ({accessInfo.paidPercentage}%)
+                            {accessInfo.ownedUnitIds.size} of {lessons.length} units unlocked
                           </span>
                         </div>
                       ) : null}
@@ -1477,8 +1380,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-xs text-slate-600">
                           <span>
-                            Progress ({completedCount}/{lessons.length || 4} units
-                            {isPartial ? ` • ${accessInfo.ownedUnitIds.size} unlocked` : ''})
+                            {completedCount} of {lessons.length} units completed
                           </span>
                           <span className={`font-bold ${isFinished ? 'text-emerald-600' : 'text-blue-600'}`}>{percentage}%</span>
                         </div>
@@ -1496,11 +1398,11 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       {lessons.length > 0 && (
                         <div className="pt-2 border-t border-slate-100 space-y-1.5">
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                              Course Unit Study Rooms ({lessons.length})
+                            <span className="text-[12px] font-semibold text-[#3A3A36]">
+                              Units ({lessons.length})
                             </span>
                             {isPartial && accessInfo.remainingUnitsCount > 0 && (
-                              <span className="text-[10px] font-bold text-amber-700">
+                              <span className="text-[10px] font-bold text-[#245BFF]">
                                 {accessInfo.remainingUnitsCount} to unlock
                               </span>
                             )}
@@ -1540,7 +1442,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                   disabled={isOwned && !isUnlocked}
                                   className={`w-full text-left px-2.5 py-1.5 rounded-lg border transition-colors flex items-center justify-between text-xs ${
                                     !isOwned
-                                      ? 'bg-amber-50/70 hover:bg-amber-100/70 border-amber-200 text-amber-950 cursor-pointer group'
+                                      ? 'bg-[#F5F5F0] hover:bg-[#EDEDE6] border-[#E6E6E0] text-black cursor-pointer group'
                                       : !isUnlocked
                                       ? 'bg-slate-50/70 border-slate-200 text-slate-400 cursor-not-allowed opacity-75'
                                       : 'bg-slate-50 hover:bg-blue-50 border-slate-200 hover:border-blue-200 cursor-pointer group'
@@ -1549,12 +1451,12 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                   <div className="truncate mr-2">
                                     <span className={`font-medium block truncate ${
                                       !isOwned
-                                        ? 'text-amber-950'
+                                        ? 'text-black'
                                         : !isUnlocked
                                         ? 'text-slate-500'
                                         : 'text-slate-800 group-hover:text-blue-700'
                                     }`}>
-                                      Unit {uIdx + 1}: {u.title}
+                                      {formatUnitLabel(uIdx, u.title)}
                                     </span>
                                     <span className="text-[10px] text-slate-500 truncate block">
                                       <span className="font-semibold text-teal-700">
@@ -1577,7 +1479,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                     isCompleted
                                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                       : !isOwned
-                                      ? 'bg-amber-600 text-white border-amber-700 flex items-center gap-1'
+                                      ? 'bg-[#245BFF] text-white border-[#245BFF] flex items-center gap-1'
                                       : !isUnlocked
                                       ? 'bg-slate-100 text-slate-400 border-slate-200 flex items-center gap-1'
                                       : 'text-blue-600 bg-white group-hover:bg-blue-600 group-hover:text-white border-blue-200'
@@ -1595,7 +1497,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                         <span>Locked</span>
                                       </>
                                     ) : (
-                                      'Enter Room →'
+                                      'Open'
                                     )}
                                   </span>
                                 </button>
@@ -1614,7 +1516,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       return (
                         <>
                           {hasSavedPosition && !isFinished && (
-                            <div className="text-[10px] text-indigo-700 bg-indigo-50/70 px-2.5 py-1 rounded-lg border border-indigo-100 truncate font-medium">
+                            <div className="text-[10px] text-[#245BFF] bg-[#245BFF]/10 px-2.5 py-1 rounded-lg border border-[#245BFF]/20 truncate font-medium">
                               Paused at: {courseResumePos?.lastMaterialTitle || courseResumePos?.lastLessonTitle}
                             </div>
                           )}
@@ -1639,17 +1541,17 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                 setActiveLessonId(targetLesson.id);
                               }
                             }}
-                            className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                            className="btn-primary w-full min-h-[44px] gap-2 text-sm"
                           >
                             {hasSavedPosition && !isFinished ? (
                               <>
                                 <RotateCcw className="w-4 h-4" />
-                                <span>Resume Course Where Left Off</span>
+                                <span>Resume where you left off</span>
                               </>
                             ) : (
                               <>
                                 <PlayCircle className="w-4 h-4" />
-                                <span>{isFinished ? 'Review All Units' : 'Enter Course Study Room'}</span>
+                                <span>{isFinished ? 'Review all units' : 'Open study room'}</span>
                               </>
                             )}
                           </button>
@@ -1669,10 +1571,10 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                             mode: 'selected_units',
                           })
                         }
-                        className="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold text-xs border border-amber-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="btn-secondary w-full min-h-[44px] gap-2 text-sm"
                       >
-                        <Unlock className="w-3.5 h-3.5 text-amber-700" />
-                        <span>Unlock More Units ({accessInfo.remainingUnitsCount} Remaining)</span>
+                        <Unlock className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
+                        <span>Unlock more units ({accessInfo.remainingUnitsCount} left)</span>
                       </button>
                     )}
 
@@ -1680,13 +1582,13 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       <button
                         type="button"
                         onClick={() => void handleOpenTranscript(course.id)}
-                        className="w-full py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold text-xs border border-blue-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="btn-secondary w-full min-h-[44px] gap-2 text-sm"
                       >
-                        <FileText className="w-4 h-4 text-blue-600" />
+                        <FileText className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
                         <span>
                           {isFinished
-                            ? 'Download Full Transcript (GPA)'
-                            : `Download Partial Transcript (${completedCount}/${lessons.length} Units)`}
+                            ? 'Full transcript (GPA)'
+                            : `Partial transcript (${completedCount} of ${lessons.length} units)`}
                         </span>
                       </button>
                     )}
@@ -1698,7 +1600,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         className="w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs border border-emerald-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Award className="w-4 h-4 text-emerald-600" />
-                        <span>View Completion Certificate</span>
+                        <span>View completion certificate</span>
                       </button>
                     )}
 
@@ -1713,7 +1615,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       className="w-full py-1.5 rounded-lg text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <LogOut className="w-3.5 h-3.5" />
-                      <span>Unenrol from Course</span>
+                      <span>Unenrol from course</span>
                     </button>
                   </div>
                 </div>
@@ -1749,7 +1651,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
             <FileText className="w-10 h-10 text-slate-400 mx-auto" />
             <h4 className="text-sm font-bold text-slate-800">No Enrolled Courses Found</h4>
             <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-              You must be actively enrolled in a course to view and complete unit assignments and quizzes. Use your 30-day free trial to enrol now!
+              You must be actively enrolled in a course to view and complete unit assignments and quizzes. Free courses open straight away; paid courses unlock once your payment is confirmed.
             </p>
             <button
               onClick={() => setCurrentView('courses')}
@@ -1787,7 +1689,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                             {enrolment.serviceId}
                           </span>
                           {course?.category && (
-                            <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
+                            <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-[#245BFF]/10 text-[#245BFF] border border-[#245BFF]/20">
                               {course.category}{course.subcategory ? ` › ${course.subcategory}` : ''}
                             </span>
                           )}
@@ -1819,9 +1721,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               mode: 'selected_units',
                             })
                           }
-                          className="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl bg-[#F5F5F0] hover:bg-[#EDEDE6] text-black border border-[#E6E6E0] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
-                          <Unlock className="w-3.5 h-3.5 text-amber-700" />
+                          <Unlock className="w-3.5 h-3.5 text-[#245BFF]" />
                           <span>Unlock Units</span>
                         </button>
                       )}
@@ -1866,7 +1768,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                             key={unit.id}
                             className={`p-4 rounded-2xl border space-y-3 transition-colors ${
                               !isOwned
-                                ? 'bg-amber-50/40 border-amber-200'
+                                ? 'bg-[#F5F5F0] border-[#E6E6E0]'
                                 : !isUnitUnlocked
                                 ? 'bg-slate-100/60 border-slate-200 opacity-80'
                                 : 'bg-slate-50/70 border-slate-200'
@@ -1876,7 +1778,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               <div className="flex items-center gap-2">
                                 <span className={`w-6 h-6 rounded-full font-bold text-xs flex items-center justify-center font-mono shrink-0 ${
                                   !isOwned
-                                    ? 'bg-amber-100 text-amber-800'
+                                    ? 'bg-[#F5F5F0] text-black'
                                     : !isUnitUnlocked
                                     ? 'bg-slate-200 text-slate-500'
                                     : 'bg-blue-100 text-blue-700'
@@ -1895,7 +1797,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                       </span>
                                     )}
                                     {!isOwned ? (
-                                      <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
+                                      <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-[#F5F5F0] text-black border border-[#E6E6E0] flex items-center gap-1">
                                         <Lock className="w-2.5 h-2.5" />
                                         Unit Not Purchased
                                       </span>
@@ -1921,9 +1823,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                             </div>
 
                             {!isOwned ? (
-                              <div className="p-4 rounded-xl bg-white border border-dashed border-amber-300 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div className="p-4 rounded-xl bg-white border border-dashed border-[#E6E6E0] text-xs text-black flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div className="flex items-center gap-2">
-                                  <Lock className="w-4 h-4 text-amber-600 shrink-0" />
+                                  <Lock className="w-4 h-4 text-[#245BFF] shrink-0" />
                                   <span>
                                     This unit is not yet included in your current unit order
                                     {alloc && alloc.priceUgx > 0
@@ -1943,7 +1845,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                         mode: 'selected_units',
                                       })
                                     }
-                                    className="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
+                                    className="px-3.5 py-1.5 rounded-lg bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
                                   >
                                     <Unlock className="w-3.5 h-3.5" />
                                     <span>Unlock This Unit</span>
@@ -1997,7 +1899,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                         </h5>
 
                                         {mat.topicTitle && (
-                                          <span className="inline-block px-1.5 py-0.2 rounded text-[9px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 truncate">
+                                          <span className="inline-block px-1.5 py-0.2 rounded text-[9px] font-semibold bg-[#245BFF]/10 text-[#245BFF] border border-[#245BFF]/20 truncate">
                                             Topic: {mat.topicTitle}
                                           </span>
                                         )}
@@ -2025,8 +1927,8 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                                     <span>Grade: {matchedSub.score}/{matchedSub.maxScore} ({matchedSub.gradeLetter})</span>
                                                   </span>
                                                 ) : isPendingAdminGrade ? (
-                                                  <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
-                                                    <Clock className="w-3 h-3 text-amber-600" />
+                                                  <span className="px-2 py-0.5 rounded bg-[#F5F5F0] text-black border border-[#E6E6E0] flex items-center gap-1">
+                                                    <Clock className="w-3 h-3 text-[#245BFF]" />
                                                     <span>Evaluated • Pending Admin Approval</span>
                                                   </span>
                                                 ) : isRevisionApproved ? (
