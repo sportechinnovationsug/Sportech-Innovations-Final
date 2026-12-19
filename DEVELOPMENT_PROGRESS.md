@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 4. Education
-- **Current task:** none in progress
-- **Next recommended task:** 5.1 Hide draft podcast episodes from the public (S1-07)
+- **Current task:** 5.1 Hide draft podcast episodes (S1-07): ⏳ awaiting owner review
+- **Next recommended task:** 5.2 Podcast roles separate from educators (S4-01, S4-03)
 
 ## Phases and tasks
 
@@ -65,7 +65,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 5: Sportech Podcast
 | # | Task | Status |
 |---|---|---|
-| 5.1 | Hide draft episodes from the public (S1-07) | ⬜ |
+| 5.1 | Hide draft episodes from the public (S1-07): the database shows only published episodes, showcase items (highlights and posters) and episode chat to visitors and listeners; Podcast admins and the host who created a draft still see it. Migration `20261219000017` (local only so far) | ⏳ awaiting review |
 | 5.2 | Podcast roles separate from educators (S4-01, S4-03) | ⬜ |
 | 5.3 | Episode pages and audio player | ⬜ |
 | 5.4 | Publishing workflow | ⬜ |
