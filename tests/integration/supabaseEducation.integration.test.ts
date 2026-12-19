@@ -520,6 +520,95 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     assert.ok(raise.error || (raise.data || []).length === 0, 'learner cannot raise the paid amount');
   });
 
+  await t.test('paid lesson content is protected in the database (task 4.1b)', async () => {
+    const lockedId = `${courseId}-locked`;
+    const lockedCourse = { ...course, id: lockedId, slug: lockedId, isFree: false, priceUgx: 80000 } as typeof course;
+    await signIn(eduAdmin.email);
+    await S.saveCourse(lockedCourse);
+    const secret = `SECRET-${suffix}`;
+    const unitIds = [`${lockedId}-u1`, `${lockedId}-u2`, `${lockedId}-draft`];
+    const units = unitIds.map((id, i) => ({
+      ...lessons[0],
+      id,
+      courseId: lockedId,
+      title: `Locked unit ${i + 1}`,
+      sortOrder: i + 1,
+      content: `${secret} unit ${i + 1}`,
+      readingMaterial: `${secret} reading`,
+      topics: [{ id: `t${i}`, title: `Topic ${i + 1}`, content: `${secret} topic` }],
+      videos: [{ id: `v${i}`, title: 'Video', url: `https://example.test/${secret}` }],
+      feePercentage: 50,
+      publicationStatus: i === 2 ? 'draft' : 'published',
+    })) as never as Parameters<typeof S.saveLesson>[1][];
+    for (const u of units) await S.saveLesson(lockedId, u);
+    const materialId = `${lockedId}-mat`;
+    const mat = await admin.from('learning_materials').insert({
+      id: materialId, course_id: lockedId, service_id: lockedCourse.serviceId, lesson_id: unitIds[1],
+      title: 'Unit 2 notes', type: 'document', content: `${secret} material`,
+      publication_status: 'published', approval_status: 'approved',
+    });
+    if (mat.error) throw mat.error;
+    t.after(async () => {
+      await admin.from('learning_materials').delete().eq('course_id', lockedId);
+      await admin.from('enrolments').delete().eq('course_id', lockedId);
+      await admin.from('lessons').delete().eq('course_id', lockedId);
+      await admin.from('courses').delete().eq('id', lockedId);
+    });
+    const hasSecret = (value: unknown) => JSON.stringify(value).includes(secret);
+    const directLessons = async () =>
+      (await getSupabaseClient().from('lessons').select('id,content').eq('course_id', lockedId)).data || [];
+    const directMaterials = async () =>
+      (await getSupabaseClient().from('learning_materials').select('id').eq('course_id', lockedId)).data || [];
+
+    // Visitor and a signed-in learner who has not paid: outline only.
+    for (const who of ['visitor', 'unpaid learner']) {
+      if (who === 'visitor') await A.signOut(auth);
+      else await signIn(other.email);
+      const outline = await S.getCourseLessons(lockedId);
+      assert.deepEqual(outline.map((l) => l.title), ['Locked unit 1', 'Locked unit 2'], `${who}: outline, no draft`);
+      assert.equal(outline[0].feePercentage, 50, `${who}: unit fee still shown`);
+      assert.equal(outline[0].topics?.[0]?.title, 'Topic 1', `${who}: topic titles still shown`);
+      assert.equal(outline[0].videos?.length, 1, `${who}: video count still shown`);
+      assert.ok(!hasSecret(outline), `${who}: no lesson content`);
+      assert.equal((await directLessons()).length, 0, `${who}: table read returns nothing`);
+      assert.equal((await directMaterials()).length, 0, `${who}: materials hidden`);
+    }
+
+    // Pending request: still locked.
+    await signIn(learner.email);
+    const uid = auth.currentUser!.uid;
+    const req = await S.enrolCourseUnitsOrFull(uid, lockedCourse, {
+      mode: 'selected_units', unitIds: [unitIds[0]], allLessons: units.slice(0, 2),
+      amountUgx: 40000, amountUsd: 11, exchangeRateUgxPerUsd: 3700, percentagePaid: 50,
+    });
+    assert.equal(req.success, true, req.message);
+    assert.ok(!hasSecret(await S.getCourseLessons(lockedId)), 'request alone unlocks nothing');
+
+    // Admin confirms unit 1: learner reads unit 1 only.
+    await signIn(eduAdmin.email);
+    const pending = (await S.getAllEnrolments()).find((e) => e.id === `${uid}_${lockedId}`);
+    assert.equal((await S.confirmEnrolmentPayment(pending!)).success, true);
+    await signIn(learner.email);
+    const partial = await S.getCourseLessons(lockedId);
+    assert.ok(hasSecret(partial[0]), 'paid unit 1 has its content');
+    assert.ok(!hasSecret(partial[1]), 'unpaid unit 2 stays locked');
+    assert.deepEqual((await directLessons()).map((l) => l.id), [unitIds[0]], 'table read: only the paid unit');
+    assert.equal((await directMaterials()).length, 0, 'unit 2 material still hidden');
+
+    // Full access: everything except the draft.
+    await admin.from('enrolments').update({ access_scope: 'full' }).eq('id', `${uid}_${lockedId}`);
+    const full = await S.getCourseLessons(lockedId);
+    assert.equal(full.length, 2);
+    assert.ok(full.every(hasSecret), 'full access reads every published unit');
+    assert.equal((await directMaterials()).length, 1, 'material visible with full access');
+
+    // Educator of the academy sees everything, including the draft.
+    await signIn(educator.email);
+    const staffView = await S.getCourseLessons(lockedId);
+    assert.equal(staffView.length, 3, 'educator sees the draft too');
+    assert.ok(staffView.every(hasSecret), 'educator reads all content');
+  });
+
   await t.test('educator username sign-in lookup works before signing in', async () => {
     await signIn(eduAdmin.email);
     await S.upsertEducatorUsernameIndex({
