@@ -1,8 +1,8 @@
 # Sportech Education — Complete Software User Guide
 
 > **Auto-Synchronized Living Documentation**  
-> **App Fingerprint:** `526c29f75ae7` · **Last Code Sync:** `2026-12-16T08:18:11.138Z`  
-> **Detected Coverage:** 15 Pages · 116 UI Components · 32 Console Modules · 41 Firestore Collections
+> **App Fingerprint:** `4e0eb092da4e` · **Last Code Sync:** `2026-12-19T15:13:51.102Z`  
+> **Detected Coverage:** 15 Pages · 128 UI Components · 32 Console Modules · 41 Firestore Collections
 
 Empowering athletes, coaches, and digital innovators across Uganda and East Africa through Sportech Code Academy, Athlete Education, and Coach Education.
 
@@ -191,7 +191,7 @@ Administrators have complete authority across all academies and oversee the Appr
 - **SportechTalksPage** (`src/pages/SportechTalksPage.tsx`): Sportech Talks Page page module detected in workspace.
 - **WelcomeGatewayPage** (`src/pages/WelcomeGatewayPage.tsx`): Multi-academy welcome gateway selector for switching across Sportech Code Academy, Athlete Academy, Coaches Academy, and Referees Academy.
 
-### Detected Feature Components (116)
+### Detected Feature Components (128)
 - **AccountSettingsModal** [`core`]: User profile settings modal for editing account display details, bio, and preferences.
 - **AuthModal** [`core`]: Unified email/password and profile sign-in/sign-up modal with Educator/Admin and Learner account handling.
 - **ConfirmDialogModal** [`core`]: Confirm Dialog Modal (core) interactive UI component.
@@ -202,6 +202,7 @@ Administrators have complete authority across all academies and oversee the Appr
 - **Footer** [`core`]: Footer (core) interactive UI component.
 - **Navbar** [`core`]: Navbar (core) interactive UI component.
 - **PartnerLogosMarquee** [`core`]: Continuous right-to-left seamless logo marquee with uniform icon sizing, pause-on-hover/focus, and tooltip labels.
+- **PasswordRecoveryModal** [`core`]: Password Recovery Modal (core) interactive UI component.
 - **PopupMessageNotice** [`core`]: Popup Message Notice (core) interactive UI component.
 - **RuntimeFeedbackModal** [`core`]: Runtime Feedback Modal (core) interactive UI component.
 - **ScheduleModal** [`core`]: Schedule Modal (core) interactive UI component.
@@ -233,6 +234,7 @@ Administrators have complete authority across all academies and oversee the Appr
 - **PlatformServiceAdminTab** [`admin`]: Platform Service Admin Tab (admin) interactive UI component.
 - **PodcastAdminTab** [`admin`]: Podcast Admin Tab (admin) interactive UI component.
 - **PodcastLogoCrudSection** [`admin`]: Podcast Logo Crud Section (admin) interactive UI component.
+- **PodcastTeamSection** [`admin`]: Podcast Team Section (admin) interactive UI component.
 - **SendAdminCredentialsModal** [`admin`]: Send Admin Credentials Modal (admin) interactive UI component.
 - **SendEducatorCredentialsModal** [`admin`]: In-app Administrator credentials dispatch modal to send official Firebase login emails or compose pre-filled credential invites to Educators with delivery tracking.
 - **ServiceCarouselsAdminTab** [`admin`]: Service Carousels Admin Tab (admin) interactive UI component.
@@ -241,10 +243,15 @@ Administrators have complete authority across all academies and oversee the Appr
 - **SportechTalksAdminTab** [`admin`]: Sportech Talks Admin Tab (admin) interactive UI component.
 - **TalkShowcaseAdminSection** [`admin`]: Talk Showcase Admin Section (admin) interactive UI component.
 - **CourseAdvertisementBillboard** [`ads`]: Course Advertisement Billboard (ads) interactive UI component.
+- **EmptyState** [`common`]: Empty State (common) interactive UI component.
 - **FooterPrimitives** [`common`]: Footer Primitives (common) interactive UI component.
 - **PageHeroBanner** [`common`]: Page Hero Banner (common) interactive UI component.
 - **ShareButton** [`common`]: Share Button (common) interactive UI component.
 - **ShareContentModal** [`common`]: Share Content Modal (common) interactive UI component.
+- **cardStyles** [`common`]: card Styles (common) interactive UI component.
+- **formStyles** [`common`]: form Styles (common) interactive UI component.
+- **topBarStyles** [`common`]: top Bar Styles (common) interactive UI component.
+- **AcademyCourseCard** [`courses`]: Academy Course Card (courses) interactive UI component.
 - **CourseCategoriesCarousel** [`courses`]: Course Categories Carousel (courses) interactive UI component.
 - **CourseHorizontalCarousel** [`courses`]: Continuous right-to-left seamless course slider on the landing page with pause-on-hover/focus and direct course navigation.
 - **AssessmentHandInModal** [`education`]: Interactive assignment/test submission and auto-graded quiz modal supporting file upload, external links, and text deliverables.
@@ -263,6 +270,7 @@ Administrators have complete authority across all academies and oversee the Appr
 - **UnitRichContentViewer** [`education`]: Learner unit classroom supporting 8 content tabs, sequential pacing, assessment hand-ins, and direct instructor Q&A/praise actions.
 - **CourseSuggestionsTab** [`educator`]: Educator-to-Admin proposal workflow for suggesting additions, corrections, or improvements to Admin-uploaded courses, units, and materials.
 - **EducatorCoursesWorkspaceTab** [`educator`]: Educator Courses Workspace Tab (educator) interactive UI component.
+- **EducatorSectionNav** [`educator`]: Educator Section Nav (educator) interactive UI component.
 - **GradingConsoleTab** [`educator`]: Assessment grading queue for evaluating student uploads, links, text responses, and quizzes with Administrator approval staging for Educators.
 - **GradingModal** [`educator`]: Detailed rubric grading modal with score, automatic percentage/letter grade calculation, revision requests, and feedback.
 - **LearningMaterialModal** [`educator`]: Rich material editor for study notes, videos, audios, documents, tactical diagrams, assignments, tests, projects, and interactive quizzes (auto-staged for Educators).
@@ -304,6 +312,10 @@ Administrators have complete authority across all academies and oversee the Appr
 - **ShopTopBanner** [`shop`]: Shop Top Banner (shop) interactive UI component.
 - **ShopTopHeader** [`shop`]: Shop Top Header (shop) interactive UI component.
 - **PodcastAudioPlayer** [`talks`]: Podcast Audio Player (talks) interactive UI component.
+- **PodcastMemberStudio** [`talks`]: Podcast Member Studio (talks) interactive UI component.
+- **PodcastReviewQueue** [`talks`]: Podcast Review Queue (talks) interactive UI component.
+- **PodcastTeamGate** [`talks`]: Podcast Team Gate (talks) interactive UI component.
+- **PodcastTopicProposalsSection** [`talks`]: Podcast Topic Proposals Section (talks) interactive UI component.
 - **SportechTalkPlayerModal** [`talks`]: Sportech Talk Player Modal (talks) interactive UI component.
 - **SportechTalksSection** [`talks`]: Sportech Talks Section (talks) interactive UI component.
 - **TalkShowcaseLightboxModal** [`talks`]: Talk Showcase Lightbox Modal (talks) interactive UI component.
@@ -357,6 +369,10 @@ Administrators have complete authority across all academies and oversee the Appr
 ## 8. Automatically Tracked Features & Change History
 
 Whenever features, pages, admin tabs, components, or Firestore collections are added or updated, the documentation generator automatically detects the structural delta and appends a new entry below.
+
+### 2026-12-19 — Fingerprint `4e0eb092da4e`
+Automatically detected 14 addition(s) and 0 removal(s) in application modules/schema.
+- **Added:** Component: PasswordRecoveryModal, Component: PodcastTeamSection, Component: EmptyState, Component: cardStyles, Component: formStyles, Component: topBarStyles, Component: AcademyCourseCard, Component: EducatorSectionNav, Component: PodcastMemberStudio, Component: PodcastReviewQueue, Component: PodcastTeamGate, Component: PodcastTopicProposalsSection, Util: freeTrial, Util: siteOrigin
 
 ### 2026-12-16 — Fingerprint `526c29f75ae7`
 Automatically detected 2 addition(s) and 0 removal(s) in application modules/schema.
@@ -453,8 +469,5 @@ Automatically detected 1 addition(s) and 0 removal(s) in application modules/sch
 - **Added:** Util: securityReadinessPdf
 
 ### 2026-12-07 — Fingerprint `d6984ddaf085`
-Updated application source files, rules, or configuration detected.
-
-### 2026-12-06 — Fingerprint `db9eb2d5ca52`
 Updated application source files, rules, or configuration detected.
 

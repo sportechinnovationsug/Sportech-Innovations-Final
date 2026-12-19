@@ -597,6 +597,30 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "updated_at",
     "extra"
   ],
+  "podcast_team": [
+    "id",
+    "role",
+    "categories",
+    "status",
+    "added_by",
+    "created_at",
+    "updated_at"
+  ],
+  "podcast_topic_proposals": [
+    "id",
+    "proposed_by",
+    "title",
+    "category",
+    "summary",
+    "planned_guests",
+    "planned_date",
+    "status",
+    "admin_note",
+    "decided_by",
+    "decided_at",
+    "created_at",
+    "updated_at"
+  ],
   "products": [
     "id",
     "name",
@@ -782,7 +806,11 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "created_by_name",
     "created_at",
     "updated_at",
-    "extra"
+    "extra",
+    "review_status",
+    "review_note",
+    "reviewed_by",
+    "reviewed_at"
   ],
   "sportech_talks": [
     "id",
@@ -825,7 +853,12 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "created_by_name",
     "created_at",
     "updated_at",
-    "extra"
+    "extra",
+    "review_status",
+    "review_note",
+    "reviewed_by",
+    "reviewed_at",
+    "topic_proposal_id"
   ],
   "sports": [
     "id",
@@ -1052,6 +1085,15 @@ export const TIMESTAMP_COLUMNS: Record<string, readonly string[]> = {
     "created_at",
     "updated_at"
   ],
+  "podcast_team": [
+    "created_at",
+    "updated_at"
+  ],
+  "podcast_topic_proposals": [
+    "decided_at",
+    "created_at",
+    "updated_at"
+  ],
   "products": [
     "created_at",
     "updated_at"
@@ -1092,14 +1134,16 @@ export const TIMESTAMP_COLUMNS: Record<string, readonly string[]> = {
   ],
   "sportech_talk_showcase": [
     "created_at",
-    "updated_at"
+    "updated_at",
+    "reviewed_at"
   ],
   "sportech_talks": [
     "listening_started_at",
     "started_at",
     "ended_at",
     "created_at",
-    "updated_at"
+    "updated_at",
+    "reviewed_at"
   ],
   "sports": [
     "created_at",

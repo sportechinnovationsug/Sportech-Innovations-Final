@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 5. Podcast
-- **Current task:** none in progress
-- **Next recommended task:** 5.2c Episodes: team members prepare drafts, only a Podcast admin publishes
+- **Current task:** 5.2c Review before publishing: ⏳ awaiting owner review
+- **Next recommended task:** 5.3 Podcast pages for listeners (discovery, episode page, player)
 
 ## Phases and tasks
 
@@ -69,7 +69,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 5.2 | Podcast team, topics and review (S4-01, S4-03), in three parts. Owner's direction: hosts are Sportech staff with accounts, roles and podcast categories; their topics need admin approval | 🔄 in progress |
 | 5.2a | Podcast team accounts and roles: new "Podcast team" section for Podcast admins (staff account, role Host or Producer, categories Tech / Sports / Sports Tech, status Active or Paused). Only active team members can create or change episodes, highlights and posters; Education-only educators lose Podcast access. Migration `20261219000018` applied live | ✅ approved 19 Dec 2026 |
 | 5.2b | Topic proposals: team members propose topics (title, category from their own, summary, planned guests and date) and follow the decision; a Podcast admin approves, rejects with a note, or reopens. Only Podcast admins decide; the wording stays the member's. Migration `20261219000019` applied live | ✅ approved 19 Dec 2026 |
-| 5.2c | Episodes: team members prepare drafts in their categories and send them for review; only a Podcast admin publishes. Chat moderation fields validated (S4-03) | ⬜ |
+| 5.2c | Review before publishing: team members save episodes, highlights and posters as drafts in their own categories (optionally linked to an approved topic) and press "Send for review"; a new "Review" section lets a Podcast admin publish or send back with a note. Members cannot publish, feature, unpublish, delete or change published content; chat moderation can only pin or mark answered (S4-03). Migration `20261219000020` (local only until approved) | ⏳ awaiting review |
 | 5.3 | Episode pages and audio player | ⬜ |
 | 5.4 | Publishing workflow | ⬜ |
 | 5.5 | Listener engagement | ⬜ |

@@ -1113,6 +1113,7 @@ export type TalkDeliveryMode =
   | 'in_app_recording'
   | 'audio_upload'
   | 'audio_recording';
+export type PodcastReviewStatus = 'draft' | 'in_review' | 'changes_requested' | 'approved';
 export type TalkStatus = 'scheduled' | 'live' | 'recorded' | 'pending_upload' | 'ended';
 
 export interface SportechTalk {
@@ -1151,6 +1152,13 @@ export interface SportechTalk {
   startedAt?: string;
   endedAt?: string;
   publicationStatus: 'published' | 'draft';
+  /** Task 5.2c: team members send items for review; only a Podcast admin publishes. */
+  reviewStatus?: PodcastReviewStatus;
+  reviewNote?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  /** The approved topic proposal this episode comes from (optional). */
+  topicProposalId?: string | null;
   featured?: boolean;
   createdBy: string;
   createdByName?: string;
@@ -1211,6 +1219,11 @@ export interface SportechTalkShowcaseItem {
   featured: boolean;
   displayOrder: number;
   publicationStatus: 'published' | 'draft';
+  /** Task 5.2c: team members send items for review; only a Podcast admin publishes. */
+  reviewStatus?: PodcastReviewStatus;
+  reviewNote?: string | null;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
   createdBy: string;
   createdByName?: string;
   createdAt: string;
