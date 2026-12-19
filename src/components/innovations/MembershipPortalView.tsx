@@ -230,7 +230,7 @@ const USER_MEMBERSHIP_RULES = [
     number: '03',
     title: 'Required signup info & enrolment',
     detail:
-      'Email/password registration requires Full Name, Email, Password (min 6 characters with confirmation), plus Learner Focus for Sportech Education, followed by inbox verification. Google Sign-In verifies immediately. Free courses open straight away; paid courses unlock once your payment is confirmed.',
+      'Email/password registration requires Full Name, Email, Password (min 6 characters with confirmation), plus Learner Focus for Sportech Education, followed by inbox verification. Google Sign-In verifies immediately. Free courses open straight away; paid courses unlock once your payment is confirmed. New learners also get 7 days of free access to selected paid courses.',
   },
 ];
 

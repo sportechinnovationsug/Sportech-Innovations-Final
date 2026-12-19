@@ -784,9 +784,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const syncedPhotoURL = firebaseUser.photoURL || data.photoURL || undefined;
           const syncedDisplayName = firebaseUser.displayName || data.displayName || fallbackName || firebaseUser.email?.split('@')[0] || 'Member';
 
-          const syncedTrialStarted = data.trialStartedAt || data.createdAt || new Date().toISOString();
-          const syncedTrialEnds = data.trialEndsAt || new Date(new Date(syncedTrialStarted).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
-
           if (data.passwordChangedAt) {
             sessionPasswordChangedAtRef.current = data.passwordChangedAt;
           }
@@ -801,8 +798,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             emailVerified: Boolean(firebaseUser.emailVerified),
             registeredServices: userRegs,
             registeredPlatforms: syncedPlatforms,
-            trialStartedAt: syncedTrialStarted,
-            trialEndsAt: syncedTrialEnds,
             assignedServices:
               adminDocServices ||
               eduDocServices ||
@@ -1037,8 +1032,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               : [isStandalonePlatformSignup && fallbackPlatform ? fallbackPlatform : 'sportech-education'];
 
           const now = new Date();
-          const thirtyDaysLater = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
-
           const profileData: Record<string, any> = {
             uid: firebaseUser.uid,
             displayName: firebaseUser.displayName || fallbackName || firebaseUser.email?.split('@')[0] || 'Member',
@@ -1051,8 +1044,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             registeredPlatforms: initialPlatforms,
             learnerCategories: fallbackCategory || (chosenRole === 'educator' ? 'Overall Course Educator' : 'General Learner'),
             emailVerified: firebaseUser.emailVerified,
-            trialStartedAt: now.toISOString(),
-            trialEndsAt: thirtyDaysLater.toISOString(),
             createdAt: now.toISOString(),
             updatedAt: now.toISOString(),
           };

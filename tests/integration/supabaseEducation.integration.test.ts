@@ -743,6 +743,105 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     assert.ok(staffView.every(hasSecret), 'educator reads all content');
   });
 
+  await t.test('7-day free trial opens selected paid courses only, and only for 7 days (task 4.5b)', async () => {
+    const trialId = `${courseId}-trial`;
+    const plainId = `${courseId}-plainpaid`;
+    const secret = `TRIAL-${suffix}`;
+    await signIn(eduAdmin.email);
+    const trialCourse = { ...course, id: trialId, slug: trialId, isFree: false, priceUgx: 90000, includedInTrial: true } as typeof course;
+    const plainCourse = { ...course, id: plainId, slug: plainId, isFree: false, priceUgx: 90000 } as typeof course;
+    await S.saveCourse(trialCourse);
+    await S.saveCourse(plainCourse);
+    const unitsFor = (cid: string) =>
+      [1, 2].map((i) => ({
+        ...lessons[0],
+        id: `${cid}-u${i}`,
+        courseId: cid,
+        title: `Unit ${i}`,
+        sortOrder: i,
+        content: `${secret} ${cid} unit ${i}`,
+        publicationStatus: 'published',
+      })) as never as Parameters<typeof S.saveLesson>[1][];
+    for (const cid of [trialId, plainId]) for (const u of unitsFor(cid)) await S.saveLesson(cid, u);
+    t.after(async () => {
+      for (const cid of [trialId, plainId]) {
+        for (const table of ['certificates', 'progress', 'enrolments', 'lessons']) {
+          await admin.from(table).delete().eq('course_id', cid);
+        }
+        await admin.from('courses').delete().eq('id', cid);
+      }
+    });
+    const hasSecret = (cid: string, value: unknown) => JSON.stringify(value).includes(`${secret} ${cid}`);
+
+    // A brand-new learner (account created minutes ago) is in the trial.
+    await signIn(other.email);
+    const uid = auth.currentUser!.uid;
+    const trial = await S.getMyFreeTrial();
+    assert.equal(trial.active, true, 'new learner is in the trial');
+    assert.ok(trial.courseIds.includes(trialId), 'ticked course is in the trial');
+    assert.ok(!trial.courseIds.includes(plainId), 'unticked paid course is not');
+    const daysLeft = (new Date(trial.endsAt!).getTime() - Date.now()) / 86_400_000;
+    assert.ok(daysLeft > 6.9 && daysLeft <= 7, `trial ends 7 days after sign-up (${daysLeft.toFixed(2)})`);
+
+    // Before sending a request, nothing opens.
+    assert.ok(!hasSecret(trialId, await S.getCourseLessons(trialId)), 'no request: still locked');
+
+    // "Start free trial" sends the usual request; the trial course opens, the other does not.
+    for (const c of [trialCourse, plainCourse]) {
+      const req = await S.enrolCourseUnitsOrFull(uid, c, {
+        mode: 'full', unitIds: [], allLessons: unitsFor(c.id),
+        amountUgx: 90000, amountUsd: 24, exchangeRateUgxPerUsd: 3700, percentagePaid: 100,
+      });
+      assert.equal(req.success, true, req.message);
+    }
+    const enr = await admin.from('enrolments').select('status').eq('id', `${uid}_${trialId}`).single();
+    assert.equal(enr.data?.status, 'pending_payment', 'the request still awaits payment');
+    const trialLessons = await S.getCourseLessons(trialId);
+    assert.ok(trialLessons.length === 2 && trialLessons.every((l) => hasSecret(trialId, l)), 'trial course content is open');
+    assert.ok(!hasSecret(plainId, await S.getCourseLessons(plainId)), 'unticked paid course stays locked');
+
+    // Progress can be saved during the trial; not for the unticked course.
+    const prog = (cid: string) =>
+      getSupabaseClient().from('progress').insert({
+        id: `${uid}_${cid}_${cid}-u1`, user_id: uid, course_id: cid, lesson_id: `${cid}-u1`, completion_status: 'in_progress',
+      });
+    assert.equal((await prog(trialId)).error, null, 'trial learner saves progress');
+    assert.ok((await prog(plainId)).error, 'no progress on an unpaid, untrial course');
+
+    // Certificates and transcripts still need payment.
+    const cert = await getSupabaseClient().from('certificates').insert({
+      id: `cert-${trialId}-${uid}`.slice(0, 120), user_id: uid, course_id: trialId,
+      service_id: trialCourse.serviceId, student_name: 'IT other', course_title: trialCourse.title,
+    });
+    assert.ok(cert.error, 'no certificate during the trial');
+    const tr = await getSupabaseClient().from('transcripts').insert({
+      id: `tr-${trialId}-${uid}`.slice(0, 120), user_id: uid, student_name: 'IT other',
+      courses: [{ courseId: trialId }],
+    });
+    assert.match(String(tr.error?.message), /once the course is paid/, 'no transcript during the trial');
+
+    // Day 8 (local stack only: move the sign-up date back 8 days).
+    if (!process.env.SUPABASE_IT_URL) {
+      execFileSync('psql', ['postgresql://postgres:postgres@127.0.0.1:54322/postgres', '-q', '-c',
+        `update auth.users set created_at = now() - interval '8 days' where id = '${other.id}'`]);
+      const after = await S.getMyFreeTrial();
+      assert.equal(after.active, false, 'trial over on day 8');
+      assert.deepEqual(after.courseIds, [], 'no trial courses after day 7');
+      assert.ok(!hasSecret(trialId, await S.getCourseLessons(trialId)), 'content locks again on day 8');
+      const kept = await admin.from('progress').select('id').eq('course_id', trialId).eq('user_id', uid);
+      assert.equal(kept.data?.length, 1, 'progress is kept');
+      execFileSync('psql', ['postgresql://postgres:postgres@127.0.0.1:54322/postgres', '-q', '-c',
+        `update auth.users set created_at = now() where id = '${other.id}'`]);
+    }
+
+    // Admin confirms payment: the course stays open for good.
+    await signIn(eduAdmin.email);
+    const pending = (await S.getAllEnrolments()).find((e) => e.id === `${uid}_${trialId}`);
+    assert.equal((await S.confirmEnrolmentPayment(pending!)).success, true);
+    await signIn(other.email);
+    assert.ok((await S.getCourseLessons(trialId)).every((l) => hasSecret(trialId, l)), 'paid: open');
+  });
+
   await t.test('educator username sign-in lookup works before signing in', async () => {
     await signIn(eduAdmin.email);
     await S.upsertEducatorUsernameIndex({

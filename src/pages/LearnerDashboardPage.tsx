@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { applyFreeTrial, freeTrialDaysLeft, isTrialEnrolment, NO_FREE_TRIAL, type FreeTrialInfo } from '../utils/freeTrial';
 import {
   BookOpen,
   CheckCircle2,
@@ -108,6 +109,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   const { user, profile, isEducator, isAdmin, loading: authLoading, requiresEmailVerification } = useAuth();
   
   const [enrolments, setEnrolments] = useState<Enrolment[]>([]);
+  const [freeTrial, setFreeTrial] = useState<FreeTrialInfo>(NO_FREE_TRIAL);
   const [coursesMap, setCoursesMap] = useState<Record<string, Course>>({});
   const [progressMap, setProgressMap] = useState<Record<string, Progress[]>>({});
   const [lessonsMap, setLessonsMap] = useState<Record<string, Lesson[]>>({});
@@ -286,7 +288,12 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     if (!user) return;
     setLoading(true);
     try {
-      const userEnrolments = await educationService.getUserEnrolments(user.uid);
+      const [rawEnrolments, trialInfo] = await Promise.all([
+        educationService.getUserEnrolments(user.uid),
+        educationService.getMyFreeTrial(),
+      ]);
+      setFreeTrial(trialInfo);
+      const userEnrolments = applyFreeTrial(rawEnrolments, trialInfo);
       const activeEnrolments = userEnrolments.filter((e) => e.status === 'active');
       const enrolledCourseIds = new Set(activeEnrolments.map((e) => e.courseId));
 
@@ -463,7 +470,10 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     const draft = buildAcademicTranscriptDraft({
       userId: user.uid,
       studentName,
-      courseReports: learnerProgressReport.courses,
+      // Courses studied through the free trial are not paid yet: no transcript.
+      courseReports: learnerProgressReport.courses.filter(
+        (c) => !enrolments.some((e) => isTrialEnrolment(e) && e.courseId === c.courseId)
+      ),
       coursesMap,
       scopeCourseId,
     });
@@ -843,6 +853,13 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
             <h1 className="text-xl sm:text-3xl font-bold text-black tracking-tight wrap-break-word">
               Welcome back, {profile?.displayName || user.displayName || user.email?.split('@')[0]}
             </h1>
+
+            {freeTrial.active && freeTrial.courseIds.length > 0 && (
+              <p className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#245BFF]/10 text-[#245BFF] text-xs font-semibold">
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                Free trial: {freeTrialDaysLeft(freeTrial)} {freeTrialDaysLeft(freeTrial) === 1 ? 'day' : 'days'} left on selected paid courses
+              </p>
+            )}
 
             <div className="hidden sm:flex items-start sm:items-center gap-3 mt-3 min-w-0">
               <div className="w-8 h-8 rounded-full overflow-hidden bg-slate-200 border border-slate-300 shrink-0">
@@ -1361,6 +1378,11 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           <Award className="w-3 h-3 text-emerald-600" />
                           <span>100% Completed</span>
                         </div>
+                      ) : isTrialEnrolment(enrolment) ? (
+                        <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-[#245BFF] text-white font-semibold text-[11px] flex items-center gap-1 shadow-xs">
+                          <Clock className="w-3 h-3" aria-hidden="true" />
+                          <span>Free trial</span>
+                        </div>
                       ) : isPartial ? (
                         <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-white text-black border border-[#E6E6E0] font-semibold text-[11px] flex items-center gap-1 shadow-xs">
                           <Unlock className="w-3 h-3 text-[#245BFF]" aria-hidden="true" />
@@ -1578,7 +1600,14 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       </button>
                     )}
 
-                    {completedCount >= 1 && course && (
+                    {isTrialEnrolment(enrolment) && (
+                      <p className="rounded-xl border border-[#E6E6E0] border-l-4 border-l-[#245BFF] bg-white px-3 py-2.5 text-xs text-black leading-relaxed">
+                        <strong className="font-semibold">Free trial: {freeTrialDaysLeft(freeTrial)} {freeTrialDaysLeft(freeTrial) === 1 ? 'day' : 'days'} left.</strong>{' '}
+                        Your enrolment request is awaiting payment. Once an Education admin confirms your payment, the course stays open after the trial, and certificates and transcripts can be issued.
+                      </p>
+                    )}
+
+                    {!isTrialEnrolment(enrolment) && completedCount >= 1 && course && (
                       <button
                         type="button"
                         onClick={() => void handleOpenTranscript(course.id)}
@@ -1593,7 +1622,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       </button>
                     )}
 
-                    {isFinished && course && (
+                    {!isTrialEnrolment(enrolment) && isFinished && course && (
                       <button
                         type="button"
                         onClick={() => void handleOpenCompletionCertificate(course)}

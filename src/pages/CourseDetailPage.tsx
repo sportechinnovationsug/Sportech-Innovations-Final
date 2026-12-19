@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { applyFreeTrial, freeTrialDaysLeft, isTrialEnrolment, isTrialCourse, NO_FREE_TRIAL, type FreeTrialInfo } from '../utils/freeTrial';
 import {
   ArrowLeft,
   Clock,
@@ -105,6 +106,8 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
   const [activeEnrolment, setActiveEnrolment] = useState<Enrolment | null>(null);
   // Task 4.1: a paid-course request waiting for payment confirmation (not access).
   const [pendingPaymentRequest, setPendingPaymentRequest] = useState<Enrolment | null>(null);
+  const [freeTrial, setFreeTrial] = useState<FreeTrialInfo>(NO_FREE_TRIAL);
+  const [reloadKey, setReloadKey] = useState(0);
   const [isEnrolled, setIsEnrolled] = useState(false);
   const [enrolling] = useState(false);
   const [orderModalOpen, setOrderModalOpen] = useState(false);
@@ -167,10 +170,13 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
         }
 
         if (user) {
-          const [userEnrolments, progressList] = await Promise.all([
+          const [rawEnrolments, progressList, trialInfo] = await Promise.all([
             educationService.getUserEnrolments(user.uid),
             educationService.getUserProgress(user.uid, course.id),
+            educationService.getMyFreeTrial(),
           ]);
+          setFreeTrial(trialInfo);
+          const userEnrolments = applyFreeTrial(rawEnrolments, trialInfo);
           const matchedActive = userEnrolments.find((e) => e.courseId === course.id && e.status === 'active') || null;
           setActiveEnrolment(matchedActive);
           const ownEnrolment = userEnrolments.find((e) => e.courseId === course.id) || null;
@@ -205,7 +211,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     };
 
     loadData();
-  }, [course.id, user, hasCourseAdminPrivilege, hasCourseStaffPrivilege]);
+  }, [course.id, user, hasCourseAdminPrivilege, hasCourseStaffPrivilege, reloadKey]);
 
   useEffect(() => {
     const unsub = educationService.subscribeLiveLectureSessions(
@@ -547,7 +553,9 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                   <Clock className="w-4 h-4 shrink-0 text-[#245BFF] mt-0.5" aria-hidden="true" />
                   <span>
                     <strong className="font-semibold">Awaiting payment confirmation.</strong>{' '}
-                    Your enrolment request has been sent. The course unlocks as soon as Sportech Education confirms your payment.
+                    {isTrialEnrolment(activeEnrolment)
+                      ? `You're studying this course on your free trial (${freeTrialDaysLeft(freeTrial)} ${freeTrialDaysLeft(freeTrial) === 1 ? 'day' : 'days'} left). It stays open after the trial once Sportech Education confirms your payment.`
+                      : 'Your enrolment request has been sent. The course unlocks as soon as Sportech Education confirms your payment.'}
                   </span>
                 </div>
               )}
@@ -727,6 +735,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                 (() => {
                   const isFreeCourse = resolveCoursePricing(course, rateData.ugxPerUsd).isFree;
                   const offerUnits = !isFreeCourse && lessons.length > 0;
+                  const offersTrial = !isFreeCourse && isTrialCourse(freeTrial, course.id) && !pendingPaymentRequest;
                   return (
                     <div className="space-y-2.5">
                       {offerUnits && (
@@ -760,10 +769,22 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                           {enrolling ? (
                             <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                           ) : (
-                            <span>{isFreeCourse ? 'Enrol for free' : 'Enrol in full course'}</span>
+                            <span>
+                              {isFreeCourse
+                                ? 'Enrol for free'
+                                : offersTrial
+                                  ? 'Start free trial'
+                                  : 'Enrol in full course'}
+                            </span>
                           )}
                         </button>
                       </div>
+                      {offersTrial && (
+                        <p className="text-[12px] text-[#6B6B66]">
+                          Study this course free for the rest of your 7-day trial ({freeTrialDaysLeft(freeTrial)}{' '}
+                          {freeTrialDaysLeft(freeTrial) === 1 ? 'day' : 'days'} left). This sends an enrolment request; pay to keep access afterwards.
+                        </p>
+                      )}
                       {!user && (
                         <p className="text-[12px] text-[#6B6B66]">
                           You'll be asked to sign in or create a free account first.
@@ -1266,6 +1287,10 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           onClose={() => setOrderModalOpen(false)}
           onSuccess={(updatedEnrolment, message) => {
             if (updatedEnrolment) {
+              if (updatedEnrolment.status === 'pending_payment' && isTrialCourse(freeTrial, course.id)) {
+                // Free trial: reload so the database opens the lessons.
+                setReloadKey((k) => k + 1);
+              }
               if (updatedEnrolment.status === 'active') setActiveEnrolment(updatedEnrolment);
               setIsEnrolled(updatedEnrolment.status === 'active');
               setPendingPaymentRequest(

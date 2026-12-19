@@ -219,7 +219,8 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "quality_watchpoints",
     "created_at",
     "updated_at",
-    "extra"
+    "extra",
+    "included_in_trial"
   ],
   "educator_usernames": [
     "username",

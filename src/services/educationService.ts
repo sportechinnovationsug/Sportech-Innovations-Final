@@ -18,6 +18,7 @@ import {
 } from '../backend/compat/firestore';
 import { auth, db, BACKEND_PROVIDER } from '../backend/compat/instances';
 import { callFunction } from '../backend/supabase/repository';
+import { NO_FREE_TRIAL, type FreeTrialInfo } from '../utils/freeTrial';
 import { fromRow } from '../backend/supabase/mapper';
 import { resolveCollection } from '../backend/supabase/tables';
 import {
@@ -718,6 +719,22 @@ export const educationService = {
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `enrolments/${enrolmentId}`);
       return { success: false, message: 'Failed to unenrol from this course. Please try again.' };
+    }
+  },
+
+  // The signed-in learner's 7-day free trial (dates and courses come from the database).
+  async getMyFreeTrial(): Promise<FreeTrialInfo> {
+    if (!auth.currentUser?.uid) return NO_FREE_TRIAL;
+    try {
+      const data = await callFunction<Partial<FreeTrialInfo> | null>('my_free_trial');
+      return {
+        endsAt: data?.endsAt ?? null,
+        active: Boolean(data?.active),
+        courseIds: Array.isArray(data?.courseIds) ? data!.courseIds!.map(String) : [],
+      };
+    } catch (err) {
+      console.warn('Could not load the free trial:', err);
+      return NO_FREE_TRIAL;
     }
   },
 
