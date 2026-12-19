@@ -3,7 +3,6 @@ import { ShoppingBag, Check } from 'lucide-react';
 import { ShopProduct } from '../../types';
 import { formatUGX } from '../../services/shop/shopFormat';
 import { useCart } from '../../context/CartContext';
-import { useAuth } from '../../context/AuthContext';
 import {
   cardChipLight,
   cardDivider,
@@ -23,24 +22,11 @@ interface ShopProductCardProps {
 
 export const ShopProductCard: React.FC<ShopProductCardProps> = ({ product, onSelectProduct }) => {
   const { addToCart } = useCart();
-  const { user } = useAuth();
   const [justAdded, setJustAdded] = React.useState(false);
 
   const handleQuickAdd = (e: React.SyntheticEvent) => {
     e.stopPropagation();
     if (product.stockQuantity <= 0) return;
-    if (!user) {
-      window.dispatchEvent(
-        new CustomEvent('sportech_require_auth', {
-          detail: {
-            message: `Please sign in or register to add "${product.name}" to your bag.`,
-            product,
-            targetPlatform: 'sportech-shop',
-          },
-        })
-      );
-      return;
-    }
     addToCart(product, 1);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1200);

@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Trash2, Plus, Minus, ArrowRight, ShoppingBag, Check } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
 import { formatUGX } from '../../services/shop/shopFormat';
 
 interface ShopCartDrawerProps {
@@ -10,6 +11,7 @@ interface ShopCartDrawerProps {
 export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({ onProceedToCheckout }) => {
   const { items, removeFromCart, updateQuantity, subtotal, totalItems, isCartOpen, setIsCartOpen } =
     useCart();
+  const { user } = useAuth();
 
   if (!isCartOpen) return null;
 
@@ -77,9 +79,9 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({ onProceedToCheck
                 <button
                   type="button"
                   onClick={() => setIsCartOpen(false)}
-                  className="mt-5 px-5 py-2.5 btn-primary text-xs uppercase tracking-wider rounded-xl cursor-pointer"
+                  className="mt-5 px-5 py-2.5 btn-primary text-xs rounded-xl cursor-pointer"
                 >
-                  Start Shopping
+                  Start shopping
                 </button>
               </div>
             ) : (
@@ -108,7 +110,8 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({ onProceedToCheck
                           type="button"
                           onClick={() => removeFromCart(product.id)}
                           className="text-slate-400 hover:text-[#D92D20] transition-colors cursor-pointer p-0.5 shrink-0"
-                          title="Remove item"
+                          title="Remove from bag"
+                          aria-label={`Remove ${product.name} from bag`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -125,7 +128,7 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({ onProceedToCheck
                           type="button"
                           onClick={() => updateQuantity(product.id, quantity - 1)}
                           className="p-1 text-slate-500 hover:text-[#111111] cursor-pointer"
-                          aria-label="Decrease quantity"
+                          aria-label={`One fewer ${product.name}`}
                         >
                           <Minus className="w-3 h-3" />
                         </button>
@@ -135,7 +138,7 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({ onProceedToCheck
                           onClick={() => updateQuantity(product.id, quantity + 1)}
                           disabled={quantity >= product.stockQuantity}
                           className="p-1 text-slate-500 hover:text-[#111111] disabled:opacity-30 cursor-pointer"
-                          aria-label="Increase quantity"
+                          aria-label={`One more ${product.name}`}
                         >
                           <Plus className="w-3 h-3" />
                         </button>
@@ -155,17 +158,17 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({ onProceedToCheck
             <div className="p-5 border-t border-stone-200 bg-[#FAF8F5] space-y-3">
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between text-slate-500">
-                  <span>Bag Subtotal</span>
+                  <span>Subtotal</span>
                   <span className="font-bold text-[#111111] tabular-nums">{formatUGX(subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-slate-500 text-[11px]">
-                  <span>Estimated Delivery</span>
-                  <span>Calculated at order step</span>
+                  <span>Delivery</span>
+                  <span>Worked out at checkout</span>
                 </div>
               </div>
 
               <div className="pt-2 border-t border-stone-200 flex justify-between items-baseline">
-                <span className="font-bold text-[#111111] text-sm">Estimated Total</span>
+                <span className="font-bold text-[#111111] text-sm">Total before delivery</span>
                 <span className="text-lg font-bold text-[#245BFF] tabular-nums">{formatUGX(subtotal)}</span>
               </div>
 
@@ -175,11 +178,16 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({ onProceedToCheck
                   setIsCartOpen(false);
                   onProceedToCheckout();
                 }}
-                className="w-full py-3 btn-primary rounded-xl text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 btn-primary rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>Proceed to Order Fulfillment</span>
+                <span>Go to checkout</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
+              <p className="text-[11px] text-slate-500 text-center">
+                {user
+                  ? 'You pay on delivery or at pickup. Nothing is charged online.'
+                  : "You'll sign in or create a free account at checkout. Your bag is kept."}
+              </p>
             </div>
           )}
         </div>

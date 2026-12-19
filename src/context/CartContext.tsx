@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { CartItem, ShopProduct } from '../types';
-import { useAuth } from './AuthContext';
 
 interface CartContextType {
   items: CartItem[];
@@ -19,7 +18,6 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 const CART_STORAGE_KEY = 'sportech_shop_cart_v1';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
       const stored = localStorage.getItem(CART_STORAGE_KEY);
@@ -40,19 +38,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [items]);
 
   const addToCart = (product: ShopProduct, quantity = 1, selectedSize?: string) => {
-    if (!user) {
-      window.dispatchEvent(
-        new CustomEvent('sportech_require_auth', {
-          detail: {
-            message: `Please sign in or register for Sportech Shop to add "${product.name}" to your bag.`,
-            product,
-            targetPlatform: 'sportech-shop',
-          },
-        })
-      );
-      return;
-    }
-
     setItems((prev) => {
       const existing = prev.find(
         (item) =>

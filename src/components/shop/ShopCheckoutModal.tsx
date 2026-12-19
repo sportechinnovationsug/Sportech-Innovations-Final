@@ -128,7 +128,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
     }
 
     if (fulfillmentType === 'pickup' && !activePickupLocation) {
-      setErrorMsg('No active pickup point is currently available. Please choose Doorstep Courier.');
+      setErrorMsg('No active pickup point is currently available. Please choose delivery to your door.');
       return;
     }
 
@@ -202,10 +202,10 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
             <SportechShopLogo variant="light" size="sm" />
             <div>
               <h2 className="text-base font-bold text-slate-900 tracking-tight">
-                Order &amp; Fulfillment
+                Checkout
               </h2>
               <p className="text-[11px] text-slate-500">
-                Official Sportech Shop Equipment Dispatch · Kampala, Uganda
+                Sportech Shop · Kampala, Uganda
               </p>
             </div>
           </div>
@@ -213,7 +213,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
             type="button"
             onClick={onClose}
             className="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-stone-200/60 transition-colors cursor-pointer"
-            aria-label="Close order modal"
+            aria-label="Close checkout"
           >
             <X className="w-5 h-5" />
           </button>
@@ -230,17 +230,17 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
 
             <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-stone-200 space-y-2.5">
               <div className="flex items-center justify-between text-xs font-bold text-slate-700 pb-2 border-b border-stone-200">
-                <span>Order Summary ({items.length} items)</span>
+                <span>Items ({items.length})</span>
                 <span className="font-mono text-slate-900">{formatUGX(subtotal)}</span>
               </div>
               <div className="flex items-center justify-between text-xs text-slate-600">
-                <span>Fulfillment Fee ({fulfillmentType === 'pickup' ? 'Station Pickup' : district})</span>
+                <span>Delivery fee ({fulfillmentType === 'pickup' ? 'pickup point' : district})</span>
                 <span className="font-mono font-bold text-slate-900">
-                  {deliveryFee === 0 ? 'FREE' : formatUGX(deliveryFee)}
+                  {deliveryFee === 0 ? 'Free' : formatUGX(deliveryFee)}
                 </span>
               </div>
               <div className="flex items-center justify-between text-sm font-bold text-slate-900 pt-2 border-t border-stone-200">
-                <span>Total Order Amount</span>
+                <span>Total</span>
                 <span className="text-[#245BFF] font-mono text-base">{formatUGX(totalAmount)}</span>
               </div>
             </div>
@@ -257,8 +257,8 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
             </div>
 
             <div className="space-y-3">
-              <label className="text-xs font-bold text-slate-900 uppercase tracking-wider block">
-                1. Choose Fulfillment Method
+              <label className="text-sm font-bold text-slate-900 block">
+                1. Delivery or pickup
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
@@ -280,7 +280,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
                     <Truck className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="font-bold text-xs text-slate-900">Doorstep Courier Delivery</div>
+                    <div className="font-bold text-xs text-slate-900">Delivery to your door</div>
                     <div className="text-[11px] text-slate-500 mt-0.5">
                       Direct dispatch across Kampala &amp; Greater Uganda.
                     </div>
@@ -306,7 +306,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
                     <Building2 className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="font-bold text-xs text-slate-900">Pick Up at Station</div>
+                    <div className="font-bold text-xs text-slate-900">Collect at a pickup point</div>
                     <div className="text-[11px] text-[#16803C] font-semibold mt-0.5">
                       Free (No courier fee)
                     </div>
@@ -316,8 +316,8 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
             </div>
 
             <div className="space-y-4">
-              <label className="text-xs font-bold text-slate-900 uppercase tracking-wider block">
-                2. Athlete Contact &amp; Details
+              <label className="text-sm font-bold text-slate-900 block">
+                2. Your details
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -390,7 +390,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
                     <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center gap-2">
                       <Info className="w-4 h-4 text-amber-600 shrink-0" />
                       <span>
-                        No active pickup depots configured yet. Please select Doorstep Courier Delivery or check back soon.
+                        No pickup points are open yet. Please choose delivery to your door, or check back soon.
                       </span>
                     </div>
                   ) : (
@@ -426,7 +426,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
 
           <div className="p-4 sm:p-5 border-t border-stone-200 bg-[#FAF8F5] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0">
             <div>
-              <div className="text-[11px] text-slate-500">Total Order Amount</div>
+              <div className="text-[11px] text-slate-500">Total</div>
               <div className="text-base font-bold text-slate-900 font-mono">{formatUGX(totalAmount)}</div>
             </div>
 
@@ -448,7 +448,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
                 {isSubmitting ? (
                   <>
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                    <span>Placing Order...</span>
+                    <span>Placing order…</span>
                   </>
                 ) : (
                   <>

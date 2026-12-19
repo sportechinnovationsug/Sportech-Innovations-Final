@@ -11,7 +11,6 @@ import {
 import { ShopProduct } from '../../types';
 import { formatUGX } from '../../services/shop/shopFormat';
 import { useCart } from '../../context/CartContext';
-import { useAuth } from '../../context/AuthContext';
 
 interface ShopProductDetailModalProps {
   product: ShopProduct | null;
@@ -23,7 +22,6 @@ export const ShopProductDetailModal: React.FC<ShopProductDetailModalProps> = ({
   onClose,
 }) => {
   const { addToCart } = useCart();
-  const { user } = useAuth();
   const [quantity, setQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState<string>('');
   const [added, setAdded] = useState(false);
@@ -53,18 +51,6 @@ export const ShopProductDetailModal: React.FC<ShopProductDetailModalProps> = ({
 
   const handleAddToCart = () => {
     if (isOutOfStock) return;
-    if (!user) {
-      window.dispatchEvent(
-        new CustomEvent('sportech_require_auth', {
-          detail: {
-            message: `Please sign in or register to add "${product.name}" to your bag.`,
-            product,
-            targetPlatform: 'sportech-shop',
-          },
-        })
-      );
-      return;
-    }
     addToCart(product, quantity, selectedSize || undefined);
     setAdded(true);
     setTimeout(() => {
