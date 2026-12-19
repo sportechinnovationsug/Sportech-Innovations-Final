@@ -20,6 +20,7 @@ import {
   MapPin,
   Menu,
   HelpCircle,
+  BarChart3,
 } from 'lucide-react';
 import { SportechShopLogo } from '../SportechShopLogo';
 import {
@@ -50,6 +51,7 @@ import { ShopProductImageManager } from './ShopProductImageManager';
 import { ShopHomePageCMS } from './ShopHomePageCMS';
 import { ShopPickupLocationsManager } from './ShopPickupLocationsManager';
 import { ShopHelpCenterCMS } from './ShopHelpCenterCMS';
+import { ShopSalesReports } from './ShopSalesReports';
 import { useAuth } from '../../context/AuthContext';
 import { hasPlatformAdminAccess, RbacContext } from '../../utils/rbac';
 import { getReadableErrorMessage } from '../../firebase/errors';
@@ -58,6 +60,7 @@ export type ShopAdminTab =
   | 'overview'
   | 'products'
   | 'orders'
+  | 'reports'
   | 'pickup_points'
   | 'home_cms'
   | 'content'
@@ -75,6 +78,7 @@ const SHOP_ADMIN_TABS: Array<{ id: ShopAdminTab; label: string; icon: React.Reac
   { id: 'overview', label: 'Overview', icon: <Home className="w-4 h-4 shrink-0" /> },
   { id: 'products', label: 'Products', icon: <Package className="w-4 h-4 shrink-0" /> },
   { id: 'orders', label: 'Orders', icon: <ShoppingBag className="w-4 h-4 shrink-0" /> },
+  { id: 'reports', label: 'Reports', icon: <BarChart3 className="w-4 h-4 shrink-0" /> },
   { id: 'pickup_points', label: 'Pickup Points', icon: <MapPin className="w-4 h-4 shrink-0" /> },
   { id: 'home_cms', label: 'Home page and adverts', icon: <Globe className="w-4 h-4 shrink-0" /> },
   { id: 'content', label: 'About & Contact', icon: <FileText className="w-4 h-4 shrink-0" /> },
@@ -1185,6 +1189,8 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
       )}
 
       {/* ORDERS MANAGEMENT TAB */}
+      {activeTab === 'reports' && <ShopSalesReports orders={orders} />}
+
       {activeTab === 'orders' && (
         <div className="space-y-4">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Quick order filters">

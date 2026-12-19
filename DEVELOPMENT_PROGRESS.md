@@ -4,9 +4,9 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 ## Current position
 
-- **Current phase:** 6. Shop
+- **Current phase:** 6. Shop complete; next 7. Shared services
 - **Current task:** none in progress
-- **Next recommended task:** 6.6 Sales reports
+- **Next recommended task:** 7.1 Shared services: look first and plan
 
 ## Phases and tasks
 
@@ -84,7 +84,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 6.3 | Pay on delivery or pickup (owner's choice, until Phase 8): checkout, confirmation and order list say how to pay; orders start unpaid; only a Shop admin marks paid (database stamps who and when); cancelled orders can't be marked paid (migration `20261219000022`) | ✅ approved 19 Dec 2026 |
 | 6.4 | Visitors fill the bag without signing in; sign-in is asked at checkout and checkout opens afterwards with the bag kept; plain bag and checkout wording ("Go to checkout", "Checkout", "Delivery fee"); cart buttons named per product | ✅ approved 19 Dec 2026 |
 | 6.5 | Shop admin console: honest figures (paid sales, waiting for payment, orders to handle; cancelled never counted); Sold out badge; plain labels; quick order filters (To handle, Not paid yet, Paid, Cancelled); order cards on phones; named menu button | ✅ approved 19 Dec 2026 |
-| 6.6 | Sales reports | ⬜ |
+| 6.6 | Sales reports: new Reports section (paid sales by day/week/month chart + table, best sellers, unpaid orders to follow up after 3 days, cancelled count, period buttons, spreadsheet download safe against formulas); no database change | ✅ approved 19 Dec 2026 |
 
 ### Phase 7: Shared services
 | # | Task | Status |
