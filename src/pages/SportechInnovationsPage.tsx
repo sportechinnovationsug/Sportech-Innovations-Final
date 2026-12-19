@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../components/common/AccountMenuParts';
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,7 +19,6 @@ import {
   Layers,
   LayoutGrid,
   LifeBuoy,
-  LogOut,
   Mail,
   MapPin,
   Mic,
@@ -126,6 +126,9 @@ interface SportechInnovationsPageProps {
   onManageSportLogos?: () => void;
   onOpenEnquiryModal?: () => void;
   onOpenDashboard?: () => void;
+  /** Task 7.3: the shared account hub and profile settings. */
+  onOpenMyAccount?: () => void;
+  onOpenAccountSettings?: () => void;
   initialDivisionSlug?: string | null;
 }
 
@@ -165,6 +168,8 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
   onManageSportLogos,
   onOpenEnquiryModal,
   onOpenDashboard,
+  onOpenMyAccount,
+  onOpenAccountSettings,
   initialDivisionSlug,
 }) => {
   const { user, profile, isAdmin, isSuperAdmin, isEducator, logout } = useAuth();
@@ -1386,41 +1391,14 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
 
                   {userDropdownOpen && (
                     <div className="absolute right-0 mt-2 w-[min(92vw,16.5rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-xl p-2 z-50 text-slate-800">
-                      <div className="px-3 py-2.5 border-b border-stone-100 mb-1 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden shrink-0 border border-stone-200">
-                          {profile?.photoURL || user.photoURL ? (
-                            <img
-                              src={profile?.photoURL || user.photoURL || ''}
-                              alt={profile?.displayName || user.displayName || 'Profile'}
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <span className="text-xs font-bold text-slate-700">
-                              {profile?.displayName?.charAt(0).toUpperCase() ||
-                                user.email?.charAt(0).toUpperCase() ||
-                                'U'}
-                            </span>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-slate-900 truncate">
-                            {profile?.displayName || user.displayName || user.email?.split('@')[0]}
-                          </p>
-                          <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#245BFF]">
-                            {isSuperAdmin
-                              ? 'Super Admin'
-                              : isAdmin
-                              ? 'Administrator'
-                              : isEducator
-                              ? 'Educator'
-                              : 'Member'}
-                          </span>
-                        </div>
-                      </div>
+                      <AccountMenuHeader
+                        name={profile?.displayName || user.displayName || user.email?.split('@')[0] || 'Member'}
+                        email={user.email}
+                        photoURL={profile?.photoURL || user.photoURL}
+                        roleLabel={accountRoleLabel({ isSuperAdmin, isAdmin, isEducator })}
+                      />
 
-                      {onOpenDashboard && (
+                      {onOpenDashboard && (isAdmin || isEducator) && (
                         <button
                           type="button"
                           onClick={() => {
@@ -1431,43 +1409,11 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                         >
                           <LayoutGrid className="w-4 h-4 text-[#245BFF]" />
                           <span>
-                            {isAdmin
-                              ? 'Admin Console'
-                              : isEducator
-                              ? 'Educator Workspace'
-                              : 'My Account'}
+                            {isAdmin ? 'Admin console' : 'Staff workspace'}
                           </span>
                         </button>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={handleEnterEducationClean}
-                        className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
-                      >
-                        <GraduationCap className="w-4 h-4 text-[#245BFF]" />
-                        <span>Sportech Education</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={handleEnterPodcastClean}
-                        className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
-                      >
-                        <Mic className="w-4 h-4 text-indigo-600" />
-                        <span>Sportech Podcast</span>
-                      </button>
-
-                      {onEnterShop && (
-                        <button
-                          type="button"
-                          onClick={handleEnterShopClean}
-                          className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
-                        >
-                          <ShoppingBag className="w-4 h-4 text-emerald-600" />
-                          <span>Sportech Shop</span>
-                        </button>
-                      )}
 
                       {isAdmin && onOpenAdminEditor && (
                         <button
@@ -1483,17 +1429,16 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                         </button>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          closeAllHeaderMenus();
-                          void logout();
-                        }}
-                        className="w-full text-left px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl flex items-center gap-2 mt-1 border-t border-stone-100 pt-2 cursor-pointer"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        <span>Sign Out</span>
-                      </button>
+                      <AccountMenuCommon
+                        current="innovations"
+                        onClose={closeAllHeaderMenus}
+                        onMyAccount={onOpenMyAccount}
+                        onSettings={onOpenAccountSettings}
+                        onEducation={handleEnterEducationClean}
+                        onPodcast={handleEnterPodcastClean}
+                        onShop={onEnterShop ? handleEnterShopClean : undefined}
+                        onSignOut={() => void logout()}
+                      />
                     </div>
                   )}
                 </div>

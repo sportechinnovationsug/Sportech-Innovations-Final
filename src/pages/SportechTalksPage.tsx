@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../components/common/AccountMenuParts';
 import {
   cardChip,
   cardDivider,
@@ -32,7 +33,6 @@ import {
   ArrowRight,
   ArrowLeft,
   GraduationCap,
-  LayoutGrid,
   LogOut,
   Lock,
   Mail,
@@ -159,6 +159,9 @@ interface SportechTalksPageProps {
   onOpenAdminConsole?: () => void;
   onOpenAuthModal?: (mode?: 'signin' | 'signup', role?: 'learner' | 'educator' | 'admin') => void;
   onOpenDashboard?: () => void;
+  /** Task 7.3: the shared account hub and profile settings. */
+  onOpenMyAccount?: () => void;
+  onOpenAccountSettings?: () => void;
   onOpenEnquiryModal?: () => void;
   onOpenDocsModal?: () => void;
   initialTalkId?: string | null;
@@ -175,6 +178,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
   onOpenAdminConsole,
   onOpenAuthModal,
   onOpenDashboard,
+  onOpenMyAccount,
+  onOpenAccountSettings,
   onOpenEnquiryModal,
   onOpenDocsModal,
   initialTalkId,
@@ -1448,53 +1453,13 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
 
                   {userDropdownOpen && (
                     <div className="absolute right-0 mt-2 w-[min(92vw,16.5rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-xl p-2 z-50 text-slate-800">
-                      <div className="px-3 py-2.5 border-b border-stone-100 mb-1 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden shrink-0 border border-stone-200">
-                          {profile?.photoURL || user.photoURL ? (
-                            <img
-                              src={profile?.photoURL || user.photoURL || ''}
-                              alt={profile?.displayName || user.displayName || 'Profile'}
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <span className="text-xs font-bold text-slate-700">
-                              {profile?.displayName?.charAt(0).toUpperCase() ||
-                                user.email?.charAt(0).toUpperCase() ||
-                                'U'}
-                            </span>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-slate-900 truncate">
-                            {profile?.displayName || user.displayName || user.email?.split('@')[0]}
-                          </p>
-                          <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#245BFF]">
-                            {isSuperAdmin
-                              ? 'Super Admin'
-                              : isAdmin
-                              ? 'Administrator'
-                              : isEducator
-                              ? 'Host'
-                              : 'Member'}
-                          </span>
-                        </div>
-                      </div>
+                      <AccountMenuHeader
+                        name={profile?.displayName || user.displayName || user.email?.split('@')[0] || 'Member'}
+                        email={user.email}
+                        photoURL={profile?.photoURL || user.photoURL}
+                        roleLabel={accountRoleLabel({ isSuperAdmin, isAdmin, isEducator })}
+                      />
 
-                      {onOpenDashboard && !isStaff && canJumpToEducation && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            closeAllHeaderMenus();
-                            onOpenDashboard();
-                          }}
-                          className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
-                        >
-                          <LayoutGrid className="w-4 h-4 text-[#245BFF]" />
-                          <span>My Account</span>
-                        </button>
-                      )}
 
                       {isStaff && onOpenTalkStudio && (
                         <button
@@ -1507,64 +1472,21 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         >
                           <ShieldCheck className="w-4 h-4 text-[#245BFF] shrink-0" />
                           <span className="truncate">
-                            {isSuperAdmin || isAdmin ? 'Podcast Studio Admin' : 'Host Workspace'}
+                            {isSuperAdmin || isAdmin ? 'Podcast Studio (admin)' : 'Podcast Studio'}
                           </span>
                         </button>
                       )}
 
-                      {canJumpToEducation && onEnterEducation && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            closeAllHeaderMenus();
-                            onEnterEducation();
-                          }}
-                          className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
-                        >
-                          <GraduationCap className="w-4 h-4 text-[#245BFF]" />
-                          <span>Sportech Education</span>
-                        </button>
-                      )}
-
-                      {onEnterShop && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            closeAllHeaderMenus();
-                            onEnterShop();
-                          }}
-                          className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
-                        >
-                          <ShoppingBag className="w-4 h-4 text-[#245BFF]" />
-                          <span>Sportech Shop</span>
-                        </button>
-                      )}
-
-                      {onBackToInnovations && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            closeAllHeaderMenus();
-                            onBackToInnovations();
-                          }}
-                          className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
-                        >
-                          <Building2 className="w-4 h-4 text-slate-500" />
-                          <span>Sportech Innovations</span>
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          closeAllHeaderMenus();
-                          void logout();
-                        }}
-                        className="w-full text-left px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl flex items-center gap-2 mt-1 border-t border-stone-100 pt-2 cursor-pointer"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        <span>Sign Out</span>
-                      </button>
+                      <AccountMenuCommon
+                        current="podcast"
+                        onClose={closeAllHeaderMenus}
+                        onMyAccount={onOpenMyAccount}
+                        onSettings={onOpenAccountSettings}
+                        onEducation={canJumpToEducation ? onEnterEducation : undefined}
+                        onShop={onEnterShop}
+                        onInnovations={onBackToInnovations}
+                        onSignOut={() => void logout()}
+                      />
                     </div>
                   )}
                 </div>

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../common/AccountMenuParts';
 import {
   Search,
   ShoppingBag,
@@ -22,7 +23,6 @@ import {
   Mic,
   Building2,
   UserPlus,
-  LogOut,
   X,
   LifeBuoy,
   Trophy,
@@ -90,6 +90,9 @@ interface ShopTopHeaderProps {
   onOpenAccount: () => void;
   onOpenAdmin: () => void;
   onNavigateEcosystem?: (target: 'innovations' | 'education' | 'podcast') => void;
+  /** Task 7.3: the shared account hub and profile settings. */
+  onOpenMyAccount?: () => void;
+  onOpenAccountSettings?: () => void;
   overlayHero?: boolean;
 }
 
@@ -97,8 +100,8 @@ const SCREEN_LABELS: Record<ShopActiveScreen, string> = {
   home: 'Store Home',
   catalog: 'Catalog',
   disciplines: 'Disciplines',
-  dashboard: 'Athlete Hub',
-  schedule: 'Orders & Dispatch',
+  dashboard: 'Shop dashboard',
+  schedule: 'My orders',
   about: 'About Us',
   contact: 'Contact',
   help: 'Help Center',
@@ -117,6 +120,8 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
   onOpenAccount,
   onOpenAdmin,
   onNavigateEcosystem,
+  onOpenMyAccount,
+  onOpenAccountSettings,
   overlayHero = false,
 }) => {
   const { totalItems, setIsCartOpen } = useCart();
@@ -380,13 +385,13 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
               },
               {
                 id: 'dashboard' as ShopActiveScreen,
-                label: 'Athlete Hub',
+                label: 'Shop dashboard',
                 desc: 'Personal gear picks & activity',
                 icon: LayoutDashboard,
               },
               {
                 id: 'schedule' as ShopActiveScreen,
-                label: 'Orders & Dispatch',
+                label: 'My orders',
                 desc: 'Track orders & delivery schedule',
                 icon: CalendarDays,
               },
@@ -972,33 +977,12 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
 
                   {isUserDropdownOpen && (
                     <div className="absolute right-0 mt-2 w-[min(92vw,16.5rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-xl p-2 z-50 text-slate-800">
-                      <div className="px-3 py-2.5 border-b border-stone-100 mb-1 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden shrink-0 border border-stone-200">
-                          {profile?.photoURL || user.photoURL ? (
-                            <img
-                              src={profile?.photoURL || user.photoURL || ''}
-                              alt={displayName}
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <span className="text-xs font-bold text-slate-700">{initials}</span>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-slate-900 truncate">
-                            {displayName}
-                          </p>
-                          <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#245BFF]">
-                            {isSuperAdmin
-                              ? 'Super Admin'
-                              : isAdmin
-                              ? 'Administrator'
-                              : 'Shop Member'}
-                          </span>
-                        </div>
-                      </div>
+                      <AccountMenuHeader
+                        name={displayName}
+                        email={user.email}
+                        photoURL={profile?.photoURL || user.photoURL}
+                        roleLabel={accountRoleLabel({ isSuperAdmin, isAdmin, isEducator: profile?.role === 'educator' })}
+                      />
 
                       <button
                         type="button"
@@ -1006,7 +990,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                         className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
                       >
                         <LayoutDashboard className="w-4 h-4 text-[#245BFF]" />
-                        <span>Athlete Hub</span>
+                        <span>Shop dashboard</span>
                       </button>
 
                       <button
@@ -1015,7 +999,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                         className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
                       >
                         <CalendarDays className="w-4 h-4 text-[#245BFF]" />
-                        <span>Orders &amp; Dispatch</span>
+                        <span>My orders</span>
                       </button>
 
                       {isAdmin && (
@@ -1028,59 +1012,20 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                           className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
                         >
                           <ShieldCheck className="w-4 h-4 text-[#245BFF]" />
-                          <span>Shop Admin Console</span>
+                          <span>Shop admin console</span>
                         </button>
                       )}
 
-                      {onNavigateEcosystem && (
-                        <div className="pt-1 mt-1 border-t border-stone-100 space-y-0.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              closeAllMenus();
-                              onNavigateEcosystem('education');
-                            }}
-                            className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
-                          >
-                            <GraduationCap className="w-4 h-4 text-[#245BFF]" />
-                            <span>Sportech Education</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              closeAllMenus();
-                              onNavigateEcosystem('podcast');
-                            }}
-                            className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
-                          >
-                            <Mic className="w-4 h-4 text-indigo-600" />
-                            <span>Sportech Podcast</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              closeAllMenus();
-                              onNavigateEcosystem('innovations');
-                            }}
-                            className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
-                          >
-                            <Building2 className="w-4 h-4 text-slate-500" />
-                            <span>Sportech Innovations</span>
-                          </button>
-                        </div>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          closeAllMenus();
-                          void logout();
-                        }}
-                        className="w-full text-left px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl flex items-center gap-2 mt-1 border-t border-stone-100 pt-2 cursor-pointer"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        <span>Sign Out</span>
-                      </button>
+                      <AccountMenuCommon
+                        current="shop"
+                        onClose={closeAllMenus}
+                        onMyAccount={onOpenMyAccount}
+                        onSettings={onOpenAccountSettings}
+                        onEducation={onNavigateEcosystem ? () => onNavigateEcosystem('education') : undefined}
+                        onPodcast={onNavigateEcosystem ? () => onNavigateEcosystem('podcast') : undefined}
+                        onInnovations={onNavigateEcosystem ? () => onNavigateEcosystem('innovations') : undefined}
+                        onSignOut={() => void logout()}
+                      />
                     </div>
                   )}
                 </div>

@@ -36,12 +36,19 @@ interface SportechShopPageProps {
   onBackToInnovations: () => void;
   onSwitchApp?: (view: 'innovations' | 'education' | 'podcast') => void;
   onOpenAuthModal: (notice?: string) => void;
+  /** Task 7.3: the shared account hub, profile settings, and the screen to open first. */
+  onOpenMyAccount?: () => void;
+  onOpenAccountSettings?: () => void;
+  initialScreen?: ShopActiveScreen;
 }
 
 export const SportechShopPage: React.FC<SportechShopPageProps> = ({
   onBackToInnovations,
   onSwitchApp,
   onOpenAuthModal,
+  onOpenMyAccount,
+  onOpenAccountSettings,
+  initialScreen,
 }) => {
   const { user, profile, isAdmin, isSuperAdmin, isEducator } = useAuth();
   const rbacCtx: RbacContext = {
@@ -61,7 +68,7 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
   const [products, setProducts] = useState<ShopProduct[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const [activeScreen, setActiveScreen] = useState<ShopActiveScreen>('home');
+  const [activeScreen, setActiveScreen] = useState<ShopActiveScreen>(initialScreen || 'home');
   const [activeHelpTab, setActiveHelpTab] = useState<ShopHelpTab>('order');
 
   const [selectedSport, setSelectedSport] = useState<SportCategory | null>(null);
@@ -233,6 +240,8 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
         onOpenAccount={handleOpenAccount}
         onOpenAdmin={() => handleNavigate('admin')}
         onNavigateEcosystem={handleEcosystemNavigate}
+        onOpenMyAccount={onOpenMyAccount}
+        onOpenAccountSettings={onOpenAccountSettings}
       />
 
       {activeScreen !== 'home' && (
