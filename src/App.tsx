@@ -95,6 +95,7 @@ import { AppAccessGateModal } from './components/modals/AppAccessGateModal';
 import { RuntimeFeedbackModal } from './components/RuntimeFeedbackModal';
 import { PopupMessageNotice } from './components/PopupMessageNotice';
 import { useYouTubeLiveAutoStarter } from './hooks/useYouTubeLiveAutoStarter';
+import { podcastTeamService, type PodcastTeamMember } from './services/podcastTeamService';
 
 interface NavHistoryItem {
   label: string;
@@ -229,6 +230,27 @@ function AppContent() {
     isEducatorFlag: isEducator,
   };
   const hasConsoleAccess = canAccessAdminConsole(rbacCtx);
+  // Task 5.2a: only active Podcast team members (and Podcast admins) work on the Podcast.
+  const [podcastTeamMember, setPodcastTeamMember] = useState<PodcastTeamMember | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    if (!user?.uid || !isEducator) {
+      setPodcastTeamMember(null);
+      return;
+    }
+    podcastTeamService
+      .getMembership(user.uid)
+      .then((member) => {
+        if (!cancelled) setPodcastTeamMember(member);
+      })
+      .catch(() => {
+        if (!cancelled) setPodcastTeamMember(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.uid, isEducator]);
+  const isPodcastTeamMember = podcastTeamMember?.status === 'active';
   const canManageCompany = canManageCompanyPortal(rbacCtx);
   const hasEducationAdmin = hasPlatformAdminAccess(rbacCtx, 'sportech-education');
   const hasInnovationsAdmin = hasPlatformAdminAccess(rbacCtx, 'sportech-innovations');
@@ -696,7 +718,7 @@ function AppContent() {
         'suggestions',
         'progress-reports',
         'live-lectures',
-        'sportech-talks',
+        ...(isPodcastTeamMember ? (['sportech-talks'] as AdminTab[]) : []),
         'password-security',
       ];
       if (!allowedEducatorTabs.includes(safeTab)) {
@@ -931,7 +953,7 @@ function AppContent() {
 
   useEffect(() => {
     if (user && isEducator && !isAdmin) {
-      const allowedEducatorTabs: AdminTab[] = ['educator-courses', 'materials', 'grading', 'interactions', 'suggestions', 'progress-reports', 'live-lectures', 'sportech-talks', 'password-security'];
+      const allowedEducatorTabs: AdminTab[] = ['educator-courses', 'materials', 'grading', 'interactions', 'suggestions', 'progress-reports', 'live-lectures', ...(isPodcastTeamMember ? (['sportech-talks'] as AdminTab[]) : []), 'password-security'];
       if (!allowedEducatorTabs.includes(adminActiveTab)) {
         setAdminActiveTab('educator-courses');
       }
@@ -942,7 +964,7 @@ function AppContent() {
     ) {
       setAdminActiveTab(isAdmin ? 'courses' : 'educator-courses');
     }
-  }, [user, isEducator, isAdmin, isSuperAdmin, adminActiveTab]);
+  }, [user, isEducator, isAdmin, isSuperAdmin, adminActiveTab, isPodcastTeamMember]);
 
   // Dynamic Branded Browser Title & OpenGraph Meta Sync for Shared Links
   useEffect(() => {
@@ -1809,7 +1831,8 @@ function AppContent() {
                 }
                 onOpenEnquiryModal={() => setEnquiryModalOpen(true)}
                 onOpenDocsModal={() => setDocsModalOpen(true)}
-                onOpenTalkStudio={(hasPodcastAdmin || isEducator) ? () => {
+                canManagePodcast={hasPodcastAdmin || isPodcastTeamMember}
+                onOpenTalkStudio={(hasPodcastAdmin || isPodcastTeamMember) ? () => {
                   navigateToAdmin('sportech-talks', undefined, hasPodcastAdmin ? 'sportech-podcast' : undefined);
                 } : undefined}
                 onOpenAdminConsole={hasPodcastAdmin ? () => {

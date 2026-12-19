@@ -116,6 +116,7 @@ import { CategoriesAdminTab } from '../components/admin/CategoriesAdminTab';
 import { InnovationsAdminTab } from '../components/admin/InnovationsAdminTab';
 import { PlatformServiceAdminTab } from '../components/admin/PlatformServiceAdminTab';
 import { PodcastAdminTab } from '../components/admin/PodcastAdminTab';
+import { PodcastTeamGate } from '../components/talks/PodcastTeamGate';
 import { ServiceCarouselsAdminTab } from '../components/admin/ServiceCarouselsAdminTab';
 import { NewsAdminTab } from '../components/admin/NewsAdminTab';
 import { CompanyAdminTab } from '../components/admin/CompanyAdminTab';
@@ -6064,17 +6065,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
       {/* EDUCATOR PODCAST STUDIO TAB */}
       {!isAdmin && isEducator && activeTab === 'sportech-talks' && (
-        <SportechTalksAdminTab
-          isAdmin={false}
-          selectedService={selectedAdminService}
-          currentUser={{
-            uid: user?.uid || 'staff',
-            displayName:
-              profile?.displayName || user?.displayName || user?.email?.split('@')[0] || 'Instructor',
-            email: user?.email || undefined,
-            role: 'educator',
-          }}
-        />
+        <PodcastTeamGate userId={user?.uid}>
+          <SportechTalksAdminTab
+            isAdmin={false}
+            selectedService={selectedAdminService}
+            currentUser={{
+              uid: user?.uid || 'staff',
+              displayName:
+                profile?.displayName || user?.displayName || user?.email?.split('@')[0] || 'Instructor',
+              email: user?.email || undefined,
+              role: 'educator',
+            }}
+          />
+        </PodcastTeamGate>
       )}
 
       {/* RUNTIME ERROR REPORTS & DEVELOPER QUEUE TAB */}
