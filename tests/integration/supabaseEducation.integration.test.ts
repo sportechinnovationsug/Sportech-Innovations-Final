@@ -505,6 +505,11 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
   await t.test('learner gets an academic transcript that anyone can verify', async () => {
     const { buildLearnerProgressReport } = await import('../../src/utils/learnerProgressReporting');
     const { buildAcademicTranscriptDraft } = await import('../../src/utils/transcriptConfig');
+    // The educator's grade counts once it is approved, so the transcript carries a real score.
+    // It belongs to unit 1, as assignments uploaded in the app do.
+    await admin.from('learning_materials').update({ lesson_id: lessons[0].id }).eq('id', materialId);
+    await admin.from('submissions').update({ grade_approval_status: 'approved', lesson_id: lessons[0].id })
+      .eq('id', submissionId);
     await signIn(learner.email);
     const uid = auth.currentUser!.uid;
     const report = buildLearnerProgressReport({
@@ -526,6 +531,45 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
       scopeCourseId: courseId,
     });
     assert.ok(draft, 'transcript draft built from Supabase data');
+
+    // Task 4.2c: tampered transcripts are refused by the database.
+    type Draft = NonNullable<typeof draft>;
+    const tampered = (change: (d: Draft) => void): Draft => {
+      const copy = JSON.parse(JSON.stringify(draft)) as Draft;
+      change(copy);
+      return copy;
+    };
+    // Inflate a unit score to 100% (and make every total agree with it).
+    const inflated = tampered((d) => {
+      const c = d.courses[0];
+      const u = c.units[0];
+      u.scorePercent = 100; u.gradeLetter = 'A'; u.gradePoint = 4;
+      const graded = c.units.filter((x) => x.gradePoint !== undefined);
+      c.courseGpa = Number((graded.reduce((s, x) => s + (x.gradePoint ?? 0), 0) / graded.length).toFixed(2));
+      c.courseAveragePercent = Math.round(graded.reduce((s, x) => s + (x.scorePercent ?? 0), 0) / graded.length);
+      c.courseGradeLetter = c.courseAveragePercent >= 85 ? 'A' : c.courseAveragePercent >= 70 ? 'B' : 'C';
+      c.gradedUnitsCount = graded.length;
+      c.courseStanding = c.courseGpa >= 3.6 ? 'First Class Standing' : 'Second Class Upper Standing';
+      d.cgpa = c.courseGpa; d.overallAveragePercent = c.courseAveragePercent;
+      d.overallGradeLetter = c.courseGradeLetter; d.gradedUnitsCount = graded.length;
+      d.academicStanding = c.courseStanding;
+    });
+    assert.ok(draft!.courses[0].units[0].scorePercent !== undefined, 'unit 1 carries a real graded score');
+    await assert.rejects(S.issueOrGetCanonicalTranscript(inflated), /graded work/, 'an inflated grade is refused');
+    await assert.rejects(
+      S.issueOrGetCanonicalTranscript(tampered((d) => { d.studentName = 'Somebody Famous'; })),
+      /name or email/,
+      "someone else's name is refused"
+    );
+    await assert.rejects(
+      S.issueOrGetCanonicalTranscript(tampered((d) => { d.courses[0].totalUnits = 1; d.totalUnitsAcrossScope = 1; })),
+      /does not match your records/,
+      'a wrong unit count is refused'
+    );
+    const { data: noneYet } = await admin.from('transcripts').select('id').eq('user_id', uid);
+    assert.equal(noneYet?.length ?? 0, 0, 'no tampered transcript was stored');
+
+    // The genuine transcript built by the app is accepted.
     const { transcript } = await S.issueOrGetCanonicalTranscript(draft!);
     assert.ok(transcript.id);
     await A.signOut(auth);
