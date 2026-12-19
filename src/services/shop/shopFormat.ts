@@ -40,3 +40,16 @@ export function generateShopOrderNumber(): string {
   const randomPart = Math.floor(1000 + Math.random() * 9000);
   return `SPT-${datePart}-${randomPart}`;
 }
+
+/** How the customer pays (task 6.3): on handover, cash or mobile money. */
+export function shopPaymentInstruction(fulfillmentType?: string): string {
+  return fulfillmentType === 'pickup'
+    ? 'Pay when you collect your order at the pickup point: cash or mobile money.'
+    : 'Pay the courier when your order arrives: cash or mobile money.';
+}
+
+export function shopPaymentShortLabel(order: { paymentStatus?: string; fulfillmentType?: string; orderStatus?: string }): string {
+  if (order.paymentStatus === 'paid') return 'Paid';
+  if (order.orderStatus === 'cancelled') return 'Not charged';
+  return order.fulfillmentType === 'pickup' ? 'Pay at pickup' : 'Pay on delivery';
+}

@@ -21,6 +21,7 @@ import {
   ProductSegment,
   ShopCategory,
   OrderStatus,
+  ShopPaymentStatus,
 } from '../../types';
 import { SPORTS_LIST } from '../../data/shopData';
 
@@ -400,6 +401,20 @@ export async function cancelMyShopOrder(orderId: string): Promise<void> {
   }
   await callFunction<Record<string, unknown>>('cancel_my_order', { p_order_id: orderId });
   updateOrderLocally(orderId, 'cancelled');
+}
+
+/** Shop admin records that the customer has paid (or undoes it). Task 6.3. */
+export async function updateShopOrderPayment(orderId: string, paymentStatus: ShopPaymentStatus): Promise<void> {
+  if (!auth.currentUser?.uid) {
+    const err = new Error('Administrator sign-in is required to record a payment.');
+    (err as any).code = 'auth/unauthenticated';
+    throw err;
+  }
+  await updateDoc(doc(db, ORDERS_COL, orderId), {
+    paymentStatus,
+    updatedAt: new Date().toISOString(),
+  });
+  sessionOrdersCache = sessionOrdersCache.map((o) => (o.id === orderId ? { ...o, paymentStatus } : o));
 }
 
 export async function updateShopOrderFulfillment(

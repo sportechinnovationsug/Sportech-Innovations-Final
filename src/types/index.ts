@@ -1621,9 +1621,16 @@ export interface ShopOrder {
   totalAmount: number;
   currency: Currency;
   orderStatus: OrderStatus;
+  /** Task 6.3: until online payments (Phase 8), customers pay on handover. Set by the database. */
+  paymentMethod?: 'pay_on_handover';
+  paymentStatus?: ShopPaymentStatus;
+  paidAt?: string;
+  paidBy?: string;
   createdAt: string;
   updatedAt: string;
 }
+
+export type ShopPaymentStatus = 'unpaid' | 'paid';
 
 export type ShopActiveScreen =
   | 'home'
