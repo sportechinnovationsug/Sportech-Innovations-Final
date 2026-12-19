@@ -363,13 +363,11 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
 
   useEffect(() => {
     setGateFeedback(null);
+    // Task 5.3: visitors see published episodes (titles, hosts, categories) so
+    // they know what the Podcast offers; playing and chat still need access.
     if (!hasPodcastAccess) {
-      setTalks([]);
-      setShowcaseItems([]);
       setActiveTalk(null);
       setActiveShowcase(null);
-      setLoading(false);
-      return;
     }
     setLoading(true);
     const unsubTalks = sportechTalksService.subscribeSportechTalks(
@@ -1137,14 +1135,14 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 ? talks.find((t) => t.id === showcaseItem.linkedTalkId)
                 : undefined;
             if (linked) {
-              setActiveTalk(linked);
+              openGuardedTalk(linked);
             } else if (showcaseItem) {
-              setActiveShowcase(showcaseItem);
+              openGuardedShowcase(showcaseItem);
             }
           } else if (btn.actionType === 'scroll_directory') {
             scrollToCatalogue();
           } else if (showcaseItem) {
-            setActiveShowcase(showcaseItem);
+            openGuardedShowcase(showcaseItem);
           }
         }}
         className={cls}
@@ -1268,7 +1266,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           Podcast Studio Desk
                         </span>
                       </div>
-                      <span className="text-[11px] font-semibold text-violet-700">
+                      <span className="text-[11px] font-semibold text-[#1B47D6]">
                         Listener &amp; Host Support
                       </span>
                     </div>
@@ -1300,7 +1298,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           }}
                           className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2.5 cursor-pointer transition-colors"
                         >
-                          <Mail className="w-4 h-4 text-purple-600 shrink-0" />
+                          <Mail className="w-4 h-4 text-[#245BFF] shrink-0" />
                           <div>
                             <div className="font-semibold leading-tight">Guest &amp; Studio Enquiry</div>
                             <div className="text-[10px] text-slate-500">
@@ -1384,7 +1382,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     closeAllHeaderMenus();
                     onOpenTalkStudio();
                   }}
-                  className="hidden md:inline-flex items-center gap-1.5 px-3 lg:px-3.5 py-1.5 lg:py-2 rounded-full bg-violet-600 hover:bg-violet-700 text-white text-xs lg:text-[13px] font-bold shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="hidden md:inline-flex items-center gap-1.5 px-3 lg:px-3.5 py-1.5 lg:py-2 rounded-full bg-[#245BFF] hover:bg-[#1B47D6] text-white text-xs lg:text-[13px] font-bold shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Mic className="w-3.5 h-3.5 shrink-0" />
                   <span className="hidden xl:inline">Podcast Studio</span>
@@ -1845,7 +1843,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                       }
                       className={`text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 border cursor-pointer ${
                         streamMode === 'audio' && podcastFormatFilter === 'all'
-                          ? 'bg-violet-600 text-white border-violet-600'
+                          ? 'bg-[#245BFF] text-white border-[#245BFF]'
                           : 'bg-[#faf8f5] hover:bg-blue-50 text-slate-800 border-stone-200/70'
                       }`}
                     >
@@ -1896,7 +1894,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                       }
                       className={`text-left px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 border cursor-pointer ${
                         podcastFormatFilter === 'audio_bite'
-                          ? 'bg-violet-600 text-white border-violet-600'
+                          ? 'bg-[#245BFF] text-white border-[#245BFF]'
                           : 'bg-[#faf8f5] hover:bg-blue-50 text-slate-800 border-stone-200/70'
                       }`}
                     >
@@ -1968,7 +1966,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         }}
                         className="text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#faf8f5] hover:bg-blue-50 text-slate-800 border border-stone-200/70 flex items-center gap-2.5 cursor-pointer"
                       >
-                        <Mail className="w-4 h-4 text-purple-600 shrink-0" />
+                        <Mail className="w-4 h-4 text-[#245BFF] shrink-0" />
                         <span>Send Enquiry</span>
                       </button>
                     )}
@@ -2001,7 +1999,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           closeAllHeaderMenus();
                           onOpenTalkStudio();
                         }}
-                        className="w-full px-4 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+                        className="w-full px-4 py-3 rounded-xl bg-[#245BFF] hover:bg-[#1B47D6] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <Mic className="w-4 h-4" />
                         <span>Open Podcast Studio</span>
@@ -2268,17 +2266,60 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             className="drop-shadow-[0_4px_16px_rgba(12,20,39,0.75)]"
           />
         }
-        eyebrow={content.eyebrow}
+        eyebrow={
+          (content.eyebrow || '').trim().toLowerCase() === (content.headline || 'Sportech Podcast').trim().toLowerCase()
+            ? undefined
+            : content.eyebrow
+        }
         title={content.headline || 'Sportech Podcast'}
         subtitle={content.subtitle}
       />
 
       <main className="flex-1 max-w-[1680px] 3xl:max-w-[1920px] w-full mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-8 sm:pt-12 pb-16 space-y-10 sm:space-y-12">
-        {!hasPodcastAccess ? (
+        {!hasPodcastAccess && !user ? (
+          <section
+            aria-label="Sign in to listen"
+            className="rounded-2xl border border-black/10 bg-white p-4 sm:p-5 flex flex-col md:flex-row md:items-center gap-4 md:gap-6"
+          >
+            <div className="flex items-start gap-3 min-w-0 flex-1">
+              <span className="w-10 h-10 rounded-xl bg-[#245BFF]/10 text-[#245BFF] flex items-center justify-center shrink-0">
+                <Headphones className="w-5 h-5" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-base sm:text-lg font-bold text-black">
+                  {initialTalkId || initialShowcaseId
+                    ? 'Sign in to open the shared episode'
+                    : 'Listen free with a Sportech account'}
+                </h2>
+                <p className="text-sm text-black/60 leading-relaxed">
+                  Browse the episodes below. Create a free account or sign in to play episodes, watch live
+                  sessions and join the chat.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => onOpenAuthModal?.('signup')}
+                className="min-h-[44px] px-5 rounded-xl bg-[#245BFF] hover:bg-[#1B47D6] text-white text-sm font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
+              >
+                <UserPlus className="w-4 h-4" aria-hidden="true" />
+                <span>Create free account</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAuthModal?.('signin')}
+                className="min-h-[44px] px-5 rounded-xl border border-black/15 bg-white hover:border-black/30 text-black text-sm font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/30"
+              >
+                Sign in
+              </button>
+            </div>
+          </section>
+        ) : !hasPodcastAccess ? (
           <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-6 lg:gap-10 py-2 sm:py-6">
             {/* Editorial Pitch */}
             <div className="lg:col-span-6 flex flex-col justify-center space-y-5">
-              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-700">
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#1B47D6]">
                 <Mic className="w-3.5 h-3.5 shrink-0" />
                 <span>{content.eyebrow}</span>
               </div>
@@ -2307,7 +2348,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   </p>
                 </div>
                 <div className="p-3.5 rounded-2xl bg-white border border-stone-200/90 shadow-2xs space-y-1">
-                  <Calendar className="w-4 h-4 text-violet-600" />
+                  <Calendar className="w-4 h-4 text-[#245BFF]" />
                   <div className="text-xs font-bold text-slate-900">Full Replays</div>
                   <p className="text-[11px] text-slate-500 leading-snug">
                     Explore upcoming episode posters and on-demand recordings.
@@ -2317,12 +2358,12 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             </div>
 
             {/* Branded Sign Up / Sign In / Activation Gate Card */}
-            <div className="lg:col-span-6 p-[3px] rounded-[26px] bg-linear-to-br from-[#245BFF] via-white to-[#7c3aed] shadow-[0_20px_48px_-18px_rgba(36,91,255,0.32)]">
+            <div className="lg:col-span-6 p-[3px] rounded-[26px] bg-linear-to-br from-[#245BFF] via-white to-[#245BFF] shadow-[0_20px_48px_-18px_rgba(36,91,255,0.32)]">
               <div className="h-full rounded-[23px] bg-white p-6 sm:p-9 flex flex-col justify-center space-y-6">
                 {!user ? (
                   <>
                     <div className="space-y-3">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-violet-700">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#1B47D6]">
                         {initialTalkId || initialShowcaseId
                           ? 'Shared Broadcast Ready · Free Member Access'
                           : 'Members-Only Content'}
@@ -2422,7 +2463,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             setCheckingVerify(false);
                           }
                         }}
-                        className="flex-1 py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        className="flex-1 py-3 px-4 rounded-xl bg-[#245BFF] hover:bg-[#1B47D6] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
                         <RefreshCw className={`w-4 h-4 shrink-0 ${checkingVerify ? 'animate-spin' : ''}`} />
                         <span>{checkingVerify ? 'Checking...' : "I've Verified — Unlock Content"}</span>
@@ -2514,7 +2555,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             setActivatingPodcast(false);
                           }
                         }}
-                        className="flex-1 py-3.5 px-5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        className="flex-1 py-3.5 px-5 rounded-xl bg-[#245BFF] hover:bg-[#1B47D6] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       >
                         <ArrowRight className="w-4 h-4 shrink-0" />
                         <span>
@@ -2535,7 +2576,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               </div>
             </div>
           </section>
-        ) : (
+        ) : null}
         <>
         {/* ====================================================== */}
         {/* 0. STREAM PICKER: ALL STUDIO | VIDEO PODCASTS | AUDIO   */}
@@ -2578,8 +2619,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               onClick={() => handleSelectStreamMode('audio')}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                 streamMode === 'audio'
-                  ? 'bg-violet-600 text-white shadow-xs'
-                  : 'bg-violet-50/70 hover:bg-violet-100 text-violet-800 border border-violet-200/70'
+                  ? 'bg-[#245BFF] text-white shadow-xs'
+                  : 'bg-[#245BFF]/5 hover:bg-[#245BFF]/10 text-[#1B47D6] border border-[#245BFF]/20'
               }`}
             >
               <Headphones className="w-3.5 h-3.5" />
@@ -2603,7 +2644,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               onClick={scrollToCatalogue}
               className="text-blue-700 hover:text-blue-800 font-bold whitespace-nowrap cursor-pointer shrink-0"
             >
-              Browse All &darr;
+              All episodes &darr;
             </button>
           </div>
         </section>
@@ -2613,11 +2654,11 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         {/* ====================================================== */}
         <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-6 lg:gap-8">
           {/* Editorial Left Column */}
-          <div className="lg:col-span-6 flex flex-col justify-between gap-6 py-2">
+          <div className="lg:col-span-6 flex flex-col justify-center gap-6 py-2">
             <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-700">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold text-[#245BFF]">
                 <Mic className="w-3.5 h-3.5 shrink-0" />
-                <span>{content.eyebrow}</span>
+                <span>Featured now</span>
                 {liveCount > 0 && (
                   <span className="inline-flex items-center gap-1.5 text-red-600">
                     <span className="w-2 h-2 rounded-full bg-red-600" />
@@ -2627,11 +2668,12 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               </div>
 
               <h2 className="text-[clamp(1.4rem,2.9vw,2.4rem)] font-extrabold tracking-[0.02em] leading-[1.16] line-clamp-2 text-slate-950">
-                {content.headline}
+                {currentHeroSlide?.title || 'Latest episodes'}
               </h2>
 
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
-                {content.subtitle}
+                Conversations on sport, technology and youth from the Sportech studio in Kampala: full episodes,
+                short highlights and live sessions you can join.
               </p>
             </div>
 
@@ -2646,8 +2688,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   }
                   className={`px-5 py-3 rounded-xl text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                     currentHeroSlide?.isAudio
-                      ? 'bg-violet-600 hover:bg-violet-700'
-                      : 'bg-slate-950 hover:bg-violet-700'
+                      ? 'bg-[#245BFF] hover:bg-[#1B47D6]'
+                      : 'bg-slate-950 hover:bg-[#1B47D6]'
                   }`}
                 >
                   {currentHeroSlide?.isAudio ? (
@@ -2656,15 +2698,19 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     <Play className="w-4 h-4 fill-current" />
                   )}
                   <span>
-                    {currentHeroSlide?.isLive
-                      ? 'Watch Live Broadcast'
+                    {!hasPodcastAccess && currentHeroSlide && (currentHeroSlide.talkRef || currentHeroSlide.showcaseRef)
+                      ? currentHeroSlide.isAudio
+                        ? 'Sign in to listen'
+                        : 'Sign in to watch'
+                      : currentHeroSlide?.isLive
+                      ? 'Watch live'
                       : currentHeroSlide?.isAudio
-                      ? 'Listen to Featured Audio'
+                      ? 'Listen now'
                       : currentHeroSlide?.slideKind === 'video_highlight'
-                      ? 'Play Featured Highlight'
+                      ? 'Play highlight'
                       : currentHeroSlide?.slideKind === 'upcoming_poster'
-                      ? 'View Upcoming Episode'
-                      : content.primaryCtaLabel || 'Explore Sportech Podcast'}
+                      ? 'See upcoming episode'
+                      : 'Listen to the latest episode'}
                   </span>
                 </button>
 
@@ -2672,7 +2718,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   <button
                     type="button"
                     onClick={onOpenTalkStudio}
-                    className="px-4 py-3 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
+                    className="px-4 py-3 rounded-xl bg-[#245BFF]/5 hover:bg-[#245BFF]/10 text-[#1B47D6] border border-[#245BFF]/20 text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Manage Studio</span>
@@ -2694,35 +2740,28 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 />
               </div>
 
-              {/* Below-Headline Editorial Metric Strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-stone-200">
-                <div>
-                  <div className="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">
-                    {videoCount}
+              {/* Below-Headline Metric Strip: only counts that are above zero (task 5.3) */}
+              {(() => {
+                const stats = [
+                  { label: 'Video episodes', value: videoCount },
+                  { label: 'Shorts, reels and clips', value: videoHighlights.length + verticalShortsAndReels.length },
+                  { label: 'Audio episodes', value: audioCount + audioSoundbites.length },
+                  liveCount > 0
+                    ? { label: 'Live now', value: liveCount }
+                    : { label: 'Recordings', value: recordedCount },
+                ].filter((st) => st.value > 0);
+                if (stats.length === 0) return null;
+                return (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-stone-200">
+                    {stats.map((st) => (
+                      <div key={st.label}>
+                        <div className="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">{st.value}</div>
+                        <div className="text-[11px] font-medium text-slate-500">{st.label}</div>
+                      </div>
+                    ))}
                   </div>
-                  <div className="text-[11px] font-medium text-slate-500">Video Podcasts</div>
-                </div>
-                <div>
-                  <div className="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">
-                    {videoHighlights.length + verticalShortsAndReels.length}
-                  </div>
-                  <div className="text-[11px] font-medium text-slate-500">Shorts, Reels &amp; Clips</div>
-                </div>
-                <div>
-                  <div className="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">
-                    {audioCount + audioSoundbites.length}
-                  </div>
-                  <div className="text-[11px] font-medium text-slate-500">Audio Podcasts</div>
-                </div>
-                <div>
-                  <div className="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">
-                    {liveCount > 0 ? liveCount : recordedCount}
-                  </div>
-                  <div className="text-[11px] font-medium text-slate-500">
-                    {liveCount > 0 ? 'Live Broadcasts' : 'Recorded Archive'}
-                  </div>
-                </div>
-              </div>
+                );
+              })()}
             </div>
           </div>
 
@@ -2746,7 +2785,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           : 'opacity-0 translate-x-4 scale-[0.985] pointer-events-none z-0'
                       }`}
                     >
-                      {slide.inlineVideoSrc && isActive ? (
+                      {slide.inlineVideoSrc && isActive && hasPodcastAccess ? (
                         <video
                           src={slide.inlineVideoSrc}
                           poster={slide.imageUrl}
@@ -2777,8 +2816,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           />
                         )
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950 flex items-center justify-center">
-                          <Mic className="w-12 h-12 text-violet-300/60" />
+                        <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 flex items-center justify-center">
+                          <Mic className="w-12 h-12 text-blue-300/60" />
                         </div>
                       )}
                     </div>
@@ -2800,7 +2839,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           <span>{currentHeroSlide.badgeText}</span>
                         </span>
                       ) : currentHeroSlide?.isAudio ? (
-                        <span className="px-3 py-1 rounded-lg bg-violet-600 text-white font-bold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm">
+                        <span className="px-3 py-1 rounded-lg bg-[#245BFF] text-white font-bold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm">
                           <Headphones className="w-3.5 h-3.5" />
                           <span>{currentHeroSlide.badgeText}</span>
                         </span>
@@ -2893,7 +2932,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                       currentHeroSlide?.talkRef) && (
                       <span
                         className={`w-9 h-9 rounded-full text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform ${
-                          currentHeroSlide?.isAudio ? 'bg-violet-600' : 'bg-[#245BFF]'
+                          currentHeroSlide?.isAudio ? 'bg-[#245BFF]' : 'bg-[#245BFF]'
                         }`}
                       >
                         {currentHeroSlide?.isAudio ? (
@@ -2952,7 +2991,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           <section className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
               <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-700">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#1B47D6]">
                   <Film className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     {videoHighlights.length > 0 ? content.highlightsBadge : 'Featured Video Previews'}
@@ -2986,7 +3025,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     return (
                       <>
                         <article
-                          onClick={() => setActiveShowcase(lead)}
+                          onClick={() => openGuardedShowcase(lead)}
                           className={`${
                             sideItems.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'
                           } relative min-h-[260px] sm:min-h-[340px] lg:min-h-[400px] rounded-3xl overflow-hidden bg-slate-900 group cursor-pointer shadow-sm`}
@@ -2999,7 +3038,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                             />
                           ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950" />
+                            <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
                           )}
                           <div className="absolute inset-0 bg-linear-to-t from-slate-950/92 via-slate-950/35 to-transparent" />
                           <div className="absolute top-4 left-4 right-4 z-[3] flex items-center justify-between gap-2">
@@ -3107,7 +3146,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                               return (
                                 <article
                                   key={item.id}
-                                  onClick={() => setActiveShowcase(item)}
+                                  onClick={() => openGuardedShowcase(item)}
                                   className="relative min-h-[190px] rounded-2xl overflow-hidden bg-slate-900 group cursor-pointer shadow-sm"
                                 >
                                   {thumb ? (
@@ -3118,7 +3157,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                     />
                                   ) : (
-                                    <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950" />
+                                    <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
                                   )}
                                   <div className="absolute inset-0 bg-linear-to-t from-slate-950/92 via-slate-950/35 to-transparent" />
                                   <div className="absolute top-3.5 left-3.5 right-3.5 z-[3] flex items-center justify-between gap-2">
@@ -3209,7 +3248,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                       return (
                         <article
                           key={item.id}
-                          onClick={() => setActiveShowcase(item)}
+                          onClick={() => openGuardedShowcase(item)}
                           className="relative aspect-video rounded-2xl overflow-hidden bg-slate-900 group cursor-pointer shadow-xs"
                         >
                           {thumb ? (
@@ -3220,7 +3259,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                             />
                           ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950" />
+                            <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
                           )}
                           <div className="absolute inset-0 bg-linear-to-t from-slate-950/90 via-slate-950/30 to-transparent" />
                           <div className="absolute top-3 left-3 right-3 z-[3] flex items-center justify-between gap-2">
@@ -3310,7 +3349,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   return (
                     <article
                       key={talk.id}
-                      onClick={() => setActiveTalk(talk)}
+                      onClick={() => openGuardedTalk(talk)}
                       className="relative aspect-video rounded-2xl overflow-hidden bg-slate-900 group cursor-pointer shadow-sm"
                     >
                       {thumb ? (
@@ -3321,7 +3360,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950" />
+                        <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
                       )}
                       <div className="absolute inset-0 bg-linear-to-t from-slate-950/92 via-slate-950/35 to-transparent" />
                       <div className="absolute top-3 right-3 flex items-center gap-1.5 z-[3]">
@@ -3362,7 +3401,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   <button
                     type="button"
                     onClick={onOpenTalkStudio}
-                    className="px-4 py-2.5 rounded-xl bg-slate-950 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                    className="px-4 py-2.5 rounded-xl bg-slate-950 hover:bg-[#1B47D6] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Upload Highlight Now</span>
@@ -3380,7 +3419,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           <section className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
               <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-blue-700">
+                <div className="flex items-center gap-2 text-xs font-bold text-blue-700">
                   <Smartphone className="w-3.5 h-3.5 shrink-0" />
                   <span>Vertical Studio Feed · 9:16 Portrait</span>
                 </div>
@@ -3419,7 +3458,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950" />
+                      <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
                     )}
                     <div className="absolute inset-0 bg-linear-to-t from-slate-950/95 via-slate-950/25 to-slate-950/15" />
 
@@ -3493,9 +3532,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           <section className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
               <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-violet-700">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#1B47D6]">
                   <Headphones className="w-3.5 h-3.5 shrink-0" />
-                  <span>Pure Studio Listening · Episodes &amp; Soundbites</span>
+                  <span>Episodes and short audio clips</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
                   Audio Podcasts
@@ -3507,16 +3546,16 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   <button
                     type="button"
                     onClick={() => handleSelectStreamMode('audio')}
-                    className="px-3.5 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 text-xs font-bold cursor-pointer whitespace-nowrap"
+                    className="px-3.5 py-2 rounded-xl bg-[#245BFF]/5 hover:bg-[#245BFF]/10 text-[#1B47D6] border border-[#245BFF]/20 text-xs font-bold cursor-pointer whitespace-nowrap"
                   >
-                    Filter Audio Only
+                    Show audio only
                   </button>
                 )}
                 {isStaff && onOpenTalkStudio && (
                   <button
                     type="button"
                     onClick={onOpenTalkStudio}
-                    className="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-violet-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-[#1B47D6] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Audio Episode</span>
@@ -3528,7 +3567,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             {audioTalksPool.length === 0 && audioSoundbites.length === 0 ? (
               isStaff &&
               onOpenTalkStudio && (
-                <div className="p-6 sm:p-8 rounded-2xl bg-white border border-dashed border-violet-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="p-6 sm:p-8 rounded-2xl bg-white border border-dashed border-[#245BFF]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <h3 className="text-base font-bold text-slate-900">
                       Publish Your First Audio Podcast or Soundbite
@@ -3540,7 +3579,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   <button
                     type="button"
                     onClick={onOpenTalkStudio}
-                    className="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+                    className="px-4 py-2.5 rounded-xl bg-[#245BFF] hover:bg-[#1B47D6] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
                   >
                     <Headphones className="w-4 h-4" />
                     <span>Open Audio Studio</span>
@@ -3555,7 +3594,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     <article
                       key={`audio_bite_card_${bite.id}`}
                       onClick={() => openGuardedShowcase(bite)}
-                      className="group cursor-pointer p-4 rounded-2xl bg-white border border-violet-200/80 hover:border-violet-400 shadow-2xs hover:shadow-md transition-all flex items-center gap-4"
+                      className="group cursor-pointer p-4 rounded-2xl bg-white border border-[#245BFF]/20 hover:border-[#245BFF]/50 shadow-2xs hover:shadow-md transition-all flex items-center gap-4"
                     >
                       <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-slate-950 shrink-0">
                         {thumb ? (
@@ -3566,21 +3605,21 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950" />
+                          <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
                         )}
                         <div className="absolute inset-0 bg-slate-950/30 flex items-center justify-center">
-                          <span className="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                          <span className="w-9 h-9 rounded-full bg-[#245BFF] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
                             <Headphones className="w-4 h-4" />
                           </span>
                         </div>
                       </div>
 
                       <div className="min-w-0 flex-1 space-y-1">
-                        <div className="text-[11px] font-semibold text-violet-700 truncate tabular-nums">
+                        <div className="text-[11px] font-semibold text-[#1B47D6] truncate tabular-nums">
                           Audio Soundbite · {getTalkDomainLabel(bite.domain)}
                           {bite.durationLabel ? ` · ${bite.durationLabel}` : ''}
                         </div>
-                        <h3 className="text-sm font-bold text-slate-950 group-hover:text-violet-700 transition-colors line-clamp-2">
+                        <h3 className="text-sm font-bold text-slate-950 group-hover:text-[#1B47D6] transition-colors line-clamp-2">
                           {bite.title}
                         </h3>
                         {bite.speakerName && (
@@ -3617,9 +3656,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             </>
                           )}
                         </div>
-                        <span className="px-2.5 py-1.5 rounded-xl bg-violet-600 group-hover:bg-violet-700 text-white text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap">
+                        <span className="px-2.5 py-1.5 rounded-xl bg-[#245BFF] group-hover:bg-[#1B47D6] text-white text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap">
                           <Headphones className="w-3 h-3" />
-                          <span>Listen</span>
+                          <span>{hasPodcastAccess ? 'Listen' : 'Sign in to listen'}</span>
                         </span>
                       </div>
                     </article>
@@ -3634,7 +3673,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     <article
                       key={`audio_ep_${talk.id}`}
                       onClick={() => openGuardedTalk(talk)}
-                      className="group cursor-pointer p-4 rounded-2xl bg-white border border-stone-200 hover:border-violet-400 shadow-2xs hover:shadow-md transition-all flex items-center gap-4"
+                      className="group cursor-pointer p-4 rounded-2xl bg-white border border-stone-200 hover:border-[#245BFF]/50 shadow-2xs hover:shadow-md transition-all flex items-center gap-4"
                     >
                       <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-slate-950 shrink-0">
                         {cover ? (
@@ -3645,22 +3684,22 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950" />
+                          <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
                         )}
                         <div className="absolute inset-0 bg-slate-950/30 flex items-center justify-center">
-                          <span className="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                          <span className="w-9 h-9 rounded-full bg-[#245BFF] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
                             <Headphones className="w-4 h-4" />
                           </span>
                         </div>
                       </div>
 
                       <div className="min-w-0 flex-1 space-y-1">
-                        <div className="text-[11px] font-semibold text-violet-700 truncate tabular-nums">
+                        <div className="text-[11px] font-semibold text-[#1B47D6] truncate tabular-nums">
                           {fmtLabel}
                           {epTag ? ` · ${epTag}` : ''}
                           {talk.durationMinutes ? ` · ${talk.durationMinutes} min` : ''}
                         </div>
-                        <h3 className="text-sm font-bold text-slate-950 group-hover:text-violet-700 transition-colors line-clamp-2">
+                        <h3 className="text-sm font-bold text-slate-950 group-hover:text-[#1B47D6] transition-colors line-clamp-2">
                           {talk.title}
                         </h3>
                         <div className="text-[11px] text-slate-500 truncate">
@@ -3677,9 +3716,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           title={`Share ${talk.title}`}
                           payload={buildPodcastEpisodeSharePayload(talk)}
                         />
-                        <span className="px-3 py-1.5 rounded-xl bg-slate-950 group-hover:bg-violet-600 text-white text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap transition-colors">
+                        <span className="px-3 py-1.5 rounded-xl bg-slate-950 group-hover:bg-[#245BFF] text-white text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap transition-colors">
                           <Headphones className="w-3.5 h-3.5" />
-                          <span>Listen</span>
+                          <span>{hasPodcastAccess ? 'Listen' : 'Sign in to listen'}</span>
                         </span>
                       </div>
                     </article>
@@ -3697,7 +3736,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           <section className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
               <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-amber-700">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-700">
                   <ImageIcon className="w-3.5 h-3.5 shrink-0" />
                   <span>{content.upcomingBadge}</span>
                 </div>
@@ -3749,7 +3788,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   return (
                     <article
                       key={poster.id}
-                      onClick={() => setActiveShowcase(poster)}
+                      onClick={() => openGuardedShowcase(poster)}
                       className="group cursor-pointer rounded-2xl bg-white border border-stone-200 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col justify-between"
                     >
                       <div className="relative w-full aspect-[4/3] bg-slate-950 overflow-hidden">
@@ -3772,8 +3811,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             />
                           </>
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950 flex items-center justify-center">
-                            <ImageIcon className="w-9 h-9 text-violet-300/60" />
+                          <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 flex items-center justify-center">
+                            <ImageIcon className="w-9 h-9 text-blue-300/60" />
                           </div>
                         )}
                         {poster.showOverlayText !== false && (
@@ -3898,7 +3937,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   return (
                     <article
                       key={`upcoming_talk_${talk.id}`}
-                      onClick={() => setActiveTalk(talk)}
+                      onClick={() => openGuardedTalk(talk)}
                       className="group cursor-pointer rounded-2xl bg-white border border-stone-200 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col justify-between"
                     >
                       <div className="relative w-full aspect-[4/3] bg-slate-950 overflow-hidden">
@@ -3910,7 +3949,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-violet-950" />
+                          <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
                         )}
                         <div className="absolute inset-0 bg-linear-to-t from-slate-950/92 via-slate-950/30 to-transparent" />
                         <div className="absolute top-3 right-3 z-[3]">
@@ -3950,7 +3989,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           </div>
                         </div>
                         <span className="px-3 py-1.5 rounded-xl bg-slate-900 group-hover:bg-blue-600 text-white text-xs font-bold shrink-0 whitespace-nowrap transition-colors">
-                          Enter Stage
+                          {hasPodcastAccess ? 'Watch live' : 'Sign in to watch'}
                         </span>
                       </div>
                     </article>
@@ -3967,8 +4006,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         <section id="sportech-talks-directory" className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
             <div className="space-y-1">
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600">
-                <Sparkles className="w-3.5 h-3.5 text-violet-600 shrink-0" />
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-600">
+                <Sparkles className="w-3.5 h-3.5 text-[#245BFF] shrink-0" />
                 <span>{content.directoryBadge}</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
@@ -3998,7 +4037,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                       : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                   }`}
                 >
-                  All Streams ({directoryVideoCount + directoryAudioCount})
+                  All episodes ({directoryVideoCount + directoryAudioCount})
                 </button>
                 <button
                   type="button"
@@ -4017,8 +4056,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   onClick={() => handleSelectStreamMode('audio')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
                     streamMode === 'audio'
-                      ? 'bg-violet-600 text-white'
-                      : 'bg-violet-50 hover:bg-violet-100 text-violet-800'
+                      ? 'bg-[#245BFF] text-white'
+                      : 'bg-[#245BFF]/5 hover:bg-[#245BFF]/10 text-[#1B47D6]'
                   }`}
                 >
                   <Headphones className="w-3.5 h-3.5" />
@@ -4051,7 +4090,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                       podcastFormatFilter === fmt.id
                         ? fmt.mediaKind === 'audio'
-                          ? 'bg-violet-600 text-white'
+                          ? 'bg-[#245BFF] text-white'
                           : 'bg-blue-600 text-white'
                         : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
                     }`}
@@ -4065,7 +4104,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             {/* Primary Dropdown Arrangement Bar: Language, Podcast Track, Sport / Tech Focus & Group By */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-0.5">
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
                   Language
                 </label>
                 <select
@@ -4084,7 +4123,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
                   Podcast Category
                 </label>
                 <select
@@ -4103,7 +4142,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
                   {selectedCategory === 'tech'
                     ? 'Tech Focus / Custom Topic'
                     : selectedCategory === 'sports' || selectedCategory === 'sports_tech'
@@ -4157,8 +4196,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                  Group Sessions By
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Group by
                 </label>
                 <select
                   value={groupBy}
@@ -4168,10 +4207,10 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   aria-label="Group podcast sessions"
                   className="w-full px-3 py-2 rounded-xl bg-blue-50/70 border border-blue-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white"
                 >
-                  <option value="category">Track (Tech · Sports · Sports Tech)</option>
+                  <option value="category">Category (Tech · Sports · Sports Tech)</option>
                   <option value="language">Language (English · Luganda · Swahili)</option>
-                  <option value="sport">Sport / Focus Topic</option>
-                  <option value="none">All Episodes (Single Grid)</option>
+                  <option value="sport">Sport or topic</option>
+                  <option value="none">No grouping</option>
                 </select>
               </div>
             </div>
@@ -4230,12 +4269,12 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   role="button"
                   tabIndex={0}
                   aria-label={`${talk.title}: ${talk.status === 'live' ? 'watch live' : isAudio ? 'listen' : 'watch'}`}
-                  onClick={() => setActiveTalk(talk)}
+                  onClick={() => openGuardedTalk(talk)}
                   onKeyDown={(e) => {
                     if (e.target !== e.currentTarget) return;
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
-                      setActiveTalk(talk);
+                      openGuardedTalk(talk);
                     }
                   }}
                   className={`overflow-hidden flex flex-col justify-between ${cardInteractive()} ${
@@ -4364,7 +4403,11 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         <Play className="w-3.5 h-3.5 fill-current" />
                       )}
                       <span>
-                        {talk.status === 'live'
+                        {!hasPodcastAccess
+                          ? isAudio
+                            ? 'Sign in to listen'
+                            : 'Sign in to watch'
+                          : talk.status === 'live'
                           ? 'Live'
                           : isAudio
                           ? 'Listen'
@@ -4411,7 +4454,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                               }
                               className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold cursor-pointer whitespace-nowrap"
                             >
-                              Focus Track
+                              Show only this
                             </button>
                           )}
                       </div>
@@ -4427,7 +4470,6 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           })()}
         </section>
         </>
-        )}
       </main>
 
       {/* Complete Production 3-Tier Sportech Podcast Footer */}

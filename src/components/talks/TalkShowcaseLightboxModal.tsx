@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import {
   X,
   Play,
@@ -55,6 +55,15 @@ export const TalkShowcaseLightboxModal: React.FC<TalkShowcaseLightboxModalProps>
   onScrollToDirectory,
   onClose,
 }) => {
+  // Task 5.3: the Escape key closes the highlight or poster window.
+  useEffect(() => {
+    if (!item) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [item, onClose]);
   const mediaKind = item ? inferShowcaseMediaKind(item) : 'video';
   const contentFormat = item ? inferShowcaseContentFormat(item) : 'highlight';
   const isAudioShowcase =
@@ -149,7 +158,7 @@ export const TalkShowcaseLightboxModal: React.FC<TalkShowcaseLightboxModalProps>
         <div className="px-4 sm:px-6 py-3.5 border-b border-white/10 flex items-center justify-between gap-3 shrink-0 bg-slate-950/60">
           <div className="min-w-0 flex items-center gap-2.5 text-xs text-slate-300">
             {isAudioShowcase ? (
-              <Headphones className="w-4 h-4 text-violet-400 shrink-0" />
+              <Headphones className="w-4 h-4 text-blue-300 shrink-0" />
             ) : isVerticalVideo ? (
               <Smartphone className="w-4 h-4 text-pink-400 shrink-0" />
             ) : !isPosterOnly ? (
@@ -219,7 +228,7 @@ export const TalkShowcaseLightboxModal: React.FC<TalkShowcaseLightboxModalProps>
                 />
               ) : (
                 <div className="p-8 text-center text-slate-300 text-xs space-y-2">
-                  <Headphones className="w-10 h-10 text-violet-400 mx-auto" />
+                  <Headphones className="w-10 h-10 text-blue-300 mx-auto" />
                   <p>No audio source URL attached to this clip yet.</p>
                 </div>
               )}

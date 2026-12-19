@@ -86,6 +86,16 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
     setTalk(initialTalk);
   }, [initialTalk]);
 
+  // Task 5.3: the Escape key closes the episode window.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   useEffect(() => {
     if (!isOpen || !initialTalk?.id) return;
     const unsubDoc = sportechTalksService.subscribeTalkById(initialTalk.id, (updated) => {
@@ -233,7 +243,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                 {mediaKind === 'audio' ? 'Pending Audio Upload' : 'Pending Video Upload'}
               </span>
             ) : mediaKind === 'audio' ? (
-              <span className="px-2.5 py-1 rounded-lg bg-violet-600 text-white text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 shrink-0">
+              <span className="px-2.5 py-1 rounded-lg bg-[#245BFF] text-white text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 shrink-0">
                 <Headphones className="w-3 h-3" />
                 <span>{formatLabel}</span>
               </span>
@@ -244,23 +254,6 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
               </span>
             )}
 
-            <div className="min-w-0">
-              <h2 className="text-sm sm:text-base font-bold truncate">
-                {talk.title}
-              </h2>
-              <p className="text-[11px] text-slate-300 truncate tabular-nums">
-                {episodeTag ? `${episodeTag} · ` : ''}
-                {talk.language || 'English'} ·{' '}
-                {talk.podcastCategory === 'tech'
-                  ? 'Tech Podcasts'
-                  : talk.podcastCategory === 'sports'
-                  ? 'Sports Podcasts'
-                  : talk.podcastCategory === 'sports_tech'
-                  ? 'Sports Tech Podcasts'
-                  : getTalkDomainFullLabel(talk.domain)}
-                {talk.sportTopic ? ` · ${talk.sportTopic}` : ''} · {talk.speakerName} ({talk.speakerRole})
-              </p>
-            </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -308,7 +301,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                   </div>
                 ) : (
                   <div className="p-8 text-center text-white space-y-3 max-w-md mx-auto">
-                    <Headphones className="w-10 h-10 text-violet-400 mx-auto" />
+                    <Headphones className="w-10 h-10 text-blue-300 mx-auto" />
                     <h3 className="text-base font-bold">
                       {talk.status === 'pending_upload'
                         ? 'Audio Episode Scheduled for Upload'
@@ -321,7 +314,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                           'Once the host attaches the audio track or podcast feed link, playback starts right here.'}
                     </p>
                     {talk.scheduledStart && (
-                      <div className="text-xs font-semibold text-violet-300 tabular-nums">
+                      <div className="text-xs font-semibold text-blue-300 tabular-nums">
                         Scheduled: {formatScheduledDateTime(talk.scheduledStart)}
                       </div>
                     )}
@@ -504,10 +497,10 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                     href={resolvedSource.watchUrl || playableUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold flex items-center gap-1.5 whitespace-nowrap"
+                    className="px-2 py-1 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 font-medium flex items-center gap-1.5 whitespace-nowrap"
                   >
-                    <ExternalLink className="w-3 h-3" />
-                    <span>Open Source Link</span>
+                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                    <span>Open original</span>
                   </a>
                 )}
               </div>
@@ -519,7 +512,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-blue-700 tabular-nums">
                   {episodeTag && (
                     <>
-                      <span className="text-violet-700 font-bold">{episodeTag}</span>
+                      <span className="text-[#1B47D6] font-bold">{episodeTag}</span>
                       <span className="text-slate-300">·</span>
                     </>
                   )}
@@ -531,9 +524,12 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                     Apps: {(talk.targetApps || ['all']).map(getTalkTargetAppLabel).join(', ')}
                   </span>
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-                  {talk.title}
-                </h3>
+                {/* The audio player already shows the title (task 5.3: title shown once). */}
+                {mediaKind !== 'audio' && (
+                  <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                    {talk.title}
+                  </h3>
+                )}
                 {talk.description && (
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
                     {talk.description}
