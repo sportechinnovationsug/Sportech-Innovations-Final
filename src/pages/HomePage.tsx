@@ -12,6 +12,7 @@ import {
   Scale,
   MailCheck,
   RefreshCw,
+  Search,
 } from 'lucide-react';
 import {
   HomePageContent,
@@ -54,6 +55,8 @@ interface HomePageProps {
   onManageCategories?: () => void;
   loadingCourses?: boolean;
   onAddCourseForService?: (serviceId: ServiceId) => void;
+  /** Opens the course catalogue with this search (task 4.4). */
+  onSearchCourses?: (query: string) => void;
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
@@ -70,6 +73,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onManageCategories,
   loadingCourses = false,
   onAddCourseForService,
+  onSearchCourses,
 }) => {
   const {
     user,
@@ -82,6 +86,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     logout,
     getAppDisplayName,
   } = useAuth();
+  const [heroSearch, setHeroSearch] = useState('');
   const [verifyingStatus, setVerifyingStatus] = useState(false);
   const [resendingStatus, setResendingStatus] = useState(false);
   const [partnerLogos, setPartnerLogos] = useState<PartnerLogo[]>([]);
@@ -200,8 +205,36 @@ export const HomePage: React.FC<HomePageProps> = ({
         serviceLogo={<SportechLogo format="icon-only" size="md" activeService={null} />}
         eyebrow={homeContent.heroEyebrow}
         title={homeContent.heroTitle || 'Sportech Education'}
-        subtitle={homeContent.heroSubtitle}
-      />
+        subtitle={
+          homeContent.heroSubtitle ||
+          'Courses in coding, athlete development, coaching and refereeing, from Sportech academies in Kampala.'
+        }
+      >
+        {onSearchCourses && (
+          <form
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              onSearchCourses(heroSearch.trim());
+            }}
+            className="w-full max-w-xl mx-auto flex items-stretch gap-2"
+          >
+            <label htmlFor="education-hero-search" className="sr-only">Search courses</label>
+            <input
+              id="education-hero-search"
+              type="search"
+              value={heroSearch}
+              onChange={(e) => setHeroSearch(e.target.value)}
+              placeholder="Search courses, e.g. Python or coaching"
+              className="flex-1 min-w-0 min-h-[48px] px-4 rounded-full bg-white text-black placeholder:text-[#6B6B66] text-base sm:text-sm border border-[#E6E6E0] outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
+            />
+            <button type="submit" className="btn-primary min-h-[48px] px-5 gap-2 text-sm rounded-full shrink-0">
+              <Search className="w-4 h-4" aria-hidden="true" />
+              <span>Search</span>
+            </button>
+          </form>
+        )}
+      </PageHeroBanner>
 
       {/* Subtle Warm Gradient Meshes */}
       <div className="relative">
@@ -262,7 +295,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                   serviceId={learnerApp}
                   courses={[]}
                   loading={loadingCourses}
-                  containerBgClass="bg-blue-600"
                   onSelectCourse={handleCarouselSelect}
                   onSeeAll={() => onSelectPlatform(learnerApp)}
                   emptyMessage={`${getAppDisplayName(learnerApp)} courses will appear here as soon as they are published.`}
@@ -283,7 +315,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                       serviceId={learnerApp}
                       courses={sec.courses}
                       loading={loadingCourses}
-                      containerBgClass="bg-blue-600"
                       onSelectCourse={handleCarouselSelect}
                       onSeeAll={() => onSelectPlatform(learnerApp)}
                     />
@@ -322,7 +353,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                 loading={loadingCourses}
                 isAdmin={isAdmin}
                 onAddCourse={onAddCourseForService ? () => onAddCourseForService('code-academy') : undefined}
-                containerBgClass="bg-blue-600"
                 onSelectCourse={handleCarouselSelect}
                 onSeeAll={() => onSelectPlatform('code-academy')}
                 emptyMessage="Sportech Code Academy courses will appear here as soon as they are published."
@@ -338,7 +368,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                 loading={loadingCourses}
                 isAdmin={isAdmin}
                 onAddCourse={onAddCourseForService ? () => onAddCourseForService('athlete-education') : undefined}
-                containerBgClass="bg-blue-600"
                 onSelectCourse={handleCarouselSelect}
                 onSeeAll={() => onSelectPlatform('athlete-education')}
                 emptyMessage="Sportech Athlete Academy courses will appear here as soon as they are published."
@@ -354,7 +383,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                 loading={loadingCourses}
                 isAdmin={isAdmin}
                 onAddCourse={onAddCourseForService ? () => onAddCourseForService('coach-education') : undefined}
-                containerBgClass="bg-blue-600"
                 onSelectCourse={handleCarouselSelect}
                 onSeeAll={() => onSelectPlatform('coach-education')}
                 emptyMessage="Sportech Coaches Academy courses will appear here as soon as they are published."
@@ -370,7 +398,6 @@ export const HomePage: React.FC<HomePageProps> = ({
                 loading={loadingCourses}
                 isAdmin={isAdmin}
                 onAddCourse={onAddCourseForService ? () => onAddCourseForService('referees-academy') : undefined}
-                containerBgClass="bg-blue-600"
                 onSelectCourse={handleCarouselSelect}
                 onSeeAll={() => onSelectPlatform('referees-academy')}
                 emptyMessage="Sportech Referees Academy courses will appear here as soon as they are published."
@@ -384,7 +411,6 @@ export const HomePage: React.FC<HomePageProps> = ({
             courses={featuredCourses}
             loading={loadingCourses}
             isAdmin={isAdmin}
-            containerBgClass="bg-blue-600"
             onSelectCategory={(catName) =>
               onSelectCategory ? onSelectCategory(catName) : setCurrentView('courses')
             }

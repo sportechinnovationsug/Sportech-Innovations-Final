@@ -1686,6 +1686,7 @@ function AppContent() {
                   if (!hasEducationAdmin) return;
                   navigateToAdmin('courses', serviceId);
                 }}
+                onSearchCourses={handleSearchSubmit}
                 onManageCategories={hasEducationAdmin ? () => {
                   navigateToAdmin('categories');
                 } : undefined}

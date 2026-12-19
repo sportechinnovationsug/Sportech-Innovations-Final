@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 4. Education
-- **Current task:** none in progress
-- **Next recommended task:** 4.4 Education home, course discovery and course pages
+- **Current task:** 4.4 Education home, course discovery and course pages: ⏳ awaiting owner review
+- **Next recommended task:** 4.5 Learner dashboard and progress
 
 ## Phases and tasks
 
@@ -56,7 +56,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 4.2b | Unit completion checked by the database: a unit can be marked completed only once every assignment, quiz, test, project or question in it is submitted (owner chose "work submitted"; readings and videos stay browser-reported) (migration `20261219000013`, applied to the live database 19 Dec 2026) | ✅ approved 19 Dec 2026 |
 | 4.2c | Transcripts checked against real records by the database: enrolment, unit counts, completed units, every unit score (real average of graded, approved work), letters, GPAs, CGPA and totals must all match or the transcript is refused; the account's own name only (migration `20261219000014`, applied to the live database 19 Dec 2026) | ✅ approved 19 Dec 2026 |
 | 4.3 | Educators see only their own learners (S1-08): learner profiles, unit progress and submission files only for learners and courses of the educator's own academies (migration `20261219000012`, applied to the live database 19 Dec 2026) | ✅ approved 19 Dec 2026 |
-| 4.4 | Education home, course discovery and course pages | ⬜ |
+| 4.4 | Education home, course discovery and course pages: hero sentence and course search; calmer white academy panels; visitors see the unit outline (titles only, locked); empty course-page parts hidden; plain-language enrol buttons; free courses show only "Free"; fixed the catalogue hiding every course (empty sport filter) and a search crash on courses without a description | ⏳ awaiting review |
 | 4.5 | Learner dashboard and progress | ⬜ |
 | 4.6 | Assessments, quizzes, certificates | ⬜ |
 | 4.7 | Instructor tools and course management | ⬜ |
