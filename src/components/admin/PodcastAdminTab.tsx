@@ -49,7 +49,6 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
   selectedService,
   currentUser,
   initialSection = 'studio',
-  onPreviewPodcastPage,
 }) => {
   const [section, setSection] = useState<'studio' | 'review' | 'team' | 'topics' | 'logo' | 'cms'>(initialSection);
   const [content, setContent] = useState<SportechPodcastPageContent>(
@@ -139,108 +138,56 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Sub-Navigation & Preview Header */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSection('studio')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer ${
-              section === 'studio'
-                ? 'bg-violet-600 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-            }`}
-          >
-            <Mic className="w-4 h-4" />
-            <span>Episodes, Highlights &amp; Posters</span>
-          </button>
-
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => setSection('team')}
-              aria-pressed={section === 'team'}
-              className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer ${
-                section === 'team'
-                  ? 'bg-violet-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              <Users className="w-4 h-4" />
-              <span>Podcast team</span>
-            </button>
-          )}
-
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => setSection('review')}
-              aria-pressed={section === 'review'}
-              className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer ${
-                section === 'review'
-                  ? 'bg-violet-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              <ClipboardCheck className="w-4 h-4" />
-              <span>Review</span>
-            </button>
-          )}
-
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => setSection('topics')}
-              aria-pressed={section === 'topics'}
-              className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer ${
-                section === 'topics'
-                  ? 'bg-violet-600 text-white shadow-xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              <Lightbulb className="w-4 h-4" />
-              <span>Topic proposals</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setSection('logo')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer ${
-              section === 'logo'
-                ? 'bg-violet-600 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-            }`}
-          >
-            <ImageIcon className="w-4 h-4" />
-            <span>Podcast Logo CRUD</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSection('cms')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer ${
-              section === 'cms'
-                ? 'bg-violet-600 text-white shadow-xs'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-            }`}
-          >
-            <FileText className="w-4 h-4" />
-            <span>Page Copy &amp; Footer CMS</span>
-          </button>
-        </div>
-
-        {onPreviewPodcastPage && (
-          <button
-            type="button"
-            onClick={onPreviewPodcastPage}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span>Preview Sportech Podcast</span>
-          </button>
-        )}
-      </div>
+      {/* Section bar (task 5.4): one plain list of sections; a drop-down on phones */}
+      {(() => {
+        type PodcastSection = typeof section;
+        const items: { id: PodcastSection; label: string; icon: React.ReactNode; show: boolean }[] = [
+          { id: 'studio', label: 'Episodes, highlights and posters', icon: <Mic className="w-4 h-4" aria-hidden="true" />, show: true },
+          { id: 'review', label: 'Review', icon: <ClipboardCheck className="w-4 h-4" aria-hidden="true" />, show: isAdmin },
+          { id: 'team', label: 'Podcast team', icon: <Users className="w-4 h-4" aria-hidden="true" />, show: isAdmin },
+          { id: 'topics', label: 'Topic proposals', icon: <Lightbulb className="w-4 h-4" aria-hidden="true" />, show: isAdmin },
+          { id: 'logo', label: 'Podcast logo', icon: <ImageIcon className="w-4 h-4" aria-hidden="true" />, show: true },
+          { id: 'cms', label: 'Page text and footer', icon: <FileText className="w-4 h-4" aria-hidden="true" />, show: true },
+        ];
+        const visible = items.filter((it) => it.show);
+        return (
+          <nav aria-label="Podcast console sections" className="bg-white rounded-2xl border border-black/10 p-3 sm:p-4">
+            <div className="sm:hidden">
+              <label htmlFor="podcast-section" className="block text-xs font-semibold text-black/60 mb-1">
+                Section
+              </label>
+              <select
+                id="podcast-section"
+                value={section}
+                onChange={(e) => setSection(e.target.value as PodcastSection)}
+                className="w-full min-h-[44px] rounded-xl border border-black/15 bg-white px-3 text-base text-black outline-none focus-visible:border-[#245BFF] focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/30"
+              >
+                {visible.map((it) => (
+                  <option key={it.id} value={it.id}>
+                    {it.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="hidden sm:flex flex-wrap items-center gap-2">
+              {visible.map((it) => (
+                <button
+                  key={it.id}
+                  type="button"
+                  onClick={() => setSection(it.id)}
+                  aria-pressed={section === it.id}
+                  className={`min-h-[40px] px-4 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40 ${
+                    section === it.id ? 'bg-black text-white' : 'bg-black/5 text-black/70 hover:bg-black/10'
+                  }`}
+                >
+                  {it.icon}
+                  <span>{it.label}</span>
+                </button>
+              ))}
+            </div>
+          </nav>
+        );
+      })()}
 
       {/* Section 1: Studio */}
       {section === 'studio' && (
@@ -312,7 +259,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                     onChange={(e) => {
                       if (e.target.value) updateField('heroBackdropUrl', e.target.value);
                     }}
-                    className="flex-1 min-w-[180px] px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    className="flex-1 min-w-[180px] px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                   >
                     <option value="">Choose Studio Photo Preset...</option>
                     {INNOVATIONS_IMAGE_PRESETS.map((preset) => (
@@ -321,7 +268,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                       </option>
                     ))}
                   </select>
-                  <label className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-violet-50 text-violet-700 border border-violet-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0">
+                  <label className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#245BFF]/5 text-[#1B47D6] border border-[#245BFF]/20 text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0">
                     <Upload className="w-3.5 h-3.5" />
                     <span>{uploadingHeroImg ? 'Uploading...' : 'Upload Photo'}</span>
                     <input
@@ -347,7 +294,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   type="text"
                   value={content.eyebrow}
                   onChange={(e) => updateField('eyebrow', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
               <div>
@@ -358,7 +305,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   type="text"
                   value={content.primaryCtaLabel}
                   onChange={(e) => updateField('primaryCtaLabel', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -369,7 +316,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   type="text"
                   value={content.headline}
                   onChange={(e) => updateField('headline', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -380,7 +327,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   rows={3}
                   value={content.subtitle}
                   onChange={(e) => updateField('subtitle', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
             </div>
@@ -400,7 +347,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   type="text"
                   value={content.highlightsBadge}
                   onChange={(e) => updateField('highlightsBadge', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
               <div>
@@ -411,7 +358,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   type="text"
                   value={content.highlightsTitle}
                   onChange={(e) => updateField('highlightsTitle', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
 
@@ -423,7 +370,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   type="text"
                   value={content.upcomingBadge}
                   onChange={(e) => updateField('upcomingBadge', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
               <div>
@@ -434,7 +381,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   type="text"
                   value={content.upcomingTitle}
                   onChange={(e) => updateField('upcomingTitle', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
 
@@ -446,7 +393,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   type="text"
                   value={content.directoryBadge}
                   onChange={(e) => updateField('directoryBadge', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
               <div>
@@ -457,7 +404,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   type="text"
                   value={content.directoryTitle}
                   onChange={(e) => updateField('directoryTitle', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
             </div>
@@ -477,7 +424,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   rows={2}
                   value={content.footerTagline}
                   onChange={(e) => updateField('footerTagline', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
               <div>
@@ -488,7 +435,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   type="email"
                   value={content.footerContactEmail}
                   onChange={(e) => updateField('footerContactEmail', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
               <div>
@@ -499,7 +446,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   type="text"
                   value={content.footerLocation}
                   onChange={(e) => updateField('footerLocation', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -510,7 +457,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
                   type="text"
                   value={content.footerCopyright}
                   onChange={(e) => updateField('footerCopyright', e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />
               </div>
             </div>
@@ -528,7 +475,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
             <button
               type="submit"
               disabled={savingCms}
-              className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs flex items-center gap-2 transition-colors shadow-sm cursor-pointer disabled:opacity-60"
+              className="px-5 py-2.5 rounded-xl bg-[#245BFF] hover:bg-[#1B47D6] text-white font-bold text-xs flex items-center gap-2 transition-colors shadow-sm cursor-pointer disabled:opacity-60"
             >
               {savingCms ? (
                 <RotateCcw className="w-4 h-4 animate-spin" />

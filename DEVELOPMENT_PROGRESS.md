@@ -6,7 +6,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 - **Current phase:** 5. Podcast
 - **Current task:** none in progress
-- **Next recommended task:** 5.4 Podcast admin console restyle (Studio and console in the approved colours)
+- **Next recommended task:** 6.1 Shop: inspect and plan (Phase 6, Sportech Shop)
 
 ## Phases and tasks
 
@@ -71,6 +71,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 5.2b | Topic proposals: team members propose topics (title, category from their own, summary, planned guests and date) and follow the decision; a Podcast admin approves, rejects with a note, or reopens. Only Podcast admins decide; the wording stays the member's. Migration `20261219000019` applied live | ✅ approved 19 Dec 2026 |
 | 5.2c | Review before publishing: team members save episodes, highlights and posters as drafts in their own categories (optionally linked to an approved topic) and press "Send for review"; a new "Review" section lets a Podcast admin publish or send back with a note. Members cannot publish, feature, unpublish, delete or change published content; chat moderation can only pin or mark answered (S4-03). Migration `20261219000020` applied live | ✅ approved 19 Dec 2026 |
 | 5.3 | Podcast pages for listeners: visitors see published episodes with "Sign in to listen" (playing and chat still need an account); cleaner opening section (name once, one sentence, no zero counters, no empty area); episode window closes with Escape, title shown once, "Open original" link; plain wording; approved colours on the Podcast page, player and highlight window. No database change | ✅ approved 19 Dec 2026 |
+| 5.4 | Podcast console and Studio restyle: fixed the invisible Studio heading (now "Podcast Studio"); one section bar for admins with plain labels (Episodes, highlights and posters · Review · Podcast team · Topic proposals · Podcast logo · Page text and footer), a Section drop-down on phones, duplicate Preview removed; plain Studio wording (New video episode, Start live session, Unpublish, Add video…); approved colours in the Podcast console, Studio, highlights editor and logo section. Shared admin console header left for a separate task. No database change | ✅ approved 19 Dec 2026 |
 | 5.3 | Episode pages and audio player | ⬜ |
 | 5.4 | Publishing workflow | ⬜ |
 | 5.5 | Listener engagement | ⬜ |

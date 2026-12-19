@@ -705,7 +705,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                 <button
                   type="button"
                   onClick={() => openModal(undefined, 'audio_clip')}
-                  className="px-3.5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer whitespace-nowrap"
+                  className="px-3.5 py-2.5 rounded-xl bg-[#245BFF] hover:bg-[#1B47D6] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer whitespace-nowrap"
                 >
                   <Headphones className="w-3.5 h-3.5" />
                   <span>Add Audio Soundbite</span>
@@ -754,7 +754,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                   className={`px-3 py-1.5 rounded-xl font-semibold cursor-pointer tabular-nums ${
                     formatFilter === opt.id
                       ? opt.mediaKind === 'audio'
-                        ? 'bg-violet-600 text-white'
+                        ? 'bg-[#245BFF] text-white'
                         : 'bg-blue-600 text-white'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
@@ -908,7 +908,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                         <span
                           className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 ${
                             itemIsAudio
-                              ? 'bg-violet-600 text-white'
+                              ? 'bg-[#245BFF] text-white'
                               : itemFormat === 'short' || itemFormat === 'reel'
                               ? 'bg-pink-600 text-white'
                               : 'bg-blue-600 text-white'
@@ -930,7 +930,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                       <div className="absolute inset-0 flex items-center justify-center">
                         <span
                           className={`w-11 h-11 rounded-full flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform ${
-                            itemIsAudio ? 'bg-violet-600 text-white' : 'bg-white/95 text-slate-950'
+                            itemIsAudio ? 'bg-[#245BFF] text-white' : 'bg-white/95 text-slate-950'
                           }`}
                         >
                           {itemIsAudio ? (
@@ -1051,7 +1051,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                         })
                       }
                       className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-600 cursor-pointer"
-                      title={item.publicationStatus === 'published' ? 'Move to Draft' : 'Publish'}
+                      title={item.publicationStatus === 'published' ? 'Unpublish' : 'Publish'}
                     >
                       {item.publicationStatus === 'published' ? (
                         <Eye className="w-4 h-4 text-emerald-600" />
@@ -1145,7 +1145,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                           className={`px-2.5 py-2 rounded-xl border text-left font-semibold cursor-pointer transition-colors ${
                             active
                               ? opt.mediaKind === 'audio'
-                                ? 'bg-violet-600 text-white border-violet-600'
+                                ? 'bg-[#245BFF] text-white border-[#245BFF]'
                                 : 'bg-blue-600 text-white border-blue-600'
                               : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
                           }`}
@@ -1167,13 +1167,13 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
 
               {/* Primary Media Upload Box */}
               {isVideoMode && contentFormat === 'audio_clip' ? (
-                <div className="p-4 rounded-2xl bg-violet-50/70 border border-violet-200 space-y-3">
+                <div className="p-4 rounded-2xl bg-[#245BFF]/5 border border-[#245BFF]/20 space-y-3">
                   <div className="font-bold text-slate-900 flex items-center justify-between gap-2 flex-wrap">
                     <span className="flex items-center gap-1.5">
-                      <Headphones className="w-4 h-4 text-violet-700" />
+                      <Headphones className="w-4 h-4 text-[#1B47D6]" />
                       <span>1. Audio Soundbite Source *</span>
                     </span>
-                    <label className="px-3 py-1.5 rounded-xl bg-violet-700 hover:bg-violet-800 text-white font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                    <label className="px-3 py-1.5 rounded-xl bg-[#1B47D6] hover:bg-[#1B47D6] text-white font-semibold cursor-pointer inline-flex items-center gap-1.5">
                       <Upload className="w-3.5 h-3.5" />
                       <span>{processingMedia ? 'Processing...' : 'Upload MP3/WAV/OGG (<390KB)'}</span>
                       <input
@@ -1206,7 +1206,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                     </div>
                   )}
 
-                  <div className="pt-1 border-t border-violet-200 space-y-2">
+                  <div className="pt-1 border-t border-[#245BFF]/20 space-y-2">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <label className="font-semibold text-slate-800">
                         Audio Artwork Cover (upload JPG/PNG)

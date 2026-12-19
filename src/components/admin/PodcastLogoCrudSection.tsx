@@ -305,7 +305,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-600">
-              <Cloud className={`w-3.5 h-3.5 ${isCloudCustom ? 'text-violet-600' : 'text-slate-400'}`} />
+              <Cloud className={`w-3.5 h-3.5 ${isCloudCustom ? 'text-[#245BFF]' : 'text-slate-400'}`} />
               <span>{isCloudCustom ? 'Cloud Saved' : 'Using Default Emblem'}</span>
             </span>
           </div>
@@ -328,7 +328,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
                   }}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
                     isDefaultEmblem
-                      ? 'bg-violet-600 text-white'
+                      ? 'bg-[#245BFF] text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -364,7 +364,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
             </div>
 
             {uploadMode === 'upload' ? (
-              <div className="relative border-2 border-dashed border-slate-300 hover:border-violet-500 rounded-2xl p-6 text-center bg-slate-50/70 transition-colors group">
+              <div className="relative border-2 border-dashed border-slate-300 hover:border-[#245BFF] rounded-2xl p-6 text-center bg-slate-50/70 transition-colors group">
                 <input
                   type="file"
                   accept="image/*"
@@ -372,7 +372,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                 />
                 <div className="flex flex-col items-center gap-2">
-                  <div className="w-11 h-11 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center group-hover:scale-105 transition-transform">
+                  <div className="w-11 h-11 rounded-2xl bg-[#245BFF]/10 text-[#245BFF] flex items-center justify-center group-hover:scale-105 transition-transform">
                     {uploading ? (
                       <RefreshCw className="w-5 h-5 animate-spin" />
                     ) : (
@@ -420,7 +420,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
                   }
                 }}
                 placeholder="https://example.com/sportech-podcast-logo.png"
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
               />
             )}
           </div>
@@ -429,14 +429,14 @@ export const PodcastLogoCrudSection: React.FC = () => {
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-700">
-                <Sliders className="w-3.5 h-3.5 text-violet-600" />
+                <Sliders className="w-3.5 h-3.5 text-[#245BFF]" />
                 <span>2. Circular Medallion Fit &amp; Center Zoom</span>
               </div>
               <button
                 type="button"
                 onClick={handleTrimBlankMargins}
                 disabled={trimming}
-                className="px-3 py-1 rounded-lg bg-white hover:bg-violet-50 text-violet-700 border border-violet-200 text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                className="px-3 py-1 rounded-lg bg-white hover:bg-[#245BFF]/5 text-[#1B47D6] border border-[#245BFF]/20 text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw className={`w-3 h-3 ${trimming ? 'animate-spin' : ''}`} />
                 <span>{trimming ? 'Trimming...' : 'Trim Blank Margins'}</span>
@@ -455,7 +455,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
                   onClick={() => void handleSelectFit(opt.id as 'contain' | 'cover' | 'fill')}
                   className={`px-3 py-2 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
                     objectFit === opt.id
-                      ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
+                      ? 'bg-[#245BFF] text-white border-[#245BFF] shadow-xs'
                       : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
                   }`}
                 >
@@ -467,7 +467,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
                 <span>Logo Zoom Inside Circular Ring</span>
-                <span className="font-mono text-violet-700 tabular-nums">
+                <span className="font-mono text-[#1B47D6] tabular-nums">
                   {Math.round(logoScale * 100)}%
                 </span>
               </div>
@@ -481,7 +481,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
                   hasUnsavedEditsRef.current = true;
                   setLogoScale(clampLogoScale(safeFiniteNumber(parseFloat(e.target.value), 1), 1));
                 }}
-                className="w-full accent-violet-600 cursor-pointer"
+                className="w-full accent-[#245BFF] cursor-pointer"
               />
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
                 {[0.75, 1, 1.25, 1.5, 2].map((preset) => (
@@ -494,8 +494,8 @@ export const PodcastLogoCrudSection: React.FC = () => {
                     }}
                     className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-colors cursor-pointer ${
                       Math.abs(logoScale - preset) < 0.04
-                        ? 'bg-violet-600 text-white border-violet-600'
-                        : 'bg-white text-slate-600 border-slate-200 hover:bg-violet-50'
+                        ? 'bg-[#245BFF] text-white border-[#245BFF]'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-[#245BFF]/5'
                     }`}
                   >
                     {Math.round(preset * 100)}%
@@ -519,7 +519,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
                   setMainTitle(e.target.value);
                 }}
                 placeholder="SPORTECH"
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
               />
             </div>
             <div>
@@ -534,7 +534,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
                   setServiceText(e.target.value);
                 }}
                 placeholder="PODCAST"
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
               />
             </div>
             <div className="sm:col-span-2">
@@ -549,7 +549,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
                   setSlogan(e.target.value);
                 }}
                 placeholder="Voices in Sports, Technology & Youth Leadership"
-                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
               />
             </div>
           </div>
@@ -574,7 +574,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
               type="button"
               onClick={() => void handleSave()}
               disabled={saving}
-              className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs flex items-center gap-2 transition-colors shadow-sm cursor-pointer disabled:opacity-60"
+              className="px-5 py-2.5 rounded-xl bg-[#245BFF] hover:bg-[#1B47D6] text-white font-bold text-xs flex items-center gap-2 transition-colors shadow-sm cursor-pointer disabled:opacity-60"
             >
               {saving ? (
                 <RotateCcw className="w-4 h-4 animate-spin" />
@@ -594,7 +594,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">
                 Circular Medallion Calibration (Sportech Format)
               </span>
-              <span className="text-[11px] font-semibold text-violet-700">
+              <span className="text-[11px] font-semibold text-[#1B47D6]">
                 Automatic White BG
               </span>
             </div>
@@ -662,15 +662,15 @@ export const PodcastLogoCrudSection: React.FC = () => {
                 size="sm"
                 overrideBranding={draftPreview}
               />
-              <span className="px-2 py-1 rounded-lg bg-violet-600 text-white text-[10px] font-bold">
+              <span className="px-2 py-1 rounded-lg bg-[#245BFF] text-white text-[10px] font-bold">
                 Studio
               </span>
             </div>
           </div>
 
           {/* 3. Podcast Dark Footer Preview */}
-          <div className="p-5 rounded-2xl bg-linear-to-b from-[#1e1b4b] via-[#172554] to-[#0f172a] text-white border border-violet-400/25 shadow-sm space-y-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-violet-200 block">
+          <div className="p-5 rounded-2xl bg-linear-to-b from-[#1e1b4b] via-[#172554] to-[#0f172a] text-white border border-[#245BFF]/50 shadow-sm space-y-3">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-300 block">
               Podcast Footer Preview · Dark Surface
             </span>
             <div className="pt-1 pb-2 flex items-center justify-between gap-4 border-b border-white/15">
