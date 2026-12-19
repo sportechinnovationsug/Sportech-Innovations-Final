@@ -73,6 +73,24 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
 
   const [selectedProduct, setSelectedProduct] = useState<ShopProduct | null>(null);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [checkoutAfterSignIn, setCheckoutAfterSignIn] = useState(false);
+
+  // A visitor who pressed "Go to checkout" signs in first; open checkout once they have.
+  useEffect(() => {
+    if (user && checkoutAfterSignIn) {
+      setCheckoutAfterSignIn(false);
+      setIsCheckoutOpen(true);
+    }
+  }, [user, checkoutAfterSignIn]);
+
+  const goToCheckout = () => {
+    if (!user) {
+      setCheckoutAfterSignIn(true);
+      onOpenAuthModal('Sign in or create a free account to check out. Your bag is kept.');
+      return;
+    }
+    setIsCheckoutOpen(true);
+  };
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<ShopOrder | null>(null);
 
@@ -568,7 +586,7 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
           }}
         />
 
-      <ShopCartDrawer onProceedToCheckout={() => setIsCheckoutOpen(true)} />
+      <ShopCartDrawer onProceedToCheckout={goToCheckout} />
 
       <ShopProductDetailModal
         product={selectedProduct}
@@ -584,7 +602,8 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
         }}
         onRequireAuth={() => {
           setIsCheckoutOpen(false);
-          onOpenAuthModal('Please sign in to complete your Sportech Shop checkout.');
+          setCheckoutAfterSignIn(true);
+          onOpenAuthModal('Sign in or create a free account to check out. Your bag is kept.');
         }}
       />
 
