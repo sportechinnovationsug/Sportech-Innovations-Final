@@ -25,6 +25,9 @@ const CoursesCataloguePage = lazy(() =>
 const CourseDetailPage = lazy(() =>
   import('./pages/CourseDetailPage').then((m) => ({ default: m.CourseDetailPage }))
 );
+const MyAccountPage = lazy(() =>
+  import('./pages/MyAccountPage').then((m) => ({ default: m.MyAccountPage }))
+);
 const LearnerDashboardPage = lazy(() =>
   import('./pages/LearnerDashboardPage').then((m) => ({ default: m.LearnerDashboardPage }))
 );
@@ -180,6 +183,8 @@ const formatNavHistoryItem = (snap: NavSnapshot): NavHistoryItem => {
       return { label: 'Sportech Shop', subtitle: 'Gear, Kits & Equipment' };
     case 'learner-dashboard':
       return { label: 'Learner Dashboard', subtitle: platformTitle };
+    case 'my-account':
+      return { label: 'My account', subtitle: 'Courses, orders and Podcast' };
     case 'admin':
       return {
         label: 'Admin & Educator Console',
@@ -359,6 +364,12 @@ function AppContent() {
 
   // Modals state
   const [accountSettingsOpen, setAccountSettingsOpen] = useState(false);
+  // Task 7.3: the Shop screen to open first when arriving from "My account".
+  const [shopInitialScreen, setShopInitialScreen] = useState<'schedule' | undefined>(undefined);
+  useEffect(() => {
+    // Only the next visit to the Shop opens on "My orders".
+    if (currentView !== 'sportech-shop') setShopInitialScreen(undefined);
+  }, [currentView]);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup' | 'reset'>('signin');
   const [authModalService, setAuthModalService] = useState<ServiceId>('code-academy');
@@ -1668,6 +1679,8 @@ function AppContent() {
                   : undefined
               }
               onOpenEnquiryModal={() => setEnquiryModalOpen(true)}
+              onOpenMyAccount={() => handleSetCurrentView('my-account')}
+              onOpenAccountSettings={() => setAccountSettingsOpen(true)}
               onOpenDashboard={() => {
                 if (hasConsoleAccess) {
                   handleSetCurrentView('admin');
@@ -1684,6 +1697,7 @@ function AppContent() {
             currentView !== 'courses' &&
             currentView !== 'course-detail' &&
             currentView !== 'learner-dashboard' &&
+            currentView !== 'my-account' &&
             currentView !== 'admin' &&
             currentView !== 'about' &&
             currentView !== 'contact' &&
@@ -1831,6 +1845,8 @@ function AppContent() {
                 }
                 onOpenEnquiryModal={() => setEnquiryModalOpen(true)}
                 onOpenDocsModal={() => setDocsModalOpen(true)}
+                onOpenMyAccount={() => handleSetCurrentView('my-account')}
+                onOpenAccountSettings={() => setAccountSettingsOpen(true)}
                 canManagePodcast={hasPodcastAdmin || isPodcastTeamMember}
                 onOpenTalkStudio={(hasPodcastAdmin || isPodcastTeamMember) ? () => {
                   navigateToAdmin('sportech-talks', undefined, hasPodcastAdmin ? 'sportech-podcast' : undefined);
@@ -1867,6 +1883,9 @@ function AppContent() {
               onOpenAuthModal={() =>
                 openAuth('signin', activePlatform || 'code-academy', 'learner', undefined, 'sportech-shop')
               }
+              onOpenMyAccount={() => handleSetCurrentView('my-account')}
+              onOpenAccountSettings={() => setAccountSettingsOpen(true)}
+              initialScreen={shopInitialScreen}
             />
           )}
 
@@ -1915,6 +1934,24 @@ function AppContent() {
           )}
 
           {/* Learner Dashboard (Strictly scoped to authenticated & verified learners; Staff use Educator/Admin Console) */}
+          {/* "My account" hub across services (task 7.3) */}
+          {currentView === 'my-account' && (
+            <MyAccountPage
+              onOpenCourses={() => handleSetCurrentView('learner-dashboard')}
+              onFindCourses={() => handleSelectPlatform(null, 'gateway')}
+              onOpenOrders={() => {
+                setShopInitialScreen('schedule');
+                handleSetCurrentView('sportech-shop');
+              }}
+              onOpenShop={() => {
+                setShopInitialScreen(undefined);
+                handleSetCurrentView('sportech-shop');
+              }}
+              onOpenPodcast={() => handleSetCurrentView('sportech-podcast')}
+              onOpenSettings={() => setAccountSettingsOpen(true)}
+            />
+          )}
+
           {currentView === 'learner-dashboard' && (
             !user ? (
               <div className="max-w-lg mx-auto my-12 p-8 rounded-3xl bg-white border border-slate-200 shadow-lg text-center space-y-4">

@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 7. Shared services
-- **Current task:** none in progress
+- **Current task:** 7.3 One account menu in every service: ⏳ awaiting owner review
 - **Next recommended task:** 7.3 One account menu in every service
 
 ## Phases and tasks
@@ -91,7 +91,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 |---|---|---|
 | 7.1 | Shared services: look first and plan (survey of navigation, accounts, admin scoping, notifications; no app changes) | ✅ 19 Dec 2026 |
 | 7.2 | Admins limited to their own service (S1-04 enquiries and error reports, S1-05 Education admins editing the parent site, S1-06 admin with no service = Education admin); database change | ✅ approved 19 Dec 2026 |
-| 7.3 | One account menu in every service (same links to My courses, My orders, Podcast; one role name); parent "My Account" becomes a hub across services instead of opening the Education dashboard | ⬜ |
+| 7.3 | One account menu in every service (same links to My courses, My orders, Podcast; one role name); parent "My Account" becomes a hub across services instead of opening the Education dashboard | ⏳ awaiting review |
 | 7.4 | In-app notifications (bell): enrolment approved, work graded, podcast item sent back or published, topic decided, order paid or dispatched; database change | ⬜ |
 | 7.5 | Footer "updates" sign-up forms really saved (today they only stay in the visitor's own browser) and visible to admins; email sending later needs an email service account | ⬜ |
 

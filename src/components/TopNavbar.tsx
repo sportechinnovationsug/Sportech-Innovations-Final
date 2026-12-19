@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from './common/AccountMenuParts';
 import {
   Search,
   UserPlus,
@@ -892,43 +893,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
                 {userDropdownOpen && (
                   <div className="absolute right-0 mt-2 w-[min(92vw,16.5rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-xl p-2 z-50 text-slate-800">
-                    <div className="px-3 py-2.5 border-b border-stone-100 mb-1 flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden shrink-0 border border-stone-200">
-                        {profile?.photoURL || user.photoURL ? (
-                          <img
-                            src={profile?.photoURL || user.photoURL || ''}
-                            alt={profile?.displayName || user.displayName || 'Profile'}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span className="text-xs font-bold text-slate-700">
-                            {profile?.displayName?.charAt(0).toUpperCase() ||
-                              user.email?.charAt(0).toUpperCase() ||
-                              'U'}
-                          </span>
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-slate-900 truncate">
-                          {profile?.displayName || user.displayName || user.email?.split('@')[0]}
-                        </p>
-                        <p className="text-[11px] text-slate-500 truncate">{user.email}</p>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#245BFF]">
-                          {isSuperAdmin
-                            ? 'Super Admin'
-                            : isAdmin
-                            ? 'Administrator'
-                            : isEducator
-                            ? isPodcastContext
-                              ? 'Host'
-                              : 'Educator'
-                            : isPodcastContext
-                            ? 'Member'
-                            : 'Learner'}
-                        </span>
-                      </div>
-                    </div>
+                    <AccountMenuHeader
+                      name={profile?.displayName || user.displayName || user.email?.split('@')[0] || 'Member'}
+                      email={user.email}
+                      photoURL={profile?.photoURL || user.photoURL}
+                      roleLabel={accountRoleLabel({ isSuperAdmin, isAdmin, isEducator })}
+                    />
 
                     {!isAdmin && !isEducator && (
                       <button
@@ -937,7 +907,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
                       >
                         <BookOpen className="w-4 h-4 text-[#245BFF]" />
-                        <span>My Learning Dashboard</span>
+                        <span>My courses</span>
                       </button>
                     )}
 
@@ -974,29 +944,16 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       </button>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setUserDropdownOpen(false);
-                        openAccountSettings();
-                      }}
-                      className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
-                    >
-                      <Settings className="w-4 h-4 text-slate-500" />
-                      <span>Profile &amp; Settings</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        closeAllMenus();
-                        void logout();
-                      }}
-                      className="w-full text-left px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl flex items-center gap-2 mt-1 border-t border-stone-100 pt-2 cursor-pointer"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      <span>Sign Out</span>
-                    </button>
+                    <AccountMenuCommon
+                      current="education"
+                      onClose={closeAllMenus}
+                      onMyAccount={() => navigateTo('my-account')}
+                      onSettings={openAccountSettings}
+                      onPodcast={() => navigateTo('sportech-podcast')}
+                      onShop={() => navigateTo('sportech-shop')}
+                      onInnovations={() => navigateTo('innovations')}
+                      onSignOut={() => void logout()}
+                    />
                   </div>
                 )}
               </div>
