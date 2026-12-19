@@ -5,6 +5,7 @@ import { PickupLocation, ShopOrder } from '../../types';
 import {
   fetchCustomerShopOrders,
   fetchAllShopOrders,
+  cancelMyShopOrder,
 } from '../../services/shop/shopProductsService';
 import { pickupLocationsService } from '../../services/shop/shopPickupLocations';
 import { formatUGX, formatShopDate } from '../../services/shop/shopFormat';
@@ -24,6 +25,25 @@ export const ShopOrderScheduleView: React.FC<ShopOrderScheduleViewProps> = ({
     pickupLocationsService.getLocalPickupLocations().filter((p) => p.isActive)
   );
   const [loading, setLoading] = useState(true);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  const handleCancel = async (ord: ShopOrder) => {
+    if (!ord.id) return;
+    if (!window.confirm(`Cancel order ${ord.orderNumber}? This cannot be undone.`)) return;
+    setCancellingId(ord.id);
+    setNotice(null);
+    try {
+      await cancelMyShopOrder(ord.id);
+      setNotice({ type: 'success', message: `Order ${ord.orderNumber} is cancelled.` });
+      await loadOrders();
+    } catch (err) {
+      const message = err instanceof Error && err.message ? err.message : 'The order could not be cancelled. Please contact the Shop.';
+      setNotice({ type: 'error', message });
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   const loadOrders = async () => {
     setLoading(true);
@@ -194,6 +214,18 @@ export const ShopOrderScheduleView: React.FC<ShopOrderScheduleViewProps> = ({
               </div>
             ) : (
               <div className="space-y-3.5 max-h-[500px] overflow-y-auto pr-1">
+                {notice && (
+                  <p
+                    role={notice.type === 'error' ? 'alert' : 'status'}
+                    className={`text-xs rounded-xl px-3 py-2 border ${
+                      notice.type === 'error'
+                        ? 'bg-red-50 text-red-700 border-red-200'
+                        : 'bg-[#EDF7F0] text-[#16803C] border-[#BBF7D0]'
+                    }`}
+                  >
+                    {notice.message}
+                  </p>
+                )}
                 {orders.map((ord) => (
                   <div
                     key={ord.id || ord.orderNumber}
@@ -203,7 +235,13 @@ export const ShopOrderScheduleView: React.FC<ShopOrderScheduleViewProps> = ({
                       <span className="font-mono text-xs font-bold text-[#245BFF]">
                         {ord.orderNumber}
                       </span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#EEF3FF] text-[#245BFF]">
+                      <span
+                        className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
+                          ord.orderStatus === 'cancelled'
+                            ? 'bg-stone-100 text-stone-500'
+                            : 'bg-[#EEF3FF] text-[#245BFF]'
+                        }`}
+                      >
                         {ord.orderStatus}
                       </span>
                     </div>
@@ -223,6 +261,20 @@ export const ShopOrderScheduleView: React.FC<ShopOrderScheduleViewProps> = ({
                         {formatUGX(ord.totalAmount)}
                       </span>
                     </div>
+
+                    {!isAdmin && ord.orderStatus === 'pending' && ord.id && (
+                      <div className="flex items-center justify-between gap-3 pt-1">
+                        <span className="text-[11px] text-slate-500">You can cancel until the Shop starts preparing it.</span>
+                        <button
+                          type="button"
+                          onClick={() => handleCancel(ord)}
+                          disabled={cancellingId === ord.id}
+                          className="shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg border border-red-200 text-red-700 bg-white hover:bg-red-50 disabled:opacity-60 cursor-pointer"
+                        >
+                          {cancellingId === ord.id ? 'Cancelling…' : 'Cancel order'}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

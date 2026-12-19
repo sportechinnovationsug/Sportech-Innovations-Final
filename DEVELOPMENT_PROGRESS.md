@@ -4,9 +4,9 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 ## Current position
 
-- **Current phase:** 5. Podcast
+- **Current phase:** 6. Shop
 - **Current task:** none in progress
-- **Next recommended task:** 6.1 Shop: inspect and plan (Phase 6, Sportech Shop)
+- **Next recommended task:** 6.3 Checkout says honestly how and when to pay
 
 ## Phases and tasks
 
@@ -79,10 +79,12 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 6: Sportech Shop
 | # | Task | Status |
 |---|---|---|
-| 6.1 | Catalogue, categories, search and filters | ⬜ |
-| 6.2 | Cart and checkout polish | ⬜ |
-| 6.3 | Order management; restock on cancel | ⬜ |
-| 6.4 | Admin dashboard and sales reports | ⬜ |
+| 6.1 | Inspect and plan (survey only, no changes). Works: server-side prices and stock in `place_order`, delivery fees, own-orders-only, order confirmation, phone layout. Found: cancelling doesn't return stock; customers can't cancel; checkout never says how or when to pay; visitors must sign in to add to bag; jargon button "PROCEED TO ORDER FULFILLMENT"; 4 cart buttons have no text label; no pickup points set up | ✅ approved 19 Dec 2026 |
+| 6.2 | Stock returned when an order is cancelled or a waiting order is deleted; a cancelled order can't be reopened; customers cancel their own waiting orders (`cancel_my_order`, migration `20261219000021`) | ✅ approved 19 Dec 2026 |
+| 6.3 | Checkout says honestly how and when to pay (until Phase 8 payments) | ⬜ |
+| 6.4 | Shop wording, labelled cart buttons, browse and fill the bag before signing in | ⬜ |
+| 6.5 | Shop admin: orders, stock and delivery screens, approved colours | ⬜ |
+| 6.6 | Sales reports | ⬜ |
 
 ### Phase 7: Shared services
 | # | Task | Status |

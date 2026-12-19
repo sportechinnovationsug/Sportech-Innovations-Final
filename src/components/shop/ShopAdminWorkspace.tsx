@@ -479,6 +479,12 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
     newStatus: OrderStatus
   ) => {
     if (!hasShopAdmin) return;
+    if (
+      newStatus === 'cancelled' &&
+      !window.confirm('Cancel this order? Its items go back into stock, and a cancelled order cannot be reopened.')
+    ) {
+      return;
+    }
     try {
       await updateShopOrderFulfillment(orderId, newStatus);
       await loadData();
@@ -1157,6 +1163,8 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                       <td className="py-3 px-3">
                         <select
                           value={ord.orderStatus}
+                          disabled={ord.orderStatus === 'cancelled'}
+                          aria-label={`Status of order ${ord.orderNumber}`}
                           onChange={(e) =>
                             handleUpdateOrderStatus(
                               ord.id || '',
@@ -1166,6 +1174,8 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                           className={`text-xs py-1 px-2 rounded-md font-semibold cursor-pointer border ${
                             ord.orderStatus === 'delivered'
                               ? 'bg-[#EDF7F0] text-[#16803C] border-[#BBF7D0]'
+                              : ord.orderStatus === 'cancelled'
+                              ? 'bg-stone-100 text-stone-500 border-stone-200 cursor-not-allowed'
                               : ord.orderStatus === 'dispatched'
                               ? 'bg-[#EEF3FF] text-[#245BFF] border-blue-200'
                               : 'bg-amber-50 text-amber-800 border-amber-200'
