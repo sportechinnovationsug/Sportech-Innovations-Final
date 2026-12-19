@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 7. Shared services
-- **Current task:** 7.2 Admins limited to their own service: ⏳ awaiting owner review
-- **Next recommended task:** 7.2 Admins limited to their own service
+- **Current task:** none in progress
+- **Next recommended task:** 7.3 One account menu in every service
 
 ## Phases and tasks
 
@@ -90,7 +90,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | # | Task | Status |
 |---|---|---|
 | 7.1 | Shared services: look first and plan (survey of navigation, accounts, admin scoping, notifications; no app changes) | ✅ 19 Dec 2026 |
-| 7.2 | Admins limited to their own service (S1-04 enquiries and error reports, S1-05 Education admins editing the parent site, S1-06 admin with no service = Education admin); database change | ⏳ awaiting review |
+| 7.2 | Admins limited to their own service (S1-04 enquiries and error reports, S1-05 Education admins editing the parent site, S1-06 admin with no service = Education admin); database change | ✅ approved 19 Dec 2026 |
 | 7.3 | One account menu in every service (same links to My courses, My orders, Podcast; one role name); parent "My Account" becomes a hub across services instead of opening the Education dashboard | ⬜ |
 | 7.4 | In-app notifications (bell): enrolment approved, work graded, podcast item sent back or published, topic decided, order paid or dispatched; database change | ⬜ |
 | 7.5 | Footer "updates" sign-up forms really saved (today they only stay in the visitor's own browser) and visible to admins; email sending later needs an email service account | ⬜ |
@@ -126,7 +126,7 @@ None open. The three bugs found in the audit were fixed in tasks 1.3, 1.4 and 1.
 
 ## Open security gaps (copied from Firebase on purpose; no real users or payments yet)
 
-S1-04 admins read all enquiries · S1-05 Education admins edit the parent brand · S1-06 admin with no platform = Education admin.
+(S1-04, S1-05, S1-06 closed in task 7.2, 19 Dec 2026.) Noted for Phase 9: a background profile write at sign-in is refused by the database (harmless, seen before task 7.2).
 Supabase advisor: leaked-password protection off; 5 browser-callable
 database functions to confirm. Free plan: no backups.
 
