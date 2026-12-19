@@ -1745,6 +1745,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         instructorEmail: courseForm.instructorEmail,
         lessonCount: computedLessonCount,
         isFree: normalizedIsFree,
+        includedInTrial: normalizedIsFree ? false : Boolean(courseForm.includedInTrial),
         priceUgx: normalizedUgx,
         priceUsd: normalizedUsd,
         exchangeRateUgxPerUsd: activeRate,
@@ -6654,6 +6655,23 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   }))
                 }
               />
+
+              {!courseForm.isFree && (
+                <label className="flex items-start gap-3 p-3 rounded-xl border border-[#E6E6E0] bg-white cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(courseForm.includedInTrial)}
+                    onChange={(e) => setCourseForm((prev) => ({ ...prev, includedInTrial: e.target.checked }))}
+                    className="mt-0.5 w-4 h-4 accent-[#245BFF]"
+                  />
+                  <span>
+                    <span className="block font-semibold text-black">Included in the 7-day free trial</span>
+                    <span className="block text-[11px] text-[#6B6B66]">
+                      New learners can study this paid course free for their first 7 days. Certificates still need payment.
+                    </span>
+                  </span>
+                </label>
+              )}
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">Course &ldquo;About&rdquo; Description</label>

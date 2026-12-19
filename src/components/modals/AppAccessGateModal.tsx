@@ -181,7 +181,7 @@ export const AppAccessGateModal: React.FC<AppAccessGateModalProps> = ({
               <span>Free and paid courses</span>
             </div>
             <p className="text-slate-600 text-[11px] leading-relaxed">
-              Free courses open straight away; paid courses unlock once your payment is confirmed.
+              Free courses open straight away; paid courses unlock once your payment is confirmed. New learners also get 7 days of free access to selected paid courses.
             </p>
           </div>
 

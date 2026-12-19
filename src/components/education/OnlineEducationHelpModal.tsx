@@ -302,7 +302,7 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
                     <span>How enrolment works</span>
                   </div>
                   <p className="text-xs text-slate-700 leading-relaxed">
-                    Free courses open as soon as you enrol. For a paid course, send an enrolment request (for the full course or for single units); the course or unit unlocks once an Education admin confirms your payment. Your Learner Dashboard shows which units you have unlocked.
+                    Free courses open as soon as you enrol. For a paid course, send an enrolment request (for the full course or for single units); the course or unit unlocks once an Education admin confirms your payment. Your Learner Dashboard shows which units you have unlocked. New learners also get 7 days of free access to selected paid courses.
                   </p>
                 </div>
 
