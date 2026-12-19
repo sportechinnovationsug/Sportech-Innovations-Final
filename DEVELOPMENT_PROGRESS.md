@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 4. Education
-- **Current task:** 4.7 Educator workspace layout and wording: ⏳ awaiting owner review
+- **Current task:** none in progress
 - **Next recommended task:** 5.1 Hide draft podcast episodes from the public (S1-07)
 
 ## Phases and tasks
@@ -60,7 +60,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 4.5 | Learner dashboard and progress: removed the false 30-day free-trial promise (dashboard banner and counter, sign-up, app-access, help and Membership texts); compact welcome on phones; course card fixes (no repeated "Unit 1:", "1 of 2 units unlocked", plain-language buttons); three tabs with the transcript button inside Progress; "No grades yet" / "None yet" instead of a green "Pending" and 0/0; approved colours | ✅ approved 19 Dec 2026 |
 | 4.5b | 7-day free trial (owner chose: selected paid courses, 7 days from sign-up): admin tick box "Included in the 7-day free trial"; database opens ticked courses to learners in their first 7 days (sign-up date from the sign-in system, which nobody can change) once they send an enrolment request; locks again on day 8 with progress kept; certificates and transcripts still need payment; day counter on the dashboard; old browser-written 30-day trial dates no longer used. Migration `20261219000015` (applied live 19 Dec 2026) | ✅ approved 19 Dec 2026 |
 | 4.6 | Quizzes marked by the database: correct answers moved to a private table only Education staff can read; new `submit_quiz` database function marks the answers and saves the graded result; learners can no longer save or change a quiz score themselves. Quiz results screen (score, each question right or wrong, correct answer and explanation). Grades record the educator's real name. Quiz, assignment and grading windows in the approved design. Migration `20261219000016` (applied live 19 Dec 2026) | ✅ approved 19 Dec 2026 |
-| 4.7 | Educator workspace: short header (no badges or big logo), section bar that fits (all 8 sections on desktop, a "Section" list on phones), no broken course pictures, plain wording (no capitals or emojis; e.g. "Create material", "Send for approval"), approved colours. Fixed: "Password and security" always jumped back to "My courses" for educators. No database changes | ⏳ awaiting review |
+| 4.7 | Educator workspace: short header (no badges or big logo), section bar that fits (all 8 sections on desktop, a "Section" list on phones), no broken course pictures, plain wording (no capitals or emojis; e.g. "Create material", "Send for approval"), approved colours. Fixed: "Password and security" always jumped back to "My courses" for educators. No database changes | ✅ approved 19 Dec 2026 |
 
 ### Phase 5: Sportech Podcast
 | # | Task | Status |
