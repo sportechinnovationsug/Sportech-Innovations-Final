@@ -692,4 +692,52 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     }
     await client.auth.signOut();
   });
+
+  await t.test('educators see only the learners of their own academies (S1-08)', async () => {
+    // A second educator who teaches a different academy, and a Shop-only customer.
+    const athleteEducator = await makeUser('educator2', 'educator');
+    const ed2 = await admin.from('educators').insert({
+      id: athleteEducator.id, uid: athleteEducator.id, username: `it-edu-coach2-${suffix}`,
+      email: athleteEducator.email, display_name: 'IT Educator 2', title: 'Coach',
+      assigned_services: ['athlete-education'], status: 'active',
+    });
+    if (ed2.error) throw ed2.error;
+    const shopper = await makeUser('shopper', 'learner');
+    type Client = Awaited<ReturnType<typeof makeClient>>;
+    const makeClient = () => createClient(k.url, k.publishable, { auth: { persistSession: false } });
+    const asUser = async (email: string): Promise<Client> => {
+      const client = makeClient();
+      const s = await client.auth.signInWithPassword({ email, password });
+      if (s.error) throw s.error;
+      return client;
+    };
+    const seenProfiles = async (client: Client) =>
+      ((await client.from('profiles').select('app_uid').in('app_uid', [learner.id, shopper.id])).data || [])
+        .map((r) => (r as { app_uid: string }).app_uid);
+    const seenProgress = async (client: Client) =>
+      ((await client.from('progress').select('id').eq('course_id', courseId)).data || []).length;
+
+    // The Code Academy educator sees the enrolled learner and their progress,
+    // but not the Shop-only customer.
+    const own = await asUser(educator.email);
+    assert.deepEqual(await seenProfiles(own), [learner.id], 'own academy learner only');
+    assert.ok((await seenProgress(own)) >= 2, 'progress of own academy course visible');
+    await own.auth.signOut();
+
+    // The Athlete Education educator sees neither.
+    const otherAcademy = await asUser(athleteEducator.email);
+    assert.deepEqual(await seenProfiles(otherAcademy), [], 'no learners from other academies');
+    assert.equal(await seenProgress(otherAcademy), 0, 'no progress from other academies');
+    const subs = await otherAcademy.from('submissions').select('id').eq('course_id', courseId);
+    assert.equal(subs.data?.length ?? 0, 0, 'no submissions from other academies');
+    await otherAcademy.auth.signOut();
+
+    // Education admins and the learner themself keep their access.
+    const eduAdminClient = await asUser(eduAdmin.email);
+    assert.equal((await seenProfiles(eduAdminClient)).length, 2, 'Education admin sees both');
+    await eduAdminClient.auth.signOut();
+    const self = await asUser(shopper.email);
+    assert.deepEqual(await seenProfiles(self), [shopper.id], 'a learner sees their own profile');
+    await self.auth.signOut();
+  });
 });
