@@ -16,7 +16,10 @@ import {
   onSnapshot,
   Unsubscribe,
 } from '../backend/compat/firestore';
-import { auth, db } from '../backend/compat/instances';
+import { auth, db, BACKEND_PROVIDER } from '../backend/compat/instances';
+import { callFunction } from '../backend/supabase/repository';
+import { fromRow } from '../backend/supabase/mapper';
+import { resolveCollection } from '../backend/supabase/tables';
 import {
   Service,
   ServiceId,
@@ -439,6 +442,17 @@ export const educationService = {
   // Get lessons for a course
   async getCourseLessons(courseId: string): Promise<Lesson[]> {
     try {
+      if (BACKEND_PROVIDER === 'supabase') {
+        // The database returns the full lessons the user may study and only
+        // the outline (titles, order, unit fees) of locked or paid units.
+        const rows = await callFunction<Record<string, unknown>[] | null>('get_course_lessons', {
+          p_course_id: courseId,
+        });
+        const lessonSpec = resolveCollection(['courses', courseId, 'lessons']).spec;
+        return (rows || [])
+          .map((row) => fromRow<Lesson>(lessonSpec, row))
+          .sort((a, b) => a.sortOrder - b.sortOrder);
+      }
       const lessonsCol = collection(db, 'courses', courseId, 'lessons');
       const snapshot = await getDocs(lessonsCol);
       if (snapshot.empty) {
