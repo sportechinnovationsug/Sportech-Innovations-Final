@@ -234,6 +234,63 @@ function requireAuthUid(operationLabel = 'this operation'): string {
   return assertAuthenticatedUidMatch(auth.currentUser?.uid, undefined, operationLabel);
 }
 
+type QuizAnswerKey = { id?: string; correctOptionIndex?: number; explanation?: string };
+
+/** Adds the correct answers to quiz questions, for Education staff only. */
+async function attachQuizAnswerKeys(materials: LearningMaterial[]): Promise<LearningMaterial[]> {
+  const quizIds = materials
+    .filter((m) => Array.isArray(m.quizData?.questions) && m.quizData!.questions.length > 0)
+    .map((m) => m.id);
+  if (quizIds.length === 0) return materials;
+  try {
+    const keys = await callFunction<Record<string, QuizAnswerKey[]> | null>('get_quiz_answer_keys', {
+      p_material_ids: quizIds,
+    });
+    if (!keys) return materials;
+    return materials.map((m) => {
+      const key = keys[m.id];
+      if (!key || !m.quizData?.questions) return m;
+      return {
+        ...m,
+        quizData: {
+          ...m.quizData,
+          questions: m.quizData.questions.map((q) => {
+            const k = key.find((entry) => entry.id === q.id);
+            return k
+              ? {
+                  ...q,
+                  ...(typeof k.correctOptionIndex === 'number' ? { correctOptionIndex: k.correctOptionIndex } : {}),
+                  ...(k.explanation ? { explanation: k.explanation } : {}),
+                }
+              : q;
+          }),
+        },
+      };
+    });
+  } catch (err) {
+    console.warn('Could not load quiz answers:', err);
+    return materials;
+  }
+}
+
+export interface QuizReviewItem {
+  questionId: string;
+  chosenIndex?: number;
+  correctIndex?: number;
+  isCorrect: boolean;
+  explanation?: string;
+  points: number;
+}
+
+export interface QuizResult {
+  submissionId: string;
+  score: number;
+  maxScore: number;
+  percentage: number;
+  gradeLetter: string;
+  review: QuizReviewItem[];
+}
+
 export const educationService = {
   // Fetch services
   async getServices(): Promise<Service[]> {
@@ -2191,6 +2248,9 @@ export const educationService = {
           });
           materials = Array.from(merged.values());
         }
+        // Quiz answers are kept out of the materials table (task 4.6); staff
+        // read them separately so editors and graders still see them.
+        materials = await attachQuizAnswerKeys(materials);
       } else {
         const q = query(collection(db, 'learning_materials'), where('publicationStatus', '==', 'published'));
         const snapshot = await getDocs(q);
@@ -2370,6 +2430,18 @@ export const educationService = {
       }
       return list.sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || ''));
     }
+  },
+
+  /** The database marks the quiz and saves the graded submission (task 4.6). */
+  async submitQuiz(materialId: string, answers: Record<string, number>): Promise<QuizResult> {
+    const result = await callFunction<QuizResult>('submit_quiz', {
+      p_material_id: materialId,
+      p_answers: answers,
+    });
+    if (!result || typeof result.score !== 'number') {
+      throw new Error('The quiz could not be marked. Please try again.');
+    }
+    return result;
   },
 
   async saveSubmission(submission: Submission): Promise<void> {

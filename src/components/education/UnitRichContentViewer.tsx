@@ -270,6 +270,9 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
   testMaterials.forEach((qm: LearningMaterial) => {
     if (qm.quizData?.questions) {
       qm.quizData.questions.forEach((q) => {
+        // Graded quizzes keep their answers in the database (task 4.6), so
+        // learners take them in the quiz window, not in this practice check.
+        if (typeof q.correctOptionIndex !== 'number') return;
         if (!quizQuestions.some((existing) => existing.id === q.id)) {
           quizQuestions.push({
             id: q.id,
