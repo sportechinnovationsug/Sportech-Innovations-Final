@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 4. Education
-- **Current task:** none in progress
-- **Next recommended task:** 4.2 Certificates issued by the system only, from real progress (S1-13)
+- **Current task:** 4.2 Certificates issued from real progress only: ⏳ awaiting owner review
+- **Next recommended task:** 4.3 Educators see only their own learners (S1-08)
 
 ## Phases and tasks
 
@@ -52,7 +52,8 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 |---|---|---|
 | 4.1 | Paid course unlock needs a real payment record (S1-12): learners send a request, an Education admin marks it paid (migration `20261219000009`, applied to the live database 19 Dec 2026) | ✅ approved 19 Dec 2026 |
 | 4.1b | Protect paid lesson content in the database: full lessons and course materials only for staff, free courses and paid learners (only their paid units); everyone else gets the outline (migration `20261219000010`, applied to the live database 19 Dec 2026) | ✅ approved 19 Dec 2026 |
-| 4.2 | Certificates issued by the system only, from real progress (S1-13) | ⬜ |
+| 4.2 | Certificates issued by the system only, from real progress (S1-13): the database checks every published unit is completed, fills in course details and the grade itself, and accepts only the account's own name (migration `20261219000011`) | ⏳ awaiting review |
+| 4.2b | Unit completion checked by the system (today the learner's browser records a unit as completed) and transcripts built by the database | ⬜ |
 | 4.3 | Educators see only their own learners (S1-08) | ⬜ |
 | 4.4 | Education home, course discovery and course pages | ⬜ |
 | 4.5 | Learner dashboard and progress | ⬜ |
