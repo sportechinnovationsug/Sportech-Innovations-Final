@@ -73,6 +73,7 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
   const { createClient } = await import('@supabase/supabase-js');
   const { getSupabase: getSupabaseClient } = await import('../../src/backend/supabase/client');
   const { podcastTeamService: Team } = await import('../../src/services/podcastTeamService');
+  const { podcastTopicService: Topics } = await import('../../src/services/podcastTopicService');
   const admin = createClient(k.url, k.secret, { auth: { persistSession: false } });
 
   const suffix = Date.now().toString(36);
@@ -489,6 +490,67 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
     assert.equal((await Team.listTeam()).some((m) => m.id === educator.id), false);
     const { data: kept } = await admin.from('sportech_talks').select('id').eq('id', educatorTalkId);
     assert.equal(kept?.length, 1, 'episode kept');
+  });
+
+  await t.test('team members propose topics; only a Podcast admin decides (task 5.2b)', async () => {
+    await signIn(podAdmin.email);
+    await Team.saveMember({ id: educator.id, role: 'host', categories: ['sports'], status: 'active' });
+
+    // A host proposes a topic in their own category, not in others.
+    await signIn(educator.email);
+    const topic = { title: `IT Grassroots data ${suffix}`, category: 'sports' as const, summary: 'How clubs in Kampala use match data.' };
+    const mine = await Topics.propose(educator.id, { ...topic, plannedGuests: 'A club analyst', plannedDate: '2027-01-15' });
+    assert.equal(mine.status, 'pending');
+    await assert.rejects(Topics.propose(educator.id, { ...topic, category: 'tech' }), 'outside their categories');
+    await assert.rejects(Topics.propose(educator.id, { ...topic, title: 'x' }), 'title too short');
+    // They cannot approve their own proposal, but can change it while it waits.
+    await assert.rejects(Topics.decide(mine.id, 'approved', 'Self approval'));
+    await Topics.update(mine.id, { ...topic, summary: 'How clubs in Kampala use match data, with examples.' });
+    assert.deepEqual((await Topics.listProposals()).map((x) => x.status), ['pending']);
+
+    // Educators off the team, learners and Shop admins see nothing and cannot propose or decide.
+    await signIn(otherEducator.email);
+    assert.deepEqual(await Topics.listProposals(), []);
+    await assert.rejects(Topics.propose(otherEducator.id, topic), 'not on the team');
+    await signIn(learner.email);
+    assert.deepEqual(await Topics.listProposals(), []);
+    await signIn(shopAdmin.email);
+    await assert.rejects(Topics.decide(mine.id, 'approved', 'Shop says yes'));
+
+    // The Podcast admin sees it and approves with a note; the wording stays the host's.
+    await signIn(podAdmin.email);
+    const all = await Topics.listProposals();
+    assert.ok(all.some((x) => x.id === mine.id), 'admin sees the proposal');
+    const { error: rewrite } = await getSupabaseClient()
+      .from('podcast_topic_proposals')
+      .update({ title: 'Rewritten by admin' })
+      .eq('id', mine.id);
+    assert.ok(rewrite, 'admin cannot rewrite the proposal');
+    await Topics.decide(mine.id, 'approved', 'Great topic, record in January.');
+    const { data: row } = await admin.from('podcast_topic_proposals').select('*').eq('id', mine.id).single();
+    assert.equal(row?.status, 'approved');
+    assert.equal(row?.admin_note, 'Great topic, record in January.');
+    assert.equal(row?.decided_by, podAdmin.id);
+    assert.ok(row?.decided_at, 'decision time recorded');
+
+    // After the decision the host sees it but can no longer change or withdraw it.
+    await signIn(educator.email);
+    const seen = await Topics.listProposals();
+    assert.equal(seen[0]?.adminNote, 'Great topic, record in January.');
+    await assert.rejects(Topics.update(mine.id, { ...topic, title: 'Changed after approval' }));
+    await assert.rejects(Topics.remove(mine.id));
+    // A waiting proposal can be withdrawn.
+    const second = await Topics.propose(educator.id, { ...topic, title: `IT Second idea ${suffix}` });
+    await Topics.remove(second.id);
+    assert.deepEqual((await Topics.listProposals()).map((x) => x.id), [mine.id]);
+
+    // A paused host can no longer propose.
+    await signIn(podAdmin.email);
+    await Team.saveMember({ id: educator.id, role: 'host', categories: ['sports'], status: 'paused' });
+    await signIn(educator.email);
+    await assert.rejects(Topics.propose(educator.id, { ...topic, title: `IT Paused idea ${suffix}` }));
+    await signIn(podAdmin.email);
+    await Team.removeMember(educator.id);
   });
 
   await t.test('admin ends the episode with a recording, then deletes it with its chat', async () => {
