@@ -55,7 +55,7 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
       id: 'getting_started' as HelpCategory,
       title: 'Learner Orientation & Academies',
       icon: GraduationCap,
-      description: 'Navigating the 4 academies, 30-day free trial, and study rooms',
+      description: 'Navigating the 4 academies, enrolment, and study rooms',
     },
     {
       id: 'assessments' as HelpCategory,
@@ -143,7 +143,7 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search help topics (e.g. submit assignment, 30-day trial, video error)..."
+              placeholder="Search help topics (e.g. submit assignment, enrolment, video error)..."
               className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-hidden focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
             />
           </div>
@@ -295,14 +295,14 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
                   </div>
                 </div>
 
-                {/* 30-Day Free Platform Trial Explanation */}
+                {/* How enrolment works */}
                 <div className="p-4 rounded-2xl bg-linear-to-r from-amber-50 via-white to-amber-50 border border-amber-200 space-y-2">
                   <div className="flex items-center gap-2 text-amber-900 font-bold text-xs">
                     <Sparkles className="w-4 h-4 text-amber-600" />
-                    <span>30-Day Free Trial Policy for Every Learner</span>
+                    <span>How enrolment works</span>
                   </div>
                   <p className="text-xs text-slate-700 leading-relaxed">
-                    All courses across the platform are open with 100% free access for the first 30 days from your registration timestamp. Your Learner Dashboard features an active live counter displaying remaining trial days. You can complete units, attend virtual lectures, and submit assignments during this period without upfront billing.
+                    Free courses open as soon as you enrol. For a paid course, send an enrolment request (for the full course or for single units); the course or unit unlocks once an Education admin confirms your payment. Your Learner Dashboard shows which units you have unlocked.
                   </p>
                 </div>
 

@@ -725,7 +725,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       ? 'Verify your email to join Sportech Podcast live discussions.'
                       : isShopDestination
                       ? 'Verify your email to complete orders and track shipments.'
-                      : 'Activate your 30-day pass to enter your academy.'
+                      : 'Verify your email to enter your academy.'
                     : selectedRole === 'admin'
                     ? 'Select the Sportech platform you want to administer, then sign in.'
                     : isPodcastDestination

@@ -19,6 +19,7 @@ import {
   computeUnitOrderSummary,
   getEnrolmentUnitAccess,
   resolveUnitFeeAllocations,
+  formatUnitLabel,
 } from '../../utils/unitPricing';
 import { PopupMessageNotice } from '../PopupMessageNotice';
 import { notifyPopupError } from '../../utils/safeHelpers';
@@ -339,7 +340,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-bold text-slate-900">
-                              Unit {idx + 1}: {unit.title}
+                              {formatUnitLabel(idx, unit.title)}
                             </span>
                             {isOwned && (
                               <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 text-[9px] font-bold uppercase inline-flex items-center gap-0.5">

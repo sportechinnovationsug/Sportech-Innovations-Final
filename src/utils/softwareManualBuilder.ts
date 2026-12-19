@@ -308,7 +308,7 @@ export function buildLiveManualData(snapshot: LivePlatformSnapshot): LiveManualD
           heading: '1. Discover Courses by Category, Subcategory & Sport',
           details: [
             `Filter courses vertically using Major Categories (${categorySummary}), Subcategory dropdowns, Academy Track, or Sport discipline.`,
-            'Open any course to view syllabus units organized by Academic Year (e.g., Year 1–3) and Semester (Semester 1–2), plus 30-day free trial status.',
+            'Open any course to view syllabus units organized by Academic Year (e.g., Year 1–3) and Semester (Semester 1–2), plus which units you have unlocked.',
           ],
         },
         {
