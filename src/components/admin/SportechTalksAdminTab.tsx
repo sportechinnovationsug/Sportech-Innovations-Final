@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Mic,
+  Send,
   Radio,
   Plus,
   Youtube,
@@ -43,6 +44,9 @@ import {
   TalkTopicDomain,
 } from '../../types';
 import { sportechTalksService } from '../../services/sportechTalksService';
+import { podcastTeamService } from '../../services/podcastTeamService';
+import { podcastTopicService, type PodcastTopicProposal } from '../../services/podcastTopicService';
+import { podcastReviewService, REVIEW_STATUS_LABELS } from '../../services/podcastReviewService';
 import { educationService } from '../../services/educationService';
 import {
   getLatestSessionProbe,
@@ -116,6 +120,49 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
   currentUser,
 }) => {
   const [talks, setTalks] = useState<SportechTalk[]>([]);
+  // Task 5.2c: team members work in their own categories and send items for review.
+  const [memberCategories, setMemberCategories] = useState<PodcastCategory[] | null>(null);
+  const [approvedTopics, setApprovedTopics] = useState<PodcastTopicProposal[]>([]);
+  const [reviewChoice, setReviewChoice] = useState<'draft' | 'in_review'>('in_review');
+  const [topicProposalId, setTopicProposalId] = useState('');
+  useEffect(() => {
+    if (isAdmin) return;
+    let cancelled = false;
+    void podcastTeamService.getMembership(currentUser.uid).then((m) => {
+      if (!cancelled) setMemberCategories(m?.categories ?? []);
+    });
+    void podcastTopicService
+      .listProposals()
+      .then((rows) => {
+        if (!cancelled) setApprovedTopics(rows.filter((r) => r.status === 'approved'));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, currentUser.uid]);
+  const allowedCategoryOptions = useMemo(
+    () =>
+      isAdmin || !memberCategories
+        ? PODCAST_CATEGORY_OPTIONS
+        : PODCAST_CATEGORY_OPTIONS.filter((c) => memberCategories.includes(c.id)),
+    [isAdmin, memberCategories],
+  );
+  useEffect(() => {
+    if (isAdmin || !allowedCategoryOptions.length) return;
+    const first = allowedCategoryOptions[0].id;
+    setQuickCategory((c) => (allowedCategoryOptions.some((o) => o.id === c) ? c : first));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, allowedCategoryOptions]);
+  const sendTalkForReview = async (talk: SportechTalk) => {
+    try {
+      await podcastReviewService.sendForReview('episode', talk.id);
+      setActionSuccess(`"${talk.title}" was sent to the Podcast admin for review.`);
+      window.setTimeout(() => setActionSuccess(null), 5000);
+    } catch (err) {
+      setActionError(getReadableErrorMessage(err, 'Could not send it for review.'));
+    }
+  };
   const [showcaseItems, setShowcaseItems] = useState<SportechTalkShowcaseItem[]>([]);
   const [studioSection, setStudioSection] = useState<
     'talks_video' | 'talks_audio' | 'video_highlight' | 'upcoming_poster'
@@ -555,6 +602,8 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
       setDurationMinutes(talk.durationMinutes || 45);
       setPublicationStatus(talk.publicationStatus || 'published');
       setFeatured(Boolean(talk.featured));
+      setReviewChoice(talk.reviewStatus === 'draft' ? 'draft' : 'in_review');
+      setTopicProposalId(talk.topicProposalId || '');
     } else {
       const targetKind: PodcastMediaKind =
         presetKind || (studioSection === 'talks_audio' ? 'audio' : 'video');
@@ -568,10 +617,16 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
       setTopicTheme('');
       setDescription('');
       setLanguage('English');
-      setPodcastCategory('sports_tech');
+      {
+        const startCategory: PodcastCategory =
+          isAdmin || allowedCategoryOptions.some((c) => c.id === 'sports_tech')
+            ? 'sports_tech'
+            : allowedCategoryOptions[0]?.id || 'sports_tech';
+        setPodcastCategory(startCategory);
+        setDomain(mapPodcastCategoryToDefaultDomain(startCategory));
+      }
       setSportTopicPreset(sportOptions[0] || 'Football');
       setCustomSportTopic('');
-      setDomain('sports_tech');
       setTargetApps(selectedService === 'all' ? ['all'] : [selectedService]);
       setSpeakerName(currentUser.displayName || '');
       setSpeakerRole(TALK_SPEAKER_ROLE_PRESETS[0]);
@@ -591,8 +646,10 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
       setDeferUploadLater(false);
       setScheduledLocal(toDatetimeLocalInput());
       setDurationMinutes(targetKind === 'audio' ? 25 : 45);
-      setPublicationStatus('published');
+      setPublicationStatus(isAdmin ? 'published' : 'draft');
       setFeatured(false);
+      setReviewChoice('in_review');
+      setTopicProposalId('');
     }
     setModalOpen(true);
   };
@@ -800,8 +857,14 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
             : undefined,
         scheduledStart: scheduledLocal ? new Date(scheduledLocal).toISOString() : undefined,
         durationMinutes: Math.max(1, Math.min(600, Number(durationMinutes) || 45)),
-        publicationStatus,
-        featured,
+        publicationStatus: isAdmin ? publicationStatus : editingTalk?.publicationStatus || 'draft',
+        featured: isAdmin ? featured : Boolean(editingTalk?.featured),
+        reviewStatus: isAdmin
+          ? editingTalk?.reviewStatus
+          : editingTalk?.publicationStatus === 'published'
+            ? editingTalk.reviewStatus
+            : reviewChoice,
+        topicProposalId: isAdmin ? editingTalk?.topicProposalId || undefined : topicProposalId || undefined,
         createdBy: editingTalk?.createdBy || currentUser.uid,
         createdByName: editingTalk?.createdByName || currentUser.displayName,
         createdAt: editingTalk?.createdAt,
@@ -880,7 +943,8 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
         listeningStartedAt: nowIso,
         scheduledStart: nowIso,
         durationMinutes: 45,
-        publicationStatus: 'published',
+        publicationStatus: isAdmin ? 'published' : 'draft',
+        reviewStatus: isAdmin ? undefined : 'in_review',
         createdBy: currentUser.uid,
         createdByName: currentUser.displayName,
       });
@@ -939,14 +1003,14 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
               deliveryMode: 'audio_upload',
               audioUrl: normalized,
               durationMinutes: Math.max(1, Math.min(600, Number(attachDurationInput) || 25)),
-              publicationStatus: attachPublishNow ? 'published' : attachModalTalk.publicationStatus,
+              ...(isAdmin ? { publicationStatus: attachPublishNow ? 'published' as const : attachModalTalk.publicationStatus } : {}),
               autoStartOnYouTubeLive: false,
             }
           : {
               mediaKind: 'video',
               recordingUrl: normalized,
               durationMinutes: Math.max(1, Math.min(600, Number(attachDurationInput) || 45)),
-              publicationStatus: attachPublishNow ? 'published' : attachModalTalk.publicationStatus,
+              ...(isAdmin ? { publicationStatus: attachPublishNow ? 'published' as const : attachModalTalk.publicationStatus } : {}),
               autoStartOnYouTubeLive: false,
             }
       );
@@ -1090,7 +1154,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                 }}
                 className="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-blue-400"
               >
-                {PODCAST_CATEGORY_OPTIONS.map((c) => (
+                {allowedCategoryOptions.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
                   </option>
@@ -1296,6 +1360,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
           items={showcaseItems}
           talks={talks}
           isAdmin={isAdmin}
+          memberCategories={isAdmin ? undefined : memberCategories ?? []}
           selectedService={selectedService}
           currentUser={currentUser}
         />
@@ -1537,7 +1602,17 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                         {talk.sportTopic ? ` · ${talk.sportTopic}` : ''}
                       </span>
                       {talk.publicationStatus === 'draft' && (
-                        <span className="text-[10px] font-bold uppercase text-amber-700">· Draft</span>
+                        <span
+                          className={`text-[11px] font-bold ${
+                            talk.reviewStatus === 'changes_requested'
+                              ? 'text-[#B42318]'
+                              : talk.reviewStatus === 'in_review'
+                                ? 'text-[#245BFF]'
+                                : 'text-black/60'
+                          }`}
+                        >
+                          · {REVIEW_STATUS_LABELS[talk.reviewStatus || 'draft']}
+                        </span>
                       )}
                     </div>
 
@@ -1566,6 +1641,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                       >
                         <Edit3 className="w-4 h-4" />
                       </button>
+                      {(isAdmin || talk.publicationStatus !== 'published') && (
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(talk)}
@@ -1574,6 +1650,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
+                      )}
                     </div>
                   </div>
 
@@ -1658,14 +1735,14 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                     </button>
                   )}
 
-                  {itemKind === 'video' && talk.status === 'scheduled' && (
+                  {itemKind === 'video' && talk.status === 'scheduled' && (isAdmin || talk.publicationStatus === 'published') && (
                     <button
                       type="button"
                       onClick={() =>
                         void sportechTalksService.updateSportechTalkStatus(talk.id, 'live', {
                           startedAt: new Date().toISOString(),
                           autoStartOnYouTubeLive: false,
-                          publicationStatus: 'published',
+                          ...(isAdmin ? { publicationStatus: 'published' as const } : {}),
                         })
                       }
                       className="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold flex items-center gap-1 cursor-pointer"
@@ -1721,13 +1798,25 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                     </span>
                   </button>
 
+                  {!isAdmin && talk.publicationStatus === 'draft' && talk.reviewStatus !== 'in_review' && (
+                    <button
+                      type="button"
+                      onClick={() => void sendTalkForReview(talk)}
+                      className="px-3 py-1.5 rounded-lg bg-[#245BFF] hover:bg-[#1B47D6] text-white font-bold flex items-center gap-1 cursor-pointer ml-auto"
+                    >
+                      <Send className="w-3 h-3" />
+                      <span>Send for review</span>
+                    </button>
+                  )}
+                  {!isAdmin && talk.reviewStatus === 'changes_requested' && talk.reviewNote && (
+                    <p className="basis-full rounded-lg bg-[#D92D20]/5 px-3 py-2 text-[12px] text-[#B42318]">
+                      <span className="font-bold">Note from the Podcast admin:</span> {talk.reviewNote}
+                    </p>
+                  )}
+                  {isAdmin && (
                   <button
                     type="button"
                     onClick={() => {
-                      if (!isAdmin && talk.createdBy !== currentUser.uid) {
-                        setActionError('Access denied: you can only change publication state for episodes you created.');
-                        return;
-                      }
                       void sportechTalksService.updateSportechTalkStatus(talk.id, talk.status, {
                         publicationStatus: talk.publicationStatus === 'published' ? 'draft' : 'published',
                       });
@@ -1746,6 +1835,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                       </>
                     )}
                   </button>
+                  )}
                 </div>
               </div>
             );
@@ -1959,7 +2049,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                         onChange={(e) => handlePodcastCategoryChange(e.target.value as PodcastCategory)}
                         className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 focus:outline-none focus:border-blue-600"
                       >
-                        {PODCAST_CATEGORY_OPTIONS.map((cat) => (
+                        {allowedCategoryOptions.map((cat) => (
                           <option key={cat.id} value={cat.id}>
                             {cat.label}
                           </option>
@@ -2669,6 +2759,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900"
                   />
                 </div>
+                {isAdmin ? (
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Visibility</label>
                   <select
@@ -2680,6 +2771,25 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                     <option value="draft">Draft (Staff Only)</option>
                   </select>
                 </div>
+                ) : editingTalk?.publicationStatus === 'published' ? (
+                <div>
+                  <span className="block font-semibold text-slate-700 mb-1">Review</span>
+                  <p className="text-sm text-black/70">Published. Ask a Podcast admin to unpublish it before changing the content.</p>
+                </div>
+                ) : (
+                <div>
+                  <label htmlFor="talk-review-choice" className="block font-semibold text-slate-700 mb-1">When you save</label>
+                  <select
+                    id="talk-review-choice"
+                    value={reviewChoice}
+                    onChange={(e) => setReviewChoice(e.target.value as 'draft' | 'in_review')}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900"
+                  >
+                    <option value="in_review">Send to the Podcast admin for review</option>
+                    <option value="draft">Keep as a draft for now</option>
+                  </select>
+                </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
@@ -2693,6 +2803,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900"
                   />
                 </div>
+                {isAdmin ? (
                 <label className="flex items-center gap-2 pt-4 cursor-pointer">
                   <input
                     type="checkbox"
@@ -2704,6 +2815,24 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                     Feature this Episode at top of Sportech Podcast
                   </span>
                 </label>
+                ) : (
+                <div>
+                  <label htmlFor="talk-topic" className="block font-semibold text-slate-700 mb-1">Approved topic (optional)</label>
+                  <select
+                    id="talk-topic"
+                    value={topicProposalId}
+                    onChange={(e) => setTopicProposalId(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900"
+                  >
+                    <option value="">Not linked to a topic</option>
+                    {approvedTopics.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                )}
               </div>
 
               <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
@@ -2827,6 +2956,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                   />
                 </div>
 
+                {isAdmin && (
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -2837,6 +2967,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                     Publish episode immediately to members
                   </span>
                 </label>
+                )}
 
                 <div className="pt-2 flex justify-end gap-2">
                   <button

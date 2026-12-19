@@ -74,6 +74,7 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
   const { getSupabase: getSupabaseClient } = await import('../../src/backend/supabase/client');
   const { podcastTeamService: Team } = await import('../../src/services/podcastTeamService');
   const { podcastTopicService: Topics } = await import('../../src/services/podcastTopicService');
+  const { podcastReviewService: Review } = await import('../../src/services/podcastReviewService');
   const admin = createClient(k.url, k.secret, { auth: { persistSession: false } });
 
   const suffix = Date.now().toString(36);
@@ -458,6 +459,7 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
       audioUrl: 'https://example.com/episode.mp3',
       status: 'recorded',
       featured: false,
+      publicationStatus: 'draft',
       createdBy: uid,
     });
     await P.updateSportechTalkStatus(educatorTalkId, 'recorded', { durationMinutes: 30 });
@@ -472,16 +474,19 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
     // Another educator cannot change it.
     await signIn(otherEducator.email);
     await assert.rejects(P.updateSportechTalkStatus(educatorTalkId, 'ended'));
-    const list = await P.getSportechTalks({ createdBy: uid });
+    // The episode is a draft (team members cannot publish), so only its author and admins see it.
+    assert.deepEqual(await P.getSportechTalks({ createdBy: uid, includeDrafts: true }), []);
+    await signIn(educator.email);
+    const list = await P.getSportechTalks({ createdBy: uid, includeDrafts: true });
     assert.deepEqual(list.map((x) => x.id), [educatorTalkId], 'filter by author');
 
     // A paused host can no longer change their episode; set active again, they can.
     await signIn(podAdmin.email);
-    await Team.saveMember({ id: educator.id, role: 'host', categories: ['sports'], status: 'paused' });
+    await Team.saveMember({ id: educator.id, role: 'host', categories: ['sports', 'sports_tech'], status: 'paused' });
     await signIn(educator.email);
     await assert.rejects(P.updateSportechTalkStatus(educatorTalkId, 'ended'), 'paused host');
     await signIn(podAdmin.email);
-    await Team.saveMember({ id: educator.id, role: 'producer', categories: ['sports'], status: 'active' });
+    await Team.saveMember({ id: educator.id, role: 'producer', categories: ['sports', 'sports_tech'], status: 'active' });
     await signIn(educator.email);
     await P.updateSportechTalkStatus(educatorTalkId, 'recorded', { durationMinutes: 31 });
     // Taking them off the team keeps their episode.
@@ -551,6 +556,150 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
     await assert.rejects(Topics.propose(educator.id, { ...topic, title: `IT Paused idea ${suffix}` }));
     await signIn(podAdmin.email);
     await Team.removeMember(educator.id);
+  });
+
+  await t.test('team members send items for review; only a Podcast admin publishes (task 5.2c)', async () => {
+    const reviewTalkId = `it-talk-rev-${suffix}`;
+    const reviewShowId = `it-show-rev-${suffix}`;
+    talkIds.push(reviewTalkId, `it-talk-rev2-${suffix}`);
+    t.after(async () => {
+      await admin.from('sportech_talk_showcase').delete().eq('id', reviewShowId);
+    });
+    await signIn(podAdmin.email);
+    await Team.saveMember({ id: educator.id, role: 'host', categories: ['sports'], status: 'active' });
+    await Team.saveMember({ id: otherEducator.id, role: 'producer', categories: ['tech'], status: 'active' });
+
+    // An approved topic for the host, and one still waiting.
+    await signIn(educator.email);
+    const topic = { title: `IT Review topic ${suffix}`, category: 'sports' as const, summary: 'A topic for the review test.' };
+    const approvedTopic = await Topics.propose(educator.id, topic);
+    const waitingTopic = await Topics.propose(educator.id, { ...topic, title: `IT Waiting topic ${suffix}` });
+    await signIn(podAdmin.email);
+    await Topics.decide(approvedTopic.id, 'approved', 'Go ahead.');
+
+    await signIn(educator.email);
+    const uid = auth.currentUser!.uid;
+    const draft = {
+      ...episode,
+      id: reviewTalkId,
+      title: `IT Review episode ${suffix}`,
+      podcastCategory: 'sports',
+      domain: 'sports',
+      status: 'scheduled',
+      featured: true,
+      publicationStatus: 'draft',
+      reviewStatus: 'in_review',
+      topicProposalId: approvedTopic.id,
+      createdBy: uid,
+    } as typeof episode;
+    // Not published, not outside their categories, not linked to a topic that is not approved.
+    await assert.rejects(P.saveSportechTalk({ ...draft, publicationStatus: 'published' } as typeof episode), 'cannot publish');
+    await assert.rejects(P.saveSportechTalk({ ...draft, podcastCategory: 'tech' } as typeof episode), 'outside category');
+    await assert.rejects(P.saveSportechTalk({ ...draft, topicProposalId: waitingTopic.id } as typeof episode), 'topic not approved');
+    await P.saveSportechTalk(draft);
+    let { data: row } = await admin.from('sportech_talks').select('*').eq('id', reviewTalkId).single();
+    assert.equal(row?.publication_status, 'draft');
+    assert.equal(row?.review_status, 'in_review');
+    assert.equal(row?.featured, false, 'team members cannot feature');
+    assert.equal(row?.topic_proposal_id, approvedTopic.id);
+    // The host cannot publish or send back their own item.
+    await assert.rejects(Review.publish('episode', reviewTalkId));
+    await assert.rejects(Review.sendBack('episode', reviewTalkId, 'Self'));
+    // A team member in another category cannot touch it.
+    await signIn(otherEducator.email);
+    await assert.rejects(Review.withdrawFromReview('episode', reviewTalkId));
+
+    // The Podcast admin sees it waiting and sends it back with a note.
+    await signIn(podAdmin.email);
+    assert.ok((await Review.listWaiting()).some((x) => x.id === reviewTalkId), 'waiting for review');
+    await assert.rejects(Review.sendBack('episode', reviewTalkId, '  '), 'note required');
+    await Review.sendBack('episode', reviewTalkId, 'Please add the guest names.');
+    ({ data: row } = await admin.from('sportech_talks').select('*').eq('id', reviewTalkId).single());
+    assert.equal(row?.review_status, 'changes_requested');
+    assert.equal(row?.review_note, 'Please add the guest names.');
+    assert.equal(row?.reviewed_by, podAdmin.id);
+
+    // The host fixes it and sends it again; the admin's note stays until the decision.
+    await signIn(educator.email);
+    const createdAt = String(row?.created_at);
+    await P.saveSportechTalk({ ...draft, createdAt, featured: false, speakerName: 'IT Speaker and guests', reviewStatus: 'changes_requested' } as typeof episode);
+    await Review.sendForReview('episode', reviewTalkId);
+    ({ data: row } = await admin.from('sportech_talks').select('*').eq('id', reviewTalkId).single());
+    assert.equal(row?.review_status, 'in_review');
+    assert.equal(row?.review_note, 'Please add the guest names.');
+
+    // The admin publishes it.
+    await signIn(podAdmin.email);
+    await Review.publish('episode', reviewTalkId);
+    ({ data: row } = await admin.from('sportech_talks').select('*').eq('id', reviewTalkId).single());
+    assert.equal(row?.publication_status, 'published');
+    assert.equal(row?.review_status, 'approved');
+    assert.equal(row?.review_note, null);
+
+    // Once published, the host runs the broadcast but cannot change or unpublish it.
+    await signIn(educator.email);
+    await P.updateSportechTalkStatus(reviewTalkId, 'live');
+    await assert.rejects(
+      P.saveSportechTalk({ ...draft, createdAt, featured: false, title: 'Changed after publishing', reviewStatus: 'approved', publicationStatus: 'published' } as typeof episode),
+      'content locked',
+    );
+    await assert.rejects(Review.unpublish('episode', reviewTalkId));
+    const { error: featureErr } = await getSupabaseClient().from('sportech_talks').update({ featured: true }).eq('id', reviewTalkId);
+    assert.ok(featureErr, 'cannot feature');
+    ({ data: row } = await admin.from('sportech_talks').select('status,title,publication_status').eq('id', reviewTalkId).single());
+    assert.equal(row?.status, 'live');
+    assert.equal(row?.title, `IT Review episode ${suffix}`);
+
+    // Chat moderation (S4-03): the host can pin a question but not rewrite it.
+    await signIn(learner.email);
+    const msgId = `it-msg-rev-${suffix}`;
+    const { error: postErr } = await getSupabaseClient().from('sportech_talk_messages').insert({
+      talk_id: reviewTalkId, id: msgId, user_id: learner.id, sender_name: 'IT learner', sender_role: 'learner', type: 'question', text: 'Who is the guest?',
+    });
+    assert.equal(postErr, null);
+    await signIn(educator.email);
+    const pin = await getSupabaseClient().from('sportech_talk_messages').update({ is_pinned: true, is_answered: true }).eq('id', msgId).select('id');
+    assert.equal(pin.error, null);
+    assert.equal(pin.data?.length, 1);
+    const { error: rewriteErr } = await getSupabaseClient().from('sportech_talk_messages').update({ text: 'Rewritten' }).eq('id', msgId);
+    assert.ok(rewriteErr, 'messages cannot be rewritten');
+    const { data: msg } = await admin.from('sportech_talk_messages').select('text,is_pinned').eq('id', msgId).single();
+    assert.equal(msg?.text, 'Who is the guest?');
+    assert.equal(msg?.is_pinned, true);
+
+    // Highlights and posters follow the same review step.
+    await P.saveTalkShowcaseItem({
+      id: reviewShowId,
+      kind: 'upcoming_poster',
+      title: `IT Review poster ${suffix}`,
+      domain: 'sports',
+      podcastCategory: 'sports',
+      targetApps: ['all'],
+      imageUrl: 'https://example.com/poster.png',
+      displayOrder: 3,
+      publicationStatus: 'draft',
+      reviewStatus: 'in_review',
+      createdBy: uid,
+    } as never);
+    await assert.rejects(P.updateTalkShowcaseItem(reviewShowId, { publicationStatus: 'published' }));
+    await signIn(podAdmin.email);
+    await Review.publish('showcase', reviewShowId);
+    await signIn(educator.email);
+    await assert.rejects(P.updateTalkShowcaseItem(reviewShowId, { title: 'Changed poster' }), 'published poster locked');
+    // A team member cannot delete a published item (taking it down is the admin's call).
+    const del = await getSupabaseClient().from('sportech_talk_showcase').delete().eq('id', reviewShowId).select('id');
+    assert.equal(del.data?.length ?? 0, 0, 'published poster not deleted by member');
+    const { data: stillThere } = await admin.from('sportech_talk_showcase').select('id').eq('id', reviewShowId);
+    assert.equal(stillThere?.length, 1);
+
+    // The admin can still unpublish.
+    await signIn(podAdmin.email);
+    await Review.unpublish('episode', reviewTalkId);
+    ({ data: row } = await admin.from('sportech_talks').select('publication_status,review_status').eq('id', reviewTalkId).single());
+    assert.equal(row?.publication_status, 'draft');
+    assert.equal(row?.review_status, 'draft');
+    await Team.removeMember(educator.id);
+    await Team.removeMember(otherEducator.id);
   });
 
   await t.test('admin ends the episode with a recording, then deletes it with its chat', async () => {

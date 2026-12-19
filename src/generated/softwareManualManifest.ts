@@ -55,8 +55,8 @@ export interface SoftwareManualManifest {
 export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
   "appName": "Sportech Education",
   "appDescription": "Empowering athletes, coaches, and digital innovators across Uganda and East Africa through Sportech Code Academy, Athlete Education, and Coach Education.",
-  "fingerprint": "526c29f75ae7",
-  "lastSyncedAt": "2026-12-16T08:18:11.138Z",
+  "fingerprint": "4e0eb092da4e",
+  "lastSyncedAt": "2026-12-19T15:13:51.102Z",
   "pages": [
     {
       "name": "AboutUsPage",
@@ -194,6 +194,12 @@ export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
       "group": "core",
       "file": "src/components/PartnerLogosMarquee.tsx",
       "summary": "Continuous right-to-left seamless logo marquee with uniform icon sizing, pause-on-hover/focus, and tooltip labels."
+    },
+    {
+      "name": "PasswordRecoveryModal",
+      "group": "core",
+      "file": "src/components/PasswordRecoveryModal.tsx",
+      "summary": "Password Recovery Modal (core) interactive UI component."
     },
     {
       "name": "PopupMessageNotice",
@@ -382,6 +388,12 @@ export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
       "summary": "Podcast Logo Crud Section (admin) interactive UI component."
     },
     {
+      "name": "PodcastTeamSection",
+      "group": "admin",
+      "file": "src/components/admin/PodcastTeamSection.tsx",
+      "summary": "Podcast Team Section (admin) interactive UI component."
+    },
+    {
       "name": "SendAdminCredentialsModal",
       "group": "admin",
       "file": "src/components/admin/SendAdminCredentialsModal.tsx",
@@ -430,6 +442,12 @@ export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
       "summary": "Course Advertisement Billboard (ads) interactive UI component."
     },
     {
+      "name": "EmptyState",
+      "group": "common",
+      "file": "src/components/common/EmptyState.tsx",
+      "summary": "Empty State (common) interactive UI component."
+    },
+    {
       "name": "FooterPrimitives",
       "group": "common",
       "file": "src/components/common/FooterPrimitives.tsx",
@@ -452,6 +470,30 @@ export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
       "group": "common",
       "file": "src/components/common/ShareContentModal.tsx",
       "summary": "Share Content Modal (common) interactive UI component."
+    },
+    {
+      "name": "cardStyles",
+      "group": "common",
+      "file": "src/components/common/cardStyles.ts",
+      "summary": "card Styles (common) interactive UI component."
+    },
+    {
+      "name": "formStyles",
+      "group": "common",
+      "file": "src/components/common/formStyles.ts",
+      "summary": "form Styles (common) interactive UI component."
+    },
+    {
+      "name": "topBarStyles",
+      "group": "common",
+      "file": "src/components/common/topBarStyles.ts",
+      "summary": "top Bar Styles (common) interactive UI component."
+    },
+    {
+      "name": "AcademyCourseCard",
+      "group": "courses",
+      "file": "src/components/courses/AcademyCourseCard.tsx",
+      "summary": "Academy Course Card (courses) interactive UI component."
     },
     {
       "name": "CourseCategoriesCarousel",
@@ -560,6 +602,12 @@ export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
       "group": "educator",
       "file": "src/components/educator/EducatorCoursesWorkspaceTab.tsx",
       "summary": "Educator Courses Workspace Tab (educator) interactive UI component."
+    },
+    {
+      "name": "EducatorSectionNav",
+      "group": "educator",
+      "file": "src/components/educator/EducatorSectionNav.tsx",
+      "summary": "Educator Section Nav (educator) interactive UI component."
     },
     {
       "name": "GradingConsoleTab",
@@ -806,6 +854,30 @@ export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
       "group": "talks",
       "file": "src/components/talks/PodcastAudioPlayer.tsx",
       "summary": "Podcast Audio Player (talks) interactive UI component."
+    },
+    {
+      "name": "PodcastMemberStudio",
+      "group": "talks",
+      "file": "src/components/talks/PodcastMemberStudio.tsx",
+      "summary": "Podcast Member Studio (talks) interactive UI component."
+    },
+    {
+      "name": "PodcastReviewQueue",
+      "group": "talks",
+      "file": "src/components/talks/PodcastReviewQueue.tsx",
+      "summary": "Podcast Review Queue (talks) interactive UI component."
+    },
+    {
+      "name": "PodcastTeamGate",
+      "group": "talks",
+      "file": "src/components/talks/PodcastTeamGate.tsx",
+      "summary": "Podcast Team Gate (talks) interactive UI component."
+    },
+    {
+      "name": "PodcastTopicProposalsSection",
+      "group": "talks",
+      "file": "src/components/talks/PodcastTopicProposalsSection.tsx",
+      "summary": "Podcast Topic Proposals Section (talks) interactive UI component."
     },
     {
       "name": "SportechTalkPlayerModal",
@@ -1280,9 +1352,31 @@ export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
     "/orders/",
     "/pickup_locations/"
   ],
-  "utilCount": 39,
-  "serviceCount": 8,
+  "utilCount": 41,
+  "serviceCount": 11,
   "detectedChanges": [
+    {
+      "date": "2026-12-19",
+      "fingerprint": "4e0eb092da4e",
+      "summary": "Automatically detected 14 addition(s) and 0 removal(s) in application modules/schema.",
+      "addedItems": [
+        "Component: PasswordRecoveryModal",
+        "Component: PodcastTeamSection",
+        "Component: EmptyState",
+        "Component: cardStyles",
+        "Component: formStyles",
+        "Component: topBarStyles",
+        "Component: AcademyCourseCard",
+        "Component: EducatorSectionNav",
+        "Component: PodcastMemberStudio",
+        "Component: PodcastReviewQueue",
+        "Component: PodcastTeamGate",
+        "Component: PodcastTopicProposalsSection",
+        "Util: freeTrial",
+        "Util: siteOrigin"
+      ],
+      "removedItems": []
+    },
     {
       "date": "2026-12-16",
       "fingerprint": "526c29f75ae7",
@@ -1507,13 +1601,6 @@ export const SOFTWARE_MANUAL_MANIFEST: SoftwareManualManifest = {
     {
       "date": "2026-12-07",
       "fingerprint": "d6984ddaf085",
-      "summary": "Updated application source files, rules, or configuration detected.",
-      "addedItems": [],
-      "removedItems": []
-    },
-    {
-      "date": "2026-12-06",
-      "fingerprint": "db9eb2d5ca52",
       "summary": "Updated application source files, rules, or configuration detected.",
       "addedItems": [],
       "removedItems": []

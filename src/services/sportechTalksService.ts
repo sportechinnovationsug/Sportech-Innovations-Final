@@ -22,6 +22,7 @@ import {
   ShowcaseButtonVariant,
   ShowcaseContentFormat,
   SportechTalk,
+  PodcastReviewStatus,
   SportechTalkMessage,
   SportechTalkShowcaseItem,
   TalkShowcaseItemKind,
@@ -168,6 +169,12 @@ function applyTalkFilters(
   }
   return sortSportechTalks(next);
 }
+
+/** Team members may only keep an item as a draft or send it for review (task 5.2c). */
+const normalizeReviewStatus = (value: unknown): PodcastReviewStatus | undefined =>
+  value === 'draft' || value === 'in_review' || value === 'changes_requested' || value === 'approved'
+    ? value
+    : undefined;
 
 export const sportechTalksService = {
   async getSportechTalks(filters?: {
@@ -364,6 +371,8 @@ export const sportechTalksService = {
       startedAt: input.startedAt?.trim().slice(0, 64) || undefined,
       endedAt: input.endedAt?.trim().slice(0, 64) || undefined,
       publicationStatus,
+      reviewStatus: normalizeReviewStatus(input.reviewStatus),
+      topicProposalId: input.topicProposalId?.trim().slice(0, 128) || undefined,
       featured: Boolean(input.featured),
       createdBy: (input.createdBy || 'staff').slice(0, 128),
       createdByName: input.createdByName?.trim().slice(0, 120) || undefined,
@@ -727,6 +736,7 @@ export const sportechTalksService = {
       featured: Boolean(input.featured),
       displayOrder: Math.max(0, Math.min(10000, Math.round(Number(input.displayOrder) || 0))),
       publicationStatus,
+      reviewStatus: normalizeReviewStatus(input.reviewStatus),
       createdBy: (input.createdBy || 'staff').slice(0, 128),
       createdByName: input.createdByName?.trim().slice(0, 120) || undefined,
       createdAt: (input.createdAt || nowIso).slice(0, 64),

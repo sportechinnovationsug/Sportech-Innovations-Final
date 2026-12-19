@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Film,
+  Send,
   Image as ImageIcon,
   Plus,
   Upload,
@@ -43,6 +44,7 @@ import {
   TalkTopicDomain,
 } from '../../types';
 import { sportechTalksService } from '../../services/sportechTalksService';
+import { podcastReviewService, REVIEW_STATUS_LABELS } from '../../services/podcastReviewService';
 import { educationService } from '../../services/educationService';
 import {
   CUSTOM_SPORT_TOPIC_VALUE,
@@ -92,6 +94,8 @@ interface TalkShowcaseAdminSectionProps {
   items: SportechTalkShowcaseItem[];
   talks: SportechTalk[];
   isAdmin: boolean;
+  /** Task 5.2c: categories a Podcast team member handles (undefined for admins). */
+  memberCategories?: PodcastCategory[];
   selectedService: ServiceId | 'all';
   currentUser: {
     uid: string;
@@ -106,9 +110,31 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
   items,
   talks,
   isAdmin,
+  memberCategories,
   selectedService,
   currentUser,
 }) => {
+  const allowedCategoryOptions = useMemo(
+    () =>
+      isAdmin || !memberCategories
+        ? PODCAST_CATEGORY_OPTIONS
+        : PODCAST_CATEGORY_OPTIONS.filter((c) => memberCategories.includes(c.id)),
+    [isAdmin, memberCategories],
+  );
+  const [reviewChoice, setReviewChoice] = useState<'draft' | 'in_review'>('in_review');
+  const sendItemForReview = async (item: SportechTalkShowcaseItem) => {
+    try {
+      await podcastReviewService.sendForReview('showcase', item.id);
+      setActionSuccess(`"${item.title}" was sent to the Podcast admin for review.`);
+      window.setTimeout(() => setActionSuccess(null), 5000);
+    } catch (err) {
+      notifyPopupError({
+        title: 'Could not send for review',
+        where: 'Podcast Studio',
+        message: getReadableErrorMessage(err, 'Could not send it for review.'),
+      });
+    }
+  };
   const isVideoMode = kind === 'video_highlight';
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -305,6 +331,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
       setDisplayOrder(item.displayOrder ?? 1);
       setPublicationStatus(item.publicationStatus || 'published');
       setFeatured(Boolean(item.featured));
+      setReviewChoice(item.reviewStatus === 'draft' ? 'draft' : 'in_review');
     } else {
       const initialFmt: ShowcaseContentFormat = isVideoMode
         ? presetFormat || (formatFilter !== 'all' ? formatFilter : 'short')
@@ -321,7 +348,12 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
       setShowOverlayText(true);
       setActionButtons([]);
       setLanguage('English');
-      setPodcastCategory('sports_tech');
+      setPodcastCategory(
+        isAdmin || allowedCategoryOptions.some((c) => c.id === 'sports_tech')
+          ? 'sports_tech'
+          : allowedCategoryOptions[0]?.id || 'sports_tech',
+      );
+      setReviewChoice('in_review');
       setSportTopicPreset(sportOptions[0] || 'Football');
       setCustomSportTopic('');
       setDomain('sports_tech');
@@ -571,9 +603,14 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
         eventDateLabel: !isVideoMode ? eventDateLabel.trim() || undefined : undefined,
         aspectOrientation,
         linkedTalkId: linkedTalkId.trim() || undefined,
-        featured,
+        featured: isAdmin ? featured : Boolean(editingItem?.featured),
         displayOrder: Math.max(0, Math.min(10000, Number(displayOrder) || 0)),
-        publicationStatus,
+        publicationStatus: isAdmin ? publicationStatus : editingItem?.publicationStatus || 'draft',
+        reviewStatus: isAdmin
+          ? editingItem?.reviewStatus
+          : editingItem?.publicationStatus === 'published'
+            ? editingItem.reviewStatus
+            : reviewChoice,
         createdBy: editingItem?.createdBy || currentUser.uid,
         createdByName: editingItem?.createdByName || currentUser.displayName,
         createdAt: editingItem?.createdAt,
@@ -581,7 +618,11 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
 
       setModalOpen(false);
       setActionSuccess(
-        `${getShowcaseContentFormatLabel(contentFormat)} "${saved.title}" saved and live on Sportech Podcast.`
+        saved.publicationStatus === 'published'
+          ? `${getShowcaseContentFormatLabel(contentFormat)} "${saved.title}" saved and live on Sportech Podcast.`
+          : saved.reviewStatus === 'in_review'
+            ? `"${saved.title}" saved and sent to the Podcast admin for review.`
+            : `"${saved.title}" saved as a draft.`
       );
       window.setTimeout(() => setActionSuccess(null), 5000);
     } catch (err) {
@@ -906,7 +947,9 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                         {inferTalkLanguage(item)} · {getPodcastCategoryLabel(inferTalkCategory(item), true)}
                         {item.sportTopic ? ` · ${item.sportTopic}` : ''}
                         {item.featured ? ' · Featured' : ''}
-                        {item.publicationStatus === 'draft' ? ' · Draft' : ''}
+                        {item.publicationStatus === 'draft'
+                          ? ` · ${REVIEW_STATUS_LABELS[item.reviewStatus || 'draft']}`
+                          : ''}
                       </span>
                       <span className="shrink-0 tabular-nums">
                         {isVideoMode ? item.durationLabel || getShowcaseContentFormatLabel(itemFormat) : item.eventDateLabel || 'Upcoming'}
@@ -932,6 +975,11 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                       {(item.targetApps || ['all']).map(getTalkTargetAppLabel).join(' · ')}
                       {linked ? ` · Linked: ${linked.title}` : ''}
                     </div>
+                    {!isAdmin && item.reviewStatus === 'changes_requested' && item.reviewNote && (
+                      <p className="rounded-lg bg-[#D92D20]/5 px-2.5 py-1.5 text-[11px] text-[#B42318]">
+                        <span className="font-bold">Note from the Podcast admin:</span> {item.reviewNote}
+                      </p>
+                    )}
                     {Array.isArray(item.actionButtons) && item.actionButtons.length > 0 && (
                       <div className="flex flex-wrap gap-1 pt-0.5">
                         {item.actionButtons.map((btn) => (
@@ -951,6 +999,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
 
                 <div className="px-4 py-3 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px]">
                   <div className="flex items-center gap-1.5">
+                    {isAdmin && (
                     <button
                       type="button"
                       onClick={() =>
@@ -967,7 +1016,9 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                       <Sparkles className="w-3 h-3" />
                       <span>{item.featured ? 'Featured' : 'Feature'}</span>
                     </button>
+                    )}
 
+                    {(isAdmin || item.publicationStatus !== 'published') && (
                     <button
                       type="button"
                       onClick={() => setOverlayEditItem(item)}
@@ -977,9 +1028,21 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                       <Type className="w-3 h-3" />
                       <span>Text &amp; Buttons</span>
                     </button>
+                    )}
+                    {!isAdmin && item.publicationStatus !== 'published' && item.reviewStatus !== 'in_review' && (
+                      <button
+                        type="button"
+                        onClick={() => void sendItemForReview(item)}
+                        className="px-2.5 py-1 rounded-lg bg-[#245BFF] hover:bg-[#1B47D6] text-white font-bold flex items-center gap-1 cursor-pointer"
+                      >
+                        <Send className="w-3 h-3" />
+                        <span>Send for review</span>
+                      </button>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-1">
+                    {isAdmin && (
                     <button
                       type="button"
                       onClick={() =>
@@ -996,6 +1059,8 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                         <EyeOff className="w-4 h-4 text-amber-600" />
                       )}
                     </button>
+                    )}
+                    {(isAdmin || item.publicationStatus !== 'published') && (
                     <button
                       type="button"
                       onClick={() => openModal(item)}
@@ -1004,6 +1069,8 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                     >
                       <Edit3 className="w-4 h-4" />
                     </button>
+                    )}
+                    {(isAdmin || item.publicationStatus !== 'published') && (
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(item)}
@@ -1012,6 +1079,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1358,7 +1426,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                         onChange={(e) => handlePodcastCategoryChange(e.target.value as PodcastCategory)}
                         className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900"
                       >
-                        {PODCAST_CATEGORY_OPTIONS.map((cat) => (
+                        {allowedCategoryOptions.map((cat) => (
                           <option key={cat.id} value={cat.id}>
                             {cat.label}
                           </option>
@@ -1719,6 +1787,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900"
                   />
                 </div>
+                {isAdmin ? (
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Visibility</label>
                   <select
@@ -1730,6 +1799,25 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                     <option value="draft">Draft (Staff Only)</option>
                   </select>
                 </div>
+                ) : (
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">When you save</label>
+                  <select
+                    value={reviewChoice}
+                    onChange={(e) => setReviewChoice(e.target.value as 'draft' | 'in_review')}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-slate-900"
+                  >
+                    <option value="in_review">Send to the Podcast admin for review</option>
+                    <option value="draft">Keep as a draft</option>
+                  </select>
+                  {editingItem?.reviewStatus === 'changes_requested' && editingItem.reviewNote && (
+                    <p className="mt-2 rounded-lg bg-[#D92D20]/5 px-3 py-2 text-[12px] text-[#B42318]">
+                      <span className="font-bold">Note from the Podcast admin:</span> {editingItem.reviewNote}
+                    </p>
+                  )}
+                </div>
+                )}
+                {isAdmin && (
                 <label className="flex items-center gap-2 pt-4 cursor-pointer">
                   <input
                     type="checkbox"
@@ -1741,6 +1829,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                     Lead Spotlight
                   </span>
                 </label>
+                )}
               </div>
 
               <div className="pt-3 border-t border-slate-200 flex justify-end gap-2">
