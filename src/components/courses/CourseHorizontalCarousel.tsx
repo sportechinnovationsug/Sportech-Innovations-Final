@@ -56,7 +56,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
   courses,
   onSelectCourse,
   onSeeAll,
-  containerBgClass = 'bg-blue-600',
+  containerBgClass = 'bg-white',
   loading = false,
   isAdmin = false,
   onAddCourse,
@@ -214,20 +214,17 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
 
   return (
     <div
-      className={`relative rounded-2xl sm:rounded-3xl ${containerBgClass} p-4 sm:p-6 lg:p-8 text-white shadow-xl overflow-hidden transition-all duration-300`}
+      className={`relative rounded-2xl sm:rounded-3xl ${containerBgClass} border border-[#E6E6E0] border-t-4 border-t-[#245BFF] p-4 sm:p-6 lg:p-8 text-black shadow-xs overflow-hidden transition-all duration-300`}
     >
-      {/* Subtle ambient lighting */}
-      <div className="absolute top-0 right-0 w-64 sm:w-96 h-64 sm:h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-56 sm:w-80 h-56 sm:h-80 bg-black/10 rounded-full blur-2xl pointer-events-none" />
 
       {/* Header Container: App Title, Quick Slide Arrows, Add Course (Admin), and See All Button */}
       <div className="relative flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 mb-4 sm:mb-6 z-10 min-w-0">
         <div className="min-w-0 flex-1 flex items-center gap-2.5 flex-wrap">
-          <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
+          <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-black leading-tight">
             {title}
           </h2>
           {!loading && (
-            <span className="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-white text-[11px] font-bold">
+            <span className="px-2.5 py-0.5 rounded-full bg-[#245BFF]/10 text-[#245BFF] text-[11px] font-bold">
               {courses.length} {courses.length === 1 ? 'Course' : 'Courses'}
             </span>
           )}
@@ -238,7 +235,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
             <button
               type="button"
               onClick={onAddCourse}
-              className="px-3.5 py-2 rounded-full bg-slate-950/30 hover:bg-slate-950/50 text-white border border-white/30 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+              className="min-h-[40px] px-3.5 py-2 rounded-full bg-white hover:bg-[#F5F5F0] text-black border border-[#C9CAC2] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Add Course</span>
@@ -250,7 +247,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
               <button
                 type="button"
                 onClick={() => handleQuickNavigate('prev')}
-                className="w-9 h-9 rounded-full bg-white/20 hover:bg-white text-white hover:text-blue-700 border border-white/30 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
+                className="w-10 h-10 rounded-full bg-white hover:bg-[#F5F5F0] text-black border border-[#C9CAC2] flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
                 aria-label={`Previous courses in ${title}`}
                 title="Previous courses"
               >
@@ -259,7 +256,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
               <button
                 type="button"
                 onClick={() => handleQuickNavigate('next')}
-                className="w-9 h-9 rounded-full bg-white/20 hover:bg-white text-white hover:text-blue-700 border border-white/30 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
+                className="w-10 h-10 rounded-full bg-white hover:bg-[#F5F5F0] text-black border border-[#C9CAC2] flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
                 aria-label={`Next courses in ${title}`}
                 title="Next courses"
               >
@@ -272,7 +269,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
             <button
               type="button"
               onClick={onSeeAll}
-              className="px-4 py-2 rounded-full bg-white hover:bg-blue-50 active:scale-95 text-blue-700 text-xs sm:text-sm font-bold transition-all shadow-md cursor-pointer shrink-0"
+              className="min-h-[40px] px-4 py-2 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] active:scale-95 text-white text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0"
             >
               See All
             </button>
@@ -286,7 +283,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
           {[0, 1, 2].map((skeleton) => (
             <div
               key={skeleton}
-              className="w-[min(74vw,240px)] sm:w-[260px] lg:w-[275px] h-64 rounded-2xl bg-white/15 animate-pulse shrink-0"
+              className="w-[min(74vw,240px)] sm:w-[260px] lg:w-[275px] h-64 rounded-2xl bg-[#F5F5F0] animate-pulse shrink-0"
             />
           ))}
         </div>
@@ -295,7 +292,6 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
            admins also get the Add course button. */
         <EmptyState
           icon={BookOpen}
-          tone="onColor"
           title="Courses coming soon"
           message={emptyMessage}
           className="relative z-10 !py-8"
@@ -304,7 +300,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
             <button
               type="button"
               onClick={onAddCourse}
-              className="mt-1 min-h-[44px] px-5 rounded-full bg-white text-[#245BFF] hover:bg-[#F7F7F2] text-[14px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
+              className="mt-1 min-h-[44px] px-5 rounded-full bg-[#245BFF] text-white hover:bg-[#1A46D6] text-[14px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>Add real course</span>
@@ -450,9 +446,6 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
                               <span className={cardFreeTag}>
                                 Free course
                               </span>
-                              <div className={cardPriceNote}>
-                                UGX 0 &bull; $0.00 USD
-                              </div>
                             </div>
                           ) : (
                             <>

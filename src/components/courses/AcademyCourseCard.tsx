@@ -113,7 +113,6 @@ export const AcademyCourseCard: React.FC<AcademyCourseCardProps> = ({
         {pricing.isFree ? (
           <div className="flex items-center justify-between gap-2">
             <span className={cardFreeTag}>Free</span>
-            <span className={cardPriceNote}>UGX 0 / $0.00 USD</span>
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2">

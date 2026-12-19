@@ -96,7 +96,8 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
 
   useEffect(() => {
     if (selectedSportId !== undefined) {
-      setSelectedSport(selectedSportId);
+      // An empty sport means "all sports" (otherwise every course was hidden).
+      setSelectedSport(selectedSportId || 'all');
     }
   }, [selectedSportId]);
 
@@ -274,9 +275,9 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
 
       // 2. Search term
       const matchesSearch =
-        c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        c.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        c.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (c.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (c.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (c.category || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (c.subcategory || '').toLowerCase().includes(searchTerm.toLowerCase());
 
       // 3. Category filter
@@ -474,9 +475,6 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <span className={cardFreeTag}>
                   Free course
-                </span>
-                <span className={cardPriceNote}>
-                  UGX 0 &bull; $0.00 USD
                 </span>
               </div>
             ) : (
