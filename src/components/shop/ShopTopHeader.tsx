@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../common/AccountMenuParts';
+import { NotificationBell } from '../common/NotificationBell';
 import {
   Search,
   ShoppingBag,
@@ -941,7 +942,8 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   <span className="sm:hidden">Join</span>
                 </button>
               ) : (
-                <div ref={userMenuRef} className="relative">
+                <div ref={userMenuRef} className="relative flex items-center gap-1.5">
+                  <NotificationBell onOpen={() => { setIsUserDropdownOpen(false); setExploreOpen(false); setIsHelpDropdownOpen(false); }} />
                   <button
                     type="button"
                     onClick={() => {

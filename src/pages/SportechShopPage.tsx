@@ -40,6 +40,8 @@ interface SportechShopPageProps {
   onOpenMyAccount?: () => void;
   onOpenAccountSettings?: () => void;
   initialScreen?: ShopActiveScreen;
+  /** Task 7.4: changes each time the app asks an open Shop to show initialScreen. */
+  screenRequestId?: number;
 }
 
 export const SportechShopPage: React.FC<SportechShopPageProps> = ({
@@ -49,6 +51,7 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
   onOpenMyAccount,
   onOpenAccountSettings,
   initialScreen,
+  screenRequestId,
 }) => {
   const { user, profile, isAdmin, isSuperAdmin, isEducator } = useAuth();
   const rbacCtx: RbacContext = {
@@ -69,6 +72,11 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
   const [loading, setLoading] = useState(true);
 
   const [activeScreen, setActiveScreen] = useState<ShopActiveScreen>(initialScreen || 'home');
+  useEffect(() => {
+    if (screenRequestId && initialScreen) setActiveScreen(initialScreen);
+    // Only a new request should switch the screen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screenRequestId]);
   const [activeHelpTab, setActiveHelpTab] = useState<ShopHelpTab>('order');
 
   const [selectedSport, setSelectedSport] = useState<SportCategory | null>(null);

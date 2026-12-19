@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from './common/AccountMenuParts';
+import { NotificationBell } from './common/NotificationBell';
 import {
   Search,
   UserPlus,
@@ -853,7 +854,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 <span className="sm:hidden">Join</span>
               </button>
             ) : (
-              <div ref={userMenuRef} className="relative">
+              <div ref={userMenuRef} className="relative flex items-center gap-1.5">
+                <NotificationBell onOpen={() => { setUserDropdownOpen(false); setExploreOpen(false); setHelpDropdownOpen(false); }} />
                 <button
                   type="button"
                   onClick={() => {

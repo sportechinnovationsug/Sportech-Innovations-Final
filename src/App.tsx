@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { NOTIFICATION_NAVIGATE_EVENT } from './components/common/NotificationBell';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import type { AdminTab } from './pages/AdminPage';
@@ -366,6 +367,8 @@ function AppContent() {
   const [accountSettingsOpen, setAccountSettingsOpen] = useState(false);
   // Task 7.3: the Shop screen to open first when arriving from "My account".
   const [shopInitialScreen, setShopInitialScreen] = useState<'schedule' | undefined>(undefined);
+  // Task 7.4: asks an already open Shop to switch to "My orders" (a new number each time).
+  const [shopScreenRequest, setShopScreenRequest] = useState(0);
   useEffect(() => {
     // Only the next visit to the Shop opens on "My orders".
     if (currentView !== 'sportech-shop') setShopInitialScreen(undefined);
@@ -706,6 +709,14 @@ function AppContent() {
     setAdminActiveTab(tab);
   };
 
+  // Task 7.4: a notification in the bell asks to open a page.
+  const notificationNavigateRef = useRef<(link: string) => void>(() => undefined);
+  useEffect(() => {
+    const onNavigate = (e: Event) => notificationNavigateRef.current(String((e as CustomEvent).detail || ''));
+    window.addEventListener(NOTIFICATION_NAVIGATE_EVENT, onNavigate);
+    return () => window.removeEventListener(NOTIFICATION_NAVIGATE_EVENT, onNavigate);
+  }, []);
+
   const navigateToAdmin = (
     tab: AdminTab,
     serviceIdOverride?: ServiceId,
@@ -796,6 +807,18 @@ function AppContent() {
     setAdminActiveTab(safeTab);
     setCurrentView('admin');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  notificationNavigateRef.current = (link: string) => {
+    if (link === 'learner-dashboard') {
+      handleSetCurrentView('learner-dashboard');
+    } else if (link === 'shop-orders') {
+      setShopInitialScreen('schedule');
+      setShopScreenRequest((n) => n + 1);
+      handleSetCurrentView('sportech-shop');
+    } else if (link === 'podcast-studio') {
+      navigateToAdmin('sportech-talks', undefined, hasPodcastAdmin ? 'sportech-podcast' : undefined);
+    }
   };
 
   const handleSearchSubmit = (q: string) => {
@@ -1886,6 +1909,7 @@ function AppContent() {
               onOpenMyAccount={() => handleSetCurrentView('my-account')}
               onOpenAccountSettings={() => setAccountSettingsOpen(true)}
               initialScreen={shopInitialScreen}
+              screenRequestId={shopScreenRequest}
             />
           )}
 

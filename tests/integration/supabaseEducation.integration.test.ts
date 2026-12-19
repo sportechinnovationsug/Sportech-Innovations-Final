@@ -105,6 +105,7 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     for (const id of userIds) {
       await admin.from('admins').delete().eq('id', id);
       await admin.from('educators').delete().eq('id', id);
+      await admin.from('notifications').delete().eq('user_id', id);
       await admin.auth.admin.deleteUser(id).catch(() => undefined);
     }
   });
@@ -292,6 +293,12 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     const { data } = await admin.from('submissions').select('status,score').eq('id', submissionId).single();
     assert.equal(data?.status, 'graded');
     assert.equal(Number(data?.score), 8);
+    // The learner is told once the grade can be seen (task 7.4).
+    const { data: sub } = await admin.from('submissions').select('grade_approval_status').eq('id', submissionId).single();
+    const { data: told } = await admin.from('notifications').select('user_id, kind').eq('source_id', submissionId);
+    const visible = sub?.grade_approval_status == null || sub?.grade_approval_status === 'approved';
+    assert.equal((told ?? []).length, visible ? 1 : 0, 'learner notified only when the grade is visible');
+    if (visible) assert.equal(told![0].user_id, learner.id);
   });
 
   await t.test('learner asks a question; educator replies; admin approves the reply', async () => {
@@ -643,6 +650,8 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     assert.equal(confirmed.success, true, confirmed.message);
     ({ data } = await admin.from('enrolments').select('status,access_scope,paid_amount_ugx,payment_orders').eq('id', enrolmentId).single());
     assert.equal(data?.status, 'active', 'admin confirmation unlocks the course');
+    const { data: told } = await admin.from('notifications').select('user_id, kind').eq('source_id', enrolmentId);
+    assert.equal((told ?? []).filter((n) => n.user_id === learner.id).length, 1, 'learner notified of the confirmed payment (task 7.4)');
     assert.equal(data?.access_scope, 'partial_units', 'only the requested unit is unlocked');
     assert.equal(Number(data?.paid_amount_ugx), 25000);
     assert.equal((data?.payment_orders as Array<{ status?: string }>).at(-1)?.status, 'paid');

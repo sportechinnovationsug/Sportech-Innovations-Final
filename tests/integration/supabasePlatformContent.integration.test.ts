@@ -107,6 +107,7 @@ test('Innovations platform content on Supabase', { skip: !enabled && 'set SUPABA
     }
     for (const id of userIds) {
       await admin.from('admins').delete().eq('id', id);
+      await admin.from('notifications').delete().eq('user_id', id);
       await admin.auth.admin.deleteUser(id).catch(() => undefined);
     }
   });
