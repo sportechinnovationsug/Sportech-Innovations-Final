@@ -376,6 +376,51 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
   });
 
   let certificateId = '';
+  await t.test('certificates need real progress, the account name and true course details (S1-13)', async () => {
+    // A learner enrolled in the course but with no completed units is refused,
+    // even when the browser claims 2 of 2 units are done.
+    await signIn(other.email);
+    const otherUid = auth.currentUser!.uid;
+    assert.equal((await S.enrolLearner(otherUid, course)).success, true);
+    await assert.rejects(
+      S.issueOrGetCanonicalCertificate({
+        course, userId: otherUid, recipientName: 'IT other',
+        completedUnitsCount: 2, totalUnitsCount: 2, issuedBy: 'system_completion', issuedByUid: otherUid,
+      }),
+      'no certificate without completed units'
+    );
+    // One unit done is still not enough.
+    await S.updateLessonProgress(otherUid, courseId, lessons[0].id, true);
+    await assert.rejects(
+      S.issueOrGetCanonicalCertificate({
+        course, userId: otherUid, recipientName: 'IT other',
+        completedUnitsCount: 2, totalUnitsCount: 2, issuedBy: 'system_completion', issuedByUid: otherUid,
+      }),
+      'no certificate with one of two units done'
+    );
+    const { data: none } = await admin.from('certificates').select('id').eq('user_id', otherUid);
+    assert.equal(none?.length ?? 0, 0, 'nothing was stored');
+
+    // The learner who completed everything cannot put someone else's name on it.
+    await signIn(learner.email);
+    const uid = auth.currentUser!.uid;
+    await assert.rejects(
+      S.issueOrGetCanonicalCertificate({
+        course, userId: uid, recipientName: 'Somebody Famous',
+        completedUnitsCount: 2, totalUnitsCount: 2, issuedBy: 'system_completion', issuedByUid: uid,
+      }),
+      'name must be the account name or email'
+    );
+    // Nor date it in the future.
+    await assert.rejects(
+      S.issueOrGetCanonicalCertificate({
+        course, userId: uid, recipientName: 'IT learner', issuedAtIso: '2099-01-01T00:00:00.000Z',
+        completedUnitsCount: 2, totalUnitsCount: 2, issuedBy: 'system_completion', issuedByUid: uid,
+      }),
+      'issue date cannot be in the future'
+    );
+  });
+
   await t.test('learner earns a certificate that anyone can verify', async () => {
     await signIn(learner.email);
     const result = await S.issueOrGetCanonicalCertificate({
@@ -384,11 +429,25 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
       recipientName: 'IT learner',
       completedUnitsCount: 2,
       totalUnitsCount: 2,
+      approvedScorePercent: 100,
+      approvedGradeLetter: 'A',
       issuedBy: 'system_completion',
       issuedByUid: auth.currentUser!.uid,
     });
     certificateId = result.certificate.id;
     assert.ok(certificateId, 'certificate issued');
+    // The database filled in the details itself.
+    const { data: certRow } = await admin.from('certificates')
+      .select('course_title,total_units_count,completed_units_count,approved_score_percent,approved_grade_letter')
+      .eq('id', certificateId).single();
+    const { data: sub } = await admin.from('submissions').select('grade_approval_status').eq('id', submissionId).single();
+    const gradeCounts = sub?.grade_approval_status == null || sub?.grade_approval_status === 'approved';
+    assert.equal(certRow?.course_title, course.title, 'course title from the course');
+    assert.equal(Number(certRow?.total_units_count), 2, 'units counted by the database');
+    assert.equal(Number(certRow?.completed_units_count), 2);
+    assert.equal(certRow?.approved_score_percent == null ? null : Number(certRow.approved_score_percent), gradeCounts ? 80 : null,
+      'score from approved graded work');
+    assert.equal(certRow?.approved_grade_letter ?? null, gradeCounts ? 'B' : null);
     const mine = await S.getUserCertificates(auth.currentUser!.uid);
     assert.ok(mine.some((c) => c.id === certificateId));
 
