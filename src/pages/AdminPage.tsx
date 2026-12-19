@@ -1350,6 +1350,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const activeEducators = useMemo(() => getActiveEducators(educators), [educators]);
 
   // Identify currently logged-in educator record and their authorized app(s)
+  // The name recorded on grades: the person's real name, not a placeholder.
+  const graderDisplayName =
+    profile?.displayName?.trim() ||
+    user?.displayName?.trim() ||
+    user?.email ||
+    'Sportech Educator';
+
   const currentEducatorRecord = useMemo(() => {
     if (!user) return undefined;
     return activeEducators.find(
@@ -3972,7 +3979,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           selectedService={educatorEffectiveServiceFilter}
           preselectedCourseId={!isAdmin ? activeSelectedCourseId : undefined}
           onRefresh={loadAllAdminData}
-          currentUserName={user?.displayName || 'Sportech Educator'}
+          currentUserName={currentEducatorRecord?.displayName?.trim() || graderDisplayName}
           currentUserId={user?.uid || 'educator'}
           isAdmin={isAdmin}
         />
@@ -3988,7 +3995,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           preselectedCourseId={!isAdmin ? activeSelectedCourseId : undefined}
           onRefresh={loadAllAdminData}
           educatorId={user?.uid || 'educator'}
-          educatorName={user?.displayName || 'Sportech Educator'}
+          educatorName={currentEducatorRecord?.displayName?.trim() || graderDisplayName}
           isAdmin={isAdmin}
         />
       )}

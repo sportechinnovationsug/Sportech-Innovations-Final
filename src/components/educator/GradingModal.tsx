@@ -148,13 +148,13 @@ export const GradingModal: React.FC<GradingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in overflow-y-auto">
       <div className="relative w-full max-w-3xl bg-white border border-slate-200 rounded-2xl shadow-2xl text-slate-900 my-8 flex flex-col max-h-[92vh]">
         {/* Modal Header */}
         <div className="p-5 sm:p-6 border-b border-slate-200 flex items-center justify-between shrink-0 bg-slate-50 rounded-t-2xl">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                 Educator Evaluation & Grading
               </span>
               <span className="text-xs text-slate-500 font-medium">
@@ -190,7 +190,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
           {/* Learner & Submission Metadata Banner */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+              <div className="w-8 h-8 rounded-lg bg-[#245BFF]/10 text-[#245BFF] flex items-center justify-center font-bold">
                 {submission.learnerName.charAt(0).toUpperCase()}
               </div>
               <div className="truncate">
@@ -200,7 +200,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
             </div>
 
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">
+              <span className="text-slate-400 block text-[10px] font-semibold">
                 Submission Type
               </span>
               <span className="font-semibold text-slate-700 capitalize">
@@ -209,7 +209,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
             </div>
 
             <div>
-              <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">
+              <span className="text-slate-400 block text-[10px] font-semibold">
                 Date Submitted
               </span>
               <span className="font-semibold text-slate-700">
@@ -221,18 +221,18 @@ export const GradingModal: React.FC<GradingModalProps> = ({
           {/* Submitted Work Display */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                <FileText className="w-4 h-4 text-blue-600" />
-                <span>Learner Submitted Work & Deliverables</span>
+              <label className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <FileText className="w-4 h-4 text-[#245BFF]" />
+                <span>Learner's work</span>
               </label>
               <div className="flex items-center gap-2">
                 {submission.submissionMethod && (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-700 border border-slate-200">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
                     Method: {submission.submissionMethod.replace('_', ' ')}
                   </span>
                 )}
                 {submission.status === 'graded' && (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                     Previously Graded ({submission.score}/{submission.maxScore})
                   </span>
                 )}
@@ -249,17 +249,17 @@ export const GradingModal: React.FC<GradingModalProps> = ({
               );
               return (
                 <div className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs ${
-                  isQuarantined ? 'border-red-200 bg-red-50/70' : 'border-blue-200 bg-blue-50/50'
+                  isQuarantined ? 'border-red-200 bg-red-50/70' : 'border-[#245BFF]/20 bg-[#245BFF]/5'
                 }`}>
                   <div className="flex items-center gap-3 min-w-0">
                     <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                      isQuarantined ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'
+                      isQuarantined ? 'bg-red-100 text-red-700' : 'bg-[#245BFF]/10 text-[#245BFF]'
                     }`}>
                       {isQuarantined ? <ShieldAlert className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
                     </div>
                     <div className="min-w-0">
-                      <span className={`text-[10px] uppercase font-bold tracking-wider block ${
-                        isQuarantined ? 'text-red-700' : 'text-blue-700'
+                      <span className={`text-[10px] font-semibold block ${
+                        isQuarantined ? 'text-red-700' : 'text-[#245BFF]'
                       }`}>
                         {isQuarantined
                           ? 'Attachment Quarantined (Blocked)'
@@ -292,7 +292,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                               courseTitle: submission.courseTitle,
                             })
                           }
-                          className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors"
+                          className="px-3 py-1.5 rounded-lg bg-[#245BFF] hover:bg-[#1d4ed8] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors"
                         >
                           <BookOpen className="w-3.5 h-3.5" />
                           <span>Preview in App</span>
@@ -326,18 +326,18 @@ export const GradingModal: React.FC<GradingModalProps> = ({
 
             {/* 2. If student provided an external link (Google Drive, Docs, GitHub, etc.) */}
             {submission.externalLink && (
-              <div className="p-4 rounded-xl border border-purple-200 bg-purple-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+              <div className="p-4 rounded-xl border border-black/10 bg-[#FAF8F3] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-black/5 text-black flex items-center justify-center shrink-0">
                     <LinkIcon className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] uppercase font-bold text-purple-700 tracking-wider">
+                      <span className="text-[10px]  font-bold text-black/60 tracking-wider">
                         External Solution Link
                       </span>
                       {submission.externalLinkPlatform && (
-                        <span className="px-1.5 py-0.2 rounded text-[9px] bg-purple-200/80 text-purple-900 font-bold uppercase">
+                        <span className="px-1.5 py-0.2 rounded text-[9px] bg-black/10 text-black font-bold ">
                           {submission.externalLinkPlatform}
                         </span>
                       )}
@@ -347,7 +347,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                         href={sanitizeSafeHref(submission.externalLink)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-semibold text-blue-700 hover:text-blue-900 underline truncate block mt-0.5"
+                        className="text-xs font-semibold text-[#245BFF] hover:text-black underline truncate block mt-0.5"
                       >
                         {submission.externalLink}
                       </a>
@@ -362,10 +362,10 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                     href={sanitizeSafeHref(submission.externalLink)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors shrink-0"
+                    className="px-3 py-1.5 rounded-lg bg-black hover:bg-black/80 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer shadow-2xs transition-colors shrink-0"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
-                    <span>Open Link in New Tab</span>
+                    <span>Open link in new tab</span>
                   </a>
                 )}
               </div>
@@ -373,7 +373,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
 
             {/* 3. Written notes, solution text, or response description */}
             <div className="space-y-1">
-              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+              <span className="text-[10px] font-bold text-slate-500 block">
                 Learner Written Solution / Context Notes:
               </span>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-slate-800 leading-relaxed whitespace-pre-wrap max-h-56 overflow-y-auto">
@@ -384,9 +384,9 @@ export const GradingModal: React.FC<GradingModalProps> = ({
             {/* If Quiz submission: show question-by-question breakdown */}
             {submission.submissionType === 'quiz' && material?.quizData?.questions && (
               <div className="p-4 rounded-xl bg-white border border-slate-200 space-y-3 shadow-xs">
-                <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <HelpCircle className="w-4 h-4 text-indigo-600" />
-                  <span>Quiz Attempt Evaluation</span>
+                <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                  <HelpCircle className="w-4 h-4 text-[#245BFF]" />
+                  <span>Quiz answers</span>
                 </h4>
                 <div className="space-y-2.5">
                   {material.quizData.questions.map((q, idx) => {
@@ -424,9 +424,9 @@ export const GradingModal: React.FC<GradingModalProps> = ({
 
           {/* Assessment & Grading Form */}
           <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
-            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-              <Award className="w-4 h-4 text-emerald-600" />
-              <span>Score & Grade Assignment</span>
+            <h3 className="text-xs font-bold text-slate-900 flex items-center gap-2">
+              <Award className="w-4 h-4 text-[#245BFF]" />
+              <span>Score and grade</span>
             </h3>
 
             {/* Score Presets */}
@@ -462,7 +462,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                     max={maxScore}
                     value={Number.isFinite(score) ? score : 0}
                     onChange={(e) => handleScoreChange(e.target.value)}
-                    className="w-24 px-3 py-2 bg-white border border-slate-300 rounded-xl text-base font-bold text-slate-900 text-center focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                    className="w-24 px-3 py-2 bg-white border border-slate-300 rounded-xl text-base font-bold text-slate-900 text-center focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
                   />
                   <span className="text-xs text-slate-500 font-medium">/ {maxScore} pts</span>
                 </div>
@@ -481,9 +481,9 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                       gradeLetter === 'A'
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                         : gradeLetter === 'B'
-                        ? 'bg-blue-50 text-blue-700 border-blue-200'
+                        ? 'bg-[#245BFF]/10 text-[#245BFF] border-[#245BFF]/30'
                         : gradeLetter === 'C'
-                        ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                        ? 'bg-black/5 text-black border-black/10'
                         : 'bg-slate-100 text-slate-700 border-slate-300'
                     }`}
                   >
@@ -499,7 +499,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
                 >
                   <option value="graded">Graded & Completed</option>
                   <option value="revision_requested">Revision Requested (Re-submit)</option>
@@ -518,7 +518,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                 value={feedback}
                 onChange={(e) => setFeedback(e.target.value)}
                 placeholder="Write specific feedback for this learner: strengths identified, tactical adjustments needed, recommendations for next drills, or praise for thorough execution..."
-                className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 leading-relaxed font-sans"
+                className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF] leading-relaxed font-sans"
               />
               <span className="text-[10px] text-slate-500 block mt-1">
                 {isAdmin
@@ -531,8 +531,8 @@ export const GradingModal: React.FC<GradingModalProps> = ({
           {/* Modal Footer Actions */}
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between">
             <div className="text-[11px] text-slate-500 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-              <span>Grading as: <strong className="text-slate-700">{educatorName}</strong></span>
+              <Sparkles className="w-3.5 h-3.5 text-[#245BFF]" />
+              <span>Graded by <strong className="text-slate-700">{educatorName}</strong></span>
             </div>
 
             <div className="flex items-center gap-3">
@@ -547,7 +547,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs disabled:opacity-50"
+                className="px-5 py-2 rounded-xl bg-[#245BFF] hover:bg-[#1d4ed8] text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs disabled:opacity-50"
               >
                 {saving ? (
                   <>
@@ -557,7 +557,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                 ) : (
                   <>
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>{isAdmin ? 'Save Grade & Feedback' : 'Submit Grade for Admin Approval'}</span>
+                    <span>{isAdmin ? 'Save grade and feedback' : 'Send grade for approval'}</span>
                   </>
                 )}
               </button>

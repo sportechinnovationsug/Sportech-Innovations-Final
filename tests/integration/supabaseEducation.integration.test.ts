@@ -914,4 +914,85 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     assert.deepEqual(await seenProfiles(self), [shopper.id], 'a learner sees their own profile');
     await self.auth.signOut();
   });
+
+  await t.test('quizzes are marked by the database, answers stay hidden (task 4.6)', async () => {
+    const quizId = `it-quiz-${suffix}`;
+    const ins = await admin.from('learning_materials').insert({
+      id: quizId, course_id: courseId, course_title: course.title, service_id: 'code-academy',
+      lesson_id: lessons[0].id, title: 'Quiz 1', description: 'Check', type: 'quiz', total_points: 3,
+      publication_status: 'published', approval_status: 'approved',
+      quiz_data: { questions: [
+        { id: 'q1', question: 'One?', options: ['a', 'b'], correctOptionIndex: 1, explanation: 'Because b.', points: 1 },
+        { id: 'q2', question: 'Two?', options: ['a', 'b'], correctOptionIndex: 0, points: 1 },
+        { id: 'q3', question: 'Three?', options: ['a', 'b'], correctOptionIndex: 1, points: 1 },
+      ] },
+    });
+    assert.equal(ins.error, null, ins.error?.message);
+
+    // The answers are moved out of the material.
+    const stored = await admin.from('learning_materials').select('quiz_data').eq('id', quizId).single();
+    assert.ok(!JSON.stringify(stored.data?.quiz_data).includes('correctOptionIndex'), 'answers removed from the material');
+    assert.ok(!JSON.stringify(stored.data?.quiz_data).includes('Because b.'), 'explanations removed from the material');
+
+    // An enrolled learner sees the questions but not the answers.
+    await signIn(learner.email);
+    const uid = auth.currentUser!.uid;
+    const seen = (await S.getLearningMaterials(courseId)).find((m) => m.id === quizId);
+    assert.ok(seen && seen.quizData?.questions.length === 3, 'learner sees the quiz questions');
+    assert.ok(!JSON.stringify(seen).includes('correctOptionIndex'), 'learner cannot see the answers');
+    const keysForLearner = await getSupabaseClient().rpc('get_quiz_answer_keys', { p_material_ids: [quizId] });
+    assert.deepEqual(keysForLearner.data, {}, 'learner gets no answer keys');
+
+    // A learner can no longer save a quiz score themself.
+    const fake = await getSupabaseClient().from('submissions').insert({
+      id: `it-fake-${suffix}`, material_id: quizId, course_id: courseId, service_id: 'code-academy',
+      user_id: uid, learner_name: 'x', learner_email: learner.email, submission_type: 'quiz',
+      submission_method: 'interactive_quiz', status: 'graded', score: 3, max_score: 3, percentage: 100, grade_letter: 'A',
+    });
+    assert.ok(fake.error, 'a self-scored quiz is refused');
+
+    // Unanswered questions are refused.
+    await assert.rejects(S.submitQuiz(quizId, { q1: 1 }), /answer every question/i);
+
+    // The database marks the answers: 2 of 3 correct.
+    const result = await S.submitQuiz(quizId, { q1: 1, q2: 1, q3: 1 });
+    assert.equal(result.score, 2);
+    assert.equal(result.maxScore, 3);
+    assert.equal(result.percentage, 67);
+    assert.equal(result.gradeLetter, 'C');
+    const q1 = result.review.find((r) => r.questionId === 'q1');
+    assert.equal(q1?.isCorrect, true);
+    assert.equal(q1?.explanation, 'Because b.', 'explanation shown after submitting');
+    assert.equal(result.review.find((r) => r.questionId === 'q2')?.correctIndex, 0, 'correct answer shown after submitting');
+    const row = await admin.from('submissions').select('status,score,user_id').eq('id', result.submissionId).single();
+    assert.equal(row.data?.status, 'graded');
+    assert.equal(Number(row.data?.score), 2);
+
+    // The learner cannot raise the stored score.
+    await getSupabaseClient().from('submissions').update({ score: 3, percentage: 100 }).eq('id', result.submissionId);
+    const after = await admin.from('submissions').select('score').eq('id', result.submissionId).single();
+    assert.equal(Number(after.data?.score), 2, 'stored score unchanged');
+
+    // Re-taking replaces the same submission.
+    const retake = await S.submitQuiz(quizId, { q1: 1, q2: 0, q3: 1 });
+    assert.equal(retake.submissionId, result.submissionId, 'same submission updated');
+    assert.equal(retake.score, 3);
+
+    // A learner who is not enrolled cannot take it.
+    const outsider = await makeUser('quizout', 'learner');
+    await signIn(outsider.email);
+    await assert.rejects(S.submitQuiz(quizId, { q1: 1, q2: 0, q3: 1 }), /enrol/i);
+
+    // The academy's educator reads the answers, and editing keeps them.
+    await signIn(educator.email);
+    const staffView = (await S.getLearningMaterials(courseId, { includeDraftsForStaff: true })).find((m) => m.id === quizId);
+    assert.equal(staffView?.quizData?.questions[1].correctOptionIndex, 0, 'educator sees the answers');
+    await admin.from('learning_materials').update({ title: 'Quiz 1 (edited)', quiz_data: stored.data?.quiz_data }).eq('id', quizId);
+    const keys = await admin.schema('private' as never).from('quiz_answer_keys').select('questions').eq('material_id', quizId).maybeSingle();
+    if (!keys.error) {
+      assert.ok(JSON.stringify(keys.data?.questions).includes('"correctOptionIndex": 1') || JSON.stringify(keys.data?.questions).includes('"correctOptionIndex":1'), 'answers kept when saved without them');
+    }
+    const again = (await S.getLearningMaterials(courseId, { includeDraftsForStaff: true })).find((m) => m.id === quizId);
+    assert.equal(again?.quizData?.questions[0].correctOptionIndex, 1, 'answers kept after an edit without them');
+  });
 });
