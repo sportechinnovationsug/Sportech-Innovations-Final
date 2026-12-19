@@ -255,4 +255,71 @@ test('Innovations platform content on Supabase', { skip: !enabled && 'set SUPABA
     );
     await A.signOut(auth);
   });
+
+  await t.test('task 7.2: admins limited to their own service', async () => {
+    const educationAdmin = await makeAdmin('eduadm', ['sportech-education']);
+    await admin.from('admins').update({ assigned_services: ['all'] }).eq('email', educationAdmin);
+    const noPlatformAdmin = await makeAdmin('noplat', []);
+
+    // One enquiry per service, plus one error report.
+    const mine = { shop: '', innov: '', code: '' };
+    for (const [key, service] of [['shop', 'sportech-shop'], ['innov', 'sportech-innovations'], ['code', 'code-academy']] as const) {
+      const { data, error } = await admin
+        .from('enquiries')
+        .insert({ name: 'IT', email: `it-enq-${key}-${suffix}@example.test`, service_id: service, message: 'Scoping test' })
+        .select('id')
+        .single();
+      if (error) throw error;
+      mine[key] = data.id;
+      cleanup.push(['enquiries', 'id', data.id]);
+    }
+    const reportId = `itreport${suffix}`;
+    const rep = await admin.from('error_reports').insert({
+      id: reportId, title: 'IT report', severity: 'error', status: 'open',
+      user_message: 'm', technical_details: 't', how_to_fix: 'h', user_email: `it-user-${suffix}@example.test`,
+    });
+    if (rep.error) throw rep.error;
+    cleanup.push(['error_reports', 'id', reportId]);
+
+    const { createClient: cc } = await import('@supabase/supabase-js');
+    const as = async (email: string) => {
+      const c = cc(k.url, k.publishable, { auth: { persistSession: false } });
+      const { error } = await c.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      const { data: enq } = await c.from('enquiries').select('id').in('id', Object.values(mine));
+      const { data: reps } = await c.from('error_reports').select('id').eq('id', reportId);
+      return { c, enquiries: new Set((enq || []).map((r) => r.id)), reports: (reps || []).length };
+    };
+
+    const shop = await as(shopAdmin);
+    assert.deepEqual([...shop.enquiries], [mine.shop], 'Shop admin sees only Shop enquiries');
+    assert.equal(shop.reports, 0, 'Shop admin cannot read error reports');
+    const upd = await shop.c.from('enquiries').update({ status: 'in_review' }).eq('id', mine.innov).select('id');
+    assert.equal(upd.data?.length || 0, 0, 'Shop admin cannot change an Innovations enquiry');
+
+    const innov = await as(innovationsAdmin);
+    assert.deepEqual([...innov.enquiries], [mine.innov], 'Innovations admin sees only Innovations enquiries');
+
+    const edu = await as(educationAdmin);
+    assert.deepEqual([...edu.enquiries], [mine.code], 'Education admin sees only academy enquiries');
+    assert.equal(edu.reports, 0, 'Education admin cannot read error reports');
+    const pageTry = await edu.c.from('site_content').upsert({ page_id: 'innovations', data: {} }).select('page_id');
+    assert.ok(pageTry.error || !pageTry.data?.length, 'Education admin cannot edit the parent site page');
+    const brandTry = await edu.c.from('site_branding').update({ main_title: 'Hack' }).eq('id', 'sportech-innovations').select('id');
+    assert.equal(brandTry.data?.length || 0, 0, 'Education admin cannot edit the parent brand');
+    const { data: homeBefore } = await admin.from('site_content').select('data').eq('page_id', 'home').maybeSingle();
+    const homeTry = await edu.c.from('site_content').upsert({ page_id: 'home', data: homeBefore?.data || {} }).select('page_id');
+    assert.equal(homeTry.error, null, 'Education admin still edits the Education home page');
+
+    const none = await as(noPlatformAdmin);
+    assert.equal(none.enquiries.size, 0, 'admin with no service sees no enquiries');
+    const noneTry = await none.c.from('site_content').upsert({ page_id: 'home', data: {} }).select('page_id');
+    assert.ok(noneTry.error || !noneTry.data?.length, 'admin with no service has no Education rights');
+
+    if (dbUrl) {
+      const sup = await as(superEmail);
+      assert.equal(sup.enquiries.size, 3, 'super admin sees every enquiry');
+      assert.equal(sup.reports, 1, 'super admin reads error reports');
+    }
+  });
 });

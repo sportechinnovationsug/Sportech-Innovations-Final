@@ -1898,31 +1898,33 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     <span>Overview &amp; Sync</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleAdminTabSelect('error-reports')}
-                    className={`w-full text-left px-3.5 py-3 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
-                      currentView === 'admin' && adminActiveTab === 'error-reports'
-                        ? 'bg-red-600 text-white'
-                        : 'bg-[#faf8f5] hover:bg-blue-50 text-slate-700 border border-stone-200/70'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Bug className="w-4 h-4 shrink-0" />
-                      <span>Error Reports</span>
-                    </span>
-                    {openErrorReportsCount > 0 && (
-                      <span
-                        className={`text-[11px] font-bold tabular-nums ${
-                          currentView === 'admin' && adminActiveTab === 'error-reports'
-                            ? 'text-white'
-                            : 'text-red-600'
-                        }`}
-                      >
-                        {openErrorReportsCount} open
+                  {isSuperAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => handleAdminTabSelect('error-reports')}
+                      className={`w-full text-left px-3.5 py-3 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors cursor-pointer ${
+                        currentView === 'admin' && adminActiveTab === 'error-reports'
+                          ? 'bg-red-600 text-white'
+                          : 'bg-[#faf8f5] hover:bg-blue-50 text-slate-700 border border-stone-200/70'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Bug className="w-4 h-4 shrink-0" />
+                        <span>Error Reports</span>
                       </span>
-                    )}
-                  </button>
+                      {openErrorReportsCount > 0 && (
+                        <span
+                          className={`text-[11px] font-bold tabular-nums ${
+                            currentView === 'admin' && adminActiveTab === 'error-reports'
+                              ? 'text-white'
+                              : 'text-red-600'
+                          }`}
+                        >
+                          {openErrorReportsCount} open
+                        </span>
+                      )}
+                    </button>
+                  )}
 
                   <button
                     type="button"
