@@ -32,7 +32,7 @@ import {
   signInWithUsernameAndPassword,
 } from '../backend/compat/auth';
 import { initializeApp, getApps } from '../backend/compat/app';
-import { deleteDoc, doc, getDoc, setDoc } from '../backend/compat/firestore';
+import { deleteDoc, doc, getDoc, setDoc, updateDoc } from '../backend/compat/firestore';
 import QRCode from 'qrcode';
 import { auth, db } from '../backend/compat/instances';
 import {
@@ -1065,9 +1065,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             Object.entries(profileData).filter(([_, v]) => v !== undefined)
           ) as UserProfile;
 
-          await withTimeout(setDoc(userRef, newProfile, { merge: true }), 9000, 'firestore/timeout').catch((writeErr: any) => {
-            console.warn('Could not persist initial user profile to Firestore:', writeErr?.code || 'write-warning');
-          });
+          // An admin account's profile is created by the super admin who grants it (the database
+          // refuses a self-created admin profile), so only learners, educators and the super admin
+          // save their first profile here (task 9.7).
+          if (chosenRole !== 'admin' || isDefaultAdmin) {
+            await withTimeout(setDoc(userRef, newProfile, { merge: true }), 9000, 'firestore/timeout').catch((writeErr: any) => {
+              console.warn('Could not persist initial user profile to Firestore:', writeErr?.code || 'write-warning');
+            });
+          }
           setProfile(newProfile);
           writeCachedUserProfile(newProfile);
           setIsAdmin(isDefaultAdmin || chosenRole === 'admin');
@@ -1751,15 +1756,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await authUser.getIdToken(true).catch(() => {});
     }
 
-    void setDoc(
+    // Update only: never creates a profile row (task 9.7).
+    void updateDoc(
       doc(db, 'users', authUser.uid),
       cleanFirestorePayload({
-        uid: authUser.uid,
         lastSecuritySignInAt: nowIso,
         mfaEnrolled: Boolean(prof.mfaEnrolled),
         emailVerified: Boolean(authUser.emailVerified),
-      }),
-      { merge: true }
+      })
     ).catch(() => {});
 
     emitAuthSecurityEvent('signin_success', 'low', {
