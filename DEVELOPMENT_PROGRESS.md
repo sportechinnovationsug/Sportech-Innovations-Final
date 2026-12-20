@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 7. Shared services complete; next 8. Monetisation
-- **Current task:** 9.8a Pop-up windows usable by keyboard: ⏳ awaiting owner review
+- **Current task:** none in progress
 - **Next recommended task:** 9.6b Remove the Firebase code; shrink the site's code. The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
@@ -120,7 +120,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 9.6b | Remove the Firebase code and `firebase-applet-config.json`; PDF tool loads only when downloading (code per page 3.1 MB → 1.7 MB) | ✅ approved 20 Dec 2026 |
 | 9.7 | Database speed fixes (17 tables' write rules split so reads check one rule, course-activity email read once per query, podcast topic index); admin sign-in no longer sends a profile write the database refuses | ✅ approved 20 Dec 2026 |
 | 9.8 | Accessibility check (report: `docs/ACCESSIBILITY_REVIEW.md`; 1 critical, 4 major, 4 minor) | ✅ approved 20 Dec 2026 |
-| 9.8a | Sign-in and 16 other customer pop-up windows usable by keyboard: focus moves in, Tab stays inside, Escape closes, focus returns (`src/hooks/useDialogA11y.ts`) | ⏳ awaiting review |
+| 9.8a | Sign-in and 16 other customer pop-up windows usable by keyboard: focus moves in, Tab stays inside, Escape closes, focus returns (`src/hooks/useDialogA11y.ts`) | ✅ approved 20 Dec 2026 |
 | 9.8b | Colour contrast: grey text and five faint items | ⬜ |
 | 9.8c | Page structure: skip link, one main region, heading levels, spoken names | ⬜ |
 | 9.8d | Cards, carousels and tap targets | ⬜ |
