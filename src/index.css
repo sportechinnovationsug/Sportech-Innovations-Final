@@ -22,6 +22,12 @@
   --color-sportech-red: #D21F2B;
   --color-sportech-green: #10803F;
   --color-sportech-grey: #5E6168;
+
+  /* Task 9.8b (WCAG 1.4.3): Tailwind's slate-500 (#62748E) was 4.49:1 on the cream page
+     background; this one shade darker passes 4.5:1 on every light surface the site uses. */
+  --color-slate-500: #566780;
+  /* Tailwind's red-600 (#E7000B) was 4.49:1 on cream; the approved Sportech red passes. */
+  --color-red-600: #D21F2B;
 }
 
 :root {

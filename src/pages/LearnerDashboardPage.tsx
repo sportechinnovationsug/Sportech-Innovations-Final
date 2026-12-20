@@ -1114,7 +1114,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                 {liveNowSessions.length} live
               </span>
             ) : enrolledLiveSessions.length > 0 ? (
-              <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${dashboardView === 'live-lectures' ? 'bg-white/20 text-white' : 'bg-[#F5F5F0] text-black'}`}>
+              <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${dashboardView === 'live-lectures' ? 'bg-black/20 text-white' : 'bg-[#F5F5F0] text-black'}`}>
                 {enrolledLiveSessions.length}
               </span>
             ) : null}
@@ -1132,7 +1132,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
           >
             <BarChart3 className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Progress</span>
-            <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${dashboardView === 'progress-reports' ? 'bg-white/20 text-white' : 'bg-[#F5F5F0] text-black'}`}>
+            <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${dashboardView === 'progress-reports' ? 'bg-black/20 text-white' : 'bg-[#F5F5F0] text-black'}`}>
               {learnerProgressReport.overallCompletionPercent}%
             </span>
           </button>

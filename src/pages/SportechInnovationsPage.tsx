@@ -2385,7 +2385,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
           {/* 7. BOTTOM CONVERSION STRIP (BLACK, AZONIX "GET STARTED", BLUE CTA — design v2) */}
           <section className="py-16 sm:py-20 bg-black text-white">
             <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-4">
-              <p className="font-scoreboard text-base sm:text-lg tracking-[0.08em] text-[#245BFF]">
+              <p className="font-scoreboard text-base sm:text-lg tracking-[0.08em] text-[#6B91FF]">
                 Get started
               </p>
               {content.bottomCtaTitle?.trim() && (

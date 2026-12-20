@@ -54,7 +54,7 @@ const VARIANT_STYLES: Record<
   },
   success: {
     container: 'border-l-[#10803F]',
-    iconWell: 'bg-[#10803F]/10 text-[#10803F]',
+    iconWell: 'bg-[#10803F]/10 text-[#0D7036]',
     title: 'text-black',
     text: 'text-[#3A3B40]',
     nextStep: 'text-black border-[#EDEDE7]',

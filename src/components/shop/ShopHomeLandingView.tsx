@@ -863,7 +863,7 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateToHelp('message')}
-                    className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                    className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap"
                   >
                     <span>
                       {(homeContent?.supportCallout?.whatsappButtonText || '').trim() ||

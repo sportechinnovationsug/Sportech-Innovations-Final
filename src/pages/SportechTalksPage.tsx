@@ -2534,7 +2534,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             >
               <Film className="w-3.5 h-3.5" />
               <span>Video Podcasts</span>
-              <span className="opacity-80 tabular-nums">
+              <span className="tabular-nums">
                 ({videoTalksPool.length + verticalShortsAndReels.length})
               </span>
             </button>
@@ -2549,7 +2549,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             >
               <Headphones className="w-3.5 h-3.5" />
               <span>Audio Podcasts</span>
-              <span className="opacity-80 tabular-nums">
+              <span className="tabular-nums">
                 ({audioTalksPool.length + audioSoundbites.length})
               </span>
             </button>
