@@ -594,7 +594,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
       >
         {shopPaymentShortLabel(ord)}
       </span>
-      {ord.orderStatus !== 'cancelled' && (
+      {ord.orderStatus !== 'cancelled' && !(ord.paymentStatus === 'paid' && ord.paymentMethod === 'pesapal') && (
         <button
           type="button"
           onClick={() => handleUpdateOrderPayment(ord, ord.paymentStatus !== 'paid')}

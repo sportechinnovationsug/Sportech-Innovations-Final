@@ -9,6 +9,7 @@ import {
 } from '../../services/shop/shopProductsService';
 import { pickupLocationsService } from '../../services/shop/shopPickupLocations';
 import { formatUGX, formatShopDate, shopPaymentShortLabel } from '../../services/shop/shopFormat';
+import { ShopPayOnlineButton } from './ShopPayOnlineButton';
 
 interface ShopOrderScheduleViewProps {
   onNavigateToCatalog: () => void;
@@ -270,6 +271,10 @@ export const ShopOrderScheduleView: React.FC<ShopOrderScheduleViewProps> = ({
                         </span>
                       </span>
                     </div>
+
+                    {!isAdmin && ord.id && ord.paymentStatus !== 'paid' && ord.orderStatus !== 'cancelled' && (
+                      <ShopPayOnlineButton orderId={ord.id} amount={ord.totalAmount} className="pt-1" />
+                    )}
 
                     {!isAdmin && ord.orderStatus === 'pending' && ord.id && (
                       <div className="flex items-center justify-between gap-3 pt-1">

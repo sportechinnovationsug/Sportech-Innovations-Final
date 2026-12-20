@@ -1622,7 +1622,7 @@ export interface ShopOrder {
   currency: Currency;
   orderStatus: OrderStatus;
   /** Task 6.3: until online payments (Phase 8), customers pay on handover. Set by the database. */
-  paymentMethod?: 'pay_on_handover';
+  paymentMethod?: 'pay_on_handover' | 'pesapal';
   paymentStatus?: ShopPaymentStatus;
   paidAt?: string;
   paidBy?: string;

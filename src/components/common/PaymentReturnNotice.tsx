@@ -27,7 +27,10 @@ export const PaymentReturnNotice: React.FC = () => {
   const [message, setMessage] = useState('');
   const [open, setOpen] = useState(Boolean(paymentId));
   const started = useRef(false);
-  const isCourse = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('section') === 'sportech-education';
+  const section = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('section') : null;
+  const isCourse = section === 'sportech-education';
+  const isShop = section === 'sportech-shop';
+  const where = isCourse ? 'the course page' : isShop ? 'My orders' : 'the page you paid from';
 
   useEffect(() => {
     if (!paymentId || loading || started.current) return;
@@ -78,7 +81,7 @@ export const PaymentReturnNotice: React.FC = () => {
     paid: {
       icon: <CheckCircle2 className="w-5 h-5 text-emerald-600" aria-hidden="true" />,
       title: 'Payment received',
-      text: isCourse ? 'Thank you. Your course is now open.' : 'Thank you. Your payment is confirmed.',
+      text: isCourse ? 'Thank you. Your course is now open.' : isShop ? 'Thank you. Your order is marked as paid.' : 'Thank you. Your payment is confirmed.',
     },
     pending: {
       icon: <Clock className="w-5 h-5 text-[#245BFF]" aria-hidden="true" />,
@@ -88,12 +91,12 @@ export const PaymentReturnNotice: React.FC = () => {
     failed: {
       icon: <XCircle className="w-5 h-5 text-red-600" aria-hidden="true" />,
       title: 'Payment did not go through',
-      text: 'No money was taken. You can try again from the course page.',
+      text: `No money was taken. You can try again from ${where}.`,
     },
     cancelled: {
       icon: <XCircle className="w-5 h-5 text-slate-500" aria-hidden="true" />,
       title: 'Payment cancelled',
-      text: 'This payment was replaced or cancelled. You can start a new one from the course page.',
+      text: `This payment was replaced or cancelled. You can start a new one from ${where}.`,
     },
     refunded: {
       icon: <CheckCircle2 className="w-5 h-5 text-slate-500" aria-hidden="true" />,
@@ -116,6 +119,18 @@ export const PaymentReturnNotice: React.FC = () => {
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-black">{c.title}</p>
             <p className="mt-1 text-[13px] leading-relaxed text-[#4A4A45]">{c.text}</p>
+            {isShop && state !== 'checking' && (
+              <button
+                type="button"
+                onClick={() => {
+                  window.dispatchEvent(new CustomEvent(NOTIFICATION_NAVIGATE_EVENT, { detail: 'shop-orders' }));
+                  close();
+                }}
+                className="btn-primary mt-3 min-h-[40px] px-4 text-sm"
+              >
+                View my orders
+              </button>
+            )}
             {state === 'paid' && isCourse && (
               <button
                 type="button"

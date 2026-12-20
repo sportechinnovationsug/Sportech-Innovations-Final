@@ -51,6 +51,7 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
       await admin.from('courses').delete().eq('id', id);
     }
     for (const id of userIds) {
+      await admin.from('admins').delete().eq('id', id);
       await admin.from('notifications').delete().eq('user_id', id);
       await admin.auth.admin.deleteUser(id).catch(() => undefined);
     }
@@ -257,7 +258,8 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
 
     // It cannot be paid a second time.
     const again = await call('/api/payments/start', { uid: customer.id, body: { purpose: 'shop_order', targetId: orderId } });
-    assert.match((await again.json()).error, /already been paid/);
+    // Task 8.4: the order itself is now marked paid, so it is refused outright.
+    assert.match((await again.json()).error, /already been paid|cannot be paid online/);
   });
 
   await t.test('a failed payment stays unpaid; a reversed one is recorded as refunded', async () => {
@@ -352,5 +354,49 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
     const e2 = (await admin.from('enrolments').select('status, access_scope').eq('id', `${other.id}_${paid}`).single()).data!;
     assert.equal(e2.status, 'active');
     assert.equal(e2.access_scope, 'full');
+  });
+
+  await t.test('task 8.4: a confirmed Shop payment marks the order paid; only a refund can undo it', async () => {
+    // The order paid in the earlier subtest is now marked paid online.
+    const o = (await admin.from('orders').select('payment_status, payment_method, paid_by, paid_at').eq('id', orderId).single()).data!;
+    assert.equal(o.payment_status, 'paid');
+    assert.equal(o.payment_method, 'pesapal');
+    assert.equal(o.paid_by, 'pesapal');
+    assert.ok(o.paid_at);
+    const note = await admin.from('notifications').select('kind').eq('user_id', customer.id).eq('kind', 'order_paid');
+    assert.ok((note.data?.length || 0) >= 1, 'the customer is told');
+
+    // A Shop admin cannot "Undo" an online payment, and nobody can set "pesapal" by hand.
+    const shopAdmin = await makeUser('shopadmin');
+    const a = await admin.from('admins').insert({ id: shopAdmin.id, email: shopAdmin.email, status: 'active', assigned_platforms: ['sportech-shop'] });
+    if (a.error) throw a.error;
+    const c = createClient(k.url, k.publishable, { auth: { persistSession: false } });
+    const si = await c.auth.signInWithPassword({ email: shopAdmin.email, password });
+    if (si.error) throw si.error;
+    const undo = await c.from('orders').update({ payment_status: 'unpaid' }).eq('id', orderId).select('id');
+    assert.ok(undo.error && /refund/.test(undo.error.message), JSON.stringify(undo));
+    assert.equal((await admin.from('orders').select('payment_status').eq('id', orderId).single()).data!.payment_status, 'paid');
+
+    const manual = await makeOrder(customer.id, 20000);
+    const mark = await c.from('orders').update({ payment_status: 'paid', payment_method: 'pesapal' }).eq('id', manual).select('payment_status, payment_method, paid_by');
+    assert.ifError(mark.error);
+    assert.equal(mark.data![0].payment_status, 'paid');
+    assert.equal(mark.data![0].payment_method, 'pay_on_handover', 'the admin cannot claim an online payment');
+    assert.equal(mark.data![0].paid_by, shopAdmin.id);
+    const undo2 = await c.from('orders').update({ payment_status: 'unpaid' }).eq('id', manual).select('payment_status');
+    assert.ifError(undo2.error);
+    assert.equal(undo2.data![0].payment_status, 'unpaid', 'a payment on delivery can still be undone');
+
+    // A payment confirmed after the order was cancelled leaves the order alone (refund, task 8.5).
+    const late = await makeOrder(customer.id, 15000);
+    const st = await (await call('/api/payments/start', { uid: customer.id, body: { purpose: 'shop_order', targetId: late } })).json();
+    await admin.from('orders').update({ order_status: 'cancelled' }).eq('id', late);
+    const trk = `trk-${st.paymentId}`;
+    pesapal.statusFor.set(trk, { status_code: 1, amount: 15000, currency: 'UGX', merchant_reference: st.paymentId });
+    await ipn(trk, st.paymentId);
+    assert.equal((await row(st.paymentId)).status, 'paid');
+    const lo = (await admin.from('orders').select('payment_status, order_status').eq('id', late).single()).data!;
+    assert.equal(lo.payment_status, 'unpaid');
+    assert.equal(lo.order_status, 'cancelled');
   });
 });
