@@ -588,6 +588,34 @@ export function createExpressApp(options: ExpressAppOptions = {}) {
     return res.status(405).json({ ok: false, error: 'Method not allowed.' });
   });
 
+  // Online payments (task 8.2): the same code as the Cloudflare Worker.
+  app.all('/api/payments/*', async (req: Request, res: Response) => {
+    const origin = `${req.protocol}://${req.get('host')}`;
+    const headers = new Headers();
+    for (const [key, value] of Object.entries(req.headers)) {
+      if (typeof value === 'string') headers.set(key, value);
+      else if (Array.isArray(value)) headers.set(key, value.join(', '));
+    }
+    const hasBody = req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS';
+    const request = new globalThis.Request(`${origin}${req.originalUrl}`, {
+      method: req.method,
+      headers,
+      body: hasBody ? JSON.stringify(req.body ?? {}) : undefined,
+    });
+    const { handleWorkerRequest } = await import('./worker');
+    const response = await handleWorkerRequest(request as never, {
+      SUPABASE_URL: process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+      SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+      PESAPAL_CONSUMER_KEY: process.env.PESAPAL_CONSUMER_KEY,
+      PESAPAL_CONSUMER_SECRET: process.env.PESAPAL_CONSUMER_SECRET,
+      PESAPAL_MODE: process.env.PESAPAL_MODE,
+      TRUSTED_API_ORIGINS: process.env.TRUSTED_API_ORIGINS,
+    });
+    response.headers.forEach((value, key) => res.setHeader(key, value));
+    res.status(response.status).send(await response.text());
+  });
+
   // Never fall through unknown /api/* requests to SPA HTML
   app.all('/api/*', (_req: Request, res: Response) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
