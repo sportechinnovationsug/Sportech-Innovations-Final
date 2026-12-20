@@ -85,7 +85,7 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
                   <Truck className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-white">Order Fulfillment</h4>
+                  <h2 className="text-xs sm:text-sm font-bold text-white">Order Fulfillment</h2>
                   <p className="text-xs text-[#9A9DA4] mt-0.5 leading-relaxed">
                     {physicalLocation || 'Direct courier delivery & scheduled station pickup.'}
                   </p>
@@ -97,7 +97,7 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
                   <ShieldCheck className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-white">Verified Equipment</h4>
+                  <h2 className="text-xs sm:text-sm font-bold text-white">Verified Equipment</h2>
                   <p className="text-xs text-[#9A9DA4] mt-0.5 leading-relaxed">
                     Athletic, training, and matchday equipment catalog.
                   </p>
@@ -109,7 +109,7 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
                   <MapPin className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-white">Pickup &amp; Courier</h4>
+                  <h2 className="text-xs sm:text-sm font-bold text-white">Pickup &amp; Courier</h2>
                   <p className="text-xs text-[#9A9DA4] mt-0.5 leading-relaxed">
                     Collection stations and regional courier delivery options.
                   </p>
@@ -235,9 +235,9 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
 
             {/* Column 2: Store Navigation */}
             <div className="lg:col-span-2 space-y-3.5">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider pb-2.5 border-b border-[#2E2F33]">
+              <h2 className="text-xs font-bold text-white uppercase tracking-wider pb-2.5 border-b border-[#2E2F33]">
                 Store Navigation
-              </h4>
+              </h2>
               <ul className="space-y-2.5 text-xs sm:text-sm text-[#9A9DA4]">
                 <li>
                   <button
@@ -298,9 +298,9 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
 
             {/* Column 3: Sports Disciplines */}
             <div className="lg:col-span-2 space-y-3.5">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider pb-2.5 border-b border-[#2E2F33]">
+              <h2 className="text-xs font-bold text-white uppercase tracking-wider pb-2.5 border-b border-[#2E2F33]">
                 Sports Disciplines
-              </h4>
+              </h2>
               <ul className="space-y-2.5 text-xs sm:text-sm text-[#9A9DA4]">
                 {topSports.map((sp) => (
                   <li key={sp.id}>
@@ -318,10 +318,10 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
 
             {/* Column 4: Customer Help & Policies */}
             <div className="lg:col-span-2 space-y-3.5">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider pb-2.5 border-b border-[#2E2F33] flex items-center gap-1.5">
+              <h2 className="text-xs font-bold text-white uppercase tracking-wider pb-2.5 border-b border-[#2E2F33] flex items-center gap-1.5">
                 <HelpCircle className="w-3.5 h-3.5 text-[#245BFF]" />
                 <span>Customer Care</span>
-              </h4>
+              </h2>
               <ul className="space-y-2.5 text-xs sm:text-sm text-[#9A9DA4]">
                 <li>
                   <button
@@ -373,9 +373,9 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
 
             {/* Column 5: Ecosystem & Legal */}
             <div className="lg:col-span-2 space-y-3.5">
-              <h4 className="text-xs font-bold text-white uppercase tracking-wider pb-2.5 border-b border-[#2E2F33]">
+              <h2 className="text-xs font-bold text-white uppercase tracking-wider pb-2.5 border-b border-[#2E2F33]">
                 Ecosystem &amp; Legal
-              </h4>
+              </h2>
               <ul className="space-y-2.5 text-xs sm:text-sm text-[#9A9DA4]">
                 {onNavigateEcosystem && (
                   <>

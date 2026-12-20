@@ -259,7 +259,7 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
         />
       )}
 
-      <main className="flex-1">
+      <div className="flex-1">
           {activeScreen === 'home' && (
             <ShopHomeLandingView
               products={products}
@@ -585,7 +585,7 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
               onNavigateToContact={() => handleNavigate('contact')}
             />
           )}
-        </main>
+        </div>
 
         <ShopFooter
           onNavigate={handleNavigate}

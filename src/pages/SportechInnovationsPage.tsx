@@ -1362,10 +1362,9 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                       setUserDropdownOpen((prev) => !prev);
                     }}
                     aria-expanded={userDropdownOpen}
-                    aria-label="Account menu"
                     className={topBarAccountButton}
                   >
-                    <div className={topBarAvatar}>
+                    <div className={topBarAvatar} aria-hidden="true">
                       {profile?.photoURL || user.photoURL ? (
                         <img
                           src={profile?.photoURL || user.photoURL || ''}
@@ -1389,6 +1388,8 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                         userDropdownOpen ? 'rotate-180' : ''
                       }`}
                     />
+                      {/* Spoken name = the visible first name + "Account menu" (WCAG 2.5.3) */}
+                      <span className="sr-only">Account menu</span>
                   </button>
 
                   {userDropdownOpen && (
@@ -1678,7 +1679,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
           MODE A: DEDICATED STANDALONE PAGE FOR SELECTED 3-LINE MENU ITEM
          ======================================================================== */}
       {activeMenuPage ? (
-        <main className="flex-1">
+        <div className="flex-1">
           {/* STANDALONE PAGE SINGLE-IMAGE CENTERED HERO (ZERO BUTTONS ON HERO IMAGE; APPLIES TO ALL DIVISIONS INCLUDING NEWS) */}
           <PageHeroBanner
             variant="full"
@@ -2041,12 +2042,12 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               </div>
             </section>
           )}
-        </main>
+        </div>
       ) : (
         /* ========================================================================
            MODE B: MAIN SPORTECH INNOVATIONS VISUAL LANDING PAGE (SPORTECH EDUCATION BRAND SYSTEM)
            ======================================================================== */
-        <main className="flex-1">
+        <div className="flex-1">
           {/* 1. SINGLE-IMAGE CENTERED WELCOMING HERO */}
           <HeroVisualCarousel
             slides={heroSlides}
@@ -2093,6 +2094,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
             <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
               <PartnerLogosMarquee
                 title="Our sports offer"
+                headingLevel={2}
                 ariaLabel="Our Sports Offer"
                 emptyMessage="Sports discipline logos will slide here once added in the Admin Console."
                 visitorEmptyMessage="Our sports line-up is coming soon."
@@ -2432,7 +2434,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               />
             </div>
           </section>
-        </main>
+        </div>
       )}
 
       {/* SPORTECH INNOVATIONS PRODUCTION 3-TIER FOOTER */}
@@ -2444,9 +2446,9 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               <p className="text-xs font-semibold text-white tracking-wide">
                 Kampala, Uganda · East Africa Sports Technology Group
               </p>
-              <h4 className="text-white font-bold text-lg sm:text-xl lg:text-2xl tracking-tight leading-snug text-balance max-w-2xl">
+              <h2 className="text-white font-bold text-lg sm:text-xl lg:text-2xl tracking-tight leading-snug text-balance max-w-2xl">
                 Partner with Sportech Innovations across education, media broadcasting, and sports commerce.
-              </h4>
+              </h2>
               <div className="pt-1 flex flex-wrap items-center gap-3">
                 {onOpenEnquiryModal && (
                   <button
@@ -2530,9 +2532,9 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
 
           {/* Column 2: Company & Divisions */}
           <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
               Company &amp; Divisions
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
                 <button
@@ -2565,9 +2567,9 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
 
           {/* Column 3: Trust & Governance */}
           <div className="lg:col-span-2 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
               Trust &amp; Policies
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               {onSelectEducationTarget && (
                 <li>
@@ -2621,9 +2623,9 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
 
           {/* Column 4: Live Platforms */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
               Live Platforms
-            </h4>
+            </h2>
             <button
               type="button"
               onClick={handleEnterEducationClean}

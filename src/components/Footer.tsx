@@ -90,9 +90,9 @@ export const Footer: React.FC<FooterProps> = ({
               <p className="text-xs font-semibold text-white tracking-wide">
                 Uganda &amp; East Africa Cohorts · Admissions Open 2026/2027
               </p>
-              <h4 className="text-white font-bold text-lg sm:text-xl lg:text-2xl tracking-tight leading-snug text-balance max-w-2xl">
+              <h2 className="text-white font-bold text-lg sm:text-xl lg:text-2xl tracking-tight leading-snug text-balance max-w-2xl">
                 Ready to advance in sports technology, athlete transition, or coaching science?
-              </h4>
+              </h2>
               <div className="pt-1 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
@@ -192,9 +192,9 @@ export const Footer: React.FC<FooterProps> = ({
 
             {/* Column 2: Ecosystem & Navigation */}
             <div className="lg:col-span-2 space-y-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
                 Navigation
-              </h5>
+              </h2>
               <ul className="space-y-2.5 text-xs sm:text-sm">
                 {quickLinks.map((link) => (
                   <li key={link.view}>
@@ -212,9 +212,9 @@ export const Footer: React.FC<FooterProps> = ({
 
             {/* Column 3: Specialized Academies */}
             <div className="lg:col-span-2 space-y-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
                 Academies
-              </h5>
+              </h2>
               <ul className="space-y-2.5 text-xs sm:text-sm">
                 {academies.map((academy) => (
                   <li key={academy.view}>
@@ -242,9 +242,9 @@ export const Footer: React.FC<FooterProps> = ({
 
             {/* Column 4: Coaching Disciplines */}
             <div className="lg:col-span-2 space-y-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
                 Sporting Disciplines
-              </h5>
+              </h2>
               <div className="grid grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-x-3 gap-y-2.5 text-xs sm:text-sm">
                 {sports.map((sport) => (
                   <button
@@ -266,9 +266,9 @@ export const Footer: React.FC<FooterProps> = ({
 
             {/* Column 5: Governance, Trust & Policies */}
             <div className="lg:col-span-2 space-y-4">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
                 Trust &amp; Governance
-              </h5>
+              </h2>
               <ul className="space-y-2.5 text-xs sm:text-sm">
                 <li>
                   <button

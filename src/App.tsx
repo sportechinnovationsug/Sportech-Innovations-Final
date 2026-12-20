@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { NOTIFICATION_NAVIGATE_EVENT } from './components/common/NotificationBell';
+import SkipToContentLink from './components/common/SkipToContentLink';
 import PaymentReturnNotice from './components/common/PaymentReturnNotice';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -1350,6 +1351,7 @@ function AppContent() {
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-white text-slate-900 font-sans selection:bg-blue-600 selection:text-white overflow-x-clip">
+      <SkipToContentLink />
       <PaymentReturnNotice />
       {/* FULL-WIDTH MAIN APP SHELL (Navigation organized cleanly inside TopNavbar Explore Menu when inside Sportech Education) */}
       <div className="flex-1 flex flex-col min-w-0 w-full max-w-full bg-[#faf8f5]">
@@ -1520,7 +1522,7 @@ function AppContent() {
         )}
 
         {/* Main Content Area */}
-        <main className="flex-1 min-w-0 w-full max-w-full relative">
+        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 w-full max-w-full relative focus:outline-none">
           {/* Top-Most Left Corner Back Arrow Control (Floats cleanly beneath the floating pill navbar on hero pages) */}
           {currentView !== 'innovations' &&
             currentView !== 'sportech-podcast' &&

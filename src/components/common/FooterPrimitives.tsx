@@ -52,7 +52,7 @@ export const FooterNewsletterSignup: React.FC<FooterNewsletterSignupProps> = ({
   return (
     <div className="w-full max-w-md space-y-2">
       <div>
-        <h5 className="text-xs font-bold uppercase tracking-[0.14em] text-white">{title}</h5>
+        <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-white">{title}</h2>
         <p className="text-xs text-[#9A9DA4] mt-0.5 leading-relaxed">{description}</p>
       </div>
 

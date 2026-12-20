@@ -79,3 +79,9 @@ window (the same as zooming to 400%).
 2. **9.8b: colour contrast** — darken the grey text one step site-wide, and fix the five faint items above.
 3. **9.8c: page structure** — skip link, one `main`, heading levels, spoken names matching visible text.
 4. **9.8d: cards, carousels and tap targets** — no buttons inside clickable cards, real buttons for slides, 24 px tap areas.
+
+## Progress
+
+- **9.8a (done):** pop-up windows work with the keyboard (finding 1).
+- **9.8b (done):** colour contrast, 0 failures on 20 views (findings 5 and 6).
+- **9.8c (done):** skip link (finding 2), one `main` (8), heading levels (7), logo and account-menu names (9). Course cards, product cards and carousel slides still have names that don't match their text; they are rebuilt in 9.8d (findings 3 and 9).

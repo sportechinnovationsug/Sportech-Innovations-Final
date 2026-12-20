@@ -11,6 +11,8 @@ interface PartnerLogosMarqueeProps {
   isAdmin?: boolean;
   onManageLogos?: () => void;
   title?: string;
+  /** Heading level for the title, so it follows the page's heading order (default 3). */
+  headingLevel?: 2 | 3;
   ariaLabel?: string;
   emptyMessage?: string;
   addButtonLabel?: string;
@@ -25,6 +27,7 @@ export const PartnerLogosMarquee: React.FC<PartnerLogosMarqueeProps> = ({
   isAdmin = false,
   onManageLogos,
   title,
+  headingLevel = 3,
   ariaLabel = 'Partner and Benchmark Organizations',
   emptyMessage = 'Partner and benchmark organization logos will slide here once added in the Admin Console.',
   addButtonLabel = 'Add Partner Logos',
@@ -64,9 +67,11 @@ export const PartnerLogosMarquee: React.FC<PartnerLogosMarqueeProps> = ({
     >
       {title && (
         <div className="px-6 pt-6 pb-1 text-center">
-          <h3 className="text-[18px] font-bold text-black tracking-tight">
-            {title}
-          </h3>
+          {React.createElement(
+            headingLevel === 2 ? 'h2' : 'h3',
+            { className: 'text-[18px] font-bold text-black tracking-tight' },
+            title
+          )}
         </div>
       )}
 

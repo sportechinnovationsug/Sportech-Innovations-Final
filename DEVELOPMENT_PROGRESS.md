@@ -122,7 +122,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 9.8 | Accessibility check (report: `docs/ACCESSIBILITY_REVIEW.md`; 1 critical, 4 major, 4 minor) | ✅ approved 20 Dec 2026 |
 | 9.8a | Sign-in and 16 other customer pop-up windows usable by keyboard: focus moves in, Tab stays inside, Escape closes, focus returns (`src/hooks/useDialogA11y.ts`) | ✅ approved 20 Dec 2026 |
 | 9.8b | Colour contrast: grey text one shade darker site-wide, red-600 = Sportech red, and 8 faint items fixed; scanner finds 0 contrast failures on 20 page views | ✅ approved 20 Dec 2026 |
-| 9.8c | Page structure: skip link, one main region, heading levels, spoken names | ⬜ |
+| 9.8c | Page structure: "Skip to main content" link on every page (goes to the page's main heading), one main region per page, footer and dashboard headings in order, logo and account-menu spoken names include the visible words; card and slide names move to 9.8d with the card rebuild | ✅ approved 20 Dec 2026 |
 | 9.8d | Cards, carousels and tap targets | ⬜ |
 | 9.9 | Full test pass on desktop, tablet and phone | ⬜ |
 

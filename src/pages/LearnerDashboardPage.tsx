@@ -1677,7 +1677,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         {displayedEnrolments.length === 0 ? (
           <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-3">
             <FileText className="w-10 h-10 text-slate-400 mx-auto" />
-            <h4 className="text-sm font-bold text-slate-800">No Enrolled Courses Found</h4>
+            <h3 className="text-sm font-bold text-slate-800">No Enrolled Courses Found</h3>
             <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
               You must be actively enrolled in a course to view and complete unit assignments and quizzes. Free courses open straight away; paid courses unlock once your payment is confirmed.
             </p>

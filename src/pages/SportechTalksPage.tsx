@@ -1424,10 +1424,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                       setUserDropdownOpen((prev) => !prev);
                     }}
                     aria-expanded={userDropdownOpen}
-                    aria-label="Account menu"
                     className={topBarAccountButton}
                   >
-                    <div className={topBarAvatar}>
+                    <div className={topBarAvatar} aria-hidden="true">
                       {profile?.photoURL || user.photoURL ? (
                         <img
                           src={profile?.photoURL || user.photoURL || ''}
@@ -1451,6 +1450,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         userDropdownOpen ? 'rotate-180' : ''
                       }`}
                     />
+                      {/* Spoken name = the visible first name + "Account menu" (WCAG 2.5.3) */}
+                      <span className="sr-only">Account menu</span>
                   </button>
 
                   {userDropdownOpen && (
@@ -2199,7 +2200,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         subtitle={content.subtitle}
       />
 
-      <main className="flex-1 max-w-[1680px] 3xl:max-w-[1920px] w-full mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-8 sm:pt-12 pb-16 space-y-10 sm:space-y-12">
+      <div className="flex-1 max-w-[1680px] 3xl:max-w-[1920px] w-full mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-8 sm:pt-12 pb-16 space-y-10 sm:space-y-12">
         {!hasPodcastAccess && !user ? (
           <section
             aria-label="Sign in to listen"
@@ -4394,7 +4395,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           })()}
         </section>
         </>
-      </main>
+      </div>
 
       {/* Complete Production 3-Tier Sportech Podcast Footer */}
       <footer className="bg-black text-white border-t border-[#2E2F33]">
@@ -4405,9 +4406,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               <p className="text-xs font-semibold text-white tracking-wide">
                 Sportech Broadcast Division · Kampala Studio &amp; Live Streams
               </p>
-              <h4 className="text-white font-bold text-lg sm:text-xl lg:text-2xl tracking-tight leading-snug text-balance max-w-2xl">
+              <h2 className="text-white font-bold text-lg sm:text-xl lg:text-2xl tracking-tight leading-snug text-balance max-w-2xl">
                 Tune into East Africa’s coaches, sports technologists, and athlete leadership dialogues.
-              </h4>
+              </h2>
               <div className="pt-1 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
@@ -4498,9 +4499,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
 
           {/* Column 2: Sportech Ecosystem & Navigation */}
           <div className="lg:col-span-3 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
               Sportech Ecosystem
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               {onBackToInnovations && (
                 <li>
@@ -4577,9 +4578,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
 
           {/* Column 3: Governance & Legal */}
           <div className="lg:col-span-2 space-y-4">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
               Governance &amp; Trust
-            </h4>
+            </h2>
             <ul className="space-y-2.5 text-xs sm:text-sm">
               <li>
                 <button
@@ -4631,9 +4632,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
 
           {/* Column 4: Podcast Studio Access */}
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-white pb-2.5 border-b border-[#2E2F33]">
               Podcast Studio Access
-            </h4>
+            </h2>
             {isStaff && onOpenTalkStudio ? (
               <button
                 type="button"
