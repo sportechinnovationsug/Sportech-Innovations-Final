@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { X, Send, CheckCircle2, Sparkles } from 'lucide-react';
 import { educationService } from '../services/educationService';
 import { useAuth } from '../context/AuthContext';
@@ -49,6 +50,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
     }
   }, [isOpen, defaultServiceId]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: isOpen, onClose: onClose });
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -102,10 +105,12 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in">
-      <div className="relative w-full max-w-lg max-h-[calc(100dvh-1.25rem)] overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 sm:p-8 text-slate-900">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Enquiry" className="relative w-full max-w-lg max-h-[calc(100dvh-1.25rem)] overflow-y-auto bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 sm:p-8 text-slate-900">
         
         <button
+          type="button"
           onClick={onClose}
+          aria-label="Close"
           className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors"
         >
           <X className="w-5 h-5" />

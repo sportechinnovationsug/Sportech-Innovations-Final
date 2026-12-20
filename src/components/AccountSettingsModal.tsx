@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import {
   X,
   User,
@@ -132,6 +133,8 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
     setSuccess(null);
   }, [profile, user, isOpen, getEnrolledMfaFactors]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: isOpen && Boolean(user), onClose: onClose });
   if (!isOpen || !user) return null;
 
   const hasPasswordProvider = Boolean(user.providerData?.some((p) => p.providerId === 'password'));
@@ -298,7 +301,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
-      <div className="relative w-full max-w-lg max-h-[calc(100dvh-1.25rem)] overflow-y-auto bg-white border border-slate-200 rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-8 text-slate-900 space-y-5 sm:space-y-6">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Account settings" className="relative w-full max-w-lg max-h-[calc(100dvh-1.25rem)] overflow-y-auto bg-white border border-slate-200 rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-8 text-slate-900 space-y-5 sm:space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div className="flex items-center gap-3">

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   X,
   Plus,
@@ -44,6 +45,8 @@ export const ShopProductDetailModal: React.FC<ShopProductDetailModalProps> = ({
     }
   }, [product]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: Boolean(product), onClose: onClose });
   if (!product) return null;
 
   const isOutOfStock = product.stockQuantity <= 0;
@@ -66,10 +69,11 @@ export const ShopProductDetailModal: React.FC<ShopProductDetailModalProps> = ({
       <div onClick={onClose} className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" />
 
       <div className="min-h-screen px-4 flex items-center justify-center p-4">
-        <div className="inline-block w-full max-w-3xl my-8 text-left bg-white border border-stone-200 shadow-2xl rounded-2xl overflow-hidden relative text-[#111111] z-10">
+        <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Product details" className="inline-block w-full max-w-3xl my-8 text-left bg-white border border-stone-200 shadow-2xl rounded-2xl overflow-hidden relative text-[#111111] z-10">
           <button
             type="button"
             onClick={onClose}
+            aria-label="Close"
             className="absolute top-4 right-4 z-10 p-2 text-slate-500 hover:text-slate-900 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   ArrowRight,
   Building2,
@@ -58,6 +59,8 @@ export const PlatformChooserModal: React.FC<PlatformChooserModalProps> = ({
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: isOpen });
   if (!isOpen) return null;
 
   const isChooseService = mode === 'choose_service';
@@ -90,6 +93,7 @@ export const PlatformChooserModal: React.FC<PlatformChooserModalProps> = ({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="platform-chooser-title"

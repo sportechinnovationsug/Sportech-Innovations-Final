@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { CheckCircle2, Copy, Check, ArrowRight, MapPin, Truck } from 'lucide-react';
 import { ShopOrder, OrderItemSnapshot } from '../../types';
 import { formatUGX, formatShopDate, shopPaymentInstruction } from '../../services/shop/shopFormat';
@@ -17,6 +18,8 @@ export const ShopOrderConfirmationModal: React.FC<ShopOrderConfirmationModalProp
 }) => {
   const [copied, setCopied] = useState(false);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: Boolean(order), onClose: onClose });
   if (!order) return null;
 
   let parsedItems: OrderItemSnapshot[] = [];
@@ -39,7 +42,7 @@ export const ShopOrderConfirmationModal: React.FC<ShopOrderConfirmationModalProp
       <div onClick={onClose} className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs" />
 
       <div className="min-h-screen px-4 text-center flex items-center justify-center p-4">
-        <div className="inline-block w-full max-w-lg my-8 text-left align-middle bg-white border border-stone-200 shadow-2xl rounded-2xl overflow-hidden relative text-[#111111]">
+        <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Order confirmed" className="inline-block w-full max-w-lg my-8 text-left align-middle bg-white border border-stone-200 shadow-2xl rounded-2xl overflow-hidden relative text-[#111111]">
           <div className="p-6 text-center border-b border-stone-200 bg-[#FAF8F5]">
             <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 text-[#16803C] flex items-center justify-center mx-auto mb-3">
               <CheckCircle2 className="w-6 h-6" />

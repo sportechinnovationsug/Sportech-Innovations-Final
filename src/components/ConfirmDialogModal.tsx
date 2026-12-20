@@ -1,4 +1,5 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { AlertCircle, AlertTriangle, HelpCircle, X } from 'lucide-react';
 
 interface ConfirmDialogModalProps {
@@ -35,6 +36,8 @@ export const ConfirmDialogModal: React.FC<ConfirmDialogModalProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, isProcessing, onClose]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: isOpen });
   if (!isOpen) return null;
 
   const isDanger = variant === 'danger';
@@ -75,6 +78,7 @@ export const ConfirmDialogModal: React.FC<ConfirmDialogModalProps> = ({
     >
       <div
         className="w-full max-w-md bg-white rounded-2xl shadow-[0_24px_64px_-12px_rgba(15,23,42,0.28)] ring-1 ring-slate-900/10 overflow-hidden text-slate-900"
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"

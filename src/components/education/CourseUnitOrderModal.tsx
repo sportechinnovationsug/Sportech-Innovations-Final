@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   BookOpen,
   Check,
@@ -120,6 +121,8 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
     [course, mode, selectedUnitIds, lessons, accessInfo.ownedUnitIds, rateData.ugxPerUsd]
   );
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: isOpen, onClose: onClose });
   if (!isOpen) return null;
 
   const isFreeOrder = orderSummary.coursePricing.isFree || orderSummary.amountUgx === 0;
@@ -171,6 +174,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/65 backdrop-blur-xs animate-in fade-in">
       <div
         className="relative w-full max-w-2xl max-h-[92vh] bg-white border border-slate-200 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-900"
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
       >

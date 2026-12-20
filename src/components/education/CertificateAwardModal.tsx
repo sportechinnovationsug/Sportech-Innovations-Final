@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   Award,
   Check,
@@ -94,6 +95,8 @@ export const CertificateAwardModal: React.FC<CertificateAwardModalProps> = ({
     };
   }, []);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: isOpen });
   if (!isOpen) return null;
 
   const verificationId =
@@ -162,7 +165,8 @@ export const CertificateAwardModal: React.FC<CertificateAwardModalProps> = ({
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-slate-950/70 backdrop-blur-xs animate-in fade-in"
       onClick={onClose}
-      role="dialog"
+      ref={dialogRef}
+        role="dialog"
       aria-modal="true"
       aria-label="Certificate Award Viewer"
     >

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { createPortal } from 'react-dom';
 import {
   Check,
@@ -45,6 +46,8 @@ export const TranscriptModal: React.FC<TranscriptModalProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose, showShare]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: isOpen && Boolean(transcript) });
   if (!isOpen || !transcript) return null;
 
   const handleDownloadPdf = async () => {
@@ -86,7 +89,7 @@ export const TranscriptModal: React.FC<TranscriptModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-5xl bg-slate-900 rounded-3xl border border-slate-700/80 shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Academic transcript" className="relative w-full max-w-5xl bg-slate-900 rounded-3xl border border-slate-700/80 shadow-2xl overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-200">
         {/* Controls Header */}
         <div
           id="sportech-transcript-toolbar"

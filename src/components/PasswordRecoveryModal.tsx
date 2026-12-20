@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { KeyRound, X } from 'lucide-react';
 import {
   PASSWORD_RECOVERY_EVENT,
@@ -28,6 +29,14 @@ export default function PasswordRecoveryModal() {
     return () => window.removeEventListener(PASSWORD_RECOVERY_EVENT, show);
   }, []);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, {
+    active: open,
+    onClose: () => {
+      cancelPasswordRecovery();
+      setOpen(false);
+    },
+  });
   if (!open) return null;
 
   const close = () => {
@@ -61,6 +70,7 @@ export default function PasswordRecoveryModal() {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/55 backdrop-blur-xs">
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="password-recovery-heading"
