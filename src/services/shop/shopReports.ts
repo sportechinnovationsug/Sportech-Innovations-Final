@@ -128,7 +128,7 @@ export function buildSalesReport(orders: ShopOrder[], range: ReportRange, now: D
   const live = orders.filter((o) => o.orderStatus !== 'cancelled');
   const paid = live.filter((o) => o.paymentStatus === 'paid' && inRange(paidAt(o)));
   const placedInRange = live.filter((o) => inRange(placedAt(o)));
-  const unpaid = placedInRange.filter((o) => o.paymentStatus !== 'paid');
+  const unpaid = placedInRange.filter((o) => o.paymentStatus !== 'paid' && o.paymentStatus !== 'refunded');
   const cancelled = orders.filter((o) => o.orderStatus === 'cancelled' && inRange(placedAt(o)));
 
   const paidSales = paid.reduce((s, o) => s + (o.totalAmount || 0), 0);
@@ -181,7 +181,7 @@ export function buildSalesReport(orders: ShopOrder[], range: ReportRange, now: D
 
   // Follow up: unpaid, not cancelled, placed more than FOLLOW_UP_AFTER_DAYS ago (any date).
   const followUp = live
-    .filter((o) => o.paymentStatus !== 'paid' && o.orderStatus !== 'delivered')
+    .filter((o) => o.paymentStatus !== 'paid' && o.paymentStatus !== 'refunded' && o.orderStatus !== 'delivered')
     .filter((o) => {
       const d = placedAt(o);
       return !!d && now.getTime() - d.getTime() > FOLLOW_UP_AFTER_DAYS * DAY;
@@ -259,7 +259,7 @@ export function ordersToCsv(orders: ShopOrder[], range: ReportRange, now: Date =
       o.deliveryFee,
       o.totalAmount,
       o.orderStatus,
-      o.paymentStatus === 'paid' ? 'Paid' : o.orderStatus === 'cancelled' ? 'Not charged' : 'Not paid yet',
+      o.paymentStatus === 'paid' ? 'Paid' : o.paymentStatus === 'refunded' ? 'Refunded' : o.orderStatus === 'cancelled' ? 'Not charged' : 'Not paid yet',
       csvDate(o.paidAt),
     ]
       .map(csvCell)

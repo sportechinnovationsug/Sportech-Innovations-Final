@@ -193,12 +193,17 @@ interface PaymentRow {
   service: 'education' | 'shop';
   status: string;
   provider_tracking_id: string | null;
+  amount?: number | string;
+  confirmation_code?: string | null;
+  refund_reason?: string | null;
+  refund_requested_by?: string | null;
+  refund_sent_at?: string | null;
 }
 
 async function loadPayment(cfg: PaymentsConfig, paymentId: string): Promise<PaymentRow | null> {
   const rows = await supabaseRest<PaymentRow[]>(
     cfg,
-    `payments?id=eq.${encodeURIComponent(paymentId)}&select=id,user_id,service,status,provider_tracking_id`,
+    `payments?id=eq.${encodeURIComponent(paymentId)}&select=id,user_id,service,status,provider_tracking_id,amount,confirmation_code,refund_reason,refund_requested_by,refund_sent_at`,
     { method: 'GET' }
   );
   return rows?.[0] ?? null;
@@ -325,4 +330,56 @@ export async function confirmPayment(
     },
   });
   return { status: String(status) };
+}
+
+/**
+ * Task 8.5: sends a refund request to Pesapal. The admin first records the request
+ * in the database (request_payment_refund, which checks they may refund it); only
+ * that same admin's request is sent, and only once. Pesapal finalises the refund
+ * after the merchant approves it in the Pesapal dashboard.
+ */
+export async function sendRefund(cfg: PaymentsConfig, input: { paymentId: string; uid: string }): Promise<{ status: string }> {
+  if (!isSafePaymentId(input.paymentId)) throw new PaymentError('Payment not found.', 404);
+  const payment = await loadPayment(cfg, input.paymentId);
+  if (!payment || payment.status !== 'refund_requested' || payment.refund_requested_by !== input.uid) {
+    throw new PaymentError('This refund is not waiting to be sent.', 409);
+  }
+  if (payment.refund_sent_at) return { status: payment.status };
+  if (!payment.confirmation_code) throw new PaymentError('This payment has no Pesapal confirmation code.', 409);
+
+  let result: { status?: string | number; message?: string; error?: { message?: string } } = {};
+  try {
+    const token = await pesapalToken(cfg);
+    result = await pesapalCall(cfg, '/api/Transactions/RefundRequest', {
+      method: 'POST',
+      token,
+      tolerateError: true,
+      body: {
+        confirmation_code: payment.confirmation_code,
+        amount: Number(payment.amount).toFixed(2),
+        username: 'Sportech Innovations',
+        remarks: (payment.refund_reason || 'Refund').slice(0, 200),
+      },
+    });
+  } catch {
+    result = { message: 'Pesapal could not be reached.' };
+  }
+  if (String(result.status) === '200') {
+    await supabaseRest(cfg, 'rpc/payment_refund_sent', { method: 'POST', body: { p_payment_id: payment.id } });
+    return { status: 'refund_requested' };
+  }
+  const message = String(result.error?.message || result.message || 'Pesapal refused the refund request.').slice(0, 200);
+  await supabaseRest(cfg, 'rpc/payment_refund_failed', { method: 'POST', body: { p_payment_id: payment.id, p_message: message } });
+  throw new PaymentError(`Pesapal did not accept the refund request: ${message}`, 502);
+}
+
+/** Task 8.5: asks Pesapal whether a requested refund has been completed. */
+export async function checkRefund(cfg: PaymentsConfig, input: { paymentId: string }): Promise<{ status: string }> {
+  if (!isSafePaymentId(input.paymentId)) throw new PaymentError('Payment not found.', 404);
+  const payment = await loadPayment(cfg, input.paymentId);
+  if (!payment || (payment.status !== 'refund_requested' && payment.status !== 'refunded')) {
+    throw new PaymentError('No refund is waiting for this payment.', 409);
+  }
+  if (payment.status === 'refunded') return { status: 'refunded' };
+  return confirmPayment(cfg, { paymentId: payment.id });
 }

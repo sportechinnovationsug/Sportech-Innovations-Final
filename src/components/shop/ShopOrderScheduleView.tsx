@@ -272,7 +272,7 @@ export const ShopOrderScheduleView: React.FC<ShopOrderScheduleViewProps> = ({
                       </span>
                     </div>
 
-                    {!isAdmin && ord.id && ord.paymentStatus !== 'paid' && ord.orderStatus !== 'cancelled' && (
+                    {!isAdmin && ord.id && (ord.paymentStatus || 'unpaid') === 'unpaid' && ord.orderStatus !== 'cancelled' && (
                       <ShopPayOnlineButton orderId={ord.id} amount={ord.totalAmount} className="pt-1" />
                     )}
 

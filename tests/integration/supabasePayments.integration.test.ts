@@ -88,6 +88,8 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
     submitted: [] as Array<Record<string, unknown>>,
     statusFor: new Map<string, { status_code: number; amount: number; currency: string; merchant_reference: string }>(),
     tokenCalls: 0,
+    refunds: [] as Array<Record<string, unknown>>,
+    refuseRefunds: false,
   };
   const realFetch = globalThis.fetch;
   const fakeFetch: typeof fetch = async (input, init) => {
@@ -103,6 +105,11 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
     }
     assert.match(String((init?.headers as Record<string, string>)?.Authorization || ''), /^Bearer tok-/);
     if (path === '/api/URLSetup/RegisterIPN') return json({ ipn_id: 'ipn-1', url: body.url });
+    if (path === '/api/Transactions/RefundRequest') {
+      pesapal.refunds.push(body);
+      if (pesapal.refuseRefunds) return json({ status: '500', error: { code: 'refund_failed', message: 'Refund amount exceeds limit' } });
+      return json({ status: '200', message: 'Refund request successfully' });
+    }
     if (path === '/api/Transactions/SubmitOrderRequest') {
       pesapal.submitted.push(body);
       const tracking = `trk-${body.id}`;
@@ -136,7 +143,8 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
     handleWorkerRequest(
       new Request(`${site}${path}`, {
         method: opts.method || 'POST',
-        headers: { Origin: site, 'Content-Type': 'application/json', Authorization: 'Bearer a.b.c' },
+        // A different client address per call keeps the worker's rate limit out of these tests.
+        headers: { Origin: site, 'Content-Type': 'application/json', Authorization: 'Bearer a.b.c', 'CF-Connecting-IP': `10.0.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` },
         body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
       }) as never,
       {} as never,
@@ -398,5 +406,125 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
     const lo = (await admin.from('orders').select('payment_status, order_status').eq('id', late).single()).data!;
     assert.equal(lo.payment_status, 'unpaid');
     assert.equal(lo.order_status, 'cancelled');
+  });
+
+  await t.test('task 8.5: refunds are asked for by an admin of the service, sent once, and applied when Pesapal confirms', async () => {
+    const asUser = async (email: string) => {
+      const c = createClient(k.url, k.publishable, { auth: { persistSession: false } });
+      const { error } = await c.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      return c;
+    };
+    // A fresh paid Shop order.
+    const order = await makeOrder(customer.id, 40000);
+    const st = await (await call('/api/payments/start', { uid: customer.id, body: { purpose: 'shop_order', targetId: order } })).json();
+    const trk = `trk-${st.paymentId}`;
+    pesapal.statusFor.set(trk, { status_code: 1, amount: 40000, currency: 'UGX', merchant_reference: st.paymentId });
+    await ipn(trk, st.paymentId);
+    assert.equal((await row(st.paymentId)).status, 'paid');
+
+    const shopAdmin = await makeUser('refundshop');
+    const eduAdmin = await makeUser('refundedu');
+    for (const [u, platform] of [[shopAdmin, 'sportech-shop'], [eduAdmin, 'code-academy']] as const) {
+      const a = await admin.from('admins').insert({ id: u.id, email: u.email, status: 'active', assigned_platforms: [platform] });
+      if (a.error) throw a.error;
+    }
+    const cust = await asUser(customer.email);
+    const shop = await asUser(shopAdmin.email);
+    const edu = await asUser(eduAdmin.email);
+
+    // The admin list: the Shop admin sees Shop payments with the customer's name; others do not.
+    const list = await shop.rpc('admin_payments_list');
+    assert.ifError(list.error);
+    const mine = (list.data as Array<{ id: string; customer_name: string }>).find((r) => r.id === st.paymentId);
+    assert.ok(mine, 'shop admin sees the payment');
+    assert.equal(mine!.customer_name, 'Okello customer');
+    assert.equal(((await edu.rpc('admin_payments_list')).data as Array<{ id: string }>).some((r) => r.id === st.paymentId), false);
+    assert.equal(((await cust.rpc('admin_payments_list')).data as unknown[]).length, 0, 'customers see no admin list');
+
+    // Only an admin of the service may ask, with a reason.
+    assert.ok((await cust.rpc('request_payment_refund', { p_payment_id: st.paymentId, p_reason: 'I want my money' })).error);
+    assert.ok((await edu.rpc('request_payment_refund', { p_payment_id: st.paymentId, p_reason: 'Wrong service' })).error);
+    assert.match((await shop.rpc('request_payment_refund', { p_payment_id: st.paymentId, p_reason: 'x' })).error?.message || '', /reason/);
+    // Nobody can mark an order refunded by hand.
+    const hand = await shop.from('orders').update({ payment_status: 'refunded' }).eq('id', order).select('id');
+    assert.ok(hand.error && /automatically/.test(hand.error.message), JSON.stringify(hand));
+
+    // Pesapal refuses: the payment goes back to paid with the reason shown.
+    pesapal.refuseRefunds = true;
+    assert.ifError((await shop.rpc('request_payment_refund', { p_payment_id: st.paymentId, p_reason: 'Order cancelled by the customer' })).error);
+    assert.equal((await row(st.paymentId)).status, 'refund_requested');
+    const refused = await call('/api/payments/refund', { uid: shopAdmin.id, body: { paymentId: st.paymentId } });
+    assert.equal(refused.status, 502);
+    let r = await row(st.paymentId);
+    assert.equal(r.status, 'paid');
+    assert.match(r.refund_error, /exceeds limit/);
+
+    // Pesapal accepts: sent once, with the confirmation code, full amount and reason.
+    pesapal.refuseRefunds = false;
+    assert.ifError((await shop.rpc('request_payment_refund', { p_payment_id: st.paymentId, p_reason: 'Order cancelled by the customer' })).error);
+    assert.match((await shop.rpc('request_payment_refund', { p_payment_id: st.paymentId, p_reason: 'Again please' })).error?.message || '', /already been requested/);
+    const other = await call('/api/payments/refund', { uid: eduAdmin.id, body: { paymentId: st.paymentId } });
+    assert.equal(other.status, 409, 'only the admin who asked can send it');
+    const before = pesapal.refunds.length;
+    const ok = await call('/api/payments/refund', { uid: shopAdmin.id, body: { paymentId: st.paymentId } });
+    assert.equal(ok.status, 200, JSON.stringify(await ok.clone().json()));
+    await call('/api/payments/refund', { uid: shopAdmin.id, body: { paymentId: st.paymentId } });
+    assert.equal(pesapal.refunds.length, before + 1, 'sent to Pesapal only once');
+    const sentRefund = pesapal.refunds.at(-1)!;
+    assert.equal(sentRefund.confirmation_code, 'CONF123');
+    assert.equal(sentRefund.amount, '40000.00');
+    assert.equal(sentRefund.remarks, 'Order cancelled by the customer');
+    r = await row(st.paymentId);
+    assert.equal(r.status, 'refund_requested');
+    assert.ok(r.refund_sent_at);
+
+    // Not approved in Pesapal yet: still waiting; the order stays paid; no second payment possible.
+    let chk = await (await call('/api/payments/refund-check', { uid: shopAdmin.id, body: { paymentId: st.paymentId } })).json();
+    assert.equal(chk.status, 'refund_requested');
+    assert.equal((await admin.from('orders').select('payment_status').eq('id', order).single()).data!.payment_status, 'paid');
+
+    // Pesapal reports it reversed: refunded, order marked refunded, customer told.
+    pesapal.statusFor.set(trk, { status_code: 3, amount: 40000, currency: 'UGX', merchant_reference: st.paymentId });
+    chk = await (await call('/api/payments/refund-check', { uid: shopAdmin.id, body: { paymentId: st.paymentId } })).json();
+    assert.equal(chk.status, 'refunded');
+    r = await row(st.paymentId);
+    assert.equal(r.status, 'refunded');
+    assert.ok(r.refunded_at);
+    assert.equal((await admin.from('orders').select('payment_status').eq('id', order).single()).data!.payment_status, 'refunded');
+    const note = await admin.from('notifications').select('kind').eq('user_id', customer.id).eq('kind', 'payment_refunded');
+    assert.ok((note.data?.length || 0) >= 1);
+    // A refunded payment cannot be refunded again.
+    assert.ok((await shop.rpc('request_payment_refund', { p_payment_id: st.paymentId, p_reason: 'One more time' })).error);
+  });
+
+  await t.test('task 8.5: a refunded course payment closes the course again', async () => {
+    const id = `itpaycourse${Math.random().toString(36).slice(2, 10)}`;
+    courseIds.push(id);
+    const c = await admin.from('courses').insert({ id, service_id: 'code-academy', title: `Refund course ${id}`, publication_status: 'published', is_free: false, price_ugx: 70000 });
+    if (c.error) throw c.error;
+    await admin.from('lessons').insert({ id: `${id}-u1`, course_id: id, title: 'Unit 1' });
+    const st = await (await call('/api/payments/start', { uid: other.id, body: { purpose: 'course_enrolment', targetId: id } })).json();
+    const trk = `trk-${st.paymentId}`;
+    pesapal.statusFor.set(trk, { status_code: 1, amount: 70000, currency: 'UGX', merchant_reference: st.paymentId });
+    await ipn(trk, st.paymentId);
+    const enrolmentId = `${other.id}_${id}`;
+    assert.equal((await admin.from('enrolments').select('status').eq('id', enrolmentId).single()).data!.status, 'active');
+
+    // Pesapal reverses it (e.g. after a refund approved in the dashboard): the course closes.
+    pesapal.statusFor.set(trk, { status_code: 3, amount: 70000, currency: 'UGX', merchant_reference: st.paymentId });
+    await ipn(trk, st.paymentId);
+    assert.equal((await row(st.paymentId)).status, 'refunded');
+    const e = (await admin.from('enrolments').select('*').eq('id', enrolmentId).single()).data!;
+    assert.equal(e.status, 'cancelled');
+    assert.equal(e.access_scope, null);
+    assert.equal(Number(e.paid_amount_ugx), 0);
+    assert.deepEqual(e.paid_unit_ids, []);
+    assert.ok((e.payment_orders as Array<{ status: string; reference?: string }>).some((o) => o.reference === st.paymentId && o.status === 'refunded'));
+    const note = await admin.from('notifications').select('kind').eq('user_id', other.id).eq('kind', 'payment_refunded');
+    assert.ok((note.data?.length || 0) >= 1);
+    // The learner can pay again afterwards.
+    const again = await (await call('/api/payments/start', { uid: other.id, body: { purpose: 'course_enrolment', targetId: id } })).json();
+    assert.ok(again.paymentId, JSON.stringify(again));
   });
 });

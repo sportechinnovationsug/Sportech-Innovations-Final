@@ -50,6 +50,7 @@ export function shopPaymentInstruction(fulfillmentType?: string): string {
 
 export function shopPaymentShortLabel(order: { paymentStatus?: string; paymentMethod?: string; fulfillmentType?: string; orderStatus?: string }): string {
   if (order.paymentStatus === 'paid') return order.paymentMethod === 'pesapal' ? 'Paid online' : 'Paid';
+  if (order.paymentStatus === 'refunded') return 'Refunded';
   if (order.orderStatus === 'cancelled') return 'Not charged';
   return order.fulfillmentType === 'pickup' ? 'Pay at pickup' : 'Pay on delivery';
 }

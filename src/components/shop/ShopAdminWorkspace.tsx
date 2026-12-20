@@ -21,6 +21,7 @@ import {
   Menu,
   HelpCircle,
   BarChart3,
+  CreditCard,
 } from 'lucide-react';
 import { SportechShopLogo } from '../SportechShopLogo';
 import {
@@ -52,6 +53,7 @@ import { ShopHomePageCMS } from './ShopHomePageCMS';
 import { ShopPickupLocationsManager } from './ShopPickupLocationsManager';
 import { ShopHelpCenterCMS } from './ShopHelpCenterCMS';
 import { ShopSalesReports } from './ShopSalesReports';
+import { AdminPaymentsPanel } from '../admin/AdminPaymentsPanel';
 import { useAuth } from '../../context/AuthContext';
 import { hasPlatformAdminAccess, RbacContext } from '../../utils/rbac';
 import { getReadableErrorMessage } from '../../firebase/errors';
@@ -61,6 +63,7 @@ export type ShopAdminTab =
   | 'products'
   | 'orders'
   | 'reports'
+  | 'payments'
   | 'pickup_points'
   | 'home_cms'
   | 'content'
@@ -79,6 +82,7 @@ const SHOP_ADMIN_TABS: Array<{ id: ShopAdminTab; label: string; icon: React.Reac
   { id: 'products', label: 'Products', icon: <Package className="w-4 h-4 shrink-0" /> },
   { id: 'orders', label: 'Orders', icon: <ShoppingBag className="w-4 h-4 shrink-0" /> },
   { id: 'reports', label: 'Reports', icon: <BarChart3 className="w-4 h-4 shrink-0" /> },
+  { id: 'payments', label: 'Online payments', icon: <CreditCard className="w-4 h-4 shrink-0" /> },
   { id: 'pickup_points', label: 'Pickup Points', icon: <MapPin className="w-4 h-4 shrink-0" /> },
   { id: 'home_cms', label: 'Home page and adverts', icon: <Globe className="w-4 h-4 shrink-0" /> },
   { id: 'content', label: 'About & Contact', icon: <FileText className="w-4 h-4 shrink-0" /> },
@@ -93,7 +97,7 @@ function matchesQuickFilter(
     case 'handle':
       return ['pending', 'confirmed', 'processing'].includes(o.orderStatus);
     case 'unpaid':
-      return o.orderStatus !== 'cancelled' && o.paymentStatus !== 'paid';
+      return o.orderStatus !== 'cancelled' && (o.paymentStatus || 'unpaid') === 'unpaid';
     case 'paid':
       return o.paymentStatus === 'paid';
     case 'cancelled':
@@ -306,7 +310,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
   // Task 6.5: honest figures. Cancelled orders never count; sales are only paid orders.
   const liveOrders = orders.filter((o) => o.orderStatus !== 'cancelled');
   const paidOrders = liveOrders.filter((o) => o.paymentStatus === 'paid');
-  const unpaidOrders = liveOrders.filter((o) => o.paymentStatus !== 'paid');
+  const unpaidOrders = liveOrders.filter((o) => o.paymentStatus !== 'paid' && o.paymentStatus !== 'refunded');
   const paidSales = paidOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
   const unpaidValue = unpaidOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
   const isToHandle = (o: ShopOrder) => ['pending', 'confirmed', 'processing'].includes(o.orderStatus);
@@ -594,7 +598,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
       >
         {shopPaymentShortLabel(ord)}
       </span>
-      {ord.orderStatus !== 'cancelled' && !(ord.paymentStatus === 'paid' && ord.paymentMethod === 'pesapal') && (
+      {ord.orderStatus !== 'cancelled' && ord.paymentStatus !== 'refunded' && !(ord.paymentStatus === 'paid' && ord.paymentMethod === 'pesapal') && (
         <button
           type="button"
           onClick={() => handleUpdateOrderPayment(ord, ord.paymentStatus !== 'paid')}
@@ -1190,6 +1194,8 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
 
       {/* ORDERS MANAGEMENT TAB */}
       {activeTab === 'reports' && <ShopSalesReports orders={orders} />}
+
+      {activeTab === 'payments' && <AdminPaymentsPanel service="shop" />}
 
       {activeTab === 'orders' && (
         <div className="space-y-4">
