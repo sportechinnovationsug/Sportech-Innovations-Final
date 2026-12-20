@@ -47,7 +47,21 @@ Ugandans pay), **cards** (for diaspora and international customers), **UGX**, a
 3. **Later (high volume): direct MTN and Airtel APIs** for mobile money, keeping
    Flutterwave for cards.
 
-The owner chooses. Nothing is opened without approval.
+**Owner's decision (20 December 2026): Pesapal.** Sportech will build on Pesapal's
+API 3.0 (hosted checkout for MTN, Airtel and cards). Everything is built in Pesapal's
+sandbox first; nothing goes live without the owner's approval.
+
+How Pesapal API 3.0 confirms a payment (to check against the official docs during 8.2):
+
+1. Sportech's server gets a short-lived access token with its consumer key and secret.
+2. Once, it registers the address where Pesapal sends payment notices (IPN) and gets an IPN ID.
+3. For each checkout it sends an order (Sportech's own reference, amount, currency, IPN ID)
+   and receives a Pesapal payment page address to send the customer to.
+4. When the customer returns, or when Pesapal sends a notice, Sportech's server asks Pesapal
+   for the transaction status and only then marks the payment as paid. Pesapal's notices
+   carry no signature, so **this status check is the only proof a payment succeeded.**
+
+Sandbox address: `https://cybqa.pesapal.com/pesapalv3`; live: `https://pay.pesapal.com/v3`.
 
 ---
 
@@ -114,7 +128,7 @@ Most providers ask for these before opening a live business account:
 
 | Task | What | Needs from the owner |
 |---|---|---|
-| 8.2 | **Payments foundation in test mode:** `payments` table with its rules; Worker endpoints to start a checkout and to receive and verify the provider's webhook; duplicate protection; tests | Choose the provider; create a **test** account; enter the **test** keys as Worker secrets |
+| 8.2 | **Payments foundation in Pesapal's sandbox:** `payments` table with its rules; Worker endpoints to start a checkout, receive Pesapal's notices and check the status with Pesapal; duplicate protection; tests | Get Pesapal **sandbox** keys from the developer portal; enter them as Worker secrets |
 | 8.3 | **Education:** "Pay now" on paid courses and units; course unlocks only after server verification; admin "Mark as paid" stays as a fallback | — |
 | 8.4 | **Shop:** "Pay now online" next to pay on delivery; order marked paid only after verification | — |
 | 8.5 | **Refunds and payment reports** for admins | — |
@@ -134,3 +148,7 @@ Most providers ask for these before opening a live business account:
 - MTN MoMo API onboarding: https://www.mctaba.com/learn/uganda/momo-api-integration-uganda and https://dev.to/msnmongare/how-to-go-live-on-mtn-momo-a-step-by-step-guide-1ekm
 - Stripe availability in Uganda: https://www.worldfirst.com/af/blog/business-banking-insights/stripe-review-africa/ and https://www.onesafe.io/blog/does-stripe-work-in-uganda
 - Uganda data protection registration: https://www.pwc.com/ug/en/assets/pdf/legal-alert-data-protection-and-privacy-act.pdf and https://privacymatters.dlapiper.com/2025/08/uganda-data-protection-regulator-clarifies-compliance-requirements-for-offshore-entities
+- Pesapal API 3.0 reference: https://developer.pesapal.com/how-to-integrate/e-commerce/api-30-json/api-reference
+- Pesapal SubmitOrderRequest: https://developer.pesapal.com/how-to-integrate/e-commerce/api-30-json/submitorderrequest
+- Pesapal RegisterIPN: https://developer.pesapal.com/how-to-integrate/e-commerce/api-30-json/registeripnurl
+- Pesapal authentication and sandbox keys: https://developer.pesapal.com/how-to-integrate/e-commerce/api-30-json/authentication
