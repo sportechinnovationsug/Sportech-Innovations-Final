@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 7. Shared services complete; next 8. Monetisation
-- **Current task:** none in progress
-- **Next recommended task:** Phase 8 Monetisation: plan first
+- **Current task:** 8.1 Payments research and plan: ⏳ awaiting owner review
+- **Next recommended task:** 8.2 Payments foundation in test mode (after the owner chooses a provider)
 
 ## Phases and tasks
 
@@ -98,7 +98,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 8: Monetisation
 | # | Task | Status |
 |---|---|---|
-| 8.1 | Compare payment providers for Uganda/East Africa; owner chooses | ⬜ |
+| 8.1 | Compare payment providers for Uganda/East Africa; owner chooses (`docs/MONETISATION_PLAN.md`) | ⏳ awaiting owner's choice |
 | 8.2 | Secure payments: server-side verification, webhooks, records, refunds | ⬜ |
 
 ### Phase 9: Security, quality, performance
