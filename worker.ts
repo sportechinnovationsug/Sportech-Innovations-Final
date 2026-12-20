@@ -772,6 +772,14 @@ export async function handleWorkerRequest(
         }
       }
 
+      // Which Pesapal mode the server uses (task 8.8). No keys or other settings are revealed.
+      if (url.pathname === '/api/payments/mode') {
+        if (request.method !== 'GET') {
+          return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, { Allow: 'GET' });
+        }
+        return jsonResponse({ ok: true, configured: Boolean(payCfg), mode: payCfg ? payCfg.mode : null }, 200, allowedOrigin);
+      }
+
       if (!['/api/payments/start', '/api/payments/check', '/api/payments/refund', '/api/payments/refund-check'].includes(url.pathname)) {
         return jsonResponse({ ok: false, error: 'API endpoint not found.' }, 404, allowedOrigin);
       }

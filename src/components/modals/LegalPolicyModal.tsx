@@ -145,9 +145,9 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               </p>
               <h3 className="text-base font-bold text-slate-950">2. How Data Is Stored &amp; Protected</h3>
               <p>
-                Authentication and structured platform records are secured using encrypted HTTPS
-                transit and role-based Firestore security controls hosted on Google Cloud
-                infrastructure. Academic transcripts and QR-verified certificates expose only
+                Accounts and platform records are stored with Supabase (servers in western Europe),
+                protected by encrypted connections and row-level access rules; the website is served
+                by Cloudflare. Academic transcripts and QR-verified certificates expose only
                 explicitly verified credential status to authorized verifiers.
               </p>
               <h3 className="text-base font-bold text-slate-950">3. Your Rights &amp; Requests</h3>
@@ -161,6 +161,14 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                   sportechinnovationsug@gmail.com
                 </a>
                 .
+              </p>
+              <h3 className="text-base font-bold text-slate-950">4. Payments</h3>
+              <p>
+                When you pay online, your payment is handled by Pesapal. We receive only the result:
+                the amount, the payment method type (for example &ldquo;MTN Mobile Money&rdquo; or
+                &ldquo;Visa&rdquo;), Pesapal&rsquo;s confirmation code and the time of payment. We never
+                receive or store card numbers or mobile money PINs. Pesapal processes your payment
+                details under its own privacy policy.
               </p>
             </div>
           )}
@@ -188,6 +196,46 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               <p>
                 Orders scheduled through Sportech Shop are subject to stock confirmation and
                 designated pickup hub or courier dispatch terms published inside the Shop Help Center.
+              </p>
+              <h3 className="text-base font-bold text-slate-950">4. Payments and Refunds</h3>
+              <p>
+                <strong className="text-slate-950">Paying online.</strong> Online payments are processed
+                by Pesapal, a licensed payment service provider, using mobile money (MTN, Airtel) or
+                card. Prices are shown and charged in Uganda shillings (UGX). Sportech never sees or
+                stores your card number or mobile money PIN.
+              </p>
+              <p>
+                <strong className="text-slate-950">Courses.</strong> A paid course opens once Pesapal has
+                confirmed your payment and the amount matches the course price. If you pay another way
+                (for example, directly to Sportech), the course opens when an administrator confirms
+                your payment.
+              </p>
+              <p>
+                <strong className="text-slate-950">Shop orders.</strong> You can pay online when you
+                order, or pay in cash or by mobile money when your order is delivered or collected. You
+                can cancel your own order while it is still waiting to be prepared.
+              </p>
+              <p>
+                <strong className="text-slate-950">Refunds.</strong> You may ask for a full refund within
+                7 days of paying:
+              </p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>Courses: as long as no certificate has been issued for the course.</li>
+                <li>
+                  Shop: for unused items in their original condition, or for any order cancelled before
+                  it is dispatched.
+                </li>
+              </ul>
+              <p>
+                To ask for a refund, use Enquire on the site and give your order number or course name.
+                Refunds are made in full to the payment method you used, through Pesapal, once Sportech
+                has approved them. Pesapal&rsquo;s processing time can vary. When a course is refunded,
+                access to it closes; you can enrol again at any time.
+              </p>
+              <p>
+                <strong className="text-slate-950">Payment problems.</strong> If you were charged but your
+                course or order does not show as paid, contact us through Enquire with your Pesapal
+                confirmation code.
               </p>
             </div>
           )}

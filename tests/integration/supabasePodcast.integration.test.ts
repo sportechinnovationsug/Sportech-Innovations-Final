@@ -749,7 +749,7 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
 
     // Paid: who and when are recorded by the database; undo clears them.
     await Sponsors.setInvoiceStatus(forEpisode.id, 'paid');
-    let row = (await admin.from('podcast_sponsorships').select('paid_at, paid_by, created_by').eq('id', forEpisode.id).single()).data!;
+    let row: { paid_at: unknown; paid_by: unknown; created_by?: unknown } = (await admin.from('podcast_sponsorships').select('paid_at, paid_by, created_by').eq('id', forEpisode.id).single()).data!;
     assert.ok(row.paid_at, 'paid time recorded');
     assert.equal(row.paid_by, podAdmin.id);
     assert.equal(row.created_by, podAdmin.id);
