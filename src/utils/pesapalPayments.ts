@@ -93,7 +93,7 @@ function base(cfg: PaymentsConfig): string {
 async function pesapalCall<T>(
   cfg: PaymentsConfig,
   path: string,
-  init: { method: 'GET' | 'POST'; body?: unknown; token?: string }
+  init: { method: 'GET' | 'POST'; body?: unknown; token?: string; tolerateError?: boolean }
 ): Promise<T> {
   const f = cfg.fetcher || fetch;
   const res = await f(`${base(cfg)}${path}`, {
@@ -112,6 +112,9 @@ async function pesapalCall<T>(
     data = {};
   }
   const err = data.error as { message?: string; code?: string } | null | undefined;
+  // GetTransactionStatus answers an unpaid order with HTTP 200, status_code 0 and an
+  // "error" such as payment_details_not_found / "Pending Payment": that is "not paid yet".
+  if (res.ok && init.tolerateError) return data as T;
   if (!res.ok || (err && (err.message || err.code))) {
     throw new PaymentError(`Pesapal could not complete the request (${path.split('/').pop()}).`, 502);
   }
@@ -301,7 +304,10 @@ export async function confirmPayment(
   }>(cfg, `/api/Transactions/GetTransactionStatus?orderTrackingId=${encodeURIComponent(trackingId)}`, {
     method: 'GET',
     token,
+    tolerateError: true,
   });
+  // No final answer from Pesapal yet (unpaid, or an error without a status): keep it pending.
+  if (pesapalResult(tx.status_code) === 'pending') return { status: payment.status };
   if (tx.merchant_reference && tx.merchant_reference !== payment.id) {
     throw new PaymentError('Payment reference does not match.', 409);
   }
