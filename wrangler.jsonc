@@ -18,6 +18,14 @@
     // entered by the owner in the Cloudflare dashboard, never here.
     "PESAPAL_MODE": "sandbox"
   },
+  // Request limits per internet address, counted by Cloudflare across every copy
+  // of the Worker (task 9.4). Periods can only be 10 or 60 seconds.
+  "ratelimits": [
+    { "name": "RL_SIGNIN", "namespace_id": "9401", "simple": { "limit": 10, "period": 60 } },
+    { "name": "RL_PAYMENTS", "namespace_id": "9402", "simple": { "limit": 20, "period": 60 } },
+    { "name": "RL_GENERAL", "namespace_id": "9403", "simple": { "limit": 30, "period": 60 } },
+    { "name": "RL_IPN", "namespace_id": "9404", "simple": { "limit": 60, "period": 60 } }
+  ],
   "observability": {
     "enabled": true
   }

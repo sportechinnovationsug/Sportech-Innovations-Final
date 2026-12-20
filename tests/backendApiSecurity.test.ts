@@ -548,3 +548,45 @@ test('task 9.3: /api/auth/username-sign-in returns only a session, never the ema
   const get = await handleWorkerRequest(new Request(url), {} as never, {} as never);
   assert.equal(get.status, 405);
 });
+
+test('task 9.4: the Cloudflare shared limit refuses requests once reached, and is skipped if unavailable', async () => {
+  const origin = 'https://sportech-innovations-final.sportechinnovationsug.workers.dev';
+  const url = `${origin}/api/auth/username-sign-in`;
+  const counts = new Map<string, number>();
+  const shared = (max: number) => ({
+    limit: async ({ key }: { key: string }) => {
+      const n = (counts.get(key) || 0) + 1;
+      counts.set(key, n);
+      return { success: n <= max };
+    },
+  });
+  const okFetch = (async (input: RequestInfo | URL) =>
+    String(input).includes('/rest/v1/')
+      ? new Response('[]', { status: 200 })
+      : new Response('{}', { status: 400 })) as typeof fetch;
+  const send = (env: Record<string, unknown>) =>
+    handleWorkerRequest(
+      new Request(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: origin, 'X-Sportech-Request': '1', 'CF-Connecting-IP': '203.0.113.9' },
+        body: '{"username":"coach.amy","password":"x"}',
+      }),
+      env as never,
+      {
+        usernameSignInConfig: { supabaseUrl: 'https://x.supabase.co', publishableKey: 'p', secretKey: 's' },
+        usernameSignInFetch: okFetch,
+        endpointLimiter: new EndpointRateLimiter(),
+      } as never
+    );
+
+  const env = { RL_SIGNIN: shared(2) };
+  assert.equal((await send(env)).status, 401);
+  assert.equal((await send(env)).status, 401);
+  const blocked = await send(env);
+  assert.equal(blocked.status, 429, 'third request in the window refused by the shared limit');
+  assert.ok(blocked.headers.get('Retry-After'));
+  assert.ok([...counts.keys()].every((k) => k === 'username-sign-in:203.0.113.9'), 'counted per route and address');
+
+  const broken = { RL_SIGNIN: { limit: async () => { throw new Error('unavailable'); } } };
+  assert.equal((await send(broken)).status, 401, 'if Cloudflare is unavailable, the in-memory limit still applies');
+});
