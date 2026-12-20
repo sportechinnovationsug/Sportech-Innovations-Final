@@ -29,6 +29,7 @@ import {
   getSignUpChoices,
   AUTH_BACKEND_IS_SUPABASE,
   resendSignUpConfirmation,
+  signInWithUsernameAndPassword,
 } from '../backend/compat/auth';
 import { initializeApp, getApps } from '../backend/compat/app';
 import { deleteDoc, doc, getDoc, setDoc } from '../backend/compat/firestore';
@@ -2227,8 +2228,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     activeAuthFlowsRef.current += 1;
     try {
-      // Only resolve Educator username -> email when signing in under Educator mode or with a bare username
-      if (requestedPrivilege === 'educator' && !cleanEmail.includes('@')) {
+      // Educator username sign-in. On Supabase the server resolves the username,
+      // so the email never reaches the browser (task 9.3).
+      const usernameOnServer =
+        AUTH_BACKEND_IS_SUPABASE && requestedPrivilege === 'educator' && !cleanEmail.includes('@');
+      if (!usernameOnServer && requestedPrivilege === 'educator' && !cleanEmail.includes('@')) {
         const found = await withTimeout(
           educationService.findEducatorByUsername(cleanEmail),
           6000,
@@ -2245,7 +2249,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       let authUser: User | null = null;
       try {
         const result = await withTimeout(
-          signInWithEmailAndPassword(auth, cleanEmail, pass),
+          usernameOnServer
+            ? signInWithUsernameAndPassword(auth, cleanEmail, pass).then((r) => {
+                educatorDisplayName = r.displayName || undefined;
+                return { user: r.user as User };
+              })
+            : signInWithEmailAndPassword(auth, cleanEmail, pass),
           15000,
           'auth/network-timeout',
           'Sign-in timed out while contacting Firebase Authentication. Please check your connection and try again.'

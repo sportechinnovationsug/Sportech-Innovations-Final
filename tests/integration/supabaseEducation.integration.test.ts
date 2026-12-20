@@ -851,7 +851,7 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     assert.ok((await S.getCourseLessons(trialId)).every((l) => hasSecret(trialId, l)), 'paid: open');
   });
 
-  await t.test('educator username sign-in lookup works before signing in', async () => {
+  await t.test('a username no longer reveals the educator email before signing in (task 9.3)', async () => {
     await signIn(eduAdmin.email);
     await S.upsertEducatorUsernameIndex({
       id: educator.id,
@@ -862,7 +862,26 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     } as never);
     await A.signOut(auth);
     const found = await S.findEducatorByUsername(`it-edu-teacher-${suffix}`);
-    assert.equal(found?.email, educator.email, 'username resolves to the educator email');
+    assert.equal(found, null, 'a visitor cannot resolve a username to an email');
+    const anon = createClient(k.url, k.publishable, { auth: { persistSession: false } });
+    const direct = await anon.rpc('resolve_educator_username', { p_username: `it-edu-teacher-${suffix}` });
+    assert.ok(direct.error, 'the database lookup is closed to visitors');
+    await signIn(learner.email);
+    const asLearner = await getSupabaseClient().rpc('resolve_educator_username', { p_username: `it-edu-teacher-${suffix}` });
+    assert.ok(asLearner.error, 'the database lookup is closed to signed-in learners');
+
+    // Server sign-in with the username: only the session comes back, never the email.
+    await A.signOut(auth);
+    const { signInWithUsername } = await import('../../src/utils/usernameSignIn');
+    const cfg = { supabaseUrl: k.url, publishableKey: k.publishable, secretKey: k.secret };
+    const ok = await signInWithUsername(cfg, { username: `IT-EDU-teacher-${suffix}`, password });
+    assert.equal(ok.ok, true, 'username and password sign in');
+    assert.ok(!JSON.stringify(ok).includes(educator.email), 'the answer does not contain the email');
+    if (ok.ok) assert.equal(ok.displayName, 'IT Educator');
+    const wrongPass = await signInWithUsername(cfg, { username: `it-edu-teacher-${suffix}`, password: 'wrong-password' });
+    const wrongUser = await signInWithUsername(cfg, { username: `nobody-${suffix}`, password });
+    assert.deepEqual(wrongPass, wrongUser, 'a wrong password and an unknown username get the same answer');
+    assert.equal(wrongPass.ok, false);
   });
 
   await t.test('Shop admin cannot see learners, enrolments or certificates', async () => {

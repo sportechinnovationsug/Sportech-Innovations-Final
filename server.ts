@@ -589,7 +589,7 @@ export function createExpressApp(options: ExpressAppOptions = {}) {
   });
 
   // Online payments (task 8.2): the same code as the Cloudflare Worker.
-  app.all('/api/payments/*', async (req: Request, res: Response) => {
+  app.all(['/api/payments/*', '/api/auth/username-sign-in'], async (req: Request, res: Response) => {
     const origin = `${req.protocol}://${req.get('host')}`;
     const headers = new Headers();
     for (const [key, value] of Object.entries(req.headers)) {

@@ -4,6 +4,11 @@ import {
   YouTubeLiveProbeResult,
 } from './src/utils/youtubeLiveProbe';
 import {
+  resolveUsernameSignInConfig,
+  signInWithUsername,
+  type UsernameSignInConfig,
+} from './src/utils/usernameSignIn';
+import {
   AuthRateLimitGuard,
   EndpointRateLimiter,
   GuardAuthAction,
@@ -96,6 +101,9 @@ export interface WorkerRuntimeDeps {
   probeFn?: (targetUrl: string) => Promise<YouTubeLiveProbeResult>;
   /** Payment settings for tests; null means "not set up". */
   paymentsConfig?: PaymentsConfig | null;
+  /** Username sign-in settings and network for tests; null means "not set up". */
+  usernameSignInConfig?: UsernameSignInConfig | null;
+  usernameSignInFetch?: typeof fetch;
 }
 
 const defaultWorkerAuthGuard = new AuthRateLimitGuard();
@@ -702,6 +710,75 @@ export async function handleWorkerRequest(
         return jsonResponse({ ok: false, error: result.error }, result.status, allowedOrigin);
       }
       return jsonResponse(result.body, 200, allowedOrigin);
+    }
+
+    // Educator username sign-in (task 9.3): the email stays on the server.
+    if (url.pathname === '/api/auth/username-sign-in') {
+      if (request.method === 'OPTIONS') {
+        const originCheck = validateApiOriginAndCsrf({
+          method: 'OPTIONS',
+          headers: request.headers,
+          requestOrigin: url.origin,
+          extraTrustedOrigins: extraOrigins,
+          requireJsonOnMutation: false,
+        });
+        if (!originCheck.ok) {
+          return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+        }
+        return corsPreflightResponse(allowedOrigin, 'POST, OPTIONS');
+      }
+      if (request.method !== 'POST') {
+        return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, { Allow: 'POST, OPTIONS' });
+      }
+      const originCheck = validateApiOriginAndCsrf({
+        method: 'POST',
+        headers: request.headers,
+        requestOrigin: url.origin,
+        extraTrustedOrigins: extraOrigins,
+        requireJsonOnMutation: true,
+      });
+      if (!originCheck.ok) {
+        return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+      }
+      const rate = workerEndpointLimiter.check({
+        ip: resolveWorkerClientIp(request),
+        route: 'username-sign-in',
+        limit: 10,
+        windowMs: 60_000,
+      });
+      if (!rate.allowed) {
+        return jsonResponse({ ok: false, error: 'Too many sign-in attempts. Please wait briefly.' }, 429, allowedOrigin, {
+          'Retry-After': String(Math.max(1, rate.retryAfterSeconds)),
+        });
+      }
+      const signInCfg = deps.usernameSignInConfig !== undefined
+        ? deps.usernameSignInConfig
+        : resolveUsernameSignInConfig(env as unknown as Record<string, string | undefined>);
+      if (!signInCfg) {
+        return jsonResponse({ ok: false, error: 'Username sign-in is not set up. Please sign in with your email.' }, 503, allowedOrigin);
+      }
+      const parsed = parseAndValidateJsonText(await request.text(), {
+        maxBytes: 1024,
+        maxDepth: 1,
+        maxKeys: 2,
+        maxStringLength: 200,
+        allowedTopLevelKeys: ['username', 'password'],
+      });
+      if (!parsed.ok) {
+        return jsonResponse({ ok: false, error: parsed.error }, parsed.status, allowedOrigin);
+      }
+      const body = parsed.data as Record<string, unknown>;
+      try {
+        const result = await signInWithUsername(
+          signInCfg,
+          { username: body.username, password: body.password },
+          deps.usernameSignInFetch || fetch
+        );
+        if (!result.ok) return jsonResponse({ ok: false, error: result.error }, result.status, allowedOrigin);
+        return jsonResponse({ ok: true, session: result.session, displayName: result.displayName }, 200, allowedOrigin);
+      } catch {
+        return jsonResponse({ ok: false, error: 'Sign-in is not available right now.' }, 502, allowedOrigin);
+      }
     }
 
     // Online payments through Pesapal (task 8.2)
