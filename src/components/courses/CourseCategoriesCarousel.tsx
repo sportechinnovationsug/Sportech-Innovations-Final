@@ -89,7 +89,7 @@ export const CourseCategoriesCarousel: React.FC<CourseCategoriesCarouselProps> =
   onSelectCategory,
   onSeeAll,
   onManageCategories,
-  containerBgClass = 'bg-blue-600',
+  containerBgClass = 'bg-[#1A46D6]',
 }) => {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const firstCopyRef = useRef<HTMLDivElement | null>(null);
@@ -305,7 +305,7 @@ export const CourseCategoriesCarousel: React.FC<CourseCategoriesCarouselProps> =
             Course Categories
           </h2>
           {!loading && (
-            <span className="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/25 text-white text-[11px] font-bold tabular-nums">
+            <span className="px-2.5 py-0.5 rounded-full bg-black/20 border border-white/25 text-white text-[11px] font-bold tabular-nums">
               {displayCategories.length} {displayCategories.length === 1 ? 'Category' : 'Categories'}
             </span>
           )}
@@ -373,7 +373,7 @@ export const CourseCategoriesCarousel: React.FC<CourseCategoriesCarouselProps> =
           <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center">
             <FolderOpen className="w-5 h-5 text-white" />
           </div>
-          <p className="text-xs sm:text-sm text-blue-50 max-w-lg leading-relaxed font-medium">
+          <p className="text-xs sm:text-sm text-white max-w-lg leading-relaxed font-medium">
             No course categories have been added yet. Categories created in the Admin Panel will appear here automatically.
           </p>
           {isAdmin && onManageCategories && (

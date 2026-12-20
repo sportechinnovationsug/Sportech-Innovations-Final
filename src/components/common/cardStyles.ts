@@ -65,7 +65,7 @@ export const cardPriceNote = 'text-[12px] font-semibold text-[#5E6168]';
 
 /** "Free" tag in Pitch Green. */
 export const cardFreeTag =
-  'inline-flex items-center px-2.5 py-[3px] rounded-full bg-[#10803F]/10 text-[#10803F] text-[11px] font-bold uppercase tracking-wide';
+  'inline-flex items-center px-2.5 py-[3px] rounded-full bg-[#10803F]/10 text-[#0D7036] text-[11px] font-bold uppercase tracking-wide';
 
 /** Text link for the card's main action ("View syllabus →"). */
 export const cardAction =
