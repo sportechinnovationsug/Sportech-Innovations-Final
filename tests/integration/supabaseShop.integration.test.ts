@@ -523,4 +523,28 @@ test('Sportech Shop on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to run'
     const { data } = await admin.from('pickup_locations').select('is_active').eq('id', pickupId).single();
     assert.equal(data?.is_active, false, 'pickup point closed');
   });
+
+  await t.test('public media opens by link but visitors cannot list it (task 9.5)', async () => {
+    const path = `shop/it-media-${suffix}.png`;
+    const png = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+    const up = await admin.storage.from('public-media').upload(path, png, { contentType: 'image/png', upsert: true });
+    if (up.error) throw up.error;
+    t.after(async () => {
+      await admin.storage.from('public-media').remove([path]);
+    });
+    const anon = createClient(k.url, k.publishable, { auth: { persistSession: false } });
+    const listed = await anon.storage.from('public-media').list('shop', { limit: 1000 });
+    assert.equal((listed.data || []).some((f) => f.name === `it-media-${suffix}.png`), false, 'visitors cannot list media files');
+    const link = anon.storage.from('public-media').getPublicUrl(path).data.publicUrl;
+    const res = await fetch(link);
+    assert.equal(res.status, 200, 'the file still opens by its link');
+
+    await signIn(customer.email);
+    const asCustomer = await getSupabase().storage.from('public-media').list('shop', { limit: 1000 });
+    assert.equal((asCustomer.data || []).some((f) => f.name === `it-media-${suffix}.png`), false, 'customers cannot list media files');
+
+    await signIn(shopAdmin.email);
+    const asAdmin = await getSupabase().storage.from('public-media').list('shop', { limit: 1000 });
+    assert.ok((asAdmin.data || []).some((f) => f.name === `it-media-${suffix}.png`), 'the Shop admin lists their own folder');
+  });
 });

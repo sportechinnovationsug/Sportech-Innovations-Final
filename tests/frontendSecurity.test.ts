@@ -259,7 +259,8 @@ test('C. Browser security headers & CSP enforce strict policies across Express, 
   assert.ok(prodCsp.includes("object-src 'none'"));
   assert.ok(prodCsp.includes("base-uri 'self'"));
   assert.ok(prodCsp.includes("form-action 'self'"));
-  assert.ok(prodCsp.includes("frame-ancestors 'self' https://aistudio.google.com https://*.aistudio.google.com"));
+  assert.ok(prodCsp.includes("frame-ancestors 'self';"), 'only the site itself may embed it (task 9.5)');
+  assert.equal(prodCsp.includes('aistudio'), false);
   assert.ok(prodCsp.includes('upgrade-insecure-requests'));
 
   const scriptDirective = prodCsp.split(';').find((d) => d.trim().startsWith('script-src')) || '';
@@ -267,7 +268,9 @@ test('C. Browser security headers & CSP enforce strict policies across Express, 
   assert.equal(scriptDirective.includes("'unsafe-eval'"), false);
   assert.ok(prodCsp.includes("frame-src 'self' data: blob: https:"));
   assert.ok(prodCsp.includes('https://open.er-api.com'));
-  assert.ok(prodCsp.includes('https://firebasestorage.googleapis.com'));
+  assert.ok(prodCsp.includes('https://*.supabase.co'));
+  assert.equal(/firebase|identitytoolkit|securetoken|apis\.google\.com|recaptcha/.test(prodCsp), false, 'no Firebase or Google sign-in hosts (task 9.5)');
+  assert.equal(scriptDirective.trim(), "script-src 'self'");
 
   // Verify CSP violation handler does not pop up blocking "Media Link Blocked" modals on button clicks
   const runtimeMonitorSrc = readWorkspaceFile('src/utils/runtimeMonitor.ts');

@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { initializeAppCheck, ReCaptchaV3Provider, type AppCheck } from 'firebase/app-check';
-import { getAuth } from 'firebase/auth';
+import { getAuth, type Auth } from 'firebase/auth';
+import type { Firestore } from 'firebase/firestore';
 import { getFirestore, initializeFirestore, doc, getDocFromServer } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import { dispatchRuntimeNotice } from '../utils/safeHelpers';
@@ -63,7 +64,11 @@ if (isBrowser && FIREBASE_ACTIVE) {
 // CRITICAL: Pass firebaseConfig.firestoreDatabaseId for custom provisioned databases.
 // Use experimentalAutoDetectLongPolling so standard WebChannel runs fast without saturating
 // browser HTTP connections during login/onSnapshot, while still falling back on restricted proxies.
-export const db = isBrowser
+// On Supabase, Firebase's sign-in and database are never started (task 9.5): starting
+// them made phones load a Google script that the site no longer needs.
+export const db: Firestore = !FIREBASE_ACTIVE
+  ? (null as unknown as Firestore)
+  : isBrowser
   ? initializeFirestore(
       app,
       {
@@ -74,7 +79,7 @@ export const db = isBrowser
     )
   : getFirestore(app, firebaseConfig.firestoreDatabaseId);
 
-export const auth = getAuth(app);
+export const auth: Auth = FIREBASE_ACTIVE ? getAuth(app) : (null as unknown as Auth);
 
 // Test Firestore connection on boot when browser is online
 export async function testConnection() {
