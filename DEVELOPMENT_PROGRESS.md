@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 7. Shared services complete; next 8. Monetisation
-- **Current task:** 9.7 Database speed fixes and the refused sign-in write: ⏳ awaiting owner review
+- **Current task:** none in progress
 - **Next recommended task:** 9.6b Remove the Firebase code; shrink the site's code. The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
@@ -118,7 +118,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 9.5 | Tighten security policy; stop starting Firebase on Supabase; stop media listing | ✅ approved 20 Dec 2026 (live database updated) |
 | 9.6a | Compress site images (38 MB → 10 MB; Shop page 8.2 MB → 4.6 MB) | ✅ approved 20 Dec 2026 |
 | 9.6b | Remove the Firebase code and `firebase-applet-config.json`; PDF tool loads only when downloading (code per page 3.1 MB → 1.7 MB) | ✅ approved 20 Dec 2026 |
-| 9.7 | Database speed fixes (17 tables' write rules split so reads check one rule, course-activity email read once per query, podcast topic index); admin sign-in no longer sends a profile write the database refuses | ⏳ awaiting review |
+| 9.7 | Database speed fixes (17 tables' write rules split so reads check one rule, course-activity email read once per query, podcast topic index); admin sign-in no longer sends a profile write the database refuses | ✅ approved 20 Dec 2026 |
 | 9.8 | Accessibility check | ⬜ |
 | 9.9 | Full test pass on desktop, tablet and phone | ⬜ |
 
