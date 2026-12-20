@@ -22,6 +22,8 @@ import {
 } from './src/utils/backendSecurity';
 import {
   confirmPayment,
+  sendRefund,
+  checkRefund,
   isSafePaymentId,
   PaymentError,
   resolvePaymentsConfig,
@@ -770,7 +772,7 @@ export async function handleWorkerRequest(
         }
       }
 
-      if (url.pathname !== '/api/payments/start' && url.pathname !== '/api/payments/check') {
+      if (!['/api/payments/start', '/api/payments/check', '/api/payments/refund', '/api/payments/refund-check'].includes(url.pathname)) {
         return jsonResponse({ ok: false, error: 'API endpoint not found.' }, 404, allowedOrigin);
       }
       if (request.method === 'OPTIONS') {
@@ -835,6 +837,14 @@ export async function handleWorkerRequest(
             purpose: body.purpose as 'shop_order' | 'course_enrolment',
             targetId: String(body.targetId || ''),
           });
+          return jsonResponse({ ok: true, ...result }, 200, allowedOrigin);
+        }
+        if (url.pathname === '/api/payments/refund') {
+          const result = await sendRefund(payCfg, { paymentId: String(body.paymentId || ''), uid: tokenRes.uid });
+          return jsonResponse({ ok: true, ...result }, 200, allowedOrigin);
+        }
+        if (url.pathname === '/api/payments/refund-check') {
+          const result = await checkRefund(payCfg, { paymentId: String(body.paymentId || '') });
           return jsonResponse({ ok: true, ...result }, 200, allowedOrigin);
         }
         const result = await confirmPayment(payCfg, { paymentId: String(body.paymentId || ''), uid: tokenRes.uid });

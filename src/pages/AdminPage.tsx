@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { UpdatesSignupsPanel } from '../components/admin/UpdatesSignupsPanel';
+import { AdminPaymentsPanel } from '../components/admin/AdminPaymentsPanel';
 import { updatesServiceForPlatform } from '../services/updatesSignupsService';
 import {
   ShieldAlert,
@@ -5339,6 +5340,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               </tbody>
             </table>
           </div>
+
+          {/* Task 8.5: online (Pesapal) course payments and refunds */}
+          <AdminPaymentsPanel service="education" />
         </div>
       )}
 

@@ -132,7 +132,7 @@ export const ShopOrderConfirmationModal: React.FC<ShopOrderConfirmationModalProp
               {shopPaymentInstruction(order.fulfillmentType)} Nothing has been charged online.
             </p>
 
-            {order.id && order.paymentStatus !== 'paid' && order.orderStatus !== 'cancelled' && (
+            {order.id && (order.paymentStatus || 'unpaid') === 'unpaid' && order.orderStatus !== 'cancelled' && (
               <div className="space-y-1">
                 <ShopPayOnlineButton orderId={order.id} amount={order.totalAmount} />
                 <p className="text-[11px] text-slate-500">Prefer to pay now? Use mobile money or card through Pesapal. You can also do this later from your orders.</p>

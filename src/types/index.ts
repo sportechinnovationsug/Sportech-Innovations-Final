@@ -1630,7 +1630,7 @@ export interface ShopOrder {
   updatedAt: string;
 }
 
-export type ShopPaymentStatus = 'unpaid' | 'paid';
+export type ShopPaymentStatus = 'unpaid' | 'paid' | 'refunded';
 
 export type ShopActiveScreen =
   | 'home'
