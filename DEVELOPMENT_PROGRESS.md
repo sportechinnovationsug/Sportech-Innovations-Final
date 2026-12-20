@@ -6,7 +6,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 - **Current phase:** 7. Shared services complete; next 8. Monetisation
 - **Current task:** none in progress
-- **Next recommended task:** Phase 8 Monetisation: plan first
+- **Next recommended task:** 8.2 Payments foundation in Pesapal's sandbox
 
 ## Phases and tasks
 
@@ -98,7 +98,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 8: Monetisation
 | # | Task | Status |
 |---|---|---|
-| 8.1 | Compare payment providers for Uganda/East Africa; owner chooses | ⬜ |
+| 8.1 | Compare payment providers for Uganda/East Africa; owner chooses (`docs/MONETISATION_PLAN.md`) | ✅ 20 Dec 2026: owner chose **Pesapal** |
 | 8.2 | Secure payments: server-side verification, webhooks, records, refunds | ⬜ |
 
 ### Phase 9: Security, quality, performance
