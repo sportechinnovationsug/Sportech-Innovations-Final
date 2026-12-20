@@ -34,10 +34,6 @@ import {
   percentageToGradeLetter,
 } from '../../utils/learnerProgressReporting';
 import { safeFormatDate } from '../../utils/safeHelpers';
-import {
-  downloadCohortProgressSummaryPdf,
-  downloadLearnerProgressReportPdf,
-} from '../../utils/learnerProgressPdf';
 import { LearnerProgressReportSection } from '../progress/LearnerProgressReportSection';
 
 interface LearnerProgressReportingTabProps {
@@ -314,11 +310,8 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
           <button
             type="button"
             onClick={() =>
-              downloadCohortProgressSummaryPdf(
-                filteredReports,
-                filteredSummary,
-                scopeTitle,
-                brandName
+              void import('../../utils/learnerProgressPdf').then((m) =>
+                m.downloadCohortProgressSummaryPdf(filteredReports, filteredSummary, scopeTitle, brandName)
               )
             }
             disabled={filteredReports.length === 0}
@@ -623,7 +616,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
                       </button>
                       <button
                         type="button"
-                        onClick={() => downloadLearnerProgressReportPdf(rep, brandName)}
+                        onClick={() => void import('../../utils/learnerProgressPdf').then((m) => m.downloadLearnerProgressReportPdf(rep, brandName))}
                         title="Download Official Progress Report PDF"
                         className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
                       >

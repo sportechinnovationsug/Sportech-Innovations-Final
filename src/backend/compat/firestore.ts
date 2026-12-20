@@ -10,7 +10,7 @@
  *
  * Only the subset of the Firestore API that this app uses is implemented.
  */
-import * as fs from 'firebase/firestore';
+import type * as fs from 'firebase/firestore';
 import { BACKEND_PROVIDER } from '../supabase/client';
 import * as repo from '../supabase/repository';
 import { resolveCollection } from '../supabase/tables';
@@ -352,33 +352,32 @@ async function sbRunTransaction<T>(_db: unknown, fn: (tx: unknown) => Promise<T>
 // Types stay the Firebase ones so the app's type checking is unchanged.
 // ---------------------------------------------------------------------------
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
-const pick = <T>(firebaseFn: T, supabaseFn: unknown): T => (IS_SUPABASE ? (supabaseFn as T) : firebaseFn);
 
-export const doc = pick(fs.doc, sbDoc);
-export const collection = pick(fs.collection, sbCollection);
-export const getDoc = pick(fs.getDoc, sbGetDoc);
-export const getDocFromServer = pick(fs.getDocFromServer, sbGetDoc);
-export const getDocs = pick(fs.getDocs, sbGetDocs);
-export const getDocsFromServer = pick(fs.getDocsFromServer, sbGetDocs);
-export const setDoc = pick(fs.setDoc, sbSetDoc as Any);
-export const updateDoc = pick(fs.updateDoc, sbUpdateDoc as Any);
-export const deleteDoc = pick(fs.deleteDoc, sbDeleteDoc);
-export const addDoc = pick(fs.addDoc, sbAddDoc);
-export const query = pick(fs.query, sbQuery);
-export const where = pick(fs.where, sbWhere);
-export const orderBy = pick(fs.orderBy, sbOrderBy);
-export const limit = pick(fs.limit, sbLimit);
-export const onSnapshot = pick(fs.onSnapshot, sbOnSnapshot);
-export const writeBatch = pick(fs.writeBatch, sbWriteBatch);
-export const runTransaction = pick(fs.runTransaction, sbRunTransaction);
-export const arrayUnion = pick(fs.arrayUnion, (...values: unknown[]): ArraySentinel => ({
+export const doc = (sbDoc) as unknown as typeof fs.doc;
+export const collection = (sbCollection) as unknown as typeof fs.collection;
+export const getDoc = (sbGetDoc) as unknown as typeof fs.getDoc;
+export const getDocFromServer = (sbGetDoc) as unknown as typeof fs.getDocFromServer;
+export const getDocs = (sbGetDocs) as unknown as typeof fs.getDocs;
+export const getDocsFromServer = (sbGetDocs) as unknown as typeof fs.getDocsFromServer;
+export const setDoc = (sbSetDoc as Any) as unknown as typeof fs.setDoc;
+export const updateDoc = (sbUpdateDoc as Any) as unknown as typeof fs.updateDoc;
+export const deleteDoc = (sbDeleteDoc) as unknown as typeof fs.deleteDoc;
+export const addDoc = (sbAddDoc) as unknown as typeof fs.addDoc;
+export const query = (sbQuery) as unknown as typeof fs.query;
+export const where = (sbWhere) as unknown as typeof fs.where;
+export const orderBy = (sbOrderBy) as unknown as typeof fs.orderBy;
+export const limit = (sbLimit) as unknown as typeof fs.limit;
+export const onSnapshot = (sbOnSnapshot) as unknown as typeof fs.onSnapshot;
+export const writeBatch = (sbWriteBatch) as unknown as typeof fs.writeBatch;
+export const runTransaction = (sbRunTransaction) as unknown as typeof fs.runTransaction;
+export const arrayUnion = ((...values: unknown[]): ArraySentinel => ({
   [SENTINEL]: 'arrayUnion',
   values,
-}));
-export const arrayRemove = pick(fs.arrayRemove, (...values: unknown[]): ArraySentinel => ({
+})) as unknown as typeof fs.arrayUnion;
+export const arrayRemove = ((...values: unknown[]): ArraySentinel => ({
   [SENTINEL]: 'arrayRemove',
   values,
-}));
+})) as unknown as typeof fs.arrayRemove;
 
 export type {
   Firestore,

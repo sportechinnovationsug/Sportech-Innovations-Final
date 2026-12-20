@@ -25,7 +25,6 @@ import {
   LearnerCourseReport,
   LearnerOverallReport,
 } from '../../utils/learnerProgressReporting';
-import { downloadLearnerProgressReportPdf } from '../../utils/learnerProgressPdf';
 import { safeFormatDate } from '../../utils/safeHelpers';
 
 interface LearnerProgressReportSectionProps {
@@ -131,7 +130,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
           </button>
           <button
             type="button"
-            onClick={() => downloadLearnerProgressReportPdf(report, brandName)}
+            onClick={() => void import('../../utils/learnerProgressPdf').then((m) => m.downloadLearnerProgressReportPdf(report, brandName))}
             className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
           >
             <Download className="w-4 h-4" />

@@ -182,16 +182,6 @@ export default defineConfig(() => {
                 priority: 30,
               },
               {
-                name: 'vendor-firebase',
-                test: /node_modules[\\/](firebase|@firebase)[\\/]/,
-                priority: 25,
-              },
-              {
-                name: 'vendor-pdf',
-                test: /node_modules[\\/](jspdf|html2canvas|dompurify|canvg)[\\/]/,
-                priority: 20,
-              },
-              {
                 name: 'vendor-ui',
                 test: /node_modules[\\/](lucide-react|motion|framer-motion)[\\/]/,
                 priority: 15,

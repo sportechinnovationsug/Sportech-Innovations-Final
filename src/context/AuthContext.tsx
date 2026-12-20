@@ -35,7 +35,6 @@ import { initializeApp, getApps } from '../backend/compat/app';
 import { deleteDoc, doc, getDoc, setDoc } from '../backend/compat/firestore';
 import QRCode from 'qrcode';
 import { auth, db } from '../backend/compat/instances';
-import firebaseConfig from '../../firebase-applet-config.json';
 import {
   UserProfile,
   ServiceId,
@@ -2859,7 +2858,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const SECONDARY_NAME = 'AdminWorkerApp';
       const secondaryApp =
         getApps().find((a) => a.name === SECONDARY_NAME) ||
-        initializeApp(firebaseConfig, SECONDARY_NAME);
+        initializeApp({}, SECONDARY_NAME);
       const secondaryAuth = getAuth(secondaryApp);
 
       let educatorUid: string;
@@ -3076,7 +3075,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const SECONDARY_NAME = 'AdminWorkerApp';
     const secondaryApp =
       getApps().find((a) => a.name === SECONDARY_NAME) ||
-      initializeApp(firebaseConfig, SECONDARY_NAME);
+      initializeApp({}, SECONDARY_NAME);
     const secondaryAuth = getAuth(secondaryApp);
 
     try {
@@ -3162,7 +3161,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const SECONDARY_NAME = 'AdminWorkerApp';
       const secondaryApp =
         getApps().find((a) => a.name === SECONDARY_NAME) ||
-        initializeApp(firebaseConfig, SECONDARY_NAME);
+        initializeApp({}, SECONDARY_NAME);
       const secondaryAuth = getAuth(secondaryApp);
 
       let adminUid: string;
@@ -3298,7 +3297,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const SECONDARY_NAME = 'AdminWorkerApp';
     const secondaryApp =
       getApps().find((a) => a.name === SECONDARY_NAME) ||
-      initializeApp(firebaseConfig, SECONDARY_NAME);
+      initializeApp({}, SECONDARY_NAME);
     const secondaryAuth = getAuth(secondaryApp);
 
     try {
@@ -3369,7 +3368,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const SECONDARY_NAME = 'AdminWorkerApp';
     const secondaryApp =
       getApps().find((a) => a.name === SECONDARY_NAME) ||
-      initializeApp(firebaseConfig, SECONDARY_NAME);
+      initializeApp({}, SECONDARY_NAME);
     const secondaryAuth = getAuth(secondaryApp);
 
     try {

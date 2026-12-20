@@ -12,12 +12,21 @@ import {
   sanitizeSvgMarkupStrict,
   isSafeMediaUrl,
 } from '../src/utils/fileSecurity';
-import { resolveAppCheckSiteKey } from '../src/firebase/config';
 
 const ROOT_DIR = process.cwd();
 
 function readWorkspaceFile(relPath: string): string {
   return fs.readFileSync(path.join(ROOT_DIR, relPath), 'utf8');
+}
+
+function listWorkspaceFiles(relDir: string): string[] {
+  const out: string[] = [];
+  for (const entry of fs.readdirSync(path.join(ROOT_DIR, relDir), { withFileTypes: true })) {
+    const rel = path.join(relDir, entry.name);
+    if (entry.isDirectory()) out.push(...listWorkspaceFiles(rel));
+    else out.push(rel);
+  }
+  return out;
 }
 
 function bytesFromAsciiAndHex(textPrefix: string, extra: number[] = []): Uint8Array {
@@ -201,14 +210,9 @@ describe('C. Firebase Storage Rules & CLI Config Integrity', () => {
     firestore?: { database?: string; rules?: string };
     storage?: { rules?: string };
   };
-  const appletConfig = JSON.parse(readWorkspaceFile('firebase-applet-config.json')) as {
-    projectId: string;
-    firestoreDatabaseId: string;
-    storageBucket: string;
-  };
 
   it('wires firebase.json to the named Firestore database, firestore.rules, and storage.rules', () => {
-    assert.equal(firebaseJson.firestore?.database, appletConfig.firestoreDatabaseId);
+    assert.ok(String(firebaseJson.firestore?.database || '').length > 0);
     assert.equal(firebaseJson.firestore?.rules, 'firestore.rules');
     assert.equal(firebaseJson.storage?.rules, 'storage.rules');
   });
@@ -223,27 +227,24 @@ describe('C. Firebase Storage Rules & CLI Config Integrity', () => {
   });
 });
 
-describe('D. Firebase App Check & Secrets Hygiene', () => {
-  it('resolves App Check site key from VITE env first with config fallback', () => {
-    assert.equal(resolveAppCheckSiteKey('  env-key-123  ', 'cfg-key'), 'env-key-123');
-    assert.equal(resolveAppCheckSiteKey('', '  cfg-key-456  '), 'cfg-key-456');
-    assert.equal(resolveAppCheckSiteKey('', ''), '');
+describe('D. Firebase removed from the site (task 9.6b) & secrets hygiene', () => {
+  const srcFiles = listWorkspaceFiles('src').filter((f) => /\.(ts|tsx)$/.test(f));
+
+  it('loads no Firebase code at runtime: only type-only imports of firebase/* remain', () => {
+    for (const rel of srcFiles) {
+      const content = readWorkspaceFile(rel);
+      const runtime = content.match(/^import\s+(?!type\b)[^;]*from\s+['"]firebase\/[^'"]+['"]/gm) || [];
+      assert.deepEqual(runtime, [], `${rel} imports Firebase at runtime`);
+    }
   });
 
-  it('wires initializeAppCheck & ReCaptchaV3Provider in src/firebase/config.ts without exposing debug tokens in production', () => {
-    const firebaseCfg = readWorkspaceFile('src/firebase/config.ts');
-    assert.match(firebaseCfg, /initializeAppCheck/);
-    assert.match(firebaseCfg, /ReCaptchaV3Provider/);
-    assert.match(firebaseCfg, /isDevBuild && debugToken/);
-    assert.match(firebaseCfg, /isTokenAutoRefreshEnabled:\s*true/);
+  it('no longer ships the Firebase config file or the Firebase start-up module', () => {
+    assert.equal(fs.existsSync(path.join(ROOT_DIR, 'firebase-applet-config.json')), false);
+    assert.equal(fs.existsSync(path.join(ROOT_DIR, 'src/firebase/config.ts')), false);
   });
 
-  it('contains zero firebase-admin or service account private keys anywhere in source or server files', () => {
-    const serverTs = readWorkspaceFile('server.ts');
-    const workerTs = readWorkspaceFile('worker.ts');
-    const firebaseCfg = readWorkspaceFile('src/firebase/config.ts');
-
-    for (const content of [serverTs, workerTs, firebaseCfg]) {
+  it('contains zero firebase-admin or service account private keys in server files', () => {
+    for (const content of [readWorkspaceFile('server.ts'), readWorkspaceFile('worker.ts')]) {
       assert.equal(content.includes('BEGIN PRIVATE KEY'), false);
       assert.equal(content.includes('firebase-admin'), false);
     }

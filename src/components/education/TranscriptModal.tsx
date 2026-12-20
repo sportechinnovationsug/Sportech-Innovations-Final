@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { IssuedTranscript } from '../../types';
 import { buildTranscriptSharePayload } from '../../utils/shareHelpers';
-import { downloadAcademicTranscriptPdf } from '../../utils/transcriptPdf';
 import { ShareContentModal } from '../common/ShareContentModal';
 import { TranscriptDocumentView } from './TranscriptDocumentView';
 
@@ -51,6 +50,8 @@ export const TranscriptModal: React.FC<TranscriptModalProps> = ({
   const handleDownloadPdf = async () => {
     setDownloadingPdf(true);
     try {
+      // The PDF tool is downloaded only when needed (task 9.6b).
+      const { downloadAcademicTranscriptPdf } = await import('../../utils/transcriptPdf');
       await downloadAcademicTranscriptPdf(transcript);
     } finally {
       setDownloadingPdf(false);

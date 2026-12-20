@@ -1,5 +1,6 @@
 import { auth } from '../backend/compat/instances';
-import firebaseConfig from '../../firebase-applet-config.json';
+// The old Firebase project's id, kept only for the help links below (task 9.6b removed the config file).
+const firebaseConfig = { projectId: 'ai-studio-applet-webapp-540b4', firestoreDatabaseId: '(default)' };
 
 export enum OperationType {
   CREATE = 'create',
