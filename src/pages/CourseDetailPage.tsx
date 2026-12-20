@@ -32,6 +32,7 @@ import {
 import { Course, Lesson, Enrolment, LearningMaterial, Progress, LiveLectureSession } from '../types';
 import type { AdminTab } from './AdminPage';
 import { educationService } from '../services/educationService';
+import { startOnlinePayment } from '../services/paymentsService';
 import { getReadableErrorMessage } from '../firebase/errors';
 import { dispatchRuntimeNotice, safeParseJson, safeStorageGet, safeStorageSet } from '../utils/safeHelpers';
 import { useAuth } from '../context/AuthContext';
@@ -278,6 +279,31 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     setOrderPreselectedUnitIds(unitIds);
     setOrderModalOpen(true);
   };
+
+  // Task 8.3: pay for the whole course online with Pesapal. The price comes from the
+  // database; the course unlocks only after the server confirms the payment.
+  const [payingOnline, setPayingOnline] = useState(false);
+  const handlePayOnline = async () => {
+    if (!user) {
+      openAuthModal();
+      return;
+    }
+    if (requiresEmailVerification) {
+      setErrorMsg('Please verify your email address before paying for a course.');
+      return;
+    }
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setPayingOnline(true);
+    try {
+      const url = await startOnlinePayment('course_enrolment', course.id);
+      window.location.assign(url);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Online payment is not available right now.');
+      setPayingOnline(false);
+    }
+  };
+  const payOnlineLabel = `Pay now online · ${resolveCoursePricing(course).ugxFormatted}`;
 
   const handleEnrol = async () => {
     if (!user) {
@@ -556,6 +582,17 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                     {isTrialEnrolment(activeEnrolment)
                       ? `You're studying this course on your free trial (${freeTrialDaysLeft(freeTrial)} ${freeTrialDaysLeft(freeTrial) === 1 ? 'day' : 'days'} left). It stays open after the trial once Sportech Education confirms your payment.`
                       : 'Your enrolment request has been sent. The course unlocks as soon as Sportech Education confirms your payment.'}
+                    <span className="block mt-2">
+                      <button
+                        type="button"
+                        onClick={handlePayOnline}
+                        disabled={payingOnline}
+                        className="btn-primary min-h-[40px] px-4 text-sm"
+                      >
+                        {payingOnline ? 'Opening Pesapal…' : payOnlineLabel}
+                      </button>
+                      <span className="block mt-1 text-[12px] text-[#6B6B66]">Mobile money or card through Pesapal. The course opens as soon as the payment is confirmed.</span>
+                    </span>
                   </span>
                 </div>
               )}
@@ -736,8 +773,19 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                   const isFreeCourse = resolveCoursePricing(course, rateData.ugxPerUsd).isFree;
                   const offerUnits = !isFreeCourse && lessons.length > 0;
                   const offersTrial = !isFreeCourse && isTrialCourse(freeTrial, course.id) && !pendingPaymentRequest;
+                  const offerPayOnline = !isFreeCourse && !pendingPaymentRequest;
                   return (
                     <div className="space-y-2.5">
+                      {offerPayOnline && !offersTrial && (
+                        <button
+                          type="button"
+                          onClick={handlePayOnline}
+                          disabled={payingOnline || enrolling}
+                          className="btn-primary min-h-[44px] w-full gap-2 px-5 text-sm"
+                        >
+                          {payingOnline ? 'Opening Pesapal…' : payOnlineLabel}
+                        </button>
+                      )}
                       {offerUnits && (
                         <div className="flex items-center justify-between text-[12px] text-black bg-[#F5F5F0] border border-[#E6E6E0] px-3 py-1.5 rounded-lg font-medium flex-wrap gap-1.5">
                           <span className="flex items-center gap-1.5">
@@ -764,7 +812,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                           type="button"
                           onClick={handleEnrol}
                           disabled={enrolling}
-                          className="btn-primary min-h-[44px] w-full gap-2 px-5 text-sm"
+                          className={`${offerPayOnline && !offersTrial ? 'btn-secondary' : 'btn-primary'} min-h-[44px] w-full gap-2 px-5 text-sm`}
                         >
                           {enrolling ? (
                             <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -774,11 +822,26 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                                 ? 'Enrol for free'
                                 : offersTrial
                                   ? 'Start free trial'
-                                  : 'Enrol in full course'}
+                                  : 'Pay another way'}
                             </span>
                           )}
                         </button>
                       </div>
+                      {offerPayOnline && offersTrial && (
+                        <button
+                          type="button"
+                          onClick={handlePayOnline}
+                          disabled={payingOnline || enrolling}
+                          className="btn-secondary min-h-[44px] w-full gap-2 px-5 text-sm"
+                        >
+                          {payingOnline ? 'Opening Pesapal…' : payOnlineLabel}
+                        </button>
+                      )}
+                      {offerPayOnline && (
+                        <p className="text-[12px] text-[#6B6B66]">
+                          Pay now with mobile money or card through Pesapal and the course opens straight away. "Pay another way" sends a request, and the course opens once Sportech Education confirms your payment.
+                        </p>
+                      )}
                       {offersTrial && (
                         <p className="text-[12px] text-[#6B6B66]">
                           Study this course free for the rest of your 7-day trial ({freeTrialDaysLeft(freeTrial)}{' '}

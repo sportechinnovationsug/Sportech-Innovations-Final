@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 7. Shared services complete; next 8. Monetisation
-- **Current task:** none in progress
-- **Next recommended task:** 8.3 Education "Pay now" for paid courses
+- **Current task:** 8.3 Pay now online for paid courses: ⏳ awaiting owner review
+- **Next recommended task:** 8.4 Shop "Pay now online"
 
 ## Phases and tasks
 
@@ -101,6 +101,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 8.1 | Compare payment providers for Uganda/East Africa; owner chooses (`docs/MONETISATION_PLAN.md`) | ✅ 20 Dec 2026: owner chose **Pesapal** |
 | 8.2 | Payments foundation in Pesapal's sandbox: `payments` table, Worker routes `/api/payments/start`, `/check`, `/pesapal-ipn`; paid only after the server checks with Pesapal and the amount matches; no double charges | ✅ approved 20 Dec 2026: migration `20261220000026` applied live; payments stay off until the owner saves the keys; real sandbox check pending |
 | 8.2b | Real Pesapal sandbox check (20 Dec 2026): sign-in, notice address and payment creation work; the status check wrongly failed for an unpaid order (Pesapal answers "Pending Payment" as an error), now treated as "not paid yet" | ✅ approved 20 Dec 2026 |
+| 8.3 | Pay now online for paid courses (Pesapal): price from the database; a confirmed payment unlocks the whole course for that learner automatically and replaces any waiting manual request; "Pay another way" and the admin's "Mark as paid" stay; a message after returning from Pesapal | ⏳ awaiting review (migration `20261220000027` not yet applied live) |
 
 ### Phase 9: Security, quality, performance
 | # | Task | Status |
