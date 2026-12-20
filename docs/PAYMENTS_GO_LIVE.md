@@ -25,13 +25,13 @@ Done once, because Claude's workspace cannot open Pesapal's website.
 
 | # | Step | Result |
 |---|---|---|
-| B1 | A Shop admin adds a test product priced USh 1,000 | ☐ |
-| B2 | A normal customer account (not an admin) orders it and presses **Pay now online** | ☐ |
-| B3 | On Pesapal's test page, pay with Pesapal's sandbox test details (developer.pesapal.com) | ☐ |
-| B4 | Back on the site: "Your order is marked as paid"; Claude checks the payment record | ☐ |
-| B5 | Shop admin → Online payments → **Request refund**; approve it in the Pesapal sandbox dashboard; **Check refund** | ☐ |
-| B6 | Order shows "Refunded"; customer gets the notification; Claude checks the records | ☐ |
-| B7 | Test product, order and payment removed afterwards | ☐ |
+| B1 | A Shop admin adds a test product priced USh 1,000 | ✅ 20 Dec 2026 (test product, pickup point and accounts added by Claude as administrator) |
+| B2 | A normal customer account (not an admin) orders it and presses **Pay now online** | ✅ order SPT-261220-3708, USh 1,000, pickup; Pesapal test page returned |
+| B3 | On Pesapal's test page, pay with Pesapal's sandbox test details (developer.pesapal.com) | ✅ paid by the owner (MTN Mobile Money test) |
+| B4 | Back on the site: "Your order is marked as paid"; Claude checks the payment record | ✅ payment "paid" (Pesapal "Completed", amount matched), order "Paid online", customer notified, shown in the admin list |
+| B5 | Shop admin → Online payments → **Request refund**; approve it in the Pesapal sandbox dashboard; **Check refund** | ◐ refund request sent and accepted by Pesapal; approval not possible (the sandbox keys have no merchant dashboard), so it stays "Refund requested" |
+| B6 | Order shows "Refunded"; customer gets the notification; Claude checks the records | ➜ moved to step D4 (first small real payment and refund on the live account) |
+| B7 | Test product, order and payment removed afterwards | ✅ all test data and both test accounts removed |
 
 ## C. Site changes still needed before live payments (Claude, each with approval)
 
