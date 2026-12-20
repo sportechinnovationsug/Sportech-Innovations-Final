@@ -109,6 +109,10 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
         ...s,
         payment_status_description: ['INVALID', 'COMPLETED', 'FAILED', 'REVERSED'][s.status_code],
         payment_method: 'MTN Mobile Money', confirmation_code: 'CONF123',
+        // Like the real sandbox: an unpaid order comes back with an "error" and status "500".
+        ...(s.status_code === 0
+          ? { error: { error_type: 'api_error', code: 'payment_details_not_found', message: 'Pending Payment' }, status: '500' }
+          : {}),
       });
     }
     throw new Error('unexpected Pesapal call ' + path);
