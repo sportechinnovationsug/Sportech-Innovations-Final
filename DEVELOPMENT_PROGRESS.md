@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 7. Shared services complete; next 8. Monetisation
-- **Current task:** 8.2 Payments foundation (Pesapal sandbox): ⏳ awaiting owner review
+- **Current task:** none in progress (waiting for the owner to save Pesapal sandbox keys)
 - **Next recommended task:** owner saves Pesapal sandbox keys; then 8.3 Education "Pay now"
 
 ## Phases and tasks
@@ -99,7 +99,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | # | Task | Status |
 |---|---|---|
 | 8.1 | Compare payment providers for Uganda/East Africa; owner chooses (`docs/MONETISATION_PLAN.md`) | ✅ 20 Dec 2026: owner chose **Pesapal** |
-| 8.2 | Payments foundation in Pesapal's sandbox: `payments` table, Worker routes `/api/payments/start`, `/check`, `/pesapal-ipn`; paid only after the server checks with Pesapal and the amount matches; no double charges | ⏳ awaiting review: migration `20261220000026` (tested locally, not yet applied live) |
+| 8.2 | Payments foundation in Pesapal's sandbox: `payments` table, Worker routes `/api/payments/start`, `/check`, `/pesapal-ipn`; paid only after the server checks with Pesapal and the amount matches; no double charges | ✅ approved 20 Dec 2026: migration `20261220000026` applied live; payments stay off until the owner saves the keys; real sandbox check pending |
 
 ### Phase 9: Security, quality, performance
 | # | Task | Status |
