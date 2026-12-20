@@ -10,7 +10,7 @@ import {
   isTrustedApiOrigin,
   verifyFirebaseIdToken,
 } from '../src/utils/backendSecurity';
-import { AuthRateLimitGuard } from '../src/utils/serverAuthGuard';
+import { AuthRateLimitGuard, EndpointRateLimiter } from '../src/utils/serverAuthGuard';
 import { buildServerMonitorUrl, probeYouTubeLiveStatus } from '../src/utils/youtubeLiveProbe';
 import { attachCentralizedApiErrorHandler, createExpressApp } from '../server';
 import { handleWorkerRequest } from '../worker';
@@ -488,4 +488,63 @@ test('task 8.8: /api/payments/mode reports the Pesapal mode without revealing se
 
   const post = await handleWorkerRequest(new Request(url, { method: 'POST' }), keys as never, {} as never);
   assert.equal(post.status, 405);
+});
+
+test('task 9.3: /api/auth/username-sign-in returns only a session, never the email', async () => {
+  const origin = 'https://sportech-innovations-final.sportechinnovationsug.workers.dev';
+  const url = `${origin}/api/auth/username-sign-in`;
+  const cfg = { supabaseUrl: 'https://x.supabase.co', publishableKey: 'pub-test', secretKey: 'secret-test' };
+  const calls: string[] = [];
+  const fakeFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const target = String(input);
+    calls.push(target);
+    if (target.includes('/rest/v1/educator_usernames')) {
+      assert.ok(String((init?.headers as Record<string, string>).apikey) === 'secret-test');
+      const found = target.includes('username=eq.coach.amy');
+      return new Response(JSON.stringify(found ? [{ email: 'amy@example.test', display_name: 'Coach Amy', status: 'active' }] : []), { status: 200 });
+    }
+    const body = JSON.parse(String(init?.body || '{}')) as { password?: string };
+    if (body.password === 'right-pass') {
+      return new Response(JSON.stringify({ access_token: 'at', refresh_token: 'rt', expires_in: 3600, token_type: 'bearer', user: { email: 'amy@example.test' } }), { status: 200 });
+    }
+    return new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 });
+  }) as typeof fetch;
+  const send = async (body: unknown, headers: Record<string, string> = {}) => {
+    const res = await handleWorkerRequest(
+      new Request(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: origin, 'X-Sportech-Request': '1', ...headers },
+        body: JSON.stringify(body),
+      }),
+      {} as never,
+      { usernameSignInConfig: cfg, usernameSignInFetch: fakeFetch, endpointLimiter: new EndpointRateLimiter() } as never
+    );
+    return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+  };
+
+  const ok = await send({ username: 'Coach.Amy', password: 'right-pass' });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(ok.body, { ok: true, session: { access_token: 'at', refresh_token: 'rt', expires_in: 3600, token_type: 'bearer' }, displayName: 'Coach Amy' });
+  assert.ok(!JSON.stringify(ok.body).includes('amy@example.test'), 'email never returned');
+
+  const wrongPass = await send({ username: 'coach.amy', password: 'nope' });
+  const wrongUser = await send({ username: 'nobody', password: 'right-pass' });
+  assert.equal(wrongPass.status, 401);
+  assert.deepEqual(wrongPass, wrongUser, 'same answer for a wrong password and an unknown username');
+
+  const extra = await send({ username: 'coach.amy', password: 'right-pass', email: 'x' });
+  assert.equal(extra.status, 400, 'unexpected fields refused');
+
+  const foreign = await send({ username: 'coach.amy', password: 'right-pass' }, { Origin: 'https://evil.example' });
+  assert.ok(foreign.status === 403, 'other websites refused');
+
+  const notSetUp = await handleWorkerRequest(
+    new Request(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin, 'X-Sportech-Request': '1' }, body: '{"username":"coach.amy","password":"x"}' }),
+    {} as never,
+    { usernameSignInConfig: null } as never
+  );
+  assert.equal(notSetUp.status, 503);
+
+  const get = await handleWorkerRequest(new Request(url), {} as never, {} as never);
+  assert.equal(get.status, 405);
 });

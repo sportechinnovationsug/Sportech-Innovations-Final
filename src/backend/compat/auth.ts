@@ -764,6 +764,50 @@ export async function resendSignUpConfirmation(email: string): Promise<void> {
   if (error) throw toAppError(error);
 }
 
+/**
+ * Educator username sign-in (task 9.3, Supabase only). The server looks up the
+ * email and signs in; the browser only receives the session, never the email.
+ * `apiBase` is for tests outside a browser.
+ */
+export async function signInWithUsernameAndPassword(
+  authArg: unknown,
+  username: string,
+  password: string,
+  apiBase = ''
+): Promise<{ user: unknown; displayName: string | null }> {
+  if (!IS_SUPABASE) throw authError('auth/operation-not-allowed', 'Username sign-in needs the Supabase backend.');
+  const sbAuth = asSbAuth(authArg);
+  let res: Response;
+  try {
+    res = await fetch(`${apiBase}/api/auth/username-sign-in`, {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Sportech-Request': '1' },
+      body: JSON.stringify({ username, password }),
+      cache: 'no-store',
+    });
+  } catch {
+    throw authError('auth/network-request-failed', 'Could not reach the sign-in service. Please check your connection.');
+  }
+  const data = (await res.json().catch(() => ({}))) as {
+    ok?: boolean;
+    error?: string;
+    displayName?: string | null;
+    session?: { access_token?: string; refresh_token?: string };
+  };
+  if (res.status === 401) throw authError('auth/invalid-credential', data.error || 'Username or password is incorrect.');
+  if (res.status === 429) throw authError('auth/too-many-requests', data.error || 'Too many sign-in attempts. Please wait briefly.');
+  if (!res.ok || !data.ok || !data.session?.access_token || !data.session?.refresh_token) {
+    throw authError('auth/internal-error', data.error || 'Sign-in is not available right now.');
+  }
+  const { data: set, error } = await sbAuth.client.auth.setSession({
+    access_token: data.session.access_token,
+    refresh_token: data.session.refresh_token,
+  });
+  if (error) throw toAppError(error);
+  const result = await finishPasswordSignIn(sbAuth, set.user);
+  return { user: result.user, displayName: data.displayName || null };
+}
+
 /** Is a password-reset link waiting for a new password? (Supabase only.) */
 export function isPasswordRecoveryPending(): boolean {
   return IS_SUPABASE && safeSession()?.getItem(RECOVERY_PENDING_KEY) === '1';
