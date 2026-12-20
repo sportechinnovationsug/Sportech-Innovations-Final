@@ -81,6 +81,19 @@ export interface WorkerEnv {
   /** 'live' only when the owner approves going live; anything else means the Pesapal sandbox. */
   PESAPAL_MODE?: string;
   SUPABASE_SECRET_KEY?: string;
+  /**
+   * Cloudflare rate limiters (task 9.4), set in wrangler.jsonc. Cloudflare keeps
+   * the count for every copy of the Worker together; the in-memory limiter
+   * below stays as a backup (local development, or if Cloudflare's is down).
+   */
+  RL_SIGNIN?: SharedRateLimiter;
+  RL_PAYMENTS?: SharedRateLimiter;
+  RL_GENERAL?: SharedRateLimiter;
+  RL_IPN?: SharedRateLimiter;
+}
+
+export interface SharedRateLimiter {
+  limit: (options: { key: string }) => Promise<{ success: boolean }>;
 }
 
 export interface CloudflareRequest extends Request {
@@ -199,6 +212,20 @@ export async function handleWorkerRequest(
   const allowedOrigin = resolveAllowedCorsOrigin(request, url, extraOrigins);
   const workerAuthGuard = deps.authGuard || defaultWorkerAuthGuard;
   const workerEndpointLimiter = deps.endpointLimiter || defaultWorkerEndpointLimiter;
+  /** Both limits must allow the request: this copy's memory, then Cloudflare's shared count. */
+  const checkRate = async (
+    shared: SharedRateLimiter | undefined,
+    params: { ip: string; route: string; limit: number; windowMs: number }
+  ): Promise<{ allowed: boolean; retryAfterSeconds: number; remaining: number }> => {
+    const local = workerEndpointLimiter.check(params);
+    if (!local.allowed || !shared || typeof shared.limit !== 'function') return local;
+    try {
+      const { success } = await shared.limit({ key: `${params.route}:${params.ip}` });
+      return success ? local : { allowed: false, retryAfterSeconds: 60, remaining: 0 };
+    } catch {
+      return local;
+    }
+  };
   const verifyToken =
     deps.tokenVerifier ||
     ((headers) =>
@@ -248,7 +275,7 @@ export async function handleWorkerRequest(
           );
         }
 
-        const rate = workerEndpointLimiter.check({
+        const rate = await checkRate(env.RL_GENERAL, {
           ip: resolveWorkerClientIp(request),
           route: 'youtube-live-status',
           limit: 25,
@@ -365,7 +392,7 @@ export async function handleWorkerRequest(
           return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
         }
 
-        const rate = workerEndpointLimiter.check({
+        const rate = await checkRate(env.RL_GENERAL, {
           ip: resolveWorkerClientIp(request),
           route: 'error-report',
           limit: 30,
@@ -479,6 +506,18 @@ export async function handleWorkerRequest(
         return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
       }
 
+      const sharedRate = await checkRate(env.RL_GENERAL, {
+        ip: resolveWorkerClientIp(request),
+        route: 'auth-security-check',
+        limit: 60,
+        windowMs: 60_000,
+      });
+      if (!sharedRate.allowed) {
+        return jsonResponse({ ok: false, error: 'Too many sign-in checks. Please wait briefly.' }, 429, allowedOrigin, {
+          'Retry-After': String(Math.max(1, sharedRate.retryAfterSeconds)),
+        });
+      }
+
       const rawText = await request.text();
       const parsedResult = parseAndValidateJsonText(rawText, {
         maxBytes: 8192,
@@ -579,7 +618,7 @@ export async function handleWorkerRequest(
         return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
       }
 
-      const rate = workerEndpointLimiter.check({
+      const rate = await checkRate(env.RL_GENERAL, {
         ip: resolveWorkerClientIp(request),
         route: 'auth-security-event',
         limit: 30,
@@ -666,7 +705,7 @@ export async function handleWorkerRequest(
         return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
       }
 
-      const rate = workerEndpointLimiter.check({
+      const rate = await checkRate(env.RL_GENERAL, {
         ip: resolveWorkerClientIp(request),
         route: 'file-validate',
         limit: 20,
@@ -740,7 +779,7 @@ export async function handleWorkerRequest(
       if (!originCheck.ok) {
         return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
       }
-      const rate = workerEndpointLimiter.check({
+      const rate = await checkRate(env.RL_SIGNIN, {
         ip: resolveWorkerClientIp(request),
         route: 'username-sign-in',
         limit: 10,
@@ -802,7 +841,7 @@ export async function handleWorkerRequest(
 
       // Pesapal's payment notice. Not signed, so it only triggers a status check with Pesapal.
       if (url.pathname === '/api/payments/pesapal-ipn') {
-        const rate = workerEndpointLimiter.check({
+        const rate = await checkRate(env.RL_IPN, {
           ip: resolveWorkerClientIp(request),
           route: 'payments-ipn',
           limit: 60,
@@ -886,7 +925,7 @@ export async function handleWorkerRequest(
       if (!originCheck.ok) {
         return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
       }
-      const rate = workerEndpointLimiter.check({
+      const rate = await checkRate(env.RL_PAYMENTS, {
         ip: resolveWorkerClientIp(request),
         route: 'payments',
         limit: 20,
