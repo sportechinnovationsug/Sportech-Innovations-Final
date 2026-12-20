@@ -39,10 +39,17 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
   const password = 'Pay-Passw0rd!' + suffix;
   const userIds: string[] = [];
   const orderIds: string[] = [];
+  const courseIds: string[] = [];
 
   t.after(async () => {
     for (const id of orderIds) await admin.from('payments').delete().eq('target_id', id);
     for (const id of orderIds) await admin.from('orders').delete().eq('id', id);
+    for (const id of courseIds) {
+      await admin.from('payments').delete().like('target_id', `%_${id}`);
+      await admin.from('enrolments').delete().eq('course_id', id);
+      await admin.from('lessons').delete().eq('course_id', id);
+      await admin.from('courses').delete().eq('id', id);
+    }
     for (const id of userIds) {
       await admin.from('notifications').delete().eq('user_id', id);
       await admin.auth.admin.deleteUser(id).catch(() => undefined);
@@ -182,12 +189,12 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
     assert.equal(Number(r.amount), 50000);
   });
 
-  await t.test("nobody can start a payment for someone else's order or a course yet", async () => {
+  await t.test("nobody can start a payment for someone else's order or an unknown course", async () => {
     const res = await call('/api/payments/start', { uid: other.id, body: { purpose: 'shop_order', targetId: orderId } });
     assert.equal(res.status, 400);
     assert.match((await res.json()).error, /cannot be paid online/);
     const course = await call('/api/payments/start', { uid: customer.id, body: { purpose: 'course_enrolment', targetId: 'abc' } });
-    assert.match((await course.json()).error, /not available yet/);
+    assert.match((await course.json()).error, /not available/);
   });
 
   await t.test('only the server writes payments; people see only their own', async () => {
@@ -271,5 +278,79 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
     pesapal.statusFor.set(trk2, { status_code: 3, amount: 30000, currency: 'UGX', merchant_reference: retry.paymentId });
     await ipn(trk2, retry.paymentId);
     assert.equal((await row(retry.paymentId)).status, 'refunded');
+  });
+
+  await t.test('task 8.3: a confirmed course payment unlocks the whole course for that learner only', async () => {
+    const make = async (patch: Record<string, unknown>) => {
+      const id = `itpaycourse${Math.random().toString(36).slice(2, 10)}`;
+      courseIds.push(id);
+      const c = await admin.from('courses').insert({ id, service_id: 'code-academy', title: `Paid course ${id}`, publication_status: 'published', ...patch });
+      if (c.error) throw c.error;
+      return id;
+    };
+    const paid = await make({ is_free: false, price_ugx: 120000 });
+    const free = await make({ is_free: true, price_ugx: 0 });
+    const draft = await make({ is_free: false, price_ugx: 90000, publication_status: 'draft' });
+    for (const n of [1, 2]) {
+      const l = await admin.from('lessons').insert({ id: `${paid}-u${n}`, course_id: paid, title: `Unit ${n}` });
+      if (l.error) throw l.error;
+    }
+    const start = async (uid: string, targetId: string) =>
+      call('/api/payments/start', { uid, body: { purpose: 'course_enrolment', targetId } });
+
+    assert.match((await (await start(customer.id, free)).json()).error, /free/);
+    assert.match((await (await start(customer.id, draft)).json()).error, /not available/);
+
+    // The learner already sent a manual request (task 4.1); paying online replaces it.
+    const enrolmentId = `${customer.id}_${paid}`;
+    const req = await admin.from('enrolments').insert({
+      id: enrolmentId, user_id: customer.id, course_id: paid, course_title: 'Paid', service_id: 'code-academy',
+      status: 'pending_payment', payment_orders: [{ id: 'ord_req', scope: 'full', status: 'requested', amountUgx: 120000 }],
+    });
+    if (req.error) throw req.error;
+
+    const body = await (await start(customer.id, paid)).json();
+    assert.ok(body.paymentId, JSON.stringify(body));
+    const sent = pesapal.submitted.at(-1)!;
+    assert.equal(sent.amount, 120000, 'the price comes from the course in the database');
+    assert.equal(sent.callback_url, `${site}/?section=sportech-education&payment=${body.paymentId}`);
+    const r = await row(body.paymentId);
+    assert.equal(r.target_id, enrolmentId);
+    assert.equal(r.service, 'education');
+
+    const trk = `trk-${body.paymentId}`;
+    // Not paid yet: the course stays locked.
+    await ipn(trk, body.paymentId);
+    let e = (await admin.from('enrolments').select('*').eq('id', enrolmentId).single()).data!;
+    assert.equal(e.status, 'pending_payment');
+
+    pesapal.statusFor.set(trk, { status_code: 1, amount: 120000, currency: 'UGX', merchant_reference: body.paymentId });
+    await ipn(trk, body.paymentId);
+    e = (await admin.from('enrolments').select('*').eq('id', enrolmentId).single()).data!;
+    assert.equal(e.status, 'active');
+    assert.equal(e.access_scope, 'full');
+    assert.equal(Number(e.paid_amount_ugx), 120000);
+    assert.equal(Number(e.paid_percentage), 100);
+    assert.deepEqual(e.paid_unit_ids, [`${paid}-u1`, `${paid}-u2`]);
+    const orders = e.payment_orders as Array<{ status: string; reference?: string }>;
+    assert.ok(!orders.some((o) => o.status === 'requested'), 'the manual request is replaced');
+    assert.ok(orders.some((o) => o.status === 'paid' && o.reference === body.paymentId));
+    const note = await admin.from('notifications').select('kind').eq('user_id', customer.id).eq('kind', 'enrolment_confirmed');
+    assert.ok((note.data?.length || 0) >= 1, 'the learner is told the course is open');
+
+    // A repeated notice adds nothing; paying again is refused.
+    await ipn(trk, body.paymentId);
+    e = (await admin.from('enrolments').select('payment_orders').eq('id', enrolmentId).single()).data!;
+    assert.equal((e.payment_orders as unknown[]).filter((o) => (o as { status: string }).status === 'paid').length, 1);
+    assert.match((await (await start(customer.id, paid)).json()).error, /already open/);
+
+    // Another learner pays for their own place, without a request first.
+    const b2 = await (await start(other.id, paid)).json();
+    const trk2 = `trk-${b2.paymentId}`;
+    pesapal.statusFor.set(trk2, { status_code: 1, amount: 120000, currency: 'UGX', merchant_reference: b2.paymentId });
+    await ipn(trk2, b2.paymentId);
+    const e2 = (await admin.from('enrolments').select('status, access_scope').eq('id', `${other.id}_${paid}`).single()).data!;
+    assert.equal(e2.status, 'active');
+    assert.equal(e2.access_scope, 'full');
   });
 });
