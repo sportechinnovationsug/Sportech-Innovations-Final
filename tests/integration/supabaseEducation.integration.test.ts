@@ -1004,4 +1004,69 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     const again = (await S.getLearningMaterials(courseId, { includeDraftsForStaff: true })).find((m) => m.id === quizId);
     assert.equal(again?.quizData?.questions[0].correctOptionIndex, 1, 'answers kept after an edit without them');
   });
+
+  await t.test('course files open only for course staff and learners with access (task 9.2)', async () => {
+    const filesId = `${courseId}-files`;
+    const filesCourse = { ...course, id: filesId, slug: filesId, isFree: false, priceUgx: 60000 } as typeof course;
+    await signIn(eduAdmin.email);
+    await S.saveCourse(filesCourse);
+    const unitA = `${filesId}-ua`;
+    const unitB = `${filesId}-ub`;
+    const coursePath = `${filesId}/handbook.txt`;
+    const unitAPath = `${filesId}/${unitA}/notes-a.txt`;
+    const unitBPath = `${filesId}/${unitB}/notes-b.txt`;
+    const bucket = admin.storage.from('course-materials');
+    for (const path of [coursePath, unitAPath, unitBPath]) {
+      const up = await bucket.upload(path, new Blob([`file ${path}`], { type: 'text/plain' }), { upsert: true });
+      if (up.error) throw up.error;
+    }
+    const full = await makeUser('files-full', 'learner');
+    const part = await makeUser('files-part', 'learner');
+    const outsider = await makeUser('files-out', 'learner');
+    const enrol = await admin.from('enrolments').insert([
+      { id: `${filesId}-e1`, user_id: full.id, course_id: filesId, service_id: filesCourse.serviceId, status: 'active', access_scope: 'full' },
+      { id: `${filesId}-e2`, user_id: part.id, course_id: filesId, service_id: filesCourse.serviceId, status: 'active', access_scope: 'partial_units', paid_unit_ids: [unitA] },
+    ]);
+    if (enrol.error) throw enrol.error;
+    t.after(async () => {
+      const paths = [coursePath, unitAPath, unitBPath, `${filesId}/educator-upload.txt`];
+      await bucket.remove(paths);
+      await admin.from('enrolments').delete().eq('course_id', filesId);
+      await admin.from('courses').delete().eq('id', filesId);
+    });
+
+    const canRead = async (path: string) => {
+      const r = await getSupabaseClient().storage.from('course-materials').download(path);
+      return !r.error && !!r.data;
+    };
+
+    await signIn(outsider.email);
+    assert.equal(await canRead(coursePath), false, 'a signed-in learner without access cannot read course files');
+    assert.equal(await canRead(unitAPath), false);
+
+    await signIn(shopAdmin.email);
+    assert.equal(await canRead(coursePath), false, 'a Shop admin cannot read course files');
+
+    await signIn(full.email);
+    assert.equal(await canRead(coursePath), true, 'a fully enrolled learner reads course files');
+    assert.equal(await canRead(unitBPath), true, 'a fully enrolled learner reads every unit file');
+
+    await signIn(part.email);
+    assert.equal(await canRead(unitAPath), true, 'a per-unit learner reads the unit they paid for');
+    assert.equal(await canRead(unitBPath), false, 'a per-unit learner cannot read other units');
+
+    await signIn(educator.email);
+    assert.equal(await canRead(unitBPath), true, 'the academy educator reads course files');
+    const edUp = await getSupabaseClient().storage.from('course-materials')
+      .upload(`${filesId}/educator-upload.txt`, new Blob(['ok'], { type: 'text/plain' }), { upsert: true });
+    assert.equal(edUp.error, null, 'the academy educator can upload to their course');
+    const wrongUp = await getSupabaseClient().storage.from('course-materials')
+      .upload(`not-a-course-${suffix}/x.txt`, new Blob(['no'], { type: 'text/plain' }));
+    assert.ok(wrongUp.error, 'an educator cannot upload outside their courses');
+
+    await signIn(full.email);
+    const learnerUp = await getSupabaseClient().storage.from('course-materials')
+      .upload(`${filesId}/learner.txt`, new Blob(['no'], { type: 'text/plain' }));
+    assert.ok(learnerUp.error, 'learners cannot upload course files');
+  });
 });

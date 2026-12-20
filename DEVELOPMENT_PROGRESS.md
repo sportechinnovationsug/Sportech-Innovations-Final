@@ -5,8 +5,8 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 7. Shared services complete; next 8. Monetisation
-- **Current task:** 9.1 Security and quality review: ⏳ awaiting owner review
-- **Next recommended task:** 9.2 Course files readable only by staff and learners with access. The switch to live payments (checklist D) waits for the owner's Pesapal live account.
+- **Current task:** 9.2 Course files access: ⏳ awaiting owner review
+- **Next recommended task:** 9.3 Stop the educator username lookup revealing emails. The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
 
@@ -111,8 +111,8 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 9: Security, quality, performance
 | # | Task | Status |
 |---|---|---|
-| 9.1 | Security and quality review (read-only), report in `docs/SECURITY_REVIEW.md` | ⏳ awaiting review |
-| 9.2 | Course files readable only by staff and learners with access | ⬜ |
+| 9.1 | Security and quality review (read-only), report in `docs/SECURITY_REVIEW.md` | ✅ approved 20 Dec 2026 |
+| 9.2 | Course files readable only by staff and learners with access | ⏳ awaiting review |
 | 9.3 | Stop the educator username lookup revealing emails | ⬜ |
 | 9.4 | Stronger request limits on the server addresses | ⬜ |
 | 9.5 | Remove Firebase leftovers; tighten security policy; stop media listing | ⬜ |
