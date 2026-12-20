@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   X,
   ExternalLink,
@@ -172,6 +173,8 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
     });
   }, [messages, msgFilter]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: isOpen && Boolean(talk) });
   if (!isOpen || !talk) return null;
 
   const handleSendMessage = async (e: React.FormEvent) => {
@@ -221,7 +224,8 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
   return (
     <div
       className="fixed inset-0 z-[95] flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-xs overflow-y-auto"
-      role="dialog"
+      ref={dialogRef}
+        role="dialog"
       aria-modal="true"
       aria-label={talk.title}
     >

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { X, ShieldCheck, Lock, FileText, Cookie, Accessibility, CheckCircle2, Mail } from 'lucide-react';
 
 export type LegalPolicyTab =
@@ -59,6 +60,8 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: isOpen });
   if (!isOpen) return null;
 
   const handleSaveCookiePref = (mode: 'accepted' | 'essential-only') => {
@@ -73,7 +76,8 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
   return (
     <div
       className="fixed inset-0 z-[120] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
-      role="dialog"
+      ref={dialogRef}
+        role="dialog"
       aria-modal="true"
       aria-labelledby="legal-policy-modal-title"
       onClick={(e) => {

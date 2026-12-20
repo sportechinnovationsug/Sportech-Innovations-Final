@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { createPortal } from 'react-dom';
 import {
   ArrowUpRight,
@@ -115,6 +116,8 @@ export const ShareContentModal: React.FC<ShareContentModalProps> = ({
   const supportsNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: isOpen && Boolean(payload) });
   if (!isOpen || !payload) return null;
 
   const theme = getShareBrandTheme(payload);
@@ -276,6 +279,7 @@ export const ShareContentModal: React.FC<ShareContentModalProps> = ({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-modal-heading"

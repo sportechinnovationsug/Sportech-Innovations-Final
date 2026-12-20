@@ -119,7 +119,11 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 9.6a | Compress site images (38 MB → 10 MB; Shop page 8.2 MB → 4.6 MB) | ✅ approved 20 Dec 2026 |
 | 9.6b | Remove the Firebase code and `firebase-applet-config.json`; PDF tool loads only when downloading (code per page 3.1 MB → 1.7 MB) | ✅ approved 20 Dec 2026 |
 | 9.7 | Database speed fixes (17 tables' write rules split so reads check one rule, course-activity email read once per query, podcast topic index); admin sign-in no longer sends a profile write the database refuses | ✅ approved 20 Dec 2026 |
-| 9.8 | Accessibility check | ⬜ |
+| 9.8 | Accessibility check (report: `docs/ACCESSIBILITY_REVIEW.md`; 1 critical, 4 major, 4 minor) | ✅ approved 20 Dec 2026 |
+| 9.8a | Sign-in and 16 other customer pop-up windows usable by keyboard: focus moves in, Tab stays inside, Escape closes, focus returns (`src/hooks/useDialogA11y.ts`) | ✅ approved 20 Dec 2026 |
+| 9.8b | Colour contrast: grey text and five faint items | ⬜ |
+| 9.8c | Page structure: skip link, one main region, heading levels, spoken names | ⬜ |
+| 9.8d | Cards, carousels and tap targets | ⬜ |
 | 9.9 | Full test pass on desktop, tablet and phone | ⬜ |
 
 ### Phase 10: Launch

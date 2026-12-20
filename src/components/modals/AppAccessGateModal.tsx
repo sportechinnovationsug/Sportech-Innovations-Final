@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   X,
   Sparkles,
@@ -52,6 +53,8 @@ export const AppAccessGateModal: React.FC<AppAccessGateModalProps> = ({
     }
   };
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: isOpen && Boolean(targetService), onClose: onClose });
   if (!isOpen || !targetService) return null;
 
   const getServiceInfo = (id: ServiceId) => {
@@ -115,7 +118,8 @@ export const AppAccessGateModal: React.FC<AppAccessGateModalProps> = ({
 
   return (
     <div
-      role="dialog"
+      ref={dialogRef}
+        role="dialog"
       aria-modal="true"
       aria-labelledby="app-access-gate-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in"

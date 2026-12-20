@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   X,
   AlertCircle,
@@ -86,6 +87,8 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
     };
   }, [selectedPickupId]);
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: isOpen, onClose: onClose });
   if (!isOpen) return null;
 
   const selectedDistrictData = UGANDAN_DISTRICTS.find((d) => d.name === district) || UGANDAN_DISTRICTS[0];
@@ -196,7 +199,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-2xl w-full my-6 shadow-2xl border border-stone-200 overflow-hidden text-left flex flex-col max-h-[92vh]">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Checkout" className="bg-white rounded-2xl max-w-2xl w-full my-6 shadow-2xl border border-stone-200 overflow-hidden text-left flex flex-col max-h-[92vh]">
         <div className="p-4 sm:p-5 border-b border-stone-200 flex items-center justify-between bg-[#FAF8F5] shrink-0">
           <div className="flex items-center gap-3">
             <SportechShopLogo variant="light" size="sm" />

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { X, Trash2, Plus, Minus, ArrowRight, ShoppingBag, Check } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -13,6 +14,8 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({ onProceedToCheck
     useCart();
   const { user } = useAuth();
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: isCartOpen, onClose: () => setIsCartOpen(false) });
   if (!isCartOpen) return null;
 
   const freeDeliveryThreshold = 250000;
@@ -26,7 +29,7 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({ onProceedToCheck
       />
 
       <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-white border-l border-stone-200 shadow-2xl flex flex-col text-[#111111]">
+        <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Shopping bag" className="w-screen max-w-md bg-white border-l border-stone-200 shadow-2xl flex flex-col text-[#111111]">
           <div className="p-5 border-b border-stone-200 flex items-center justify-between bg-white">
             <div className="flex items-center gap-2">
               <ShoppingBag className="w-5 h-5 text-[#245BFF]" />
