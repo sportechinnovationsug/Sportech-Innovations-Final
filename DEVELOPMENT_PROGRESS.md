@@ -138,8 +138,6 @@ database functions to confirm. Free plan: no backups.
 
 ## Approved decisions
 
-- **Payment provider: Pesapal** (API 3.0), chosen by the owner on 20 Dec 2026 (task 8.1). Sandbox first (`PESAPAL_MODE` = sandbox in `wrangler.jsonc`); live only with the owner's approval.
-
 | Date | Decision |
 |---|---|
 | Dec 2026 | Backend is Supabase; Firebase kept untouched as backup; no data copied (none was real) |
@@ -150,6 +148,7 @@ database functions to confirm. Free plan: no backups.
 | 18 Dec 2026 | Design direction v2 (canvas "Sportech design direction" in Claude): colours Sportech Blue #245BFF (actions), Black #000000 (text, bars, heroes), Milky White #F7F7F2 (background; cards white), Signal Red #D21F2B only for live/errors/sold out, Pitch Green #10803F only for success; secondary text #5E6168 |
 | 18 Dec 2026 | Type: Azonix as the "scoreboard" voice (1–4 words: hero/section titles, service names, numbers, logo; min 16 px; sizes desktop 96/48/56/28/18, tablet 64/36/44/24/16, phone 40/28/36/20/16); Plus Jakarta Sans for all reading and UI text, sentence case; Space Grotesk dropped |
 | 18 Dec 2026 | Components: one shared top bar; blue main button, outlined second button, 44–48 px touch targets; radii 28 (big surfaces) / 20 (cards) / 14 (controls) / pill (chips, tags); services told apart by name, not colour; phone tab bar Learn / Listen / Shop / Me; motion only in response to taps, reduced-motion respected |
+| 20 Dec 2026 | Payment provider: **Pesapal** (API 3.0), chosen by the owner (task 8.1). Sandbox first (`PESAPAL_MODE` = sandbox in `wrangler.jsonc`); live only with the owner's approval |
 
 ## Installed skills and plugins
 
