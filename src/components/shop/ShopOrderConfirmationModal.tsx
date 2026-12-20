@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, Copy, Check, ArrowRight, MapPin, Truck } from 'lucide-react';
 import { ShopOrder, OrderItemSnapshot } from '../../types';
 import { formatUGX, formatShopDate, shopPaymentInstruction } from '../../services/shop/shopFormat';
+import { ShopPayOnlineButton } from './ShopPayOnlineButton';
 
 interface ShopOrderConfirmationModalProps {
   order: ShopOrder | null;
@@ -130,6 +131,13 @@ export const ShopOrderConfirmationModal: React.FC<ShopOrderConfirmationModalProp
               <span className="font-bold">How you pay: </span>
               {shopPaymentInstruction(order.fulfillmentType)} Nothing has been charged online.
             </p>
+
+            {order.id && order.paymentStatus !== 'paid' && order.orderStatus !== 'cancelled' && (
+              <div className="space-y-1">
+                <ShopPayOnlineButton orderId={order.id} amount={order.totalAmount} />
+                <p className="text-[11px] text-slate-500">Prefer to pay now? Use mobile money or card through Pesapal. You can also do this later from your orders.</p>
+              </div>
+            )}
 
             <div className="pt-2 flex items-center gap-3">
               <button

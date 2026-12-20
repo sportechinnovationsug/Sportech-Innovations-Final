@@ -6,7 +6,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 - **Current phase:** 7. Shared services complete; next 8. Monetisation
 - **Current task:** none in progress
-- **Next recommended task:** 8.4 Shop "Pay now online"
+- **Next recommended task:** 8.5 Refunds and payment records
 
 ## Phases and tasks
 
@@ -102,6 +102,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 8.2 | Payments foundation in Pesapal's sandbox: `payments` table, Worker routes `/api/payments/start`, `/check`, `/pesapal-ipn`; paid only after the server checks with Pesapal and the amount matches; no double charges | ✅ approved 20 Dec 2026: migration `20261220000026` applied live; payments stay off until the owner saves the keys; real sandbox check pending |
 | 8.2b | Real Pesapal sandbox check (20 Dec 2026): sign-in, notice address and payment creation work; the status check wrongly failed for an unpaid order (Pesapal answers "Pending Payment" as an error), now treated as "not paid yet" | ✅ approved 20 Dec 2026 |
 | 8.3 | Pay now online for paid courses (Pesapal): price from the database; a confirmed payment unlocks the whole course for that learner automatically and replaces any waiting manual request; "Pay another way" and the admin's "Mark as paid" stay; a message after returning from Pesapal | ✅ approved 20 Dec 2026: migration `20261220000027` applied live |
+| 8.4 | Pay now online for Shop orders (Pesapal): button on the order confirmation and in My orders; a confirmed payment marks the order paid ("Paid online") and the customer is told; an online payment can't be undone with "Undo" (refund only); pay on delivery stays | ✅ approved 20 Dec 2026: migration `20261220000028` applied live |
 
 ### Phase 9: Security, quality, performance
 | # | Task | Status |

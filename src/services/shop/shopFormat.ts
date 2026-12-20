@@ -48,8 +48,8 @@ export function shopPaymentInstruction(fulfillmentType?: string): string {
     : 'Pay the courier when your order arrives: cash or mobile money.';
 }
 
-export function shopPaymentShortLabel(order: { paymentStatus?: string; fulfillmentType?: string; orderStatus?: string }): string {
-  if (order.paymentStatus === 'paid') return 'Paid';
+export function shopPaymentShortLabel(order: { paymentStatus?: string; paymentMethod?: string; fulfillmentType?: string; orderStatus?: string }): string {
+  if (order.paymentStatus === 'paid') return order.paymentMethod === 'pesapal' ? 'Paid online' : 'Paid';
   if (order.orderStatus === 'cancelled') return 'Not charged';
   return order.fulfillmentType === 'pickup' ? 'Pay at pickup' : 'Pay on delivery';
 }
