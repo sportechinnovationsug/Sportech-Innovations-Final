@@ -13,7 +13,7 @@
  *  - Password-reset links come back to the app, which shows its own
  *    "choose a new password" screen (PASSWORD_RECOVERY_EVENT).
  */
-import * as fa from 'firebase/auth';
+import type * as fa from 'firebase/auth';
 import type { SupabaseClient, User as SbUser, Factor } from '@supabase/supabase-js';
 import { BACKEND_PROVIDER, createIsolatedAuthClient, getSupabase, isSupabaseConfigured } from '../supabase/client';
 import { toAppError } from '../supabase/errors';
@@ -828,28 +828,26 @@ export function cancelPasswordRecovery(): void {
 // Public exports (Firebase types are kept so the app type-checks unchanged)
 // ---------------------------------------------------------------------------
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
-const pick = <T>(firebaseValue: T, supabaseValue: unknown): T =>
-  IS_SUPABASE ? (supabaseValue as T) : firebaseValue;
 
-export const signInWithEmailAndPassword = pick(fa.signInWithEmailAndPassword, sbSignInWithEmailAndPassword);
-export const createUserWithEmailAndPassword = pick(fa.createUserWithEmailAndPassword, sbCreateUserWithEmailAndPassword);
-export const signOut = pick(fa.signOut, sbSignOut);
-export const sendPasswordResetEmail = pick(fa.sendPasswordResetEmail, sbSendPasswordResetEmail);
-export const sendEmailVerification = pick(fa.sendEmailVerification, sbSendEmailVerification);
-export const updateProfile = pick(fa.updateProfile, sbUpdateProfile);
-export const updatePassword = pick(fa.updatePassword, sbUpdatePassword);
-export const reauthenticateWithCredential = pick(fa.reauthenticateWithCredential, sbReauthenticateWithCredential);
-export const reauthenticateWithPopup = pick(fa.reauthenticateWithPopup, sbReauthenticateWithPopup);
-export const deleteUser = pick(fa.deleteUser, sbDeleteUser);
-export const multiFactor = pick(fa.multiFactor, sbMultiFactor);
-export const getMultiFactorResolver = pick(fa.getMultiFactorResolver, sbGetMultiFactorResolver);
-export const onAuthStateChanged = pick(fa.onAuthStateChanged, sbOnAuthStateChanged);
-export const signInWithPopup = pick(fa.signInWithPopup, sbSignInWithPopup);
-export const getRedirectResult = pick(fa.getRedirectResult, sbGetRedirectResult);
-export const getAuth = pick(fa.getAuth, sbGetAuth);
-export const GoogleAuthProvider = pick(fa.GoogleAuthProvider, SbGoogleAuthProvider as Any);
-export const EmailAuthProvider = pick(fa.EmailAuthProvider, sbEmailAuthProvider as Any);
-export const TotpMultiFactorGenerator = pick(fa.TotpMultiFactorGenerator, sbTotpGenerator as Any);
+export const signInWithEmailAndPassword = sbSignInWithEmailAndPassword as unknown as typeof fa.signInWithEmailAndPassword;
+export const createUserWithEmailAndPassword = sbCreateUserWithEmailAndPassword as unknown as typeof fa.createUserWithEmailAndPassword;
+export const signOut = sbSignOut as unknown as typeof fa.signOut;
+export const sendPasswordResetEmail = sbSendPasswordResetEmail as unknown as typeof fa.sendPasswordResetEmail;
+export const sendEmailVerification = sbSendEmailVerification as unknown as typeof fa.sendEmailVerification;
+export const updateProfile = sbUpdateProfile as unknown as typeof fa.updateProfile;
+export const updatePassword = sbUpdatePassword as unknown as typeof fa.updatePassword;
+export const reauthenticateWithCredential = sbReauthenticateWithCredential as unknown as typeof fa.reauthenticateWithCredential;
+export const reauthenticateWithPopup = sbReauthenticateWithPopup as unknown as typeof fa.reauthenticateWithPopup;
+export const deleteUser = sbDeleteUser as unknown as typeof fa.deleteUser;
+export const multiFactor = sbMultiFactor as unknown as typeof fa.multiFactor;
+export const getMultiFactorResolver = sbGetMultiFactorResolver as unknown as typeof fa.getMultiFactorResolver;
+export const onAuthStateChanged = sbOnAuthStateChanged as unknown as typeof fa.onAuthStateChanged;
+export const signInWithPopup = sbSignInWithPopup as unknown as typeof fa.signInWithPopup;
+export const getRedirectResult = sbGetRedirectResult as unknown as typeof fa.getRedirectResult;
+export const getAuth = sbGetAuth as unknown as typeof fa.getAuth;
+export const GoogleAuthProvider = SbGoogleAuthProvider as Any as unknown as typeof fa.GoogleAuthProvider;
+export const EmailAuthProvider = sbEmailAuthProvider as Any as unknown as typeof fa.EmailAuthProvider;
+export const TotpMultiFactorGenerator = sbTotpGenerator as Any as unknown as typeof fa.TotpMultiFactorGenerator;
 
 export type {
   User,

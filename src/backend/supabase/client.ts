@@ -25,11 +25,10 @@ const env = readEnv();
 export type BackendProvider = 'firebase' | 'supabase';
 
 /**
- * Which backend the app talks to. Defaults to Firebase so nothing changes
- * until each service has been switched over and verified.
+ * The site runs on Supabase only. The Firebase code was removed in task 9.6b,
+ * so this no longer depends on VITE_BACKEND_PROVIDER.
  */
-export const BACKEND_PROVIDER: BackendProvider =
-  String(env.VITE_BACKEND_PROVIDER || '').trim().toLowerCase() === 'supabase' ? 'supabase' : 'firebase';
+export const BACKEND_PROVIDER: BackendProvider = 'supabase';
 
 export const SUPABASE_URL = String(env.VITE_SUPABASE_URL || '').trim();
 export const SUPABASE_PUBLISHABLE_KEY = String(

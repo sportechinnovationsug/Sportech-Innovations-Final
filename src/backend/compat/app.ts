@@ -4,11 +4,7 @@
  * create staff accounts without being signed out. On Supabase that is an
  * isolated auth client (see getAuth in ./auth).
  */
-import * as fapp from 'firebase/app';
-import { BACKEND_PROVIDER } from '../supabase/client';
-
-const IS_SUPABASE = BACKEND_PROVIDER === 'supabase';
-
+import type * as fapp from 'firebase/app';
 interface SbApp {
   name: string;
   options: Record<string, unknown>;
@@ -28,5 +24,5 @@ function sbGetApps(): SbApp[] {
   return [...sbApps.values()];
 }
 
-export const initializeApp = (IS_SUPABASE ? sbInitializeApp : fapp.initializeApp) as typeof fapp.initializeApp;
-export const getApps = (IS_SUPABASE ? sbGetApps : fapp.getApps) as typeof fapp.getApps;
+export const initializeApp = sbInitializeApp as unknown as typeof fapp.initializeApp;
+export const getApps = sbGetApps as unknown as typeof fapp.getApps;

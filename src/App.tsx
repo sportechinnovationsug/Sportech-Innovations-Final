@@ -47,7 +47,6 @@ import { errorReportService, subscribeErrorReportChanges } from './services/erro
 import { Service, Sport, Course, CourseCategory, ServiceId } from './types';
 import { INITIAL_SERVICES } from './firebase/seed';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { testConnection } from './firebase/config';
 import { auth } from './backend/compat/instances';
 import PasswordRecoveryModal from './components/PasswordRecoveryModal';
 import {
@@ -1279,7 +1278,6 @@ function AppContent() {
   const handleRuntimeAlertAction = async (alertItem: RuntimeAlert) => {
     if (alertItem.actionType === 'retry') {
       dismissRuntimeAlert(alertItem.id);
-      await testConnection();
       await loadData();
       setNoticeBanner('Connection and catalog refreshed.');
       return;

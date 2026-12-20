@@ -84,7 +84,6 @@ import {
   buildLearnerProgressReport,
   percentageToGradeLetter,
 } from '../utils/learnerProgressReporting';
-import { downloadLearnerProgressReportPdf } from '../utils/learnerProgressPdf';
 import { LiveLectureClassroomModal } from '../components/live/LiveLectureClassroomModal';
 import { formatCountdownUntil, formatScheduledDateTime } from '../utils/streamEmbed';
 import { CertificateAwardModal } from '../components/education/CertificateAwardModal';

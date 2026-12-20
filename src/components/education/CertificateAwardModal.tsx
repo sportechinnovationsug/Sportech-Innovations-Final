@@ -17,7 +17,6 @@ import {
   resolveCertificateBranding,
   SAMPLE_CERTIFICATE_COURSES,
 } from '../../utils/certificateConfig';
-import { downloadCertificateAwardPdf } from '../../utils/certificatePdf';
 import { buildCertificateSharePayload } from '../../utils/shareHelpers';
 import { ShareButton } from '../common/ShareButton';
 import { CertificateAwardView } from './CertificateAwardView';
@@ -112,6 +111,8 @@ export const CertificateAwardModal: React.FC<CertificateAwardModalProps> = ({
   const handleDownloadPdf = async () => {
     setDownloading(true);
     try {
+      // The PDF tool is downloaded only when needed (task 9.6b).
+      const { downloadCertificateAwardPdf } = await import('../../utils/certificatePdf');
       await downloadCertificateAwardPdf({
         course,
         recipientName: issuedCertificate?.recipientName || recipientName,
