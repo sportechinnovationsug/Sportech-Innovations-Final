@@ -21,6 +21,14 @@ import {
   verifyAppIdToken,
 } from './src/utils/backendSecurity';
 import {
+  confirmPayment,
+  isSafePaymentId,
+  PaymentError,
+  resolvePaymentsConfig,
+  startPayment,
+  type PaymentsConfig,
+} from './src/utils/pesapalPayments';
+import {
   buildContentSecurityPolicy,
   STRICT_PERMISSIONS_POLICY,
 } from './src/utils/securityHeaders';
@@ -60,6 +68,12 @@ export interface WorkerEnv {
   SUPABASE_URL?: string;
   SUPABASE_PUBLISHABLE_KEY?: string;
   WEBHOOK_SIGNING_SECRET?: string;
+  /** Online payments (task 8.2). Secrets: entered by the owner in the Cloudflare dashboard. */
+  PESAPAL_CONSUMER_KEY?: string;
+  PESAPAL_CONSUMER_SECRET?: string;
+  /** 'live' only when the owner approves going live; anything else means the Pesapal sandbox. */
+  PESAPAL_MODE?: string;
+  SUPABASE_SECRET_KEY?: string;
 }
 
 export interface CloudflareRequest extends Request {
@@ -78,6 +92,8 @@ export interface WorkerRuntimeDeps {
     headers: Headers | Record<string, string | string[] | undefined>
   ) => Promise<FirebaseTokenVerifyResult>;
   probeFn?: (targetUrl: string) => Promise<YouTubeLiveProbeResult>;
+  /** Payment settings for tests; null means "not set up". */
+  paymentsConfig?: PaymentsConfig | null;
 }
 
 const defaultWorkerAuthGuard = new AuthRateLimitGuard();
@@ -684,6 +700,148 @@ export async function handleWorkerRequest(
         return jsonResponse({ ok: false, error: result.error }, result.status, allowedOrigin);
       }
       return jsonResponse(result.body, 200, allowedOrigin);
+    }
+
+    // Online payments through Pesapal (task 8.2)
+    if (url.pathname.startsWith('/api/payments/')) {
+      const payCfg: PaymentsConfig | null = deps.paymentsConfig !== undefined
+        ? deps.paymentsConfig
+        : resolvePaymentsConfig(env as unknown as Record<string, string | undefined>, url.origin);
+      const payError = (err: unknown) => {
+        if (err instanceof PaymentError) {
+          return jsonResponse({ ok: false, error: err.message }, err.status, allowedOrigin);
+        }
+        console.error(
+          JSON.stringify({
+            event: 'SPORTECH_PAYMENT_ERROR',
+            path: sanitizeLogText(url.pathname, 120),
+            message: sanitizeLogText(err instanceof Error ? err.message : String(err), 200),
+          })
+        );
+        return jsonResponse({ ok: false, error: 'The payment service is not available right now.' }, 502, allowedOrigin);
+      };
+
+      // Pesapal's payment notice. Not signed, so it only triggers a status check with Pesapal.
+      if (url.pathname === '/api/payments/pesapal-ipn') {
+        const rate = workerEndpointLimiter.check({
+          ip: resolveWorkerClientIp(request),
+          route: 'payments-ipn',
+          limit: 60,
+          windowMs: 60_000,
+        });
+        if (!rate.allowed) {
+          return jsonResponse({ status: 500 }, 429, null, { 'Retry-After': String(Math.max(1, rate.retryAfterSeconds)) });
+        }
+        let params: URLSearchParams = url.searchParams;
+        if (request.method === 'POST') {
+          const text = (await request.text()).slice(0, 4096);
+          try {
+            const body = JSON.parse(text) as Record<string, unknown>;
+            params = new URLSearchParams(
+              Object.entries(body).map(([k, v]) => [k, String(v ?? '')] as [string, string])
+            );
+          } catch {
+            params = new URLSearchParams(text);
+          }
+        } else if (request.method !== 'GET') {
+          return jsonResponse({ status: 500 }, 405, null, { Allow: 'GET, POST' });
+        }
+        const trackingId = params.get('OrderTrackingId') || '';
+        const reference = params.get('OrderMerchantReference') || '';
+        const notificationType = params.get('OrderNotificationType') || '';
+        const reply = (status: number) =>
+          jsonResponse(
+            {
+              orderNotificationType: notificationType,
+              orderTrackingId: trackingId,
+              orderMerchantReference: reference,
+              status,
+            },
+            200,
+            null
+          );
+        if (!payCfg || !isSafePaymentId(trackingId) || !isSafePaymentId(reference)) return reply(500);
+        try {
+          await confirmPayment(payCfg, { paymentId: reference, trackingId });
+          return reply(200);
+        } catch (err) {
+          payError(err);
+          return reply(500);
+        }
+      }
+
+      if (url.pathname !== '/api/payments/start' && url.pathname !== '/api/payments/check') {
+        return jsonResponse({ ok: false, error: 'API endpoint not found.' }, 404, allowedOrigin);
+      }
+      if (request.method === 'OPTIONS') {
+        const originCheck = validateApiOriginAndCsrf({
+          method: 'OPTIONS',
+          headers: request.headers,
+          requestOrigin: url.origin,
+          extraTrustedOrigins: extraOrigins,
+          requireJsonOnMutation: false,
+        });
+        if (!originCheck.ok) {
+          return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+        }
+        return corsPreflightResponse(allowedOrigin, 'POST, OPTIONS');
+      }
+      if (request.method !== 'POST') {
+        return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, { Allow: 'POST, OPTIONS' });
+      }
+      const originCheck = validateApiOriginAndCsrf({
+        method: 'POST',
+        headers: request.headers,
+        requestOrigin: url.origin,
+        extraTrustedOrigins: extraOrigins,
+        requireJsonOnMutation: true,
+      });
+      if (!originCheck.ok) {
+        return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+      }
+      const rate = workerEndpointLimiter.check({
+        ip: resolveWorkerClientIp(request),
+        route: 'payments',
+        limit: 20,
+        windowMs: 60_000,
+      });
+      if (!rate.allowed) {
+        return jsonResponse({ ok: false, error: 'Too many payment requests. Please wait briefly.' }, 429, allowedOrigin, {
+          'Retry-After': String(Math.max(1, rate.retryAfterSeconds)),
+        });
+      }
+      const tokenRes = await verifyToken(request.headers);
+      if (!tokenRes.valid) {
+        return jsonResponse({ ok: false, error: tokenRes.error }, 401, allowedOrigin);
+      }
+      if (!payCfg) {
+        return jsonResponse({ ok: false, error: 'Online payments are not set up yet.' }, 503, allowedOrigin);
+      }
+      const parsed = parseAndValidateJsonText(await request.text(), {
+        maxBytes: 2048,
+        maxDepth: 1,
+        maxKeys: 4,
+        maxStringLength: 128,
+        allowedTopLevelKeys: ['purpose', 'targetId', 'paymentId'],
+      });
+      if (!parsed.ok) {
+        return jsonResponse({ ok: false, error: parsed.error }, parsed.status, allowedOrigin);
+      }
+      const body = parsed.data as Record<string, unknown>;
+      try {
+        if (url.pathname === '/api/payments/start') {
+          const result = await startPayment(payCfg, {
+            uid: tokenRes.uid,
+            purpose: body.purpose as 'shop_order' | 'course_enrolment',
+            targetId: String(body.targetId || ''),
+          });
+          return jsonResponse({ ok: true, ...result }, 200, allowedOrigin);
+        }
+        const result = await confirmPayment(payCfg, { paymentId: String(body.paymentId || ''), uid: tokenRes.uid });
+        return jsonResponse({ ok: true, ...result }, 200, allowedOrigin);
+      } catch (err) {
+        return payError(err);
+      }
     }
 
     // Isolate unknown /api/* paths so they never fall through to SPA HTML

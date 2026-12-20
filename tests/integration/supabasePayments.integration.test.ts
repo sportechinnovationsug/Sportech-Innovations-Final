@@ -1,0 +1,271 @@
+/**
+ * Online payments foundation (task 8.2), exercised through the real Worker routes
+ * against a running Supabase stack, with a pretend Pesapal (no real money, no network
+ * call to Pesapal).
+ *
+ *   SUPABASE_IT=1 npx tsx --test tests/integration/supabasePayments.integration.test.ts
+ *
+ * Checks: the amount comes from the database; only the server writes payments; a
+ * payment becomes paid only after the server asks Pesapal and the amount and currency
+ * match; repeated notices change nothing; people only see their own payments.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+
+const enabled = process.env.SUPABASE_IT === '1';
+
+function keys(): { url: string; publishable: string; secret: string } {
+  if (process.env.SUPABASE_IT_URL) {
+    return {
+      url: process.env.SUPABASE_IT_URL,
+      publishable: process.env.SUPABASE_IT_PUBLISHABLE_KEY || '',
+      secret: process.env.SUPABASE_IT_SECRET_KEY || '',
+    };
+  }
+  const out = execFileSync('npx', ['supabase', 'status', '-o', 'json'], { encoding: 'utf8' });
+  const status = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1));
+  return { url: status.API_URL, publishable: status.PUBLISHABLE_KEY, secret: status.SECRET_KEY };
+}
+
+test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !enabled && 'set SUPABASE_IT=1 to run' }, async (t) => {
+  const k = keys();
+  const { handleWorkerRequest } = await import('../../worker');
+  const P = await import('../../src/utils/pesapalPayments');
+  const { createClient } = await import('@supabase/supabase-js');
+  const admin = createClient(k.url, k.secret, { auth: { persistSession: false } });
+
+  const suffix = Date.now().toString(36);
+  const password = 'Pay-Passw0rd!' + suffix;
+  const userIds: string[] = [];
+  const orderIds: string[] = [];
+
+  t.after(async () => {
+    for (const id of orderIds) await admin.from('payments').delete().eq('target_id', id);
+    for (const id of orderIds) await admin.from('orders').delete().eq('id', id);
+    for (const id of userIds) {
+      await admin.from('notifications').delete().eq('user_id', id);
+      await admin.auth.admin.deleteUser(id).catch(() => undefined);
+    }
+  });
+
+  async function makeUser(label: string) {
+    const email = `it-pay-${label}-${suffix}@example.test`;
+    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    if (error) throw error;
+    const id = data.user.id;
+    userIds.push(id);
+    const p = await admin.from('profiles').insert({ id, app_uid: id, email, role: 'learner', display_name: `Okello ${label}`, email_verified: true });
+    if (p.error) throw p.error;
+    return { id, email };
+  }
+  async function makeOrder(customerId: string, total = 50000) {
+    const id = `it-pay-order-${Math.random().toString(36).slice(2, 10)}`;
+    const { error } = await admin.from('orders').insert({
+      id, order_number: `SPT-IT-${id.slice(-6)}`, customer_id: customerId, customer_email: 'x@example.test',
+      customer_name: 'IT', customer_phone: '+256700000000', delivery_address: 'Plot 1', district: 'Kampala',
+      items: '[]', subtotal: total, delivery_fee: 0, total_amount: total, currency: 'UGX', order_status: 'pending',
+    });
+    if (error) throw error;
+    orderIds.push(id);
+    return id;
+  }
+
+  const customer = await makeUser('customer');
+  const other = await makeUser('other');
+
+  // ---- Pretend Pesapal -----------------------------------------------------
+  const PESAPAL = 'https://pesapal.test/pesapalv3';
+  const pesapal = {
+    submitted: [] as Array<Record<string, unknown>>,
+    statusFor: new Map<string, { status_code: number; amount: number; currency: string; merchant_reference: string }>(),
+    tokenCalls: 0,
+  };
+  const realFetch = globalThis.fetch;
+  const fakeFetch: typeof fetch = async (input, init) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (!url.startsWith(PESAPAL)) return realFetch(input, init);
+    const path = url.slice(PESAPAL.length);
+    const body = init?.body ? JSON.parse(String(init.body)) : {};
+    const json = (v: unknown) => new Response(JSON.stringify(v), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    if (path === '/api/Auth/RequestToken') {
+      pesapal.tokenCalls++;
+      assert.equal(body.consumer_key, 'sandbox-key');
+      return json({ token: 'tok-' + pesapal.tokenCalls, expiryDate: new Date(Date.now() + 300_000).toISOString(), status: '200' });
+    }
+    assert.match(String((init?.headers as Record<string, string>)?.Authorization || ''), /^Bearer tok-/);
+    if (path === '/api/URLSetup/RegisterIPN') return json({ ipn_id: 'ipn-1', url: body.url });
+    if (path === '/api/Transactions/SubmitOrderRequest') {
+      pesapal.submitted.push(body);
+      const tracking = `trk-${body.id}`;
+      pesapal.statusFor.set(tracking, { status_code: 0, amount: body.amount, currency: body.currency, merchant_reference: body.id });
+      return json({ order_tracking_id: tracking, merchant_reference: body.id, redirect_url: `https://pesapal.test/pay/${tracking}` });
+    }
+    const m = path.match(/^\/api\/Transactions\/GetTransactionStatus\?orderTrackingId=(.+)$/);
+    if (m) {
+      const s = pesapal.statusFor.get(decodeURIComponent(m[1]));
+      if (!s) return json({ error: { code: 'not_found', message: 'not found' } });
+      return json({
+        ...s,
+        payment_status_description: ['INVALID', 'COMPLETED', 'FAILED', 'REVERSED'][s.status_code],
+        payment_method: 'MTN Mobile Money', confirmation_code: 'CONF123',
+      });
+    }
+    throw new Error('unexpected Pesapal call ' + path);
+  };
+
+  P.resetPesapalCaches();
+  const site = 'https://sportech.example.test';
+  const cfg = {
+    mode: 'sandbox' as const, consumerKey: 'sandbox-key', consumerSecret: 'sandbox-secret',
+    supabaseUrl: k.url, supabaseSecretKey: k.secret, siteOrigin: site, pesapalBaseUrl: PESAPAL, fetcher: fakeFetch,
+  };
+  const call = (path: string, opts: { uid?: string | null; body?: unknown; method?: string; config?: typeof cfg | null } = {}) =>
+    handleWorkerRequest(
+      new Request(`${site}${path}`, {
+        method: opts.method || 'POST',
+        headers: { Origin: site, 'Content-Type': 'application/json', Authorization: 'Bearer a.b.c' },
+        body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+      }) as never,
+      {} as never,
+      {
+        paymentsConfig: opts.config === undefined ? cfg : opts.config,
+        tokenVerifier: async () =>
+          opts.uid
+            ? { valid: true, uid: opts.uid, emailVerified: true, claims: {} }
+            : ({ valid: false, status: 401, code: 'no', error: 'Authentication required.' } as never),
+      }
+    );
+  const ipn = (trackingId: string, reference: string) =>
+    handleWorkerRequest(
+      new Request(`${site}/api/payments/pesapal-ipn?OrderTrackingId=${trackingId}&OrderMerchantReference=${reference}&OrderNotificationType=IPNCHANGE`) as never,
+      {} as never,
+      { paymentsConfig: cfg }
+    );
+  const row = async (id: string) => (await admin.from('payments').select('*').eq('id', id).single()).data!;
+
+  let orderId = '';
+  let paymentId = '';
+  let trackingId = '';
+
+  await t.test('signed-out people and an unconfigured server are refused', async () => {
+    orderId = await makeOrder(customer.id);
+    assert.equal((await call('/api/payments/start', { uid: null, body: { purpose: 'shop_order', targetId: orderId } })).status, 401);
+    const off = await call('/api/payments/start', { uid: customer.id, body: { purpose: 'shop_order', targetId: orderId }, config: null });
+    assert.equal(off.status, 503);
+    assert.match((await off.json()).error, /not set up/);
+  });
+
+  await t.test('a customer starts a payment; the amount comes from the database', async () => {
+    const res = await call('/api/payments/start', { uid: customer.id, body: { purpose: 'shop_order', targetId: orderId, amount: 1 } });
+    assert.equal(res.status, 400, 'extra fields such as an amount are rejected');
+
+    const ok = await call('/api/payments/start', { uid: customer.id, body: { purpose: 'shop_order', targetId: orderId } });
+    const body = await ok.json();
+    assert.equal(ok.status, 200, JSON.stringify(body));
+    paymentId = body.paymentId;
+    trackingId = `trk-${paymentId}`;
+    assert.equal(body.redirectUrl, `https://pesapal.test/pay/${trackingId}`);
+    const sent = pesapal.submitted.at(-1)!;
+    assert.equal(sent.amount, 50000);
+    assert.equal(sent.currency, 'UGX');
+    assert.equal(sent.notification_id, 'ipn-1');
+    assert.equal(sent.callback_url, `${site}/?section=sportech-shop&payment=${paymentId}`);
+    const r = await row(paymentId);
+    assert.equal(r.status, 'pending');
+    assert.equal(r.provider_tracking_id, trackingId);
+    assert.equal(r.provider_mode, 'sandbox');
+    assert.equal(Number(r.amount), 50000);
+  });
+
+  await t.test("nobody can start a payment for someone else's order or a course yet", async () => {
+    const res = await call('/api/payments/start', { uid: other.id, body: { purpose: 'shop_order', targetId: orderId } });
+    assert.equal(res.status, 400);
+    assert.match((await res.json()).error, /cannot be paid online/);
+    const course = await call('/api/payments/start', { uid: customer.id, body: { purpose: 'course_enrolment', targetId: 'abc' } });
+    assert.match((await course.json()).error, /not available yet/);
+  });
+
+  await t.test('only the server writes payments; people see only their own', async () => {
+    const asUser = async (email: string) => {
+      const c = createClient(k.url, k.publishable, { auth: { persistSession: false } });
+      const { error } = await c.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      return c;
+    };
+    const c = await asUser(customer.email);
+    assert.equal((await c.from('payments').select('id').eq('id', paymentId)).data?.length, 1, 'customer sees their payment');
+    const upd = await c.from('payments').update({ status: 'paid' }).eq('id', paymentId).select('id');
+    assert.ok(upd.error || !upd.data?.length, 'customer cannot mark it paid');
+    const ins = await c.from('payments').insert({ user_id: customer.id, purpose: 'shop_order', target_id: orderId, service: 'shop', amount: 1, currency: 'UGX', description: 'x', provider_mode: 'sandbox' });
+    assert.ok(ins.error, 'customer cannot create payments');
+    const rpc = await c.rpc('payment_record_result', { p_payment_id: paymentId, p_tracking_id: trackingId, p_result: 'paid', p_amount: 50000, p_currency: 'UGX', p_provider_status: 'x', p_payment_method: null, p_confirmation_code: null });
+    assert.ok(rpc.error, 'customer cannot call the server-only functions');
+    const o = await asUser(other.email);
+    assert.equal((await o.from('payments').select('id').eq('id', paymentId)).data?.length || 0, 0, 'others see nothing');
+    assert.equal((await row(paymentId)).status, 'pending');
+  });
+
+  await t.test('a notice alone proves nothing: the status comes from Pesapal', async () => {
+    const res = await ipn(trackingId, paymentId);
+    const body = await res.json();
+    assert.equal(body.status, 200);
+    assert.equal(body.orderTrackingId, trackingId);
+    assert.equal((await row(paymentId)).status, 'pending', 'Pesapal still says not paid');
+
+    // Pesapal reports a different amount: not accepted.
+    pesapal.statusFor.set(trackingId, { status_code: 1, amount: 100, currency: 'UGX', merchant_reference: paymentId });
+    await ipn(trackingId, paymentId);
+    const r = await row(paymentId);
+    assert.equal(r.status, 'pending');
+    assert.equal(r.provider_status, 'AMOUNT_MISMATCH');
+
+    // A notice naming another payment's tracking id is refused.
+    const other2 = await ipn('trk-someone-else', paymentId);
+    assert.equal((await other2.json()).status, 500);
+  });
+
+  await t.test('Pesapal confirms the payment: paid once, repeated notices change nothing', async () => {
+    pesapal.statusFor.set(trackingId, { status_code: 1, amount: 50000, currency: 'UGX', merchant_reference: paymentId });
+    assert.equal((await (await ipn(trackingId, paymentId)).json()).status, 200);
+    let r = await row(paymentId);
+    assert.equal(r.status, 'paid');
+    assert.ok(r.paid_at);
+    assert.equal(r.confirmation_code, 'CONF123');
+    assert.equal(r.payment_method, 'MTN Mobile Money');
+    const paidAt = r.paid_at;
+    await ipn(trackingId, paymentId);
+    r = await row(paymentId);
+    assert.equal(r.paid_at, paidAt, 'second notice changes nothing');
+
+    // The customer's own check sees "paid"; someone else gets "not found".
+    const mine = await call('/api/payments/check', { uid: customer.id, body: { paymentId } });
+    assert.equal((await mine.json()).status, 'paid');
+    const theirs = await call('/api/payments/check', { uid: other.id, body: { paymentId } });
+    assert.equal(theirs.status, 404);
+
+    // It cannot be paid a second time.
+    const again = await call('/api/payments/start', { uid: customer.id, body: { purpose: 'shop_order', targetId: orderId } });
+    assert.match((await again.json()).error, /already been paid/);
+  });
+
+  await t.test('a failed payment stays unpaid; a reversed one is recorded as refunded', async () => {
+    const order2 = await makeOrder(customer.id, 30000);
+    const res = await (await call('/api/payments/start', { uid: customer.id, body: { purpose: 'shop_order', targetId: order2 } })).json();
+    const trk = `trk-${res.paymentId}`;
+    pesapal.statusFor.set(trk, { status_code: 2, amount: 30000, currency: 'UGX', merchant_reference: res.paymentId });
+    await ipn(trk, res.paymentId);
+    assert.equal((await row(res.paymentId)).status, 'failed');
+
+    // Starting again closes nothing paid and creates a fresh payment.
+    const retry = await (await call('/api/payments/start', { uid: customer.id, body: { purpose: 'shop_order', targetId: order2 } })).json();
+    assert.notEqual(retry.paymentId, res.paymentId);
+    const trk2 = `trk-${retry.paymentId}`;
+    pesapal.statusFor.set(trk2, { status_code: 1, amount: 30000, currency: 'UGX', merchant_reference: retry.paymentId });
+    await ipn(trk2, retry.paymentId);
+    assert.equal((await row(retry.paymentId)).status, 'paid');
+    pesapal.statusFor.set(trk2, { status_code: 3, amount: 30000, currency: 'UGX', merchant_reference: retry.paymentId });
+    await ipn(trk2, retry.paymentId);
+    assert.equal((await row(retry.paymentId)).status, 'refunded');
+  });
+});

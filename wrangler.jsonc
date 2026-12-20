@@ -12,7 +12,11 @@
   // check Supabase sign-in tokens on /api requests. Secrets never go here.
   "vars": {
     "SUPABASE_URL": "https://rrzyyvwdkvpvknfvhseo.supabase.co",
-    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_a_LhOZfrlJ0QkovSMvoJdA_Dl82e3Bg"
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_a_LhOZfrlJ0QkovSMvoJdA_Dl82e3Bg",
+    // Online payments (task 8.2): Pesapal's practice system until the owner approves
+    // going live. The Pesapal keys and the Supabase secret key are Worker secrets,
+    // entered by the owner in the Cloudflare dashboard, never here.
+    "PESAPAL_MODE": "sandbox"
   },
   "observability": {
     "enabled": true
