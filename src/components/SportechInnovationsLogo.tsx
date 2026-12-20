@@ -197,6 +197,8 @@ export const SportechInnovationsLogo: React.FC<SportechInnovationsLogoProps> = (
         >
           {upperMain}
         </span>
+        {/* A space so the two words are read as "SPORTECH INNOVATIONS", not one word. */}
+        {' '}
         {upperSub ? (
           <span
             className={`text-[7.5px] min-[390px]:text-[8px] sm:text-[9px] lg:text-[9.5px] font-extrabold tracking-[0.32em] whitespace-nowrap leading-none mt-[3px] ${
@@ -260,6 +262,8 @@ export const SportechInnovationsLogo: React.FC<SportechInnovationsLogoProps> = (
         >
           {upperMain}
         </span>
+        {/* A space so the two words are read as "SPORTECH INNOVATIONS", not one word. */}
+        {' '}
         {upperSub ? (
           <span
             className={`text-[9px] sm:text-[10px] font-extrabold tracking-[0.32em] whitespace-nowrap leading-none mt-1 ${

@@ -490,7 +490,10 @@ export const SportechCircularEmblemLockup: React.FC<SportechCircularEmblemLockup
     badgeNode
   );
 
-  const label = ariaLabel || alt;
+  // The spoken name starts with the words shown on screen (WCAG 2.5.3), so a visible
+  // slogan is part of it: voice-control users can say what they see.
+  const visibleSlogan = shouldRenderSlogan ? (slogan || '').replace(/[“”"]/g, '').trim() : '';
+  const label = ariaLabel || (visibleSlogan ? `${alt}, ${visibleSlogan}` : alt);
 
   if (onClick) {
     return (

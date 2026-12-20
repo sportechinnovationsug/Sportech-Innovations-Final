@@ -952,10 +952,9 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                       setIsUserDropdownOpen((prev) => !prev);
                     }}
                     aria-expanded={isUserDropdownOpen}
-                    aria-label="Account menu"
                     className={topBarAccountButton}
                   >
-                    <div className={topBarAvatar}>
+                    <div className={topBarAvatar} aria-hidden="true">
                       {profile?.photoURL || user.photoURL ? (
                         <img
                           src={profile?.photoURL || user.photoURL || ''}
@@ -975,6 +974,8 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                         isUserDropdownOpen ? 'rotate-180' : ''
                       }`}
                     />
+                      {/* Spoken name = the visible first name + "Account menu" (WCAG 2.5.3) */}
+                      <span className="sr-only">Account menu</span>
                   </button>
 
                   {isUserDropdownOpen && (
