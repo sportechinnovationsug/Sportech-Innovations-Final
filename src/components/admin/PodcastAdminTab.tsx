@@ -11,6 +11,7 @@ import {
   Upload,
   Users,
   Lightbulb,
+  Handshake,
 } from 'lucide-react';
 import { ServiceId, SportechPodcastPageContent } from '../../types';
 import {
@@ -30,6 +31,7 @@ import { PodcastLogoCrudSection } from './PodcastLogoCrudSection';
 import { PodcastTeamSection } from './PodcastTeamSection';
 import { AdminTopicProposals } from '../talks/PodcastTopicProposalsSection';
 import { PodcastReviewQueue } from '../talks/PodcastReviewQueue';
+import { PodcastSponsorsSection } from './PodcastSponsorsSection';
 
 interface PodcastAdminTabProps {
   isAdmin: boolean;
@@ -40,7 +42,7 @@ interface PodcastAdminTabProps {
     email?: string;
     role: 'educator' | 'admin';
   };
-  initialSection?: 'studio' | 'review' | 'team' | 'topics' | 'logo' | 'cms';
+  initialSection?: 'studio' | 'review' | 'team' | 'topics' | 'sponsors' | 'logo' | 'cms';
   onPreviewPodcastPage?: () => void;
 }
 
@@ -50,7 +52,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
   currentUser,
   initialSection = 'studio',
 }) => {
-  const [section, setSection] = useState<'studio' | 'review' | 'team' | 'topics' | 'logo' | 'cms'>(initialSection);
+  const [section, setSection] = useState<'studio' | 'review' | 'team' | 'topics' | 'sponsors' | 'logo' | 'cms'>(initialSection);
   const [content, setContent] = useState<SportechPodcastPageContent>(
     () => getCachedSiteContent().podcast || DEFAULT_PODCAST_PAGE_CONTENT
   );
@@ -146,6 +148,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
           { id: 'review', label: 'Review', icon: <ClipboardCheck className="w-4 h-4" aria-hidden="true" />, show: isAdmin },
           { id: 'team', label: 'Podcast team', icon: <Users className="w-4 h-4" aria-hidden="true" />, show: isAdmin },
           { id: 'topics', label: 'Topic proposals', icon: <Lightbulb className="w-4 h-4" aria-hidden="true" />, show: isAdmin },
+          { id: 'sponsors', label: 'Sponsors', icon: <Handshake className="w-4 h-4" aria-hidden="true" />, show: isAdmin },
           { id: 'logo', label: 'Podcast logo', icon: <ImageIcon className="w-4 h-4" aria-hidden="true" />, show: true },
           { id: 'cms', label: 'Page text and footer', icon: <FileText className="w-4 h-4" aria-hidden="true" />, show: true },
         ];
@@ -206,6 +209,9 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
 
       {/* Topic proposals (task 5.2b) */}
       {section === 'topics' && isAdmin && <AdminTopicProposals />}
+
+      {/* Sponsors, billed by invoice (task 8.6) */}
+      {section === 'sponsors' && isAdmin && <PodcastSponsorsSection />}
 
       {/* Section 2: Podcast Logo CRUD */}
       {section === 'logo' && <PodcastLogoCrudSection />}

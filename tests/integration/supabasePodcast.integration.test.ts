@@ -75,6 +75,7 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
   const { podcastTeamService: Team } = await import('../../src/services/podcastTeamService');
   const { podcastTopicService: Topics } = await import('../../src/services/podcastTopicService');
   const { podcastReviewService: Review } = await import('../../src/services/podcastReviewService');
+  const { podcastSponsorshipService: Sponsors, sponsorCoversEpisode } = await import('../../src/services/podcastSponsorshipService');
   const admin = createClient(k.url, k.secret, { auth: { persistSession: false } });
 
   const suffix = Date.now().toString(36);
@@ -136,6 +137,7 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
   t.after(async () => {
     await A.signOut(auth).catch(() => undefined);
     await admin.from('sportech_talk_showcase').delete().in('id', [highlightId, posterId]);
+    await admin.from('podcast_sponsorships').delete().like('sponsor_name', `IT Sponsor%${suffix}`);
     await admin.from('sportech_talk_messages').delete().in('talk_id', talkIds);
     await admin.from('sportech_talks').delete().in('id', talkIds);
     for (const id of userIds) {
@@ -707,6 +709,79 @@ test('Sportech Podcast on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to r
     assert.equal(row?.review_status, 'draft');
     await Team.removeMember(educator.id);
     await Team.removeMember(otherEducator.id);
+  });
+
+  await t.test('task 8.6: Podcast admins manage invoiced sponsors; visitors only see the public part', async () => {
+    const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+    const later = new Date(Date.now() + 40 * 86400 * 1000).toISOString().slice(0, 10);
+    const base = {
+      logoUrl: '', websiteUrl: 'https://sponsor.example.test', contactName: 'Jane Sponsor',
+      contactEmail: 'jane@example.test', contactPhone: '+256700000001', category: null, episodeIds: [] as string[],
+      startsOn: today, endsOn: later, price: 2500000, currency: 'UGX' as const, invoiceStatus: 'unpaid' as const,
+      notes: 'Two mentions per episode', isActive: true,
+    };
+
+    // Not a Podcast admin: cannot create or read sponsorships.
+    for (const who of [learner, shopAdmin, educator]) {
+      await signIn(who.email);
+      await assert.rejects(() => Sponsors.create({ ...base, sponsorName: `IT Sponsor bad ${suffix}`, scope: 'all' }), /Only a Podcast admin/);
+      assert.equal((await Sponsors.list()).length, 0, 'non-admins see no sponsorships');
+    }
+
+    await signIn(podAdmin.email);
+    const forEpisode = await Sponsors.create({ ...base, sponsorName: `IT Sponsor episode ${suffix}`, scope: 'episodes', episodeIds: [talkId] });
+    assert.match(forEpisode.invoiceNumber, /^SPN-\d{6}-[0-9A-F]{6}$/, 'an invoice number is created');
+    assert.equal(forEpisode.invoiceStatus, 'unpaid');
+    const forCategory = await Sponsors.create({ ...base, sponsorName: `IT Sponsor category ${suffix}`, scope: 'category', category: 'tech' });
+    const future = await Sponsors.create({
+      ...base, sponsorName: `IT Sponsor future ${suffix}`, scope: 'all',
+      startsOn: later, endsOn: later,
+    });
+    const off = await Sponsors.create({ ...base, sponsorName: `IT Sponsor off ${suffix}`, scope: 'all', isActive: false });
+    await assert.rejects(
+      () => Sponsors.create({ ...base, sponsorName: `IT Sponsor dates ${suffix}`, scope: 'all', startsOn: later, endsOn: today }),
+      /end date/
+    );
+    await assert.rejects(
+      () => Sponsors.create({ ...base, sponsorName: `IT Sponsor dup ${suffix}`, scope: 'all', invoiceNumber: forEpisode.invoiceNumber }),
+      /invoice number is already used/
+    );
+
+    // Paid: who and when are recorded by the database; undo clears them.
+    await Sponsors.setInvoiceStatus(forEpisode.id, 'paid');
+    let row = (await admin.from('podcast_sponsorships').select('paid_at, paid_by, created_by').eq('id', forEpisode.id).single()).data!;
+    assert.ok(row.paid_at, 'paid time recorded');
+    assert.equal(row.paid_by, podAdmin.id);
+    assert.equal(row.created_by, podAdmin.id);
+    await Sponsors.setInvoiceStatus(forEpisode.id, 'unpaid');
+    row = (await admin.from('podcast_sponsorships').select('paid_at, paid_by').eq('id', forEpisode.id).single()).data!;
+    assert.equal(row.paid_at, null);
+    assert.equal(row.paid_by, null);
+
+    // Visitors: only running, switched-on sponsorships, and only the public columns.
+    await A.signOut(auth).catch(() => undefined);
+    const anon = createClient(k.url, k.publishable, { auth: { persistSession: false } });
+    const direct = await anon.from('podcast_sponsorships').select('*');
+    assert.equal((direct.data || []).length, 0, 'visitors cannot read the table');
+    const rpc = await anon.rpc('active_podcast_sponsors');
+    assert.equal(rpc.error, null);
+    const mine = (rpc.data as Array<Record<string, unknown>>).filter((r) => String(r.sponsor_name).endsWith(suffix));
+    const names = mine.map((r) => r.sponsor_name).sort();
+    assert.deepEqual(names, [`IT Sponsor category ${suffix}`, `IT Sponsor episode ${suffix}`].sort(), 'future and switched-off sponsors are hidden');
+    for (const r of mine) {
+      assert.deepEqual(Object.keys(r).sort(), ['category', 'episode_ids', 'id', 'logo_url', 'scope', 'sponsor_name', 'website_url']);
+    }
+    const visible = await Sponsors.listActivePublic();
+    const ep = visible.find((v) => v.id === forEpisode.id)!;
+    const cat = visible.find((v) => v.id === forCategory.id)!;
+    assert.ok(sponsorCoversEpisode(ep, { id: talkId, podcastCategory: 'sports_tech' }));
+    assert.ok(!sponsorCoversEpisode(cat, { id: talkId, podcastCategory: 'sports_tech' }), 'a Tech sponsor is not on a Sports Tech episode');
+    assert.ok(!visible.some((v) => v.id === future.id || v.id === off.id));
+
+    // Podcast admin deletes one.
+    await signIn(podAdmin.email);
+    await Sponsors.remove(off.id);
+    assert.ok(!(await Sponsors.list()).some((s) => s.id === off.id));
   });
 
   await t.test('admin ends the episode with a recording, then deletes it with its chat', async () => {

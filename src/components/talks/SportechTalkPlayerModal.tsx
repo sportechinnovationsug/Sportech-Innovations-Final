@@ -47,6 +47,7 @@ import { buildPodcastEpisodeSharePayload } from '../../utils/shareHelpers';
 import { ShareButton } from '../common/ShareButton';
 import { PopupMessageNotice } from '../PopupMessageNotice';
 import { PodcastAudioPlayer } from './PodcastAudioPlayer';
+import { PodcastSponsorSpot } from './PodcastSponsorSpot';
 
 interface SportechTalkPlayerModalProps {
   isOpen: boolean;
@@ -536,6 +537,9 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                   </p>
                 )}
               </div>
+
+              {/* Sponsors (task 8.6) */}
+              <PodcastSponsorSpot episode={talk} />
 
               {/* Speaker Card */}
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3.5">
