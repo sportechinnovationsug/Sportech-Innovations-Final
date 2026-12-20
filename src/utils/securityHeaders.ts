@@ -7,41 +7,26 @@
 export function buildContentSecurityPolicy(options: { isDev?: boolean } = {}): string {
   const isDev = Boolean(options.isDev);
 
-  const scriptSrc = isDev
-    ? "'self' 'unsafe-inline' 'unsafe-eval' blob: https://www.google.com https://www.gstatic.com https://*.gstatic.com https://apis.google.com https://accounts.google.com https://www.recaptcha.net"
-    : "'self' https://www.google.com https://www.gstatic.com https://*.gstatic.com https://apis.google.com https://accounts.google.com https://www.recaptcha.net";
+  // Task 9.5: the site runs on Supabase, so the old Firebase and Google sign-in
+  // hosts are no longer allowed. Google sign-in (when switched on) goes through
+  // Supabase by full-page redirect, which this policy does not restrict.
+  const scriptSrc = isDev ? "'self' 'unsafe-inline' 'unsafe-eval' blob:" : "'self'";
 
   const connectSrc = [
     "'self'",
     'blob:',
     'data:',
-    'https://*.googleapis.com',
-    'https://*.gstatic.com',
-    'https://*.google.com',
-    'https://*.googleusercontent.com',
-    'https://apis.google.com',
-    'https://accounts.google.com',
-    'https://*.firebaseio.com',
-    'https://*.firebaseapp.com',
-    'https://*.firebasestorage.app',
-    'https://identitytoolkit.googleapis.com',
-    'https://securetoken.googleapis.com',
-    'https://firestore.googleapis.com',
-    'https://firebaseinstallations.googleapis.com',
-    'https://firebaseappcheck.googleapis.com',
-    'https://firebasestorage.googleapis.com',
-    'https://www.google.com',
-    'https://www.recaptcha.net',
     'https://sportech-innovations-final.sportechinnovationsug.workers.dev',
+    // Currency rates for prices shown in other currencies.
     'https://open.er-api.com',
     'https://cdn.jsdelivr.net',
     'https://latest.currency-api.pages.dev',
+    // Podcast video and live lectures.
     'https://www.youtube.com',
     'https://www.youtube-nocookie.com',
     'https://*.googlevideo.com',
     'https://*.ytimg.com',
     'https://meet.jit.si',
-    'wss://*.firebaseio.com',
     'wss://meet.jit.si',
     // Supabase backend (hosted projects: data API, auth, storage, realtime).
     'https://*.supabase.co',
@@ -62,7 +47,7 @@ export function buildContentSecurityPolicy(options: { isDev?: boolean } = {}): s
     `connect-src ${connectSrc}`,
     "frame-src 'self' data: blob: https:",
     "worker-src 'self' blob:",
-    "frame-ancestors 'self' https://aistudio.google.com https://*.aistudio.google.com",
+    "frame-ancestors 'self'",
     ...(isDev ? [] : ['upgrade-insecure-requests']),
   ];
 
