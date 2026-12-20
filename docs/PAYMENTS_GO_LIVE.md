@@ -37,9 +37,9 @@ Done once, because Claude's workspace cannot open Pesapal's website.
 
 | # | Item | Status |
 |---|---|---|
-| C1 | Terms of service add **payments and refunds** (Pesapal, currencies, when courses unlock, refund window, cancelled orders); privacy policy names Pesapal as the payment processor | ☐ |
-| C2 | Admin console shows clearly whether payments are in **Test** or **Live** mode | ☐ |
-| C3 | Fixes for anything section B finds | ☐ |
+| C1 | Terms of service add **payments and refunds** (Pesapal, currencies, when courses unlock, refund window, cancelled orders); privacy policy names Pesapal as the payment processor | ✅ task 8.8 (7-day refund window); lawyer review still to do (A5) |
+| C2 | Admin console shows clearly whether payments are in **Test** or **Live** mode | ✅ task 8.8 |
+| C3 | Fixes for anything section B finds | ✅ nothing to fix |
 
 ## D. The switch (separate step, only with explicit approval)
 

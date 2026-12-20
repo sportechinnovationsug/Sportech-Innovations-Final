@@ -466,3 +466,26 @@ test('G. Cloudflare Worker enforces auth, strict telemetry parsing, CORS allowli
   );
   assert.equal(unknown.status, 404);
 });
+
+test('task 8.8: /api/payments/mode reports the Pesapal mode without revealing settings', async () => {
+  const url = 'https://sportech-innovations-final.sportechinnovationsug.workers.dev/api/payments/mode';
+  const read = async (env: Record<string, string>) => {
+    const res = await handleWorkerRequest(new Request(url), env as never, {} as never);
+    return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+  };
+  const keys = { PESAPAL_CONSUMER_KEY: 'k-test', PESAPAL_CONSUMER_SECRET: 's-test', SUPABASE_SECRET_KEY: 'sb-test', SUPABASE_URL: 'https://x.supabase.co' };
+
+  const none = await read({});
+  assert.equal(none.status, 200);
+  assert.deepEqual(none.body, { ok: true, configured: false, mode: null });
+
+  const sandbox = await read(keys);
+  assert.deepEqual(sandbox.body, { ok: true, configured: true, mode: 'sandbox' });
+
+  const live = await read({ ...keys, PESAPAL_MODE: 'live' });
+  assert.deepEqual(live.body, { ok: true, configured: true, mode: 'live' });
+  assert.ok(!JSON.stringify(live.body).includes('k-test') && !JSON.stringify(live.body).includes('sb-test'));
+
+  const post = await handleWorkerRequest(new Request(url, { method: 'POST' }), keys as never, {} as never);
+  assert.equal(post.status, 405);
+});

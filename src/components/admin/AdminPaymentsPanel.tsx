@@ -7,10 +7,12 @@ import {
   ADMIN_PAYMENT_STATUS_LABEL,
   adminPaymentsToCsv,
   checkRefund,
+  getPaymentsMode,
   listAdminPayments,
   requestRefund,
   resendRefund,
   type AdminPayment,
+  type PaymentsModeInfo,
 } from '../../services/paymentsService';
 
 const formatMoney = (amount: number, currency: string) =>
@@ -43,6 +45,7 @@ export const AdminPaymentsPanel: React.FC<{ service: 'education' | 'shop' }> = (
   const [refundFor, setRefundFor] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [modeInfo, setModeInfo] = useState<PaymentsModeInfo | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -59,6 +62,16 @@ export const AdminPaymentsPanel: React.FC<{ service: 'education' | 'shop' }> = (
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    let alive = true;
+    void getPaymentsMode().then((m) => {
+      if (alive) setModeInfo(m);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const counts = useMemo(
     () => ({
@@ -130,6 +143,30 @@ export const AdminPaymentsPanel: React.FC<{ service: 'education' | 'shop' }> = (
           <p className="text-[13px] text-[#6B6B66] mt-0.5">
             Payments made through Pesapal for {service === 'shop' ? 'Shop orders' : 'courses'}. Refunds are finalised once you approve them in your Pesapal account.
           </p>
+          {/* Test or live payments (task 8.8) */}
+          {modeInfo && (
+            <p
+              role="status"
+              data-testid="payments-mode"
+              className={`mt-2 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold ${
+                !modeInfo.configured
+                  ? 'border-stone-300 bg-stone-100 text-stone-700'
+                  : modeInfo.mode === 'live'
+                    ? 'border-[#16803C]/30 bg-[#EDF7F0] text-[#16803C]'
+                    : 'border-[#F5D9A8] bg-[#FFF7E6] text-[#8A5A00]'
+              }`}
+            >
+              <span
+                aria-hidden="true"
+                className={`h-2 w-2 rounded-full ${!modeInfo.configured ? 'bg-stone-500' : modeInfo.mode === 'live' ? 'bg-[#16803C]' : 'bg-[#B76E00]'}`}
+              />
+              {!modeInfo.configured
+                ? 'Online payments are not set up'
+                : modeInfo.mode === 'live'
+                  ? 'Live mode: real payments'
+                  : 'Test mode: no real money moves'}
+            </p>
+          )}
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => void load()} className="btn-secondary min-h-[36px] px-3 text-xs gap-1.5">

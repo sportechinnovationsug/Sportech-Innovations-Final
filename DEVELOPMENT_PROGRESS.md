@@ -6,7 +6,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 - **Current phase:** 7. Shared services complete; next 8. Monetisation
 - **Current task:** none in progress
-- **Next recommended task:** 8.8 Payment and refund terms, Pesapal in the privacy policy, Test/Live label (checklist C1, C2)
+- **Next recommended task:** Phase 9: security and quality review (plan first). The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
 
@@ -106,6 +106,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 8.5 | Refunds and an "Online payments" list in the Shop and Education admin consoles: admin asks for a full refund with a reason, the server sends it to Pesapal, the owner approves it in the Pesapal account, "Check refund" records it; a refunded course is closed again and a refunded order shows "Refunded"; customer notified | ✅ approved 20 Dec 2026: migration `20261220000029` applied live |
 | 8.6 | Podcast sponsors billed by invoice: Podcast admins record sponsors (logo, website, private contact), which episodes they cover (all, one category or chosen episodes), dates, price, invoice number and paid/unpaid; printable invoice and spreadsheet; a "Sponsored by" spot on covered episodes while running; visitors only see name, logo and website | ✅ approved 20 Dec 2026: migration `20261220000030` applied live |
 | 8.7 | Payments go-live checklist (`docs/PAYMENTS_GO_LIVE.md`): owner's business/legal items, one sandbox payment and refund on the live site with the owner, site changes still needed (payment terms, Test/Live label), and the switch steps with rollback | ✅ approved 20 Dec 2026: sandbox test on the live site passed (payment end to end; refund request accepted by Pesapal, approval to be checked on the live account); test data removed |
+| 8.8 | Terms of service: "Payments and Refunds" (Pesapal, UGX, when courses open, pay online or on delivery, 7-day full refunds, how to ask); privacy policy: "Payments" section and corrected storage text (Supabase, Cloudflare); "Test mode" / "Live mode" label on the admin payment lists | ✅ approved 20 Dec 2026 |
 
 ### Phase 9: Security, quality, performance
 | # | Task | Status |

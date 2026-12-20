@@ -161,3 +161,20 @@ export function adminPaymentsToCsv(rows: AdminPayment[]): string {
   );
   return [header.map(csvCell).join(','), ...lines].join('\r\n');
 }
+
+export type PaymentsModeInfo = { configured: boolean; mode: 'sandbox' | 'live' | null };
+
+/** Which Pesapal mode the server is in (task 8.8). Never throws: unknown on failure. */
+export async function getPaymentsMode(): Promise<PaymentsModeInfo | null> {
+  try {
+    const res = await fetch('/api/payments/mode', { method: 'GET', headers: { Accept: 'application/json' } });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { configured?: boolean; mode?: string | null };
+    return {
+      configured: Boolean(data.configured),
+      mode: data.mode === 'live' ? 'live' : data.mode === 'sandbox' ? 'sandbox' : null,
+    };
+  } catch {
+    return null;
+  }
+}
