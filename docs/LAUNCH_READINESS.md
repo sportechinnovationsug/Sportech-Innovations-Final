@@ -54,7 +54,7 @@ Online payment with Pesapal was tested end to end in task 8.7 (sandbox) and is n
 | # | What | Who sees it | Severity | Proposed fix |
 |---|---|---|---|---|
 | B1 | **"Something went wrong" after a new version goes live.** Someone who has the site open while we deploy, then opens a page they haven't visited yet (e.g. My Account, Shop), gets an error screen: their browser asks for an old file that no longer exists. Seen in the live error log 3 times (18–20 Dec). | Anyone with the site open during a deploy | 🟡 Major | When this happens, reload the page once automatically so the new version loads. |
-| B2 | **Rare crash on the home page** ("Rendered fewer hooks than expected", React error #300), recorded twice for a visitor (18 and 20 Dec). Not reproduced in testing yet. | Rare, visitors | 🟡 Major | Find the component that skips part of its setup in some cases, and fix it. |
+| B2 | **Crash in the admin console, shown on the home page address** ("Rendered fewer hooks than expected", React error #300), recorded twice (18 and 20 Dec). Cause: one piece of the console's state was declared after its early exits, so the console crashed when the admin was signed out while it was open. | Rare, admins | 🟡 Major | ✅ Fixed in task 9.11, with a test that checks every component for this mistake. |
 | B3 | An admin-console timeout message still mentions "Cloud Firestore" (the old backend). | Admins only | 🟢 Minor | Change the wording. |
 | B4 | The Shop footer has no hidden admin sign-in (the other sections' footers do). Shop admins sign in from any other footer and choose "Sportech Shop". This was the same in the original app. | Shop admins | 🟢 Minor | Optional: add it for consistency. |
 

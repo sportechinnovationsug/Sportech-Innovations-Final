@@ -6,7 +6,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 - **Current phase:** 7. Shared services complete; next 8. Monetisation
 - **Current task:** none in progress
-- **Next recommended task:** 9.6b Remove the Firebase code; shrink the site's code. The switch to live payments (checklist D) waits for the owner's Pesapal live account.
+- **Next recommended task:** 9.12 Replace the remaining "Firestore" wording. The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
 
@@ -127,7 +127,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 9.9 | Full test pass on desktop, tablet and phone: all automatic checks pass, all main journeys pass on 3 screen sizes; 2 bugs and 2 small items found (`docs/LAUNCH_READINESS.md`) | ✅ approved 21 Dec 2026 |
 | 9.10 | Fix: when a new version went live while the site was open, the page reloads once to fetch it instead of showing "Something went wrong" (B1); the admin timeout message no longer says "Cloud Firestore" (B3) | ✅ approved 21 Dec 2026 |
 | 9.12 | Wording clean-up: about 100 other admin and technical messages still say "Firestore" | ⬜ |
-| 9.11 | Fix: rare home-page crash, React error #300 (B2) | ⬜ |
+| 9.11 | Fix: rare crash, React error #300 (B2). Cause: the admin console declared one piece of state (payment confirmation, task 4.1) after its early exits, so it crashed when an admin was signed out while the console was open (for example from another tab). Moved it before the early exits; new test checks every component for this mistake | ✅ approved 21 Dec 2026 |
 
 ### Phase 10: Launch
 | # | Task | Status |
