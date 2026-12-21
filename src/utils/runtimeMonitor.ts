@@ -1,3 +1,4 @@
+import { isStaleDeployError, reloadOnceForNewVersion } from './staleDeployReload';
 import {
   ActionableErrorDetails,
   RuntimeActionType,
@@ -460,6 +461,9 @@ export function initRuntimeMonitoring(): () => void {
 
   const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
     event.preventDefault();
+    // A new version went live while this tab was open (e.g. a PDF button loading its code):
+    // reload once to fetch it instead of reporting an error (task 9.10).
+    if (isStaleDeployError(event.reason) && reloadOnceForNewVersion()) return;
     const rawStr = safeFormatConsoleArg(event.reason);
     if (!rawStr || isGenuineBrowserNoise(rawStr)) return;
     reportRuntimeError(

@@ -9,6 +9,7 @@ import { getActionableErrorDetails } from '../firebase/errors';
 import { sendErrorReportToCloudflare } from '../utils/runtimeMonitor';
 import { registerRuntimeErrorReport } from '../services/errorReportService';
 import { clearSportechOfflineCaches, safeStorageRemove } from '../utils/safeHelpers';
+import { isStaleDeployError, reloadOnceForNewVersion } from '../utils/staleDeployReload';
 
 interface Props {
   children: ReactNode;
@@ -20,6 +21,8 @@ interface State {
   hasError: boolean;
   error: Error | null;
   cacheClearedCount: number | null;
+  /** A new site version went live; the page is reloading to fetch it (task 9.10). */
+  updating?: boolean;
 }
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -40,6 +43,11 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    // A new version went live while this tab was open: reload once instead of showing an error.
+    if (isStaleDeployError(error) && reloadOnceForNewVersion()) {
+      this.setState({ updating: true });
+      return;
+    }
     console.info('View exception safely contained:', error?.message || 'render exception');
     const details = getActionableErrorDetails(
       error,
@@ -99,6 +107,13 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public render() {
     if (this.state.hasError) {
+      if (this.state.updating) {
+        return (
+          <div role="status" className="min-h-[55vh] flex items-center justify-center p-6 text-slate-700 text-sm font-medium">
+            Loading the latest version of Sportech…
+          </div>
+        );
+      }
       if (this.props.fallback) {
         return this.props.fallback;
       }
