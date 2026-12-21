@@ -27,6 +27,36 @@ export const cardInteractive = (onColor = false) =>
       : 'focus-visible:ring-[#245BFF] focus-visible:ring-offset-white',
   ].join(' ');
 
+/**
+ * Accessible "whole card opens something" pattern (task 9.8d).
+ *
+ * The card itself is not a button. Its title is a real <button> whose invisible
+ * ::after layer stretches over the whole card, so a click or tap anywhere still
+ * opens it, while screen readers hear a normal button named by the visible title.
+ * Small buttons inside the card (e.g. "+") add `cardOverlayAbove` so they sit on
+ * top of that layer and stay separate buttons.
+ *
+ * Use `cardInteractiveWithin` on the card (it needs `relative`) and
+ * `cardStretchedButton` on the title's button.
+ */
+export const cardInteractiveWithin = (onColor = false) =>
+  [
+    'relative group cursor-pointer transition-[transform,box-shadow,border-color] duration-200',
+    'hover:-translate-y-1 hover:border-[#C9CAC4] hover:shadow-[0_14px_30px_-14px_rgba(0,0,0,0.35)]',
+    'motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+    'has-[[data-card-target]:focus-visible]:ring-[3px] has-[[data-card-target]:focus-visible]:ring-offset-2',
+    onColor
+      ? 'has-[[data-card-target]:focus-visible]:ring-white has-[[data-card-target]:focus-visible]:ring-offset-[#245BFF]'
+      : 'has-[[data-card-target]:focus-visible]:ring-[#245BFF] has-[[data-card-target]:focus-visible]:ring-offset-white',
+  ].join(' ');
+
+/** The title's button: inherits the title's look and covers the whole card. */
+export const cardStretchedButton =
+  'text-left [font:inherit] [letter-spacing:inherit] text-inherit bg-transparent border-0 p-0 m-0 cursor-pointer focus:outline-none after:absolute after:inset-0 after:z-[1] after:content-[""]';
+
+/** Put on small buttons inside a card so they stay clickable above the card's layer. */
+export const cardOverlayAbove = 'relative z-[2]';
+
 /** Picture area at the top of a card (give it a height). */
 export const cardMedia = 'relative w-full overflow-hidden rounded-[12px] bg-black';
 

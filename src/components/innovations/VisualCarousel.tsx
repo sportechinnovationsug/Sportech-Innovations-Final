@@ -236,17 +236,24 @@ export const CardVisualCarousel: React.FC<CardVisualCarouselProps> = ({
 
       {items.length > perView && (
         <div className="flex items-center justify-between gap-4 pt-1">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center">
             {Array.from({ length: maxStart + 1 }).map((_, idx) => (
+              // The dot stays small, but the button around it is a 24px tap area (task 9.8d).
               <button
                 key={idx}
                 type="button"
                 aria-label={`View slide group ${idx + 1}`}
+                aria-current={idx === startIndex ? 'true' : undefined}
                 onClick={() => setStartIndex(idx)}
-                className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  idx === startIndex ? 'w-7 bg-[#245BFF]' : 'w-3 bg-stone-300 hover:bg-stone-400'
-                }`}
-              />
+                className="group/dot h-6 min-w-6 px-[3px] flex items-center justify-center cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF]"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`block h-1.5 rounded-full transition-all ${
+                    idx === startIndex ? 'w-7 bg-[#245BFF]' : 'w-3 bg-stone-300 group-hover/dot:bg-stone-400'
+                  }`}
+                />
+              </button>
             ))}
           </div>
           <div className="flex items-center gap-2">

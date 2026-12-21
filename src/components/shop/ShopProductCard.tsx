@@ -6,7 +6,9 @@ import { useCart } from '../../context/CartContext';
 import {
   cardChipLight,
   cardDivider,
-  cardInteractive,
+  cardInteractiveWithin,
+  cardOverlayAbove,
+  cardStretchedButton,
   cardMediaFallback,
   cardMediaImage,
   cardMeta,
@@ -35,20 +37,7 @@ export const ShopProductCard: React.FC<ShopProductCardProps> = ({ product, onSel
   const isOutOfStock = product.stockQuantity <= 0;
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-label={`${product.name}: view details`}
-      onClick={() => onSelectProduct(product)}
-      onKeyDown={(e) => {
-        if (e.target !== e.currentTarget) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelectProduct(product);
-        }
-      }}
-      className={`overflow-hidden flex flex-col ${cardSurface} ${cardInteractive()}`}
-    >
+    <div className={`overflow-hidden flex flex-col ${cardSurface} ${cardInteractiveWithin()}`}>
       <div className="relative w-full overflow-hidden aspect-[4/3] rounded-t-[15px] bg-white">
         {product.imageUrl ? (
           <img
@@ -81,7 +70,11 @@ export const ShopProductCard: React.FC<ShopProductCardProps> = ({ product, onSel
             <span>{product.segmentName}</span>
           </div>
 
-          <h3 className={cardTitle}>{product.name}</h3>
+          <h3 className={cardTitle}>
+            <button type="button" data-card-target onClick={() => onSelectProduct(product)} className={cardStretchedButton}>
+              {product.name}
+            </button>
+          </h3>
 
           {product.specs && product.specs.length > 0 && (
             <p className={`mt-1 line-clamp-1 ${cardMeta}`}>{product.specs.join(' · ')}</p>
@@ -108,7 +101,7 @@ export const ShopProductCard: React.FC<ShopProductCardProps> = ({ product, onSel
               onClick={handleQuickAdd}
               onKeyDown={(e) => e.stopPropagation()}
               disabled={justAdded}
-              className={`shrink-0 w-[44px] h-[44px] rounded-full flex items-center justify-center text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40 ${
+              className={`${cardOverlayAbove} shrink-0 w-[44px] h-[44px] rounded-full flex items-center justify-center text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40 ${
                 justAdded ? 'bg-[#10803F]' : 'bg-[#245BFF] hover:bg-[#1A46D6]'
               }`}
               title={justAdded ? 'Added to bag' : 'Add to bag'}

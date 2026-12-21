@@ -7,7 +7,8 @@ import {
   cardChip,
   cardDivider,
   cardFreeTag,
-  cardInteractive,
+  cardInteractiveWithin,
+  cardStretchedButton,
   cardMedia,
   cardMediaFallback,
   cardMediaImage,
@@ -58,20 +59,7 @@ export const AcademyCourseCard: React.FC<AcademyCourseCardProps> = ({
   const description = course.description || descriptionFallback;
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-label={`${course.title}: ${actionLabel.toLowerCase()}`}
-      onClick={() => onOpen(course)}
-      onKeyDown={(e) => {
-        if (e.target !== e.currentTarget) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onOpen(course);
-        }
-      }}
-      className={`overflow-hidden flex flex-col justify-between ${cardSurface} ${cardInteractive()}`}
-    >
+    <div className={`overflow-hidden flex flex-col justify-between ${cardSurface} ${cardInteractiveWithin()}`}>
       <div>
         <div className={`${cardMedia} h-44 rounded-none rounded-t-[15px]`}>
           {course.thumbnail ? (
@@ -104,7 +92,11 @@ export const AcademyCourseCard: React.FC<AcademyCourseCardProps> = ({
         </div>
 
         <div className="p-5">
-          <h3 className={cardTitle}>{course.title}</h3>
+          <h3 className={cardTitle}>
+            <button type="button" data-card-target onClick={() => onOpen(course)} className={cardStretchedButton}>
+              {course.title}
+            </button>
+          </h3>
           {description && <p className={`mt-2 line-clamp-2 ${cardText}`}>{description}</p>}
         </div>
       </div>

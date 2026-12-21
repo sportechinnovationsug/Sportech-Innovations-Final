@@ -369,41 +369,28 @@ export const ServiceHighlightCarousel: React.FC<ServiceHighlightCarouselProps> =
                       group
                     );
 
+                  const activateSlide = () => {
+                    if (isCenter) {
+                      triggerCard();
+                    } else {
+                      setActiveDeckIndex(itemIndex);
+                    }
+                  };
+
                   return (
                     <article
                       key={card.id}
-                      role="button"
-                      tabIndex={isVisible ? 0 : -1}
                       aria-hidden={!isVisible}
-                      aria-label={
-                        isCenter
-                          ? `${card.title} — ${card.ctaLabel || primaryButtonLabel}`
-                          : `Slide ${card.title} to center`
-                      }
-                      onClick={() => {
-                        if (isCenter) {
-                          triggerCard();
-                        } else {
-                          setActiveDeckIndex(itemIndex);
-                        }
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          if (isCenter) {
-                            triggerCard();
-                          } else {
-                            setActiveDeckIndex(itemIndex);
-                          }
-                        }
-                      }}
+                      // Mouse and touch: a click anywhere on the slide. Keyboard and screen
+                      // readers use the real button on the title below (task 9.8d).
+                      onClick={activateSlide}
                       style={{
                         transform: `translate3d(calc(-50% + ${xShiftExpr}), -50%, 0) scale(${scale})`,
                         zIndex,
                         opacity: isVisible ? 1 : 0,
                         pointerEvents: isVisible ? 'auto' : 'none',
                       }}
-                      className={`group absolute left-1/2 top-1/2 w-[270px] lg:w-[335px] xl:w-[360px] h-[430px] lg:h-[500px] rounded-[24px] overflow-hidden bg-[#0f172a] transition-[transform,filter,opacity,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer flex flex-col justify-end text-left will-change-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[#245BFF] ${
+                      className={`group absolute left-1/2 top-1/2 w-[270px] lg:w-[335px] xl:w-[360px] h-[430px] lg:h-[500px] rounded-[24px] overflow-hidden bg-[#0f172a] transition-[transform,filter,opacity,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer flex flex-col justify-end text-left will-change-transform has-[[data-card-target]:focus-visible]:ring-2 has-[[data-card-target]:focus-visible]:ring-[#245BFF] ${
                         isCenter
                           ? 'shadow-[0_28px_65px_-16px_rgba(15,23,42,0.58)] ring-1 ring-white/20 brightness-100'
                           : isFlank
@@ -450,8 +437,25 @@ export const ServiceHighlightCarousel: React.FC<ServiceHighlightCarouselProps> =
                         )}
 
                         <h4 className="font-['Plus_Jakarta_Sans'] font-extrabold text-white tracking-tight leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] mt-1 text-xl lg:text-2xl line-clamp-2">
-                          {card.title}
+                          <button
+                            type="button"
+                            data-card-target
+                            tabIndex={isVisible ? 0 : -1}
+                            aria-describedby={isCenter ? undefined : `${card.id}-slide-hint`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              activateSlide();
+                            }}
+                            className="text-left [font:inherit] [letter-spacing:inherit] text-inherit bg-transparent border-0 p-0 m-0 cursor-pointer focus:outline-none"
+                          >
+                            {card.title}
+                          </button>
                         </h4>
+                        {!isCenter && (
+                          <span id={`${card.id}-slide-hint`} className="sr-only">
+                            Shows this slide in the centre
+                          </span>
+                        )}
 
                         <div
                           className={`grid transition-[grid-template-rows,opacity,margin] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
