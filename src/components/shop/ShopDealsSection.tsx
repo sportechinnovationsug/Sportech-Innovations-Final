@@ -6,7 +6,8 @@ import { formatUGX } from '../../services/shop/shopFormat';
 import {
   cardChip,
   cardIconButton,
-  cardInteractive,
+  cardInteractiveWithin,
+  cardStretchedButton,
   cardMediaFallback,
   cardMediaImage,
   cardPrice,
@@ -108,18 +109,7 @@ export const ShopDealsSection: React.FC<ShopDealsSectionProps> = ({
             return (
               <div
                 key={product.id}
-                role="button"
-                tabIndex={0}
-                aria-label={`${product.name}: view details`}
-                onClick={() => onSelectProduct(product)}
-                onKeyDown={(e) => {
-                  if (e.target !== e.currentTarget) return;
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectProduct(product);
-                  }
-                }}
-                className={`w-[196px] sm:w-[224px] shrink-0 snap-start p-3 flex flex-col justify-between ${cardSurface} ${cardInteractive(true)}`}
+                className={`w-[196px] sm:w-[224px] shrink-0 snap-start p-3 flex flex-col justify-between ${cardSurface} ${cardInteractiveWithin(true)}`}
               >
                 <div className="relative w-full aspect-square bg-white rounded-[12px] overflow-hidden flex items-center justify-center">
                   {product.imageUrl ? (
@@ -158,7 +148,9 @@ export const ShopDealsSection: React.FC<ShopDealsSectionProps> = ({
 
                 <div className="mt-2.5 flex-1 flex flex-col justify-between text-left">
                   <h3 className={`${cardTitle} min-h-[2.75em]`}>
-                    {product.name}
+                    <button type="button" data-card-target onClick={() => onSelectProduct(product)} className={cardStretchedButton}>
+                      {product.name}
+                    </button>
                   </h3>
 
                   <div className="mt-1.5 flex items-center justify-between gap-2">

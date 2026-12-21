@@ -4,7 +4,8 @@ import { NotificationBell } from '../components/common/NotificationBell';
 import {
   cardChip,
   cardDivider,
-  cardInteractive,
+  cardInteractiveWithin,
+  cardStretchedButton,
   cardMediaFallback,
   cardMediaImage,
   cardMeta,
@@ -2567,7 +2568,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             <button
               type="button"
               onClick={scrollToCatalogue}
-              className="text-blue-700 hover:text-blue-800 font-bold whitespace-nowrap cursor-pointer shrink-0"
+              className="min-h-6 inline-flex items-center text-blue-700 hover:text-blue-800 font-bold whitespace-nowrap cursor-pointer shrink-0"
             >
               All episodes &darr;
             </button>
@@ -2832,7 +2833,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           type="button"
                           onClick={handlePrevHeroSlide}
                           aria-label="Previous highlight"
-                          className="p-1 rounded-lg hover:bg-blue-50 text-slate-800 hover:text-[#245BFF] cursor-pointer transition-colors"
+                          className="p-1.5 rounded-lg hover:bg-blue-50 text-slate-800 hover:text-[#245BFF] cursor-pointer transition-colors"
                         >
                           <ChevronLeft className="w-3.5 h-3.5" />
                         </button>
@@ -2844,7 +2845,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           type="button"
                           onClick={handleNextHeroSlide}
                           aria-label="Next highlight"
-                          className="p-1 rounded-lg hover:bg-blue-50 text-slate-800 hover:text-[#245BFF] cursor-pointer transition-colors"
+                          className="p-1.5 rounded-lg hover:bg-blue-50 text-slate-800 hover:text-[#245BFF] cursor-pointer transition-colors"
                         >
                           <ChevronRight className="w-3.5 h-3.5" />
                         </button>
@@ -4191,18 +4192,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               return (
                 <article
                   key={talk.id}
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`${talk.title}: ${talk.status === 'live' ? 'watch live' : isAudio ? 'listen' : 'watch'}`}
-                  onClick={() => openGuardedTalk(talk)}
-                  onKeyDown={(e) => {
-                    if (e.target !== e.currentTarget) return;
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      openGuardedTalk(talk);
-                    }
-                  }}
-                  className={`overflow-hidden flex flex-col justify-between ${cardInteractive()} ${
+                  className={`overflow-hidden flex flex-col justify-between ${cardInteractiveWithin()} ${
                     talk.status === 'live'
                       ? `${cardSurface.replace('border-[#E6E6E0]', 'border-[#D21F2B]')} ring-1 ring-[#D21F2B]/30`
                       : cardSurface
@@ -4289,7 +4279,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         {(talk.targetApps || ['all']).map(getTalkTargetAppLabel).join(' · ')}
                       </div>
                       <h3 className={cardTitle}>
-                        {talk.title}
+                        <button type="button" data-card-target onClick={() => openGuardedTalk(talk)} className={cardStretchedButton}>
+                          {talk.title}
+                        </button>
                       </h3>
                       <p className={`line-clamp-2 ${cardText}`}>
                         {talk.description || talk.topicTheme}

@@ -36,7 +36,9 @@ import {
   cardChip,
   cardDivider,
   cardFreeTag,
-  cardInteractive,
+  cardInteractiveWithin,
+  cardOverlayAbove,
+  cardStretchedButton,
   cardMedia,
   cardMediaFallback,
   cardMediaImage,
@@ -362,19 +364,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     return (
       <div
         key={course.id}
-        role="button"
-        tabIndex={0}
-        aria-label={`${course.title}: ${isLockedForUser ? 'sign up to unlock' : isAdmin || isEducator ? 'open course workspace' : 'view syllabus'}`}
-        onClick={openCourse}
-        onKeyDown={(e) => {
-          // Only when the card itself has focus, not its inner buttons.
-          if (e.target !== e.currentTarget) return;
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openCourse();
-          }
-        }}
-        className={`relative overflow-hidden flex flex-col justify-between ${cardSurface} ${cardInteractive()}`}
+        className={`overflow-hidden flex flex-col justify-between ${cardSurface} ${cardInteractiveWithin()}`}
       >
         <div>
           <div className={`${cardMedia} h-44 rounded-none rounded-t-[15px]`}>
@@ -460,7 +450,9 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
               )}
             </div>
             <h4 className={cardTitle}>
-              {course.title}
+              <button type="button" data-card-target onClick={openCourse} className={cardStretchedButton}>
+                {course.title}
+              </button>
             </h4>
             <p className={`mt-2 line-clamp-3 ${cardText}`}>
               {course.description}
@@ -500,7 +492,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                     e.stopPropagation();
                     onManageCourse(course);
                   }}
-                  className="min-h-[36px] px-3 rounded-full bg-white hover:bg-[#F7F7F2] text-black border border-[#C9CAC4] text-[12px] font-semibold transition-colors cursor-pointer"
+                  className={`${cardOverlayAbove} min-h-[36px] px-3 rounded-full bg-white hover:bg-[#F7F7F2] text-black border border-[#C9CAC4] text-[12px] font-semibold transition-colors cursor-pointer`}
                 >
                   Select
                 </button>

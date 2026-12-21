@@ -171,7 +171,7 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
           <button
             type="button"
             onClick={() => onOpenPolicy('privacy')}
-            className="hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
+            className="min-h-6 inline-flex items-center hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
           >
             Privacy Policy
           </button>
@@ -181,7 +181,7 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
           <button
             type="button"
             onClick={() => onOpenPolicy('terms')}
-            className="hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
+            className="min-h-6 inline-flex items-center hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
           >
             Terms of Service
           </button>
@@ -191,7 +191,7 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
           <button
             type="button"
             onClick={() => onOpenPolicy('safeguarding')}
-            className="hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
+            className="min-h-6 inline-flex items-center hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
           >
             Safeguarding &amp; Ethics
           </button>
@@ -201,7 +201,7 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
           <button
             type="button"
             onClick={() => onOpenPolicy('cookies')}
-            className="hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
+            className="min-h-6 inline-flex items-center hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
           >
             Cookies
           </button>
@@ -211,7 +211,7 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
           <button
             type="button"
             onClick={() => onOpenPolicy('accessibility')}
-            className="hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
+            className="min-h-6 inline-flex items-center hover:text-white underline-offset-4 hover:underline transition-colors cursor-pointer"
           >
             Accessibility
           </button>
@@ -223,7 +223,7 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
               <button
                 type="button"
                 onClick={extraAction.onClick}
-                className="text-white/95 hover:text-white font-semibold underline-offset-4 hover:underline transition-colors cursor-pointer"
+                className="min-h-6 inline-flex items-center text-white/95 hover:text-white font-semibold underline-offset-4 hover:underline transition-colors cursor-pointer"
               >
                 {extraAction.label}
               </button>
@@ -237,7 +237,7 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
               <button
                 type="button"
                 onClick={secondaryAction.onClick}
-                className="text-white/95 hover:text-white font-semibold underline-offset-4 hover:underline transition-colors cursor-pointer"
+                className="min-h-6 inline-flex items-center text-white/95 hover:text-white font-semibold underline-offset-4 hover:underline transition-colors cursor-pointer"
               >
                 {secondaryAction.label}
               </button>

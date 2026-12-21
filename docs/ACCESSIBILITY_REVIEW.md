@@ -85,3 +85,4 @@ window (the same as zooming to 400%).
 - **9.8a (done):** pop-up windows work with the keyboard (finding 1).
 - **9.8b (done):** colour contrast, 0 failures on 20 views (findings 5 and 6).
 - **9.8c (done):** skip link (finding 2), one `main` (8), heading levels (7), logo and account-menu names (9). Course cards, product cards and carousel slides still have names that don't match their text; they are rebuilt in 9.8d (findings 3 and 9).
+- **9.8d (done):** cards and slides open through a real title button with a matching name, no buttons nested in buttons (findings 3 and 9); carousel dots, footer legal links and the podcast controls have 24px tap areas (finding 4). The full scanner finds 0 problems on the home, Education, Code Academy, Podcast and Shop pages, desktop and phone.

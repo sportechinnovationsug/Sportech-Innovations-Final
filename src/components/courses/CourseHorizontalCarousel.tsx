@@ -10,7 +10,8 @@ import {
   cardDivider,
   cardFreeTag,
   cardIconButton,
-  cardInteractive,
+  cardInteractiveWithin,
+  cardStretchedButton,
   cardMedia,
   cardMediaFallback,
   cardMediaImage,
@@ -363,17 +364,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
                     return (
                       <div
                         key={`${copyIndex}_${course.id}_${idx}`}
-                        tabIndex={copyIndex === 0 ? 0 : -1}
-                        onClick={() => onSelectCourse?.(course)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            onSelectCourse?.(course);
-                          }
-                        }}
-                        role="button"
-                        aria-label={`${course.title}: ${isStaffUser ? 'open course workspace' : 'view course'}`}
-                        className={`w-[min(74vw,240px)] sm:w-[260px] lg:w-[275px] 2xl:w-[295px] 3xl:w-[325px] shrink-0 p-3.5 sm:p-4 flex flex-col justify-between select-none ${cardSurface} ${cardInteractive(true)}`}
+                        className={`w-[min(74vw,240px)] sm:w-[260px] lg:w-[275px] 2xl:w-[295px] 3xl:w-[325px] shrink-0 p-3.5 sm:p-4 flex flex-col justify-between select-none ${cardSurface} ${cardInteractiveWithin(true)}`}
                       >
                         {/* Top Image Container with Quick Action '+' and Category Badge */}
                         <div>
@@ -420,7 +411,15 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
 
                           {/* Title */}
                           <h3 className={`${cardTitle} min-h-[2.75em]`}>
-                            {course.title}
+                            <button
+                              type="button"
+                              data-card-target
+                              tabIndex={copyIndex === 0 ? 0 : -1}
+                              onClick={() => onSelectCourse?.(course)}
+                              className={cardStretchedButton}
+                            >
+                              {course.title}
+                            </button>
                           </h3>
 
                           {/* Star Rating (only when real reviews exist) */}
