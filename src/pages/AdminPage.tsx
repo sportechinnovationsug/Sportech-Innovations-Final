@@ -1507,6 +1507,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     return mCount + gCount + rCount + sCount;
   }, [materials, submissions, interactions, courseSuggestions]);
 
+  // Every hook must run before the early returns below, on every render (task 9.11).
+  const [confirmingEnrolmentId, setConfirmingEnrolmentId] = useState<string | null>(null);
+
   if (authLoading) {
     return (
       <div className="py-24 text-center text-xs text-slate-500">
@@ -2357,7 +2360,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       });
 
   // Task 4.1: an Education admin confirms a learner's payment request, which unlocks the course.
-  const [confirmingEnrolmentId, setConfirmingEnrolmentId] = useState<string | null>(null);
+  // (Its state is declared with the other hooks, before the early returns: task 9.11.)
   const handleConfirmEnrolmentPayment = async (enr: Enrolment) => {
     const request = [...(enr.paymentOrders || [])].reverse().find((o) => o.status === 'requested');
     if (!request) return;
