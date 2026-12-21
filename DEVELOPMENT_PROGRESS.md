@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 7. Shared services complete; next 8. Monetisation
-- **Current task:** 9.10 Reload after a new version: in progress
+- **Current task:** none in progress
 - **Next recommended task:** 9.6b Remove the Firebase code; shrink the site's code. The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
@@ -125,7 +125,8 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 9.8c | Page structure: "Skip to main content" link on every page (goes to the page's main heading), one main region per page, footer and dashboard headings in order, logo and account-menu spoken names include the visible words; card and slide names move to 9.8d with the card rebuild | ✅ approved 20 Dec 2026 |
 | 9.8d | Cards, carousels and tap targets: 8 course, product, episode and slide cards open through a real button on their title (whole card still clickable, small "+" buttons stay separate), carousel dots and footer legal links get 24px tap areas; scanner finds 0 problems on all pages | ✅ approved 21 Dec 2026 |
 | 9.9 | Full test pass on desktop, tablet and phone: all automatic checks pass, all main journeys pass on 3 screen sizes; 2 bugs and 2 small items found (`docs/LAUNCH_READINESS.md`) | ✅ approved 21 Dec 2026 |
-| 9.10 | Fix: reload once when a new version was deployed while the site was open (B1); old "Cloud Firestore" wording (B3) | ⬜ |
+| 9.10 | Fix: when a new version went live while the site was open, the page reloads once to fetch it instead of showing "Something went wrong" (B1); the admin timeout message no longer says "Cloud Firestore" (B3) | ✅ approved 21 Dec 2026 |
+| 9.12 | Wording clean-up: about 100 other admin and technical messages still say "Firestore" | ⬜ |
 | 9.11 | Fix: rare home-page crash, React error #300 (B2) | ⬜ |
 
 ### Phase 10: Launch

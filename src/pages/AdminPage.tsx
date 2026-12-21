@@ -596,7 +596,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       let timerId: ReturnType<typeof setTimeout> | undefined;
       const timeoutPromise = new Promise<T>((_, reject) => {
         timerId = setTimeout(() => {
-          const timeoutErr = new Error(`${label} timed out while syncing with Cloud Firestore.`);
+          const timeoutErr = new Error(`${label} timed out while loading from the database.`);
           (timeoutErr as { code?: string }).code = 'firestore/timeout';
           reject(timeoutErr);
         }, 12000);
