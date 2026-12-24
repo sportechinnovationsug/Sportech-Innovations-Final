@@ -4,9 +4,9 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 
 ## Current position
 
-- **Current phase:** 7. Shared services complete; next 8. Monetisation
-- **Current task:** none in progress
-- **Next recommended task:** Phase 10 (launch preparation), starting with 10.1 a launch plan. The switch to live payments (checklist D) waits for the owner's Pesapal live account.
+- **Current phase:** 10. Launch (phases 1 to 9 complete)
+- **Current task:** 10.2 Backups: 🔄 in progress (waiting for the owner to upgrade)
+- **Next recommended task:** 10.2 Backups (Supabase Pro plan). The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
 
@@ -132,12 +132,16 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 10: Launch
 | # | Task | Status |
 |---|---|---|
-| 10.1 | Supabase paid plan with backups | ⬜ |
-| 10.2 | Own domain, DNS, HTTPS; update `PUBLIC_SITE_ORIGIN` and Supabase URLs | ⬜ |
-| 10.3 | Proper page addresses, SEO, sitemap | ⬜ |
-| 10.4 | Privacy policy, terms, cookies | ⬜ |
-| 10.5 | Monitoring, analytics, deploy and rollback procedure | ⬜ |
-| 10.6 | Google sign-in (needs owner's Google credentials) | ⬜ |
+| 10.1 | Launch plan (`docs/LAUNCH_PLAN.md`) | ✅ approved 24 Dec 2026 |
+| 10.2 | Backups: Supabase Pro plan and leaked-password protection | ⬜ |
+| 10.3 | Own domain, DNS, HTTPS; update the site address, Supabase sign-in addresses and Pesapal addresses | ⬜ |
+| 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |
+| 10.5 | Legal check: privacy policy and terms with real details, lawyer review list, PDPO registration | ⬜ |
+| 10.6 | Watching the live site: error alerts by email, uptime check, cookie-free visitor numbers, undo procedure | ⬜ |
+| 10.7 | Google sign-in (optional; needs owner's Google credentials) | ⬜ |
+| 10.8 | Remove demo content; add real content | ⬜ |
+| 10.9 | Live payments (after Pesapal approval) | ⬜ |
+| 10.10 | Launch day check | ⬜ |
 
 ## Outstanding bugs
 
