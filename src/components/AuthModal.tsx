@@ -92,9 +92,86 @@ const BRAND_LOGO_NAMES: Record<string, string> = {
   'referees-academy': 'Sportech Referees Academy',
 };
 
+/**
+ * Milky, silky background for the sign-in brand panel: soft waves and clear water droplets,
+ * drawn in SVG (no image file). Decorative only.
+ */
+const DROPLETS: Array<[number, number, number]> = [
+  [228, 92, 5], [262, 150, 3], [52, 236, 4], [118, 468, 9], [196, 452, 4.5], [246, 492, 11],
+  [62, 540, 6], [152, 560, 4], [214, 588, 7.5], [30, 606, 3.5], [278, 560, 3], [96, 618, 5],
+];
+const MilkTexture: React.FC = () => (
+  <svg
+    aria-hidden="true"
+    focusable="false"
+    className="pointer-events-none absolute inset-0 w-full h-full"
+    viewBox="0 0 300 640"
+    preserveAspectRatio="xMidYMax slice"
+  >
+    <defs>
+      <linearGradient id="st-auth-milk" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#FCFCFA" />
+        <stop offset="0.55" stopColor="#F3F3EF" />
+        <stop offset="1" stopColor="#E9E9E4" />
+      </linearGradient>
+      <linearGradient id="st-auth-wave-a" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#FFFFFF" />
+        <stop offset="1" stopColor="#E7E7E1" />
+      </linearGradient>
+      <linearGradient id="st-auth-wave-b" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#F9F9F6" />
+        <stop offset="0.6" stopColor="#E4E4DE" />
+        <stop offset="1" stopColor="#F4F4F0" />
+      </linearGradient>
+      <radialGradient id="st-auth-drop" cx="0.36" cy="0.32" r="0.72">
+        <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.95" />
+        <stop offset="0.3" stopColor="#FFFFFF" stopOpacity="0.35" />
+        <stop offset="0.72" stopColor="#FFFFFF" stopOpacity="0.08" />
+        <stop offset="0.92" stopColor="#BDBDB6" stopOpacity="0.55" />
+        <stop offset="1" stopColor="#A9A9A2" stopOpacity="0.7" />
+      </radialGradient>
+      <filter id="st-auth-soft" x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur stdDeviation="1.4" />
+      </filter>
+      <filter id="st-auth-shadow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="1.6" />
+      </filter>
+      <filter id="st-auth-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+        <feComponentTransfer>
+          <feFuncA type="linear" slope="0.05" />
+        </feComponentTransfer>
+      </filter>
+    </defs>
+
+    <rect width="300" height="640" fill="url(#st-auth-milk)" />
+
+    {/* Silky folds, back to front */}
+    <path d="M0 372 C 52 330, 104 392, 160 356 S 262 318, 300 340 L300 640 L0 640Z" fill="url(#st-auth-wave-b)" />
+    <path d="M0 372 C 52 330, 104 392, 160 356 S 262 318, 300 340" fill="none" stroke="#FFFFFF" strokeWidth="3" filter="url(#st-auth-soft)" />
+    <path d="M0 430 C 70 396, 136 462, 206 420 S 290 392, 300 402 L300 640 L0 640Z" fill="url(#st-auth-wave-a)" />
+    <path d="M0 436 C 70 402, 136 468, 206 426 S 290 398, 300 408" fill="none" stroke="#D6D6CF" strokeWidth="2" opacity="0.7" filter="url(#st-auth-soft)" />
+    <path d="M0 430 C 70 396, 136 462, 206 420 S 290 392, 300 402" fill="none" stroke="#FFFFFF" strokeWidth="2.5" filter="url(#st-auth-soft)" />
+    <path d="M0 512 C 84 482, 160 538, 236 500 S 296 484, 300 488 L300 640 L0 640Z" fill="url(#st-auth-wave-b)" opacity="0.92" />
+    <path d="M0 512 C 84 482, 160 538, 236 500 S 296 484, 300 488" fill="none" stroke="#FFFFFF" strokeWidth="2" filter="url(#st-auth-soft)" />
+
+    {/* Water droplets */}
+    {DROPLETS.map(([cx, cy, r]) => (
+      <g key={`${cx}-${cy}`}>
+        <ellipse cx={cx + r * 0.25} cy={cy + r * 0.9} rx={r * 0.9} ry={r * 0.35} fill="#000000" opacity="0.06" filter="url(#st-auth-shadow)" />
+        <circle cx={cx} cy={cy} r={r} fill="url(#st-auth-drop)" />
+        <ellipse cx={cx - r * 0.35} cy={cy - r * 0.38} rx={r * 0.28} ry={r * 0.18} fill="#FFFFFF" opacity="0.95" />
+      </g>
+    ))}
+
+    <rect width="300" height="640" filter="url(#st-auth-grain)" />
+  </svg>
+);
+
 /** A service logo in the site's white circular medallion (the logos carry dark lettering). */
 const BrandMedallion: React.FC<{ src: string; alt?: string; className?: string }> = ({ src, alt = '', className = '' }) => (
-  <span className={`inline-flex shrink-0 items-center justify-center rounded-full bg-white overflow-hidden ${className}`}>
+  <span className={`inline-flex shrink-0 items-center justify-center rounded-full bg-white overflow-hidden border border-[#E2E2DC] ${className}`}>
     <img
       src={src}
       alt={alt}
@@ -744,12 +821,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     : 'Welcome back';
   const showModeSwitch = !mfaChallenge && mode !== 'reset' && mode !== 'verify-email' && !isDedicatedAdminAuth;
   const brandChip = (active: boolean) =>
-    `pl-1 pr-2.5 py-1 rounded-[10px] border text-left transition-colors flex items-center gap-2 min-w-0 cursor-pointer text-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+    `pl-1 pr-2.5 py-1 rounded-[10px] border text-left transition-colors flex items-center gap-2 min-w-0 cursor-pointer text-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF] ${
       active
         ? 'bg-[#245BFF] border-[#245BFF] text-white font-semibold'
-        : 'bg-[#141414] border-white/15 text-white/80 hover:border-white/40 hover:text-white font-medium'
+        : 'bg-white/85 border-[#D9D9D2] text-[#2A2B2F] hover:border-[#9FA09A] hover:text-black font-medium'
     }`;
-  const brandLabel = 'block text-[12px] font-medium text-white/60 mb-1.5';
+  const brandLabel = 'block text-[12px] font-semibold text-[#4A4B50] mb-1.5';
   const primaryButton = `w-full min-h-[46px] py-2.5 px-4 font-semibold text-[14px] rounded-[12px] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF] ${
     selectedRole === 'learner' ? 'bg-[#245BFF] hover:bg-[#1A46D6]' : 'bg-black hover:bg-[#1F1F1F]'
   }`;
@@ -769,7 +846,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-lg bg-white/10 md:bg-[#F5F5F0] hover:bg-white/20 md:hover:bg-[#EAEAE3] text-white md:text-[#5E6168] md:hover:text-black transition-colors cursor-pointer"
+          className="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-lg bg-white/80 md:bg-[#F5F5F0] hover:bg-white md:hover:bg-[#EAEAE3] text-[#4A4B50] md:text-[#5E6168] hover:text-black border border-[#E2E2DC] md:border-transparent transition-colors cursor-pointer"
           aria-label="Close dialog"
         >
           <X className="w-4 h-4" />
@@ -777,41 +854,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-[300px_minmax(0,1fr)]">
           {/* BRAND PANEL: service identity, then the academy / platform and role choices */}
-          <div className="relative overflow-hidden bg-black text-white rounded-t-2xl md:rounded-tr-none md:rounded-l-2xl p-4 sm:p-6 flex flex-col gap-4 md:gap-5">
-            {/* Pitch markings: the one decorative element, kept faint */}
-            <svg
-              aria-hidden="true"
-              className="hidden md:block pointer-events-none absolute -right-24 -bottom-16 w-[340px] h-[230px] text-[#245BFF] opacity-40"
-              viewBox="0 0 340 230"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <rect x="1" y="1" width="338" height="228" rx="2" />
-              <line x1="170" y1="1" x2="170" y2="229" />
-              <circle cx="170" cy="115" r="38" />
-              <circle cx="170" cy="115" r="2.5" fill="currentColor" />
-              <rect x="1" y="60" width="52" height="110" />
-              <rect x="1" y="88" width="20" height="54" />
-              <rect x="287" y="60" width="52" height="110" />
-              <rect x="319" y="88" width="20" height="54" />
-            </svg>
+          <div className="relative overflow-hidden bg-[#F3F3EF] text-black rounded-t-2xl md:rounded-tr-none md:rounded-l-2xl border-b md:border-b-0 md:border-r border-[#E2E2DC] p-4 sm:p-6 flex flex-col gap-4 md:gap-5">
+            {/* Milky texture with water droplets: the one decorative element */}
+            <MilkTexture />
 
             <div className="relative pr-10 md:pr-0">
               <div className="flex items-center gap-2">
                 <BrandMedallion src={logoFor('sportech-innovations')} className="w-6 h-6" />
-                <p className="text-[12px] font-semibold text-white/70">Sportech Innovations</p>
+                <p className="text-[12px] font-semibold text-[#4A4B50]">Sportech Innovations</p>
               </div>
               <div className="mt-4 flex items-center gap-4 md:block">
                 <BrandMedallion
                   key={brandLogoKey}
                   src={logoFor(brandLogoKey)}
                   alt={`${BRAND_LOGO_NAMES[brandLogoKey] || 'Sportech Innovations'} logo`}
-                  className="w-16 h-16 md:w-24 md:h-24 ring-2 ring-[#245BFF] ring-offset-[3px] ring-offset-black animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none"
+                  className="w-16 h-16 md:w-24 md:h-24 ring-2 ring-[#245BFF] ring-offset-[3px] ring-offset-[#F3F3EF] shadow-[0_8px_24px_rgba(0,0,0,0.10)] animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none"
                 />
                 <div className="min-w-0 md:mt-4">
                   <p className="font-scoreboard text-[22px] sm:text-[26px] leading-none">{brandServiceName}</p>
-                  <p className="text-[13px] text-white/70 mt-2 leading-snug max-w-[30ch]">{brandLine}</p>
+                  <p className="text-[13px] text-[#3A3B40] mt-2 leading-snug max-w-[30ch]">{brandLine}</p>
                 </div>
               </div>
             </div>
@@ -900,7 +961,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {mode !== 'verify-email' && !isDedicatedAdminAuth && !isShopDestination && (
                 <div>
                   <span className={brandLabel}>Role</span>
-                  <div className="grid grid-cols-2 p-0.5 bg-[#1C1C1C] rounded-[10px] gap-0.5">
+                  <div className="grid grid-cols-2 p-0.5 bg-[#E4E4DE]/90 border border-[#D9D9D2] rounded-[10px] gap-0.5">
                     <button
                       type="button"
                       aria-pressed={selectedRole === 'learner'}
@@ -908,10 +969,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         setSelectedRole('learner');
                         setError(null);
                       }}
-                      className={`py-1.5 px-2 rounded-lg text-[12px] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white cursor-pointer ${
+                      className={`py-1.5 px-2 rounded-lg text-[12px] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#245BFF] cursor-pointer ${
                         selectedRole === 'learner'
-                          ? 'bg-white text-black font-semibold'
-                          : 'text-white/75 hover:text-white font-medium'
+                          ? 'bg-white text-black font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.12)]'
+                          : 'text-[#4A4B50] hover:text-black font-medium'
                       }`}
                     >
                       <User className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -932,12 +993,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                             : 'Educator accounts are provisioned by Administrators'
                           : undefined
                       }
-                      className={`py-1.5 px-2 rounded-lg text-[12px] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white ${
+                      className={`py-1.5 px-2 rounded-lg text-[12px] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#245BFF] ${
                         mode === 'signup'
-                          ? 'opacity-40 cursor-not-allowed text-white/70'
+                          ? 'opacity-45 cursor-not-allowed text-[#4A4B50]'
                           : selectedRole === 'educator'
-                          ? 'bg-white text-black font-semibold cursor-pointer'
-                          : 'text-white/75 hover:text-white font-medium cursor-pointer'
+                          ? 'bg-white text-black font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.12)] cursor-pointer'
+                          : 'text-[#4A4B50] hover:text-black font-medium cursor-pointer'
                       }`}
                     >
                       <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -945,11 +1006,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     </button>
                   </div>
                   {selectedRole === 'educator' && mode !== 'signup' ? (
-                    <p className="text-[12px] text-white/60 leading-snug mt-2">
+                    <p className="text-[12px] text-[#4A4B50] leading-snug mt-2">
                       Use the details your administrator gave you.
                     </p>
                   ) : mode === 'signup' ? (
-                    <p className="text-[12px] text-white/60 leading-snug mt-2">
+                    <p className="text-[12px] text-[#4A4B50] leading-snug mt-2">
                       {isPodcastDestination ? 'Host' : 'Educator'} accounts are created by administrators.
                     </p>
                   ) : null}
