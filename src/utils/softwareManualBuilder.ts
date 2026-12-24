@@ -249,7 +249,7 @@ export function buildLiveManualData(snapshot: LivePlatformSnapshot): LiveManualD
       number: '01',
       title: 'Platform Overview & Four Academies',
       audience: 'All Users',
-      summary: `${globalBrandDisplayName} unifies four specialized educational tracks backed by Supabase sign-in and database with real-time synchronization.`,
+      summary: `${globalBrandDisplayName} unifies four specialized educational tracks backed by Supabase sign-in and secure cloud storage with real-time synchronization.`,
       steps: [
         {
           heading: 'Four Integrated Educational Portals',
@@ -260,7 +260,7 @@ export function buildLiveManualData(snapshot: LivePlatformSnapshot): LiveManualD
         {
           heading: 'Automatic Feature & Change Sync',
           details: [
-            `Codebase scanner tracks ${SOFTWARE_MANUAL_MANIFEST.pages.length} pages, ${SOFTWARE_MANUAL_MANIFEST.components.length} components, ${SOFTWARE_MANUAL_MANIFEST.adminTabs.length} console modules, and ${SOFTWARE_MANUAL_MANIFEST.collections.length} database tables.`,
+            `Codebase scanner tracks ${SOFTWARE_MANUAL_MANIFEST.pages.length} pages, ${SOFTWARE_MANUAL_MANIFEST.components.length} components, ${SOFTWARE_MANUAL_MANIFEST.adminTabs.length} console modules, and ${SOFTWARE_MANUAL_MANIFEST.collections.length} data tables.`,
             'Every build, server restart, or live catalog update automatically refreshes both the Markdown user manual and this downloadable PDF.',
           ],
         },
@@ -369,7 +369,7 @@ export function buildLiveManualData(snapshot: LivePlatformSnapshot): LiveManualD
         {
           heading: 'Restricted Admin-Only Controls',
           details: [
-            'Educators do not see or access Courses/Units CRUD, Sports CRUD, Educator Provisioning, Logos & Slogans, Partner Logos, Sport Logos, Public Enquiries, Enrolments Audit, Database Sync, or System Documentation.',
+            'Educators do not see or access Courses/Units CRUD, Sports CRUD, Educator Provisioning, Logos & Slogans, Partner Logos, Sport Logos, Public Enquiries, Enrolments Audit, Data Sync, or System Documentation.',
           ],
         },
       ],
@@ -408,7 +408,7 @@ export function buildLiveManualData(snapshot: LivePlatformSnapshot): LiveManualD
           heading: '4. Educators, Sending Credentials, Enquiries & Auto-Updated Docs PDF',
           details: [
             'Provision Educator accounts with username/email/password and assigned academy tracks, and click "Send Credentials" to email login access directly from the app or open a pre-filled email invite with delivery tracking.',
-            'Audit all learner enrolments, respond to public enquiries, seed/sync database defaults, and download the live PDF or Markdown User Guide from Documentation.',
+            'Audit all learner enrolments, respond to public enquiries, seed/sync default content, and download the live PDF or Markdown User Guide from Documentation.',
           ],
         },
       ],
@@ -442,7 +442,7 @@ export function generateLiveUserGuideMarkdown(snapshot: LivePlatformSnapshot): s
   const lines: string[] = [];
   lines.push(`# ${docData.globalBrandName} — Complete Software User Guide`);
   lines.push('');
-  lines.push(`> **Auto-Updated Living Manual (Codebase + Live Database Sync)**  `);
+  lines.push(`> **Auto-Updated Living Manual (Codebase + Live Data Sync)**  `);
   lines.push(`> **Generated:** \`${docData.generatedAtIso}\` · **Code Fingerprint:** \`${manifest.fingerprint}\`  `);
   lines.push(`> **Live Catalog:** ${snapshot.courses.length} Courses · ${docData.totalUnits} Syllabus Units · ${snapshot.categories.length} Categories (${docData.totalSubcategories} Subcategories) · ${docData.activePartnerLogosCount} Partner Logos · ${docData.activeSportLogosCount} Sport Logos`);
   lines.push('');
@@ -514,7 +514,7 @@ export function generateLiveUserGuideMarkdown(snapshot: LivePlatformSnapshot): s
   lines.push('');
   lines.push(`- **Pages Detected (${manifest.pages.length}):** ${manifest.pages.map((p) => p.name).join(', ')}`);
   lines.push(`- **Admin/Educator Tabs (${manifest.adminTabs.length}):** ${manifest.adminTabs.map((t) => `${t.label} (\`${t.id}\`)`).join(', ')}`);
-  lines.push(`- **Database Tables (${manifest.collections.length}):** ${manifest.collections.map((col) => `\`${col.path}\``).join(', ')}`);
+  lines.push(`- **Data Tables (${manifest.collections.length}):** ${manifest.collections.map((col) => `\`${col.path}\``).join(', ')}`);
   lines.push('');
 
   lines.push('## 09. Automatically Tracked Features & Change History');

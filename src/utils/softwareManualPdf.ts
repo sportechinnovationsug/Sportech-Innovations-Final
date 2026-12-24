@@ -279,7 +279,7 @@ export function downloadSoftwareUserGuidePdf(
     '05. Administrator Guide: Governance, Catalog & Approval Gate',
     '06. Role-Based Access Control (RBAC) Matrix',
     '07. Live Platform Catalog & Configuration Snapshot',
-    '08. Automatically Detected Modules, Database Tables & Change Log',
+    '08. Automatically Detected Modules, Data Tables & Change Log',
   ];
   tocItems.forEach((item) => cursor.drawBullet(item, 4));
 
@@ -308,7 +308,7 @@ export function downloadSoftwareUserGuidePdf(
   cursor.drawSectionHeader(
     '06',
     'Role-Based Access Control (RBAC) Matrix',
-    'Strict enforcement across UI views, Educator staging, Approval Gate, and database access rules.'
+    'Strict enforcement across UI views, Educator staging, Approval Gate, and access rules.'
   );
   cursor.drawTable(
     ['Capability', 'Learner', 'Educator', 'Administrator'],
@@ -320,7 +320,7 @@ export function downloadSoftwareUserGuidePdf(
   cursor.drawSectionHeader(
     '07',
     'Live Platform Catalog & Configuration Snapshot',
-    `Reflects live database records and branding state as of ${data.generatedAtReadable}.`
+    `Reflects live records and branding state as of ${data.generatedAtReadable}.`
   );
 
   const catDetails = snapshot.categories.length > 0
@@ -381,7 +381,7 @@ export function downloadSoftwareUserGuidePdf(
     [28, 38, 36, CONTENT_W - 102]
   );
 
-  cursor.drawSubHeading('Database Tables & Schemas');
+  cursor.drawSubHeading('Data Tables & Structure');
   cursor.drawTable(
     ['Collection Path', 'Entity Model', 'Description'],
     data.manifest.collections.map((col) => [col.path, col.entity, col.description]),

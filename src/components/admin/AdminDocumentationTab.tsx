@@ -156,7 +156,7 @@ export const AdminDocumentationTab: React.FC<AdminDocumentationTabProps> = ({ sn
               {manualData.globalBrandName} — Complete Software User Guide
             </h2>
             <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-              Automatically tracks new pages, console modules, database tables, and live catalog or branding updates. Download an always-current PDF manual or Markdown guide at any time.
+              Automatically tracks new pages, console modules, data tables, and live catalog or branding updates. Download an always-current PDF manual or Markdown guide at any time.
             </p>
           </div>
 
@@ -252,7 +252,7 @@ export const AdminDocumentationTab: React.FC<AdminDocumentationTabProps> = ({ sn
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="text-[11px] font-semibold text-slate-500">Database Rules & Approval Gate</div>
+            <div className="text-[11px] font-semibold text-slate-500">Access Rules & Approval Gate</div>
             <div className="text-xl font-bold text-slate-900 mt-1 tabular-nums">
               {manualData.manifest.collections.length} Collections
             </div>
@@ -524,7 +524,7 @@ export const AdminDocumentationTab: React.FC<AdminDocumentationTabProps> = ({ sn
           <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Database className="w-4 h-4 text-blue-600" />
-              <span>Detected Database Tables ({filteredCollections.length})</span>
+              <span>Detected Data Tables ({filteredCollections.length})</span>
             </h3>
             <div className="overflow-x-auto rounded-xl border border-slate-200">
               <table className="w-full text-left text-xs border-collapse">
@@ -559,7 +559,7 @@ export const AdminDocumentationTab: React.FC<AdminDocumentationTabProps> = ({ sn
                 Live Synchronized Markdown Manual
               </h3>
               <p className="text-xs text-slate-500">
-                Mirrors the repository&apos;s auto-generated Markdown manual merged with your live database catalog and branding.
+                Mirrors the repository&apos;s auto-generated Markdown manual merged with your live catalog and branding.
               </p>
             </div>
             <span className="text-xs font-mono text-slate-500 tabular-nums">

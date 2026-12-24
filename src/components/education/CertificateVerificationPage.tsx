@@ -194,7 +194,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
             <p className="text-xs sm:text-sm text-blue-100 mt-1.5 max-w-2xl leading-relaxed">
               Verify completion certificates and Partial or Full Academic Transcripts (including
               course unit gradings, GPA &amp; CGPA) issued across Sportech Education directly
-              against our tamper-evident registry database.
+              against our tamper-evident registry.
             </p>
           </div>
 

@@ -328,7 +328,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
       );
       await onRefresh();
     } catch (err) {
-      const msg = getReadableErrorMessage(err, 'Failed to save category to the database.');
+      const msg = getReadableErrorMessage(err, 'Failed to save category.');
       setModalError(msg);
       onActionError?.(msg);
     } finally {
@@ -343,7 +343,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
       await educationService.deleteCategory(deleteTarget.id);
       const removedName = deleteTarget.name;
       setDeleteTarget(null);
-      onActionSuccess?.(`Category "${removedName}" deleted from the database.`);
+      onActionSuccess?.(`Category "${removedName}" deleted.`);
       await onRefresh();
     } catch (err) {
       onActionError?.(getReadableErrorMessage(err, 'Failed to delete category.'));

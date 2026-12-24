@@ -42,7 +42,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
         <div className="flex items-center gap-1 px-4 sm:px-6 border-b border-slate-200 bg-slate-50/50 overflow-x-auto py-2">
           {[
             { id: 'architecture', label: 'Architecture & Flow', icon: Cpu },
-            { id: 'schema', label: 'Database Data Dictionary', icon: Database },
+            { id: 'schema', label: 'Data Dictionary', icon: Database },
             { id: 'security', label: 'Security & Rules', icon: Shield },
             { id: 'roles', label: 'Roles & RBAC', icon: BookOpen },
             { id: 'charter', label: 'Project Charter & Scope', icon: GitBranch },
@@ -78,7 +78,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
                   System Architecture & Data-Flow
                 </h4>
                 <p className="text-slate-500 text-xs">
-                  Sportech Education is architected as a high-performance modern Single-Page Application (React 19 + TypeScript + Vite) backed by Supabase (Postgres database, sign-in, storage) and a Cloudflare Worker for server tasks.
+                  Sportech Education is architected as a high-performance modern Single-Page Application (React 19 + TypeScript + Vite) backed by Supabase (Postgres data storage, sign-in, file storage) and a Cloudflare Worker for server tasks.
                 </p>
               </div>
 
@@ -135,10 +135,10 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
             <div className="space-y-6 animate-in fade-in">
               <div>
                 <h4 className="text-lg font-bold text-slate-900 mb-2">
-                  Database Tables
+                  Data Tables
                 </h4>
                 <p className="text-slate-500 text-xs">
-                  Main tables in the Supabase database. The full definitions live in supabase/migrations.
+                  Main data tables in Supabase. The full definitions live in supabase/migrations.
                 </p>
               </div>
 
@@ -175,12 +175,12 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
                   Security Architecture & Access Rules
                 </h4>
                 <p className="text-slate-500 text-xs">
-                  Least-privilege access is enforced in the database itself by row-level security policies.
+                  Least-privilege access is enforced on the server itself by row-level security policies.
                 </p>
               </div>
 
               <div className="p-3.5 sm:p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-[11px] sm:text-xs space-y-2 overflow-x-auto">
-                <div className="text-emerald-400 font-bold">-- Access rule helpers (database functions)</div>
+                <div className="text-emerald-400 font-bold">-- Access rule helpers (server functions)</div>
                 <div className="text-slate-300">
                   private.is_super_admin(): verified super-admin email only<br />
                   private.is_education_admin() / is_shop_admin() / is_podcast_admin(): admins limited to their own service<br />
@@ -267,7 +267,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <h5 className="font-bold text-slate-900 text-xs">Guiding Boundaries</h5>
                   <ul className="list-disc pl-4 space-y-1 text-slate-600 text-xs">
-                    <li>No mock persistence: all changes are saved to the database.</li>
+                    <li>No mock persistence: all changes are saved.</li>
                     <li>No unaccredited license claims: Certificates represent internal Sportech completion.</li>
                     <li>Zero-Trust security rules deployed to prevent unauthorized record edits.</li>
                   </ul>
@@ -294,7 +294,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
                   <div>
                     <h5 className="font-bold text-slate-900 text-xs">Current MVP (Deployed)</h5>
                     <p className="text-xs text-slate-600">
-                      Full-stack website with 3 core services, 10-sport coach catalogue, Supabase sign-in (Google & Email), Postgres database, real enrolment, interactive lesson viewer, lesson progress tracking, enquiry submission, and admin management console.
+                      Full-stack website with 3 core services, 10-sport coach catalogue, Supabase sign-in (Google & Email), Postgres data storage, real enrolment, interactive lesson viewer, lesson progress tracking, enquiry submission, and admin management console.
                     </p>
                   </div>
                 </div>

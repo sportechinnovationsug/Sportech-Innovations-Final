@@ -99,7 +99,7 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
     operationType,
     path,
   };
-  console.info('Database operation handled:', errInfo.operationType, errInfo.path);
+  console.info('Data operation handled:', errInfo.operationType, errInfo.path);
   throw new Error(JSON.stringify(errInfo));
 }
 
@@ -185,9 +185,9 @@ export function getActionableErrorDetails(
     const upgradeUrl = getDatabaseDashboardUrl();
     return {
       title: 'Service Temporarily Busy',
-      locationLabel: 'Database · Usage Limit',
+      locationLabel: 'Service · Usage Limit',
       message: 'The platform is temporarily busy right now. Please try again later or contact the Administrator.',
-      technicalDetails: `Database usage limit reached (${rawMessage || code}).${parsedPath ? ` Path: ${parsedPath}` : ''}`,
+      technicalDetails: `Service usage limit reached (${rawMessage || code}).${parsedPath ? ` Path: ${parsedPath}` : ''}`,
       userTaskPrompt: `Check the project's usage and plan in the Supabase dashboard: ${upgradeUrl}`,
       severity: 'error',
       actionType: 'external_link',
@@ -707,9 +707,9 @@ export function getActionableErrorDetails(
     const fieldName = fieldMatch ? ` (${fieldMatch[1]})` : '';
     return {
       title: 'Missing Required Information',
-      locationLabel: fieldMatch ? `Form Validation · Field "${fieldMatch[1]}"` : 'Database Payload · Undefined Field',
+      locationLabel: fieldMatch ? `Form Validation · Field "${fieldMatch[1]}"` : 'Saved Data · Undefined Field',
       message: 'Please make sure all required fields are filled in before saving.',
-      technicalDetails: `Database rejected write due to undefined field${fieldName}: ${rawMessage}`,
+      technicalDetails: `Save rejected due to undefined field${fieldName}: ${rawMessage}`,
       userTaskPrompt: `Check the form for undefined values in field${fieldName} before saving.`,
       severity: 'error',
       dedupeKey: 'firestore-undefined-field',
@@ -725,7 +725,7 @@ export function getActionableErrorDetails(
       title: 'File or Content Too Large',
       locationLabel: 'Upload / Form Content · Size Limit',
       message: 'Your file or image is too large to upload directly. Please choose a smaller file or paste a web link instead.',
-      technicalDetails: `Database write rejected (invalid-argument / payload too large): ${rawMessage}`,
+      technicalDetails: `Save rejected (invalid-argument / payload too large): ${rawMessage}`,
       userTaskPrompt: 'Compress uploaded images/attachments further or enforce client-side size validation before saving.',
       severity: 'warning',
       dedupeKey: 'firestore-payload-too-large',
@@ -735,9 +735,9 @@ export function getActionableErrorDetails(
   if (combined.includes('failed-precondition')) {
     return {
       title: 'Data View Needs Refresh',
-      locationLabel: `Database · Query Precondition${parsedPath ? ` (${parsedPath})` : ''}`,
+      locationLabel: `Records · Query Precondition${parsedPath ? ` (${parsedPath})` : ''}`,
       message: 'Some data could not be loaded right now. Please refresh the page and try again.',
-      technicalDetails: `Database query failed-precondition: ${rawMessage}`,
+      technicalDetails: `Query failed-precondition: ${rawMessage}`,
       userTaskPrompt: 'Check the query and the table definition in supabase/migrations; reproduce locally with the browser console open.',
       severity: 'error',
       actionType: 'reload',
@@ -750,9 +750,9 @@ export function getActionableErrorDetails(
   if (combined.includes('permission-denied') || combined.includes('missing or insufficient permissions')) {
     return {
       title: 'Permission Required',
-      locationLabel: `Database Access Rules${parsedPath ? ` · ${parsedPath}` : ''}`,
+      locationLabel: `Access Rules${parsedPath ? ` · ${parsedPath}` : ''}`,
       message: 'You do not have permission to view or change this item. Please make sure you are signed in with the right account.',
-      technicalDetails: `Database denied ${parsedOperation || 'operation'} at path "${parsedPath || 'unknown'}": ${rawMessage}`,
+      technicalDetails: `Access denied for ${parsedOperation || 'operation'} at path "${parsedPath || 'unknown'}": ${rawMessage}`,
       userTaskPrompt: 'Check the row-level security policies for this table in supabase/migrations and the user\'s role (profiles / admins records).',
       severity: 'error',
       actionType: 'signin',
@@ -821,9 +821,9 @@ export function getActionableErrorDetails(
   if (combined.includes('not-found')) {
     return {
       title: 'Item Not Found',
-      locationLabel: `Database${parsedPath ? ` · ${parsedPath}` : ''}`,
+      locationLabel: `Records${parsedPath ? ` · ${parsedPath}` : ''}`,
       message: 'This item could not be found. It may have been moved or removed. Please refresh the list.',
-      technicalDetails: `Database record not found: ${rawMessage}`,
+      technicalDetails: `Record not found: ${rawMessage}`,
       userTaskPrompt: 'Refresh local state after deletion or verify referenced document ID exists.',
       severity: 'warning',
       actionType: 'retry',
@@ -835,9 +835,9 @@ export function getActionableErrorDetails(
   if (combined.includes('already-exists')) {
     return {
       title: 'Already Exists',
-      locationLabel: 'Form / Database Record · Duplicate Key',
+      locationLabel: 'Form Record · Duplicate Key',
       message: 'An item with this name or ID already exists. Please use a different name.',
-      technicalDetails: `Database rejected write with already-exists: ${rawMessage}`,
+      technicalDetails: `Save rejected with already-exists: ${rawMessage}`,
       userTaskPrompt: 'Generate unique document IDs or check duplicate validation before create.',
       severity: 'warning',
       dedupeKey: 'firestore-already-exists',
@@ -865,7 +865,7 @@ export function getActionableErrorDetails(
 
   return {
     title: 'Something Went Wrong',
-    locationLabel: parsedPath ? `Database · ${parsedPath}` : 'Application Runtime',
+    locationLabel: parsedPath ? `Records · ${parsedPath}` : 'Application Runtime',
     message: cleanMsg,
     technicalDetails: rawMessage || fallback,
     userTaskPrompt: 'Inspect raw error text, source location, and stack context in this report, then reproduce and patch.',

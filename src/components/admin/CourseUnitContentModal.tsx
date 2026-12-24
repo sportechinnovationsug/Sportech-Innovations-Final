@@ -2828,7 +2828,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
               className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{saving ? 'Saving to the database...' : 'Save Unit & Content'}</span>
+              <span>{saving ? 'Saving...' : 'Save Unit & Content'}</span>
             </button>
           </div>
         </div>

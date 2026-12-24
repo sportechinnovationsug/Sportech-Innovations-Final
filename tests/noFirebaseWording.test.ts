@@ -1,5 +1,5 @@
 // Task 9.12: the site runs on Supabase, so messages people see must not mention
-// Firebase or Firestore. Code names (functions, files, import paths) may keep the old
+// Firebase or Firestore. The owner also asked for plain words without "database". Code names (functions, files, import paths) may keep the old
 // names; this test only looks at text inside quotes and text between JSX tags.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +21,7 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-const OLD_NAME = /\b(Firebase|Firestore)\b/;
+const OLD_NAME = /\b(Firebase|Firestore|[Dd]atabases?)\b/;
 const QUOTED = /(['"`])((?:\\.|(?!\1).)*?)\1/g;
 const JSX_TEXT = />([^<>{}]+)</g;
 
@@ -42,13 +42,14 @@ export function findOldWording(source: string): string[] {
     for (const piece of pieces) {
       if (!OLD_NAME.test(piece)) continue;
       if (/^[./@\w-]+$/.test(piece)) continue; // import path or identifier such as 'firebase/app'
+      if (/^(\w+:\s*)?\w+,?$/.test(piece)) continue; // code such as "Database," or "icon: Database,"
       found.push(`line ${index + 1}: ${piece.slice(0, 120)}`);
     }
   });
   return found;
 }
 
-test('no visible message in src mentions Firebase or Firestore', () => {
+test('no visible message in src mentions Firebase, Firestore or database', () => {
   const problems: string[] = [];
   for (const file of sourceFiles(ROOT)) {
     const relative = file.slice(ROOT.length + 1).replace(/\\/g, '/');
@@ -67,15 +68,18 @@ test('the checker catches old wording and ignores code names', () => {
     "setError('Failed to save to Cloud Firestore.');",
     '<span>Loading from Firestore...</span>',
     '          Secured with Firebase Auth',
-    "const ok = 'Saved to the database.';",
+    "const ok = 'Saved.';",
+    "toast('Course saved to the database!');",
     'compressImageForFirestore(file, 1000);',
+    '  icon: Database,',
     '  audio: 390 * 1024, // inline Firestore audio',
   ].join('\n');
   const found = findOldWording(sample);
-  assert.equal(found.length, 3);
+  assert.equal(found.length, 4);
   assert.match(found[0], /line 3/);
   assert.match(found[1], /line 4/);
   assert.match(found[2], /line 5/);
+  assert.match(found[3], /line 7/);
 });
 
 test('admin help links point to Supabase, not the old Firebase console', () => {

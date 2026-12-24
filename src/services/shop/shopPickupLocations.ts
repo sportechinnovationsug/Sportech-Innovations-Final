@@ -65,7 +65,7 @@ export const pickupLocationsService = {
       }
       return this.getLocalPickupLocations();
     } catch (err) {
-      console.warn('Failed to fetch pickup locations from the database, using cache:', err);
+      console.warn('Failed to fetch pickup locations, using cache:', err);
       return this.getLocalPickupLocations();
     }
   },
@@ -92,7 +92,7 @@ export const pickupLocationsService = {
     try {
       await setDoc(doc(db, PICKUP_COLLECTION, id), location, { merge: true });
     } catch (err) {
-      console.warn('Error saving pickup location to the database:', err);
+      console.warn('Error saving pickup location:', err);
     }
 
     const current = this.getLocalPickupLocations();
@@ -114,7 +114,7 @@ export const pickupLocationsService = {
     try {
       await deleteDoc(doc(db, PICKUP_COLLECTION, id));
     } catch (err) {
-      console.warn('Error deleting pickup location from the database:', err);
+      console.warn('Error deleting pickup location:', err);
     }
 
     const current = this.getLocalPickupLocations();
@@ -131,7 +131,7 @@ export const pickupLocationsService = {
         { merge: true }
       );
     } catch (err) {
-      console.warn('Error toggling pickup location status in the database:', err);
+      console.warn('Error toggling pickup location status:', err);
     }
 
     const current = this.getLocalPickupLocations();

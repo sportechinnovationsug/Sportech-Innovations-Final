@@ -235,7 +235,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
       hasUnsavedEditsRef.current = false;
       setIsCloudCustom(true);
       setSuccessMsg(
-        'Saved Sportech Podcast circular logo to the database across the Podcast hero and footer.'
+        'Saved Sportech Podcast circular logo across the Podcast hero and footer.'
       );
       setTimeout(() => setSuccessMsg(null), 5000);
     } catch (err) {
@@ -262,7 +262,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
       );
       setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err) {
-      reportError(getReadableErrorMessage(err, 'Could not delete custom logo from the database.'));
+      reportError(getReadableErrorMessage(err, 'Could not delete custom logo.'));
     } finally {
       setDeleting(false);
     }
@@ -689,7 +689,7 @@ export const PodcastLogoCrudSection: React.FC = () => {
       <ConfirmDialogModal
         isOpen={confirmDeleteOpen}
         title="Delete Custom Sportech Podcast Logo?"
-        message="This deletes your uploaded/custom Sportech Podcast logo from the database and reverts the Podcast hero and footer to the default circular Sportech Podcast emblem."
+        message="This deletes your uploaded/custom Sportech Podcast logo and reverts the Podcast hero and footer to the default circular Sportech Podcast emblem."
         confirmLabel="Delete & Reset"
         isProcessing={deleting}
         onClose={() => {

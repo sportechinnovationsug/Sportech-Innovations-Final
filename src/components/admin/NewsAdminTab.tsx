@@ -990,7 +990,7 @@ export const NewsAdminTab: React.FC<NewsAdminTabProps> = ({
                 <Save className="w-4 h-4" />
                 <span>
                   {savingArticle
-                    ? 'Saving to the database...'
+                    ? 'Saving...'
                     : editingArticleId
                     ? 'Update News Article'
                     : articleForm.publicationStatus === 'draft'
@@ -1178,7 +1178,7 @@ export const NewsAdminTab: React.FC<NewsAdminTabProps> = ({
                             setConfirmAction({
                               title: `Delete "${art.title}"?`,
                               message:
-                                'This permanently deletes the news story from the database and removes it from the public Newsroom page.',
+                                'This permanently deletes the news story and removes it from the public Newsroom page.',
                               confirmLabel: 'Delete Article',
                               onConfirm: async () => {
                                 await educationService.deleteNewsArticle(art.id);

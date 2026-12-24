@@ -224,7 +224,7 @@ export const InnovationsLogoCrudSection: React.FC = () => {
       hasUnsavedEditsRef.current = false;
       setIsCloudCustom(true);
       setSuccessMsg(
-        'Saved unbordered Sportech Innovations logo to the database across top navigation bars and footers.'
+        'Saved unbordered Sportech Innovations logo across top navigation bars and footers.'
       );
       setTimeout(() => setSuccessMsg(null), 5000);
     } catch (err) {
@@ -247,7 +247,7 @@ export const InnovationsLogoCrudSection: React.FC = () => {
       );
       setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err) {
-      reportError(getReadableErrorMessage(err, 'Could not delete custom logo from the database.'));
+      reportError(getReadableErrorMessage(err, 'Could not delete custom logo.'));
     } finally {
       setDeleting(false);
     }
@@ -687,7 +687,7 @@ export const InnovationsLogoCrudSection: React.FC = () => {
       <ConfirmDialogModal
         isOpen={confirmDeleteOpen}
         title="Delete Custom Sportech Innovations Logo?"
-        message="This deletes your uploaded/custom Sportech Innovations logo from the database and reverts all headers and footers across the app to the default unbordered Sportech Innovations mark."
+        message="This deletes your uploaded/custom Sportech Innovations logo and reverts all headers and footers across the app to the default unbordered Sportech Innovations mark."
         confirmLabel="Delete & Reset"
         isProcessing={deleting}
         onClose={() => {

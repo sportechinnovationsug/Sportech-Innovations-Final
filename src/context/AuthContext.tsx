@@ -565,7 +565,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           getDoc(userRef),
           9000,
           'firestore/timeout',
-          'Timed out loading your user profile from the database.'
+          'Timed out loading your user profile.'
         );
 
         if (snapshot.exists()) {
@@ -850,7 +850,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               }),
               { merge: true }
             ).catch((e: any) => {
-              console.warn('Could not sync Google photo/name to the database:', e?.code || 'sync-warning');
+              console.warn('Could not sync Google photo/name:', e?.code || 'sync-warning');
             });
           }
 
@@ -1070,7 +1070,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           // save their first profile here (task 9.7).
           if (chosenRole !== 'admin' || isDefaultAdmin) {
             await withTimeout(setDoc(userRef, newProfile, { merge: true }), 9000, 'firestore/timeout').catch((writeErr: any) => {
-              console.warn('Could not persist initial user profile to the database:', writeErr?.code || 'write-warning');
+              console.warn('Could not save the initial user profile:', writeErr?.code || 'write-warning');
             });
           }
           setProfile(newProfile);
@@ -1121,9 +1121,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           throw err;
         }
         if (isOfflineOrUnavailableError(err)) {
-          console.warn('Database temporarily slow or offline while fetching profile; using cached/fallback profile.');
+          console.warn('Server temporarily slow or offline while fetching profile; using cached/fallback profile.');
         } else {
-          console.warn('Could not fetch/create user profile in the database; using cached/fallback profile:', err?.code || 'profile-fallback');
+          console.warn('Could not fetch/create user profile; using cached/fallback profile:', err?.code || 'profile-fallback');
         }
 
         const cachedProfile = readCachedUserProfile(firebaseUser.uid);
@@ -2945,7 +2945,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
 
       await setDoc(doc(db, 'educators', educatorUid), cleanFirestorePayload(newEducator), { merge: true }).catch((dbErr: any) => {
-        console.warn('Database write notice:', dbErr?.code || 'write-warning');
+        console.warn('Save notice:', dbErr?.code || 'write-warning');
       });
       await setDoc(
         doc(db, 'users', educatorUid),

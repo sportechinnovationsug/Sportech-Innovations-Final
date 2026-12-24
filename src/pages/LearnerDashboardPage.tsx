@@ -449,7 +449,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
       setCertRegistryError(
         getReadableErrorMessage(
           err,
-          'Could not confirm database registry sync right now. Preview shown; please retry in a moment.'
+          'Could not confirm registry sync right now. Preview shown; please retry in a moment.'
         )
       );
     } finally {
@@ -1309,7 +1309,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         {loading ? (
           <div className="py-16 text-center text-xs text-slate-500">
             <span className="inline-block w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mr-2" />
-            Loading your enrolments from the database...
+            Loading your enrolments...
           </div>
         ) : displayedEnrolments.length === 0 ? (
           <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-4">

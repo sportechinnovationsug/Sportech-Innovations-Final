@@ -244,11 +244,11 @@ export const LogosSlogansAdminTab: React.FC<LogosSlogansAdminTabProps> = ({
       hasUnsavedEditsRef.current = false;
       setIsCloudCustom(true);
       setSuccessMsg(
-        `Saved "${selectedKey.toUpperCase()}" branding to the database! It will remain unchanged across all runtimes until you update or delete it.`
+        `Saved "${selectedKey.toUpperCase()}" branding! It will remain unchanged across all runtimes until you update or delete it.`
       );
       setTimeout(() => setSuccessMsg(null), 5000);
     } catch (err) {
-      setErrorMsg(getReadableErrorMessage(err, 'Failed to save branding changes to the database.'));
+      setErrorMsg(getReadableErrorMessage(err, 'Failed to save branding changes.'));
     } finally {
       setSaving(false);
     }
@@ -265,7 +265,7 @@ export const LogosSlogansAdminTab: React.FC<LogosSlogansAdminTabProps> = ({
       setSuccessMsg(`Deleted custom branding for "${selectedKey.toUpperCase()}" and reverted to default across all runtimes.`);
       setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err) {
-      setErrorMsg(getReadableErrorMessage(err, 'Failed to delete custom branding from the database.'));
+      setErrorMsg(getReadableErrorMessage(err, 'Failed to delete custom branding.'));
     } finally {
       setDeleting(false);
     }

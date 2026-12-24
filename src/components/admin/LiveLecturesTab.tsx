@@ -1294,7 +1294,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
       {loading ? (
         <div className="py-16 text-center text-xs text-slate-500">
           <span className="inline-block w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mr-2" />
-          Syncing live lectures from the database...
+          Syncing live lectures...
         </div>
       ) : permittedCourses.length === 0 ? (
         <div className="p-10 rounded-2xl bg-white border border-slate-200 text-center space-y-2">

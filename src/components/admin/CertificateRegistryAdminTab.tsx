@@ -116,7 +116,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
       setTranscripts(transcriptList);
     } catch (err) {
       setErrorMsg(
-        getReadableErrorMessage(err, 'Could not load tracked credentials from the database.')
+        getReadableErrorMessage(err, 'Could not load tracked credentials.')
       );
     } finally {
       setLoading(false);
@@ -659,7 +659,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
               No Tracked Academic Transcripts Match Your Filter
             </h3>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              Partial and Full Academic Transcripts are automatically registered in the database
+              Partial and Full Academic Transcripts are automatically registered in the official records
               whenever a learner generates or downloads a verified transcript.
             </p>
           </div>

@@ -302,7 +302,7 @@ export const educationService = {
       }
       return snapshot.docs.map(doc => doc.data() as Service).sort((a, b) => a.sortOrder - b.sortOrder);
     } catch (err) {
-      console.warn('Could not fetch services from the database, using initial dataset:', err);
+      console.warn('Could not fetch services, using initial dataset:', err);
       return INITIAL_SERVICES;
     }
   },
@@ -317,7 +317,7 @@ export const educationService = {
       }
       return snapshot.docs.map(doc => doc.data() as Sport).sort((a, b) => a.sortOrder - b.sortOrder);
     } catch (err) {
-      console.warn('Could not fetch sports from the database, using initial dataset:', err);
+      console.warn('Could not fetch sports, using initial dataset:', err);
       return INITIAL_SPORTS;
     }
   },
@@ -358,7 +358,7 @@ export const educationService = {
         return (a.name || '').localeCompare(b.name || '');
       });
     } catch (err) {
-      console.warn('Could not fetch categories from the database:', err);
+      console.warn('Could not fetch categories:', err);
       return [];
     }
   },
@@ -473,7 +473,7 @@ export const educationService = {
 
       return courses;
     } catch (err) {
-      console.warn('Could not fetch courses from the database:', err);
+      console.warn('Could not fetch courses:', err);
       return [];
     }
   },
@@ -986,7 +986,7 @@ export const educationService = {
       const snapshot = await getDocs(collection(db, 'enquiries'));
       return snapshot.docs.map(doc => doc.data() as Enquiry).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     } catch (err) {
-      console.warn('Could not fetch enquiries from the database:', err);
+      console.warn('Could not fetch enquiries:', err);
       return [];
     }
   },
@@ -1090,7 +1090,7 @@ export const educationService = {
       if (!snapshot) return [];
       return snapshot.docs.map(doc => doc.data() as Enrolment);
     } catch (err) {
-      console.warn('Could not fetch all enrolments from the database:', err);
+      console.warn('Could not fetch all enrolments:', err);
       return [];
     }
   },
@@ -1104,7 +1104,7 @@ export const educationService = {
       const snapshot = await getDocs(targetQuery);
       return snapshot.docs.map((d) => ({ ...d.data(), uid: d.id }) as UserProfile);
     } catch (err) {
-      console.warn('Could not fetch users from the database:', err);
+      console.warn('Could not fetch users:', err);
       return [];
     }
   },
@@ -1115,7 +1115,7 @@ export const educationService = {
       const snapshot = await getDocs(collection(db, 'progress'));
       return snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as Progress);
     } catch (err) {
-      console.warn('Could not fetch all progress records from the database:', err);
+      console.warn('Could not fetch all progress records:', err);
       return [];
     }
   },
@@ -1149,7 +1149,7 @@ export const educationService = {
       sessionEducatorsCache = [];
       return [];
     } catch (err: any) {
-      console.warn('Could not fetch educators from the database:', err?.code || 'offline-fallback');
+      console.warn('Could not fetch educators:', err?.code || 'offline-fallback');
       return sessionEducatorsCache.length > 0 ? [...sessionEducatorsCache] : INITIAL_EDUCATORS;
     }
   },
@@ -2266,7 +2266,7 @@ export const educationService = {
       }
       return materials;
     } catch (err) {
-      console.warn('Could not fetch materials from the database, using cache fallback:', err);
+      console.warn('Could not fetch materials, using cache fallback:', err);
       const cached = safeReadCachedArray<LearningMaterial>('sportech_materials_cache', []);
       const filtered = includeDraftsForStaff
         ? cached
@@ -2417,7 +2417,7 @@ export const educationService = {
       }
       return list.sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || ''));
     } catch (err: any) {
-      console.warn('Could not fetch submissions from the database:', err?.code || 'offline-fallback');
+      console.warn('Could not fetch submissions:', err?.code || 'offline-fallback');
       let list = [...sessionSubmissionsCache];
       if (filters?.courseId) {
         list = list.filter(s => s.courseId === filters.courseId);
@@ -2632,7 +2632,7 @@ export const educationService = {
         list = readCache();
       }
     } catch (err) {
-      console.warn('Could not fetch course_interactions from the database, using local cache fallback:', err);
+      console.warn('Could not fetch course_interactions, using local cache fallback:', err);
       list = readCache();
     }
 
@@ -2908,7 +2908,7 @@ export const educationService = {
         list = safeReadCachedArray<CourseSuggestion>(cacheKey, []);
       }
     } catch (err) {
-      console.warn('Could not fetch course_suggestions from the database, using cache fallback:', err);
+      console.warn('Could not fetch course_suggestions, using cache fallback:', err);
       list = safeReadCachedArray<CourseSuggestion>(cacheKey, []);
     }
 
@@ -3049,7 +3049,7 @@ export const educationService = {
       safeWriteCachedJson(cacheKey, list);
       return includeInactive ? list : list.filter((item) => item.isActive !== false);
     } catch (err) {
-      console.warn('Could not fetch partner_logos from the database, using cache fallback:', err);
+      console.warn('Could not fetch partner_logos, using cache fallback:', err);
       const cached = safeReadCachedArray<PartnerLogo>(cacheKey, []).sort(
         (a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999)
       );
@@ -3177,7 +3177,7 @@ export const educationService = {
       safeWriteCachedJson(cacheKey, list);
       return includeInactive ? list : list.filter((item) => item.isActive !== false);
     } catch (err) {
-      console.warn('Could not fetch sport_logos from the database, using cache fallback:', err);
+      console.warn('Could not fetch sport_logos, using cache fallback:', err);
       const cached = safeReadCachedArray<SportLogo>(cacheKey, []).sort(
         (a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999)
       );
@@ -3303,7 +3303,7 @@ export const educationService = {
       list = snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as LiveLectureSession);
       safeWriteCachedJson(cacheKey, list);
     } catch (err) {
-      console.warn('Could not fetch live_sessions from the database, using cache fallback:', err);
+      console.warn('Could not fetch live_sessions, using cache fallback:', err);
       list = safeReadCachedArray<LiveLectureSession>(cacheKey, []);
     }
 
@@ -3971,7 +3971,7 @@ export const educationService = {
       });
       return saveAllCachedSiteContent(partial);
     } catch (err) {
-      console.warn('Could not fetch site_content from the database, using cache fallback:', err);
+      console.warn('Could not fetch site_content, using cache fallback:', err);
       return cached;
     }
   },
@@ -5137,7 +5137,7 @@ export const educationService = {
       applyRemoteBrandingSnapshot(remoteMap);
       return remoteMap;
     } catch (err) {
-      console.warn('Could not fetch site_branding from the database, using local cache:', err);
+      console.warn('Could not fetch site_branding, using local cache:', err);
       return remoteMap;
     }
   },
@@ -5377,7 +5377,7 @@ export const educationService = {
         checkedId: cleanId,
         integrityValid: false,
         message:
-          'No certificate matching this ID exists in the official Sportech Education database. It may be forged, unissued, or typed incorrectly.',
+          'No certificate matching this ID exists in the official Sportech Education records. It may be forged, unissued, or typed incorrectly.',
       };
     }
 

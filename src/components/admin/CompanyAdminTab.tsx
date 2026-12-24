@@ -265,7 +265,7 @@ export const CompanyAdminTab: React.FC<CompanyAdminTabProps> = ({
       resetEntryForm();
       showNotice(
         editingEntryId
-          ? `Updated "${saved.title}" in the database.`
+          ? `Updated "${saved.title}".`
           : `Created "${saved.title}" under ${saved.categoryName}.`
       );
     } catch (err) {
