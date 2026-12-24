@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 10. Launch (phases 1 to 9 complete)
-- **Current task:** 10.1b Sign-in and register window redesign: ⏳ awaiting owner review. 10.2 Backups waits for the owner to upgrade Supabase.
+- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Interface polish continues on request (10.1b done).
 - **Next recommended task:** 10.2 Backups (Supabase Pro plan). The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
@@ -137,7 +137,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 10.0a | Fix N1: paid orders can't be cancelled by the customer; late payments on cancelled orders flagged for refund | ✅ approved 24 Dec 2026 |
 | 10.0b | Fix N10: footer logo's spoken name includes its visible slogan | ✅ approved 24 Dec 2026 |
 | 10.0c | Small audit items: N4 sign-in limit proven live (10 tries, then blocked); N13 real sitemap; N15 stale Firebase comment removed | ✅ approved 24 Dec 2026 |
-| 10.1b | Interface polish 1: sign-in and register window redesigned (black brand panel with the service logos, Azonix service name and pitch lines, short wording); behaviour unchanged | ⏳ awaiting review |
+| 10.1b | Interface polish 1: sign-in and register window redesigned (black brand panel with the service logos, Azonix service name and pitch lines, short wording); behaviour unchanged | ✅ approved 24 Dec 2026 |
 | 10.2 | Backups: Supabase Pro plan and leaked-password protection | ⬜ |
 | 10.3 | Own domain, DNS, HTTPS; update the site address, Supabase sign-in addresses and Pesapal addresses | ⬜ |
 | 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |
