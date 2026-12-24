@@ -6,7 +6,6 @@ import {
   Lock,
   User,
   AlertCircle,
-  CheckCircle2,
   ArrowRight,
   Eye,
   EyeOff,
@@ -589,11 +588,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           if (signupRes.verificationSent) {
             setResendCooldown(30);
             setSuccessMsg(
-              `Verification email sent to ${signupRes.email}! Click the verification link in your inbox, then click "I've Verified My Email" below.`
+              `Account created. Open the link in your email, then press "I've confirmed my email".`
             );
           } else {
             setSuccessMsg(
-              `Account registered for ${destinationDisplayName} (${signupRes.email}). Click "Resend Verification Email" below to receive your verification link.`
+              `Account created. Press "Resend email" to get your confirmation link.`
             );
           }
           return;
@@ -751,6 +750,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         : 'bg-[#141414] border-white/15 text-white/80 hover:border-white/40 hover:text-white font-medium'
     }`;
   const brandLabel = 'block text-[12px] font-medium text-white/60 mb-1.5';
+  const primaryButton = `w-full min-h-[46px] py-2.5 px-4 font-semibold text-[14px] rounded-[12px] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 text-white cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF] ${
+    selectedRole === 'learner' ? 'bg-[#245BFF] hover:bg-[#1A46D6]' : 'bg-black hover:bg-[#1F1F1F]'
+  }`;
+  const secondaryButton =
+    'w-full min-h-[44px] py-2 px-4 bg-white hover:bg-[#F7F7F2] border border-[#C9CAC4] rounded-[12px] text-[14px] font-semibold text-black flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in overflow-hidden">
@@ -975,6 +979,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {mode === 'reset' && !mfaChallenge && (
                 <p className="text-[13px] text-[#5E6168] mt-1.5">We'll email you a link to choose a new password.</p>
               )}
+              {mfaChallenge && (
+                <p className="text-[13px] text-[#5E6168] mt-1.5">
+                  Enter the 6-digit code from your authenticator app
+                  {mfaChallenge.emailHint ? (
+                    <>
+                      {' '}for <span className="font-semibold text-black">{mfaChallenge.emailHint}</span>
+                    </>
+                  ) : null}
+                  .
+                </p>
+              )}
+              {mode === 'verify-email' && !mfaChallenge && (
+                <p className="text-[13px] text-[#5E6168] mt-1.5">Open the link we sent you, then continue here.</p>
+              )}
             </div>
 
             {/* Reset Password Back Link */}
@@ -1110,84 +1128,59 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
             {/* TWO-FACTOR AUTHENTICATION CHALLENGE SCREEN */}
             {mfaChallenge ? (
-              <form noValidate onSubmit={handleMfaSubmit} className="space-y-3.5">
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-2">
-                  <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center mx-auto shadow-xs">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-slate-900 text-sm">Authenticator Code Required</h4>
-                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                      Enter the 6-digit verification code from your authenticator app
-                      {mfaChallenge.emailHint ? (
-                        <>
-                          {' '}for <strong className="text-slate-900">{mfaChallenge.emailHint}</strong>
-                        </>
-                      ) : null}.
-                    </p>
-                  </div>
-                </div>
-
+              <form noValidate onSubmit={handleMfaSubmit} className="space-y-3">
                 <div>
                   <label htmlFor="sportech-auth-mfa" className={fieldLabel}>
-                    6-Digit Verification Code *
+                    Verification code
                   </label>
-                  <input
-                    id="sportech-auth-mfa"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    required
-                    value={mfaCode}
-                    onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    placeholder="000000"
-                    className={fieldInput({ extra: 'text-center font-mono tracking-[0.4em]' })}
-                  />
+                  <div className={fieldWrap}>
+                    <ShieldCheck className={fieldIconLeft} aria-hidden="true" />
+                    <input
+                      id="sportech-auth-mfa"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      required
+                      value={mfaCode}
+                      onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      placeholder="000000"
+                      className={fieldInput({ iconLeft: true, extra: 'font-mono text-[18px] tracking-[0.45em]' })}
+                    />
+                  </div>
                 </div>
 
-                <div className="space-y-2">
-                  <button
-                    type="submit"
-                    disabled={mfaVerifying || mfaCode.length !== 6}
-                    className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
-                  >
-                    {mfaVerifying ? (
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <ShieldCheck className="w-4 h-4" />
-                    )}
-                    <span>{mfaVerifying ? 'Verifying Code...' : 'Verify & Complete Sign In'}</span>
-                  </button>
+                <button type="submit" disabled={mfaVerifying || mfaCode.length !== 6} className={`${primaryButton} mt-1`}>
+                  {mfaVerifying && <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                  <span>{mfaVerifying ? 'Verifying…' : 'Verify and sign in'}</span>
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      cancelMfaChallenge();
-                      setMfaCode('');
-                      setError(null);
-                    }}
-                    className="w-full py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
-                  >
-                    Cancel &amp; Use Different Credentials
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    cancelMfaChallenge();
+                    setMfaCode('');
+                    setError(null);
+                  }}
+                  className="w-full text-[13px] font-semibold text-[#245BFF] hover:underline cursor-pointer py-1"
+                >
+                  Use a different account
+                </button>
               </form>
             ) : mode === 'verify-email' ? (
               <div className="space-y-3">
-                <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-center space-y-2">
-                  <div className="w-10 h-10 rounded-xl bg-[#245BFF] text-white flex items-center justify-center mx-auto shadow-xs">
-                    <MailCheck className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-slate-900 text-sm">Check Your Email Inbox</h4>
-                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                      Verification link sent to{' '}
-                      <strong className="text-slate-900 break-all">{verificationEmail || user?.email || emailOrUsername}</strong>.
-                      Open it (check Spam if needed), then continue below.
+                <div className="flex items-center gap-3 p-3 rounded-[12px] bg-[#F5F5F0] border border-[#E2E2DC]">
+                  <span className="w-10 h-10 shrink-0 rounded-full bg-[#245BFF] text-white flex items-center justify-center">
+                    <MailCheck className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[12px] text-[#5E6168]">Link sent to</p>
+                    <p className="text-[14px] font-semibold text-black break-all">
+                      {verificationEmail || user?.email || emailOrUsername}
                     </p>
                   </div>
                 </div>
+                <p className="text-[12px] text-[#5E6168]">Can't find it? Check your spam folder.</p>
 
                 <div className="space-y-2">
                   <button
@@ -1220,14 +1213,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         setCheckingVerify(false);
                       }
                     }}
-                    className="w-full py-2.5 px-4 rounded-xl bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                    className={primaryButton}
                   >
-                    {checkingVerify ? (
-                      <RefreshCw className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="w-4 h-4" />
-                    )}
-                    <span>{checkingVerify ? 'Checking Verification...' : "I've Verified My Email — Continue"}</span>
+                    {checkingVerify && <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                    <span>{checkingVerify ? 'Checking…' : "I've confirmed my email"}</span>
                   </button>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1255,15 +1244,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           setResendingVerify(false);
                         }
                       }}
-                      className="py-2 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                      className={secondaryButton}
                     >
-                      <Mail className="w-3.5 h-3.5 text-[#245BFF]" />
                       <span className="truncate">
                         {resendingVerify
-                          ? 'Sending...'
+                          ? 'Sending…'
                           : resendCooldown > 0
-                          ? `Resend (${resendCooldown}s)`
-                          : 'Resend Email'}
+                          ? `Resend in ${resendCooldown}s`
+                          : 'Resend email'}
                       </span>
                     </button>
 
@@ -1275,9 +1263,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         } catch {}
                         switchMode('signup');
                       }}
-                      className="py-2 px-3 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
+                      className={secondaryButton}
                     >
-                      Use Different Email
+                      Use a different email
                     </button>
                   </div>
                 </div>
