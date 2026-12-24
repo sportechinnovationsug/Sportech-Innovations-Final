@@ -11,9 +11,7 @@ import {
   Eye,
   EyeOff,
   UserPlus,
-  LogIn,
   KeyRound,
-  ShieldAlert,
   ShieldCheck,
   Code2,
   GraduationCap,
@@ -39,7 +37,6 @@ import {
   fieldIconLeft,
   fieldInput,
   fieldLabel,
-  fieldLabelNote,
   fieldSelect,
   fieldWrap,
 } from './common/formStyles';
@@ -669,120 +666,117 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   useDialogA11y(dialogRef, { active: isOpen, onClose: onClose });
   if (!isOpen) return null;
 
+  // Brand panel copy: one service name (Azonix "scoreboard" voice) and one short line.
+  const brandServiceName =
+    selectedRole === 'admin'
+      ? 'Admin'
+      : isPodcastDestination
+      ? 'Podcast'
+      : isShopDestination
+      ? 'Shop'
+      : 'Education';
+  const brandLine =
+    selectedRole === 'admin'
+      ? 'For accounts issued by the Sportech super admin.'
+      : isPodcastDestination
+      ? 'Episodes, highlights and live Q&A.'
+      : isShopDestination
+      ? 'Sports gear, orders and deliveries.'
+      : 'Courses, progress and certificates in one place.';
+  const headingText = mfaChallenge
+    ? 'Two-step verification'
+    : mode === 'reset'
+    ? 'Reset your password'
+    : mode === 'verify-email'
+    ? 'Verify your email'
+    : mode === 'signup'
+    ? 'Create your account'
+    : selectedRole === 'admin'
+    ? 'Admin sign in'
+    : 'Welcome back';
+  const showModeSwitch = !mfaChallenge && mode !== 'reset' && mode !== 'verify-email' && !isDedicatedAdminAuth;
+  const brandChip = (active: boolean) =>
+    `px-2.5 py-2 rounded-[10px] border text-left transition-colors flex items-center gap-2 min-w-0 cursor-pointer text-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+      active
+        ? 'bg-[#245BFF] border-[#245BFF] text-white font-semibold'
+        : 'bg-[#141414] border-white/15 text-white/80 hover:border-white/40 hover:text-white font-medium'
+    }`;
+  const brandLabel = 'block text-[12px] font-medium text-white/60 mb-1.5';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/55 backdrop-blur-xs animate-in fade-in overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in overflow-hidden">
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-modal-heading"
-        className="relative w-full max-w-[440px] md:max-w-[780px] max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto lg:overflow-visible bg-white border border-slate-200 rounded-2xl shadow-2xl text-slate-900"
+        className="relative w-full max-w-[440px] md:max-w-[800px] max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto lg:overflow-visible bg-white rounded-2xl shadow-2xl text-black"
       >
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+          className="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-lg bg-white/10 md:bg-[#F5F5F0] hover:bg-white/20 md:hover:bg-[#EAEAE3] text-white md:text-[#5E6168] md:hover:text-black transition-colors cursor-pointer"
           aria-label="Close dialog"
         >
           <X className="w-4 h-4" />
         </button>
 
-        <div className="grid grid-cols-1 md:grid-cols-[276px_minmax(0,1fr)]">
-          {/* LEFT PANEL: Brand, Destination Academy & Role Selector */}
-          <div className="bg-slate-50/90 border-b md:border-b-0 md:border-r border-slate-200 p-3 sm:p-5 flex flex-col justify-between gap-2.5 md:gap-3">
-            <div className="space-y-2 md:space-y-3 min-w-0">
-              {/* Clean Editorial Header */}
-              <div className="pr-8 md:pr-0">
-                <p className="text-[11px] font-semibold text-[#245BFF] tracking-tight">
-                  {selectedRole === 'admin'
-                    ? getAdminPlatformLabel(selectedAdminPlatform)
-                    : isPodcastDestination
-                    ? 'Sportech Podcast'
-                    : isShopDestination
-                    ? 'Sportech Shop'
-                    : 'Sportech Education'}
-                </p>
-                <h3
-                  id="auth-modal-heading"
-                  className="text-base sm:text-lg font-bold text-slate-900 tracking-tight leading-snug mt-0.5"
-                >
-                  {mfaChallenge
-                    ? 'Two-Factor Verification'
-                    : mode === 'reset'
-                    ? 'Reset Account Password'
-                    : mode === 'verify-email'
-                    ? 'Verify Your Email'
-                    : mode === 'signup'
-                    ? isPodcastDestination
-                      ? 'Join Sportech Podcast'
-                      : isShopDestination
-                      ? 'Create Shop Account'
-                      : 'Create Learner Account'
-                    : selectedRole === 'admin'
-                    ? 'Sign In to Admin Panel'
-                    : 'Sign In to Workspace'}
-                </h3>
-                <p className="hidden md:block text-[11px] text-slate-500 mt-1 leading-relaxed">
-                  {mode === 'verify-email'
-                    ? isPodcastDestination
-                      ? 'Verify your email to join Sportech Podcast live discussions.'
-                      : isShopDestination
-                      ? 'Verify your email to complete orders and track shipments.'
-                      : 'Verify your email to enter your academy.'
-                    : selectedRole === 'admin'
-                    ? 'Select the Sportech platform you want to administer, then sign in.'
-                    : isPodcastDestination
-                    ? 'Sign in or register to join Sportech Podcast broadcasts & live Q&A.'
-                    : isShopDestination
-                    ? 'Sign in or register to add gear to your bag, place orders, and track deliveries or pickups.'
-                    : 'Choose your academy and role, then enter your credentials.'}
-                </p>
-              </div>
+        <div className="grid grid-cols-1 md:grid-cols-[300px_minmax(0,1fr)]">
+          {/* BRAND PANEL: service identity, then the academy / platform and role choices */}
+          <div className="relative overflow-hidden bg-black text-white rounded-t-2xl md:rounded-tr-none md:rounded-l-2xl p-4 sm:p-6 flex flex-col gap-4 md:gap-5">
+            {/* Pitch markings: the one decorative element, kept faint */}
+            <svg
+              aria-hidden="true"
+              className="hidden md:block pointer-events-none absolute -right-24 -bottom-16 w-[340px] h-[230px] text-[#245BFF] opacity-40"
+              viewBox="0 0 340 230"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              <rect x="1" y="1" width="338" height="228" rx="2" />
+              <line x1="170" y1="1" x2="170" y2="229" />
+              <circle cx="170" cy="115" r="38" />
+              <circle cx="170" cy="115" r="2.5" fill="currentColor" />
+              <rect x="1" y="60" width="52" height="110" />
+              <rect x="1" y="88" width="20" height="54" />
+              <rect x="287" y="60" width="52" height="110" />
+              <rect x="319" y="88" width="20" height="54" />
+            </svg>
 
-              {/* 1. Target Platform (Admin / Podcast) or Destination Academy (Learner/Educator) */}
+            <div className="relative pr-10 md:pr-0">
+              <p className="text-[12px] font-semibold text-white/60">Sportech Innovations</p>
+              <p className="font-scoreboard text-[22px] sm:text-[26px] leading-none mt-2">{brandServiceName}</p>
+              <p className="text-[13px] text-white/70 mt-2.5 leading-snug max-w-[30ch]">{brandLine}</p>
+            </div>
+
+            <div className="relative space-y-4 min-w-0">
+              {/* Admin platform, or the learner/educator academy */}
               {selectedRole === 'admin' && mode !== 'signup' ? (
-                <div className="space-y-2">
-                  <span className="block text-[11px] font-semibold text-slate-600">
-                    1. Target Admin Platform
-                  </span>
+                <div>
+                  <span className={brandLabel}>Platform</span>
                   <div className="grid grid-cols-1 gap-1.5 max-h-44 overflow-y-auto pr-0.5">
                     {adminPlatformOptions.map((plat) => {
                       const Icon = plat.icon;
-                      const isActive = selectedAdminPlatform === plat.id;
                       return (
                         <button
                           key={plat.id}
                           type="button"
+                          aria-pressed={selectedAdminPlatform === plat.id}
                           onClick={() => setSelectedAdminPlatform(plat.id)}
-                          className={`px-2.5 py-2 rounded-xl border text-left transition-all flex items-center justify-between gap-2 min-w-0 cursor-pointer ${
-                            isActive
-                              ? 'border-slate-900 bg-slate-900 text-white font-bold shadow-2xs'
-                              : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900 hover:border-slate-300 font-medium'
-                          }`}
+                          className={brandChip(selectedAdminPlatform === plat.id)}
                         >
-                          <span className="flex items-center gap-2 min-w-0">
-                            <Icon className="w-3.5 h-3.5 shrink-0" />
-                            <span className="text-[11px] truncate">{plat.label}</span>
-                          </span>
-                          <span
-                            className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded shrink-0 ${
-                              isActive ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-500'
-                            }`}
-                          >
-                            {plat.badge}
-                          </span>
+                          <Icon className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{plat.label}</span>
                         </button>
                       );
                     })}
                   </div>
 
                   {selectedAdminPlatform === 'sportech-education' && (
-                    <div className="pt-1 space-y-1">
-                      <span className="block text-[10px] font-semibold text-slate-500">
-                        Starting Academy Focus
-                      </span>
-                      <div className="grid grid-cols-2 gap-1">
+                    <div className="pt-3">
+                      <span className={brandLabel}>Academy</span>
+                      <div className="grid grid-cols-2 gap-1.5">
                         {[
                           { id: 'code-academy', label: 'Code' },
                           { id: 'athlete-education', label: 'Athlete' },
@@ -792,213 +786,130 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           <button
                             key={srv.id}
                             type="button"
+                            aria-pressed={selectedService === srv.id}
                             onClick={() => setSelectedService(srv.id as ServiceId)}
-                            className={`px-2 py-1 rounded-lg border text-[10px] font-semibold transition-all cursor-pointer truncate ${
-                              selectedService === srv.id
-                                ? 'border-[#245BFF] bg-blue-50 text-[#1A46D6] font-bold'
-                                : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
-                            }`}
+                            className={`${brandChip(selectedService === srv.id)} justify-center`}
                           >
-                            {srv.label}
+                            <span className="truncate">{srv.label}</span>
                           </button>
                         ))}
                       </div>
                     </div>
                   )}
                 </div>
-              ) : isPodcastDestination ? (
-                <div className="space-y-2">
-                  <span className="block text-[11px] font-semibold text-slate-600">
-                    1. Destination Platform
-                  </span>
-                  <div className="p-3 rounded-xl border border-violet-300 bg-violet-50/90 text-violet-950 flex items-center gap-2.5 shadow-2xs">
-                    <div className="w-8 h-8 rounded-lg bg-violet-600 text-white flex items-center justify-center shrink-0">
-                      <Mic className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-extrabold truncate">Sportech Podcast</div>
-                      <div className="text-[10px] text-violet-700 truncate">
-                        Live Broadcasts, Highlights &amp; Q&amp;A
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : isShopDestination ? (
-                <div className="space-y-2">
-                  <span className="block text-[11px] font-semibold text-slate-600">
-                    1. Destination Platform
-                  </span>
-                  <div className="p-3 rounded-xl border border-blue-200 bg-blue-50/90 text-slate-900 flex items-center gap-2.5 shadow-2xs">
-                    <div className="w-8 h-8 rounded-lg bg-[#245BFF] text-white flex items-center justify-center shrink-0">
-                      <ShoppingBag className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-extrabold truncate">Sportech Shop</div>
-                      <div className="text-[10px] text-[#1A46D6] truncate">
-                        Official Sports Gear, Kits &amp; Equipment
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-1.5">
-                  <span className="block text-[11px] font-semibold text-slate-600">
-                    1. Destination Academy
-                  </span>
-                  <div className="grid grid-cols-2 md:grid-cols-1 gap-1.5">
+              ) : !isPodcastDestination && !isShopDestination ? (
+                <div>
+                  <span className={brandLabel}>Academy</span>
+                  <div className="grid grid-cols-2 gap-1.5">
                     {[
-                      { id: 'code-academy', label: 'Code Academy', icon: Code2, activeClass: 'border-[#245BFF] bg-blue-50/90 text-[#1A46D6]' },
-                      { id: 'athlete-education', label: 'Athlete Academy', icon: GraduationCap, activeClass: 'border-[#245BFF] bg-blue-50/90 text-[#1A46D6]' },
-                      { id: 'coach-education', label: 'Coaches Academy', icon: Trophy, activeClass: 'border-[#245BFF] bg-blue-50/90 text-[#1A46D6]' },
-                      { id: 'referees-academy', label: 'Referees Academy', icon: Scale, activeClass: 'border-[#245BFF] bg-blue-50/90 text-[#1A46D6]' },
+                      { id: 'code-academy', label: 'Code', icon: Code2 },
+                      { id: 'athlete-education', label: 'Athlete', icon: GraduationCap },
+                      { id: 'coach-education', label: 'Coaches', icon: Trophy },
+                      { id: 'referees-academy', label: 'Referees', icon: Scale },
                     ].map((srv) => {
                       const Icon = srv.icon;
-                      const isActive = selectedService === srv.id;
                       return (
                         <button
                           key={srv.id}
                           type="button"
+                          aria-pressed={selectedService === srv.id}
+                          aria-label={`${srv.label} Academy`}
                           onClick={() => setSelectedService(srv.id as ServiceId)}
-                          className={`px-2.5 py-2 rounded-xl border text-left transition-all flex items-center gap-2 min-w-0 cursor-pointer ${
-                            isActive
-                              ? `${srv.activeClass} font-bold shadow-2xs`
-                              : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 font-medium'
-                          }`}
+                          className={brandChip(selectedService === srv.id)}
                         >
-                          <Icon className="w-3.5 h-3.5 shrink-0" />
-                          <span className="text-[11px] truncate whitespace-nowrap">{srv.label}</span>
+                          <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span className="truncate">{srv.label}</span>
                         </button>
                       );
                     })}
                   </div>
                 </div>
-              )}
+              ) : null}
 
-              {/* 2. Account Role */}
-              {mode !== 'verify-email' && (
-                <div className="space-y-1.5">
-                  <span className="block text-[11px] font-semibold text-slate-600">
-                    2. Account Role
-                  </span>
-
-                  {isDedicatedAdminAuth ? (
-                    <>
-                      <div className="py-2 px-3 rounded-xl bg-slate-900 text-white text-xs font-bold flex items-center gap-2 shadow-2xs">
-                        <ShieldAlert className="w-4 h-4 text-sky-300 shrink-0" />
-                        <span>Administrator Access</span>
-                      </div>
-                      <p className="text-[11px] text-slate-600 leading-snug bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-2">
-                        <strong>Restricted Admin Access:</strong> Sign in with the email and password issued exclusively by the Overall Super Admin.
-                      </p>
-                    </>
-                  ) : isShopDestination ? (
-                    <div className="space-y-1.5">
-                      <div className="py-2 px-3 rounded-xl bg-[#245BFF] text-white text-xs font-bold flex items-center gap-2 shadow-2xs">
-                        <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-                        <span>Shop Customer</span>
-                      </div>
-                      <p className="text-[11px] text-slate-500 leading-snug">
-                        Sign in or register free to place gear orders &amp; track pickups or deliveries.
-                      </p>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="grid grid-cols-2 p-0.5 bg-slate-200/70 rounded-xl border border-slate-200 gap-0.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedRole('learner');
-                            setError(null);
-                          }}
-                          className={`py-1.5 px-2 rounded-lg text-[11px] transition-all flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
-                            selectedRole === 'learner'
-                              ? 'bg-[#245BFF] text-white shadow-2xs font-bold'
-                              : 'text-slate-600 hover:text-slate-900 hover:bg-white/80 font-medium'
-                          }`}
-                        >
-                          <User className="w-3.5 h-3.5 shrink-0" />
-                          <span>{isPodcastDestination ? 'Member' : 'Learner'}</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedRole('educator');
-                            setError(null);
-                          }}
-                          disabled={mode === 'signup'}
-                          title={
-                            mode === 'signup'
-                              ? isPodcastDestination
-                                ? 'Host accounts are provisioned by Administrators'
-                                : 'Educator accounts are provisioned by Administrators'
-                              : undefined
-                          }
-                          className={`py-1.5 px-2 rounded-lg text-[11px] transition-all flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
-                            mode === 'signup'
-                              ? 'opacity-40 cursor-not-allowed text-slate-400'
-                              : selectedRole === 'educator'
-                              ? 'bg-indigo-600 text-white shadow-2xs font-bold cursor-pointer'
-                              : 'text-slate-600 hover:text-slate-900 hover:bg-white/80 font-medium cursor-pointer'
-                          }`}
-                        >
-                          <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                          <span>{isPodcastDestination ? 'Host' : 'Educator'}</span>
-                        </button>
-                      </div>
-
-                      {/* Role-specific compact hint */}
-                      {selectedRole === 'educator' && mode !== 'signup' ? (
-                        <p className="text-[11px] text-slate-500 leading-snug">
-                          {isPodcastDestination
-                            ? 'Sign in with the Host credentials issued by an Administrator.'
-                            : 'Sign in with the Educator username or email and password issued by an Administrator.'}
-                        </p>
-                      ) : mode === 'signup' ? (
-                        <p className="text-[11px] text-slate-500 leading-snug">
-                          {isPodcastDestination
-                            ? 'Sign up free with your email or Google to unlock Sportech Podcast broadcasts, highlights, and episodes.'
-                            : 'Public registration is for Learners only. Educator passwords are issued solely by Administrators.'}
-                        </p>
-                      ) : null}
-                    </>
-                  )}
+              {/* Role: learner / educator (member / host on Podcast). Shop and admin have one role. */}
+              {mode !== 'verify-email' && !isDedicatedAdminAuth && !isShopDestination && (
+                <div>
+                  <span className={brandLabel}>Role</span>
+                  <div className="grid grid-cols-2 p-0.5 bg-[#1C1C1C] rounded-[10px] gap-0.5">
+                    <button
+                      type="button"
+                      aria-pressed={selectedRole === 'learner'}
+                      onClick={() => {
+                        setSelectedRole('learner');
+                        setError(null);
+                      }}
+                      className={`py-1.5 px-2 rounded-lg text-[12px] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white cursor-pointer ${
+                        selectedRole === 'learner'
+                          ? 'bg-white text-black font-semibold'
+                          : 'text-white/75 hover:text-white font-medium'
+                      }`}
+                    >
+                      <User className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{isPodcastDestination ? 'Member' : 'Learner'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={selectedRole === 'educator'}
+                      onClick={() => {
+                        setSelectedRole('educator');
+                        setError(null);
+                      }}
+                      disabled={mode === 'signup'}
+                      title={
+                        mode === 'signup'
+                          ? isPodcastDestination
+                            ? 'Host accounts are provisioned by Administrators'
+                            : 'Educator accounts are provisioned by Administrators'
+                          : undefined
+                      }
+                      className={`py-1.5 px-2 rounded-lg text-[12px] transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white ${
+                        mode === 'signup'
+                          ? 'opacity-40 cursor-not-allowed text-white/70'
+                          : selectedRole === 'educator'
+                          ? 'bg-white text-black font-semibold cursor-pointer'
+                          : 'text-white/75 hover:text-white font-medium cursor-pointer'
+                      }`}
+                    >
+                      <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{isPodcastDestination ? 'Host' : 'Educator'}</span>
+                    </button>
+                  </div>
+                  {selectedRole === 'educator' && mode !== 'signup' ? (
+                    <p className="text-[12px] text-white/60 leading-snug mt-2">
+                      Use the details your administrator gave you.
+                    </p>
+                  ) : mode === 'signup' ? (
+                    <p className="text-[12px] text-white/60 leading-snug mt-2">
+                      {isPodcastDestination ? 'Host' : 'Educator'} accounts are created by administrators.
+                    </p>
+                  ) : null}
                 </div>
               )}
             </div>
           </div>
 
-          {/* RIGHT PANEL: Mode Switcher, Credentials Form & Google OAuth */}
-          <div className="p-3 sm:p-5 md:p-6 flex flex-col justify-center min-w-0">
-            {/* Mode Switcher */}
-            {!mfaChallenge && mode !== 'reset' && mode !== 'verify-email' && !isDedicatedAdminAuth && (
-              <div className="mb-2.5 md:mb-3 md:pr-8 grid grid-cols-2 p-0.5 bg-slate-100 rounded-xl border border-slate-200 text-xs font-semibold gap-0.5">
-                <button
-                  type="button"
-                  onClick={() => switchMode('signin')}
-                  className={`py-2 px-2.5 rounded-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                    mode === 'signin'
-                      ? 'bg-white text-slate-900 shadow-2xs font-bold border border-slate-200'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <LogIn className="w-3.5 h-3.5 shrink-0" />
-                  <span>Sign In</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode('signup')}
-                  className={`py-2 px-2.5 rounded-lg transition-all flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                    mode === 'signup'
-                      ? 'bg-[#245BFF] text-white shadow-2xs font-bold'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <UserPlus className="w-3.5 h-3.5 shrink-0" />
-                  <span>{isPodcastDestination || isShopDestination ? 'Get Started' : 'Register Learner'}</span>
-                </button>
-              </div>
-            )}
+          {/* FORM PANEL */}
+          <div className="p-4 sm:p-6 md:p-8 flex flex-col justify-center min-w-0">
+            <div className="mb-4 md:pr-8">
+              <h3 id="auth-modal-heading" className="text-[22px] sm:text-[24px] font-bold text-black tracking-tight leading-tight">
+                {headingText}
+              </h3>
+              {showModeSwitch && (
+                <p className="text-[13px] text-[#5E6168] mt-1.5">
+                  {mode === 'signup' ? 'Already have an account? ' : 'New to Sportech? '}
+                  <button
+                    type="button"
+                    onClick={() => switchMode(mode === 'signup' ? 'signin' : 'signup')}
+                    className="font-semibold text-[#245BFF] hover:underline cursor-pointer"
+                  >
+                    {mode === 'signup' ? 'Sign in' : 'Create an account'}
+                  </button>
+                </p>
+              )}
+              {mode === 'reset' && !mfaChallenge && (
+                <p className="text-[13px] text-[#5E6168] mt-1.5">We'll email you a link to choose a new password.</p>
+              )}
+            </div>
 
             {/* Reset Password Back Link */}
             {mode === 'reset' && (
@@ -1329,7 +1240,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     <div className={`grid grid-cols-1 ${isPodcastDestination || isShopDestination ? '' : 'sm:grid-cols-2'} gap-2 md:gap-2.5`}>
                       <div className="min-w-0">
                         <label htmlFor="sportech-auth-name" className={fieldLabel}>
-                          Full Name *
+                          Full name
                         </label>
                         <div className={fieldWrap}>
                           <User className={fieldIconLeft} aria-hidden="true" />
@@ -1350,7 +1261,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       {!isPodcastDestination && !isShopDestination && (
                         <div className="min-w-0">
                           <label htmlFor="sportech-auth-focus" className={fieldLabel}>
-                            Learner Focus
+                            Focus
                           </label>
                           <select
                             id="sportech-auth-focus"
@@ -1374,17 +1285,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <label htmlFor="sportech-auth-email" className={fieldLabel}>
-                        {selectedRole === 'educator'
-                          ? isPodcastDestination
-                            ? 'Host Username or Email *'
-                            : 'Educator Username or Email *'
-                          : 'Email Address *'}
+                        {selectedRole === 'educator' ? 'Username or email' : 'Email'}
                       </label>
-                      {mode === 'signup' && (
-                        <span className="mb-[6px] text-[12px] text-[#5E6168] truncate">
-                          Verification email sent
-                        </span>
-                      )}
                     </div>
                     <div className={fieldWrap}>
                       {selectedRole === 'educator' ? (
@@ -1402,11 +1304,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         value={emailOrUsername}
                         onChange={(e) => setEmailOrUsername(e.target.value)}
                         placeholder={
-                          selectedRole === 'educator'
-                            ? isPodcastDestination
-                              ? 'host_username or host@sportech.com'
-                              : 'arthur_educator or educator@sportech.com'
-                            : 'name@example.com'
+                          selectedRole === 'educator' ? 'Username or email' : 'name@example.com'
                         }
                         className={fieldInput({ iconLeft: true })}
                       />
@@ -1419,7 +1317,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-2.5">
                         <div className="min-w-0">
                           <label htmlFor="sportech-auth-new-password" className={fieldLabel}>
-                            Password * <span className={fieldLabelNote}>(min {PASSWORD_MIN_LENGTH})</span>
+                            Password
                           </label>
                           <div className={fieldWrap}>
                             <Lock className={fieldIconLeft} aria-hidden="true" />
@@ -1431,7 +1329,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                               autoComplete="new-password"
                               value={password}
                               onChange={(e) => setPassword(e.target.value)}
-                              placeholder="12+ chars"
+                              placeholder={`${PASSWORD_MIN_LENGTH}+ characters`}
                               className={fieldInput({ iconLeft: true, iconRight: true })}
                             />
                             <button
@@ -1448,7 +1346,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                         <div className="min-w-0">
                           <label htmlFor="sportech-auth-confirm-password" className={fieldLabel}>
-                            Confirm Password *
+                            Confirm password
                           </label>
                           <div className={fieldWrap}>
                             <KeyRound className={fieldIconLeft} aria-hidden="true" />
@@ -1462,7 +1360,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                               autoComplete="new-password"
                               value={confirmPassword}
                               onChange={(e) => setConfirmPassword(e.target.value)}
-                              placeholder="Confirm password"
+                              placeholder="Repeat password"
                               className={fieldInput({ iconLeft: true, invalid: confirmMismatch })}
                             />
                           </div>
@@ -1517,7 +1415,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   ) : mode === 'signin' ? (
                     <div>
                       <div className="flex items-center justify-between">
-                        <label htmlFor="sportech-auth-password" className={fieldLabel}>Password *</label>
+                        <label htmlFor="sportech-auth-password" className={fieldLabel}>Password</label>
                         <button
                           type="button"
                           onClick={() => switchMode('reset')}
@@ -1555,12 +1453,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <button
                     type="submit"
                     disabled={loading}
-                    className={`w-full mt-1 min-h-[44px] py-2.5 px-4 font-semibold text-[14px] rounded-[12px] transition-all shadow-xs flex items-center justify-center gap-2 disabled:opacity-50 text-white cursor-pointer whitespace-nowrap ${
-                      selectedRole === 'educator'
-                        ? 'bg-indigo-600 hover:bg-indigo-700'
-                        : selectedRole === 'admin'
-                        ? 'bg-slate-900 hover:bg-slate-800'
-                        : 'bg-[#245BFF] hover:bg-[#1A46D6]'
+                    className={`w-full mt-2 min-h-[46px] py-2.5 px-4 font-semibold text-[14px] rounded-[12px] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 text-white cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF] ${
+                      selectedRole === 'learner'
+                        ? 'bg-[#245BFF] hover:bg-[#1A46D6]'
+                        : 'bg-black hover:bg-[#1F1F1F]'
                     }`}
                   >
                     {loading ? (
@@ -1569,40 +1465,33 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       <>
                         <span className="truncate">
                           {mode === 'signin' &&
-                            (isPodcastDestination && selectedRole === 'learner'
-                              ? 'Sign In to Sportech Podcast'
-                              : isShopDestination && selectedRole === 'learner'
-                              ? 'Sign In to Sportech Shop'
-                              : `Sign In as ${
-                                  selectedRole === 'educator'
-                                    ? isPodcastDestination
-                                      ? 'Host'
-                                      : 'Educator'
-                                    : selectedRole === 'admin'
-                                    ? 'Administrator'
-                                    : 'Learner'
-                                }`)}
-                          {mode === 'signup' &&
-                            (isPodcastDestination || isShopDestination
-                              ? 'Get Started & Send Verification Email'
-                              : 'Register & Send Verification Email')}
-                          {mode === 'reset' && 'Send Password Reset Email'}
+                            (selectedRole === 'educator'
+                              ? `Sign in as ${isPodcastDestination ? 'host' : 'educator'}`
+                              : selectedRole === 'admin'
+                              ? 'Sign in as admin'
+                              : 'Sign in')}
+                          {mode === 'signup' && 'Create account'}
+                          {mode === 'reset' && 'Send reset link'}
                         </span>
-                        <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                       </>
                     )}
                   </button>
+                  {mode === 'signup' && (
+                    <p className="text-[12px] text-[#5E6168] text-center">
+                      We'll email you a link to confirm your address.
+                    </p>
+                  )}
                 </form>
 
                 {/* Google OAuth */}
                 {mode !== 'reset' && selectedRole !== 'educator' && (
                   <>
-                    <div className="relative my-2.5">
+                    <div className="relative my-4">
                       <div className="absolute inset-0 flex items-center">
-                        <div className="w-full border-t border-slate-200" />
+                        <div className="w-full border-t border-[#E2E2DC]" />
                       </div>
-                      <div className="relative flex justify-center text-[10px]">
-                        <span className="bg-white px-2 text-slate-500 font-medium">Or continue with</span>
+                      <div className="relative flex justify-center text-[12px]">
+                        <span className="bg-white px-3 text-[#5E6168]">or</span>
                       </div>
                     </div>
 
