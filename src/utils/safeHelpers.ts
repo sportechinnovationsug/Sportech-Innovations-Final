@@ -214,7 +214,7 @@ export function safeStorageSet(key: string, value: string): boolean {
         title: 'Browser Offline Storage Full',
         message: 'Your browser local storage cache has reached capacity.',
         userTaskPrompt:
-          'Click "Clear Offline Cache" to free temporary space. Your cloud records in Firestore remain safe.',
+          'Click "Clear Offline Cache" to free temporary space. Your cloud records remain safe.',
         actionType: 'clear_cache',
         actionLabel: 'Clear Offline Cache',
         source: 'localStorage',

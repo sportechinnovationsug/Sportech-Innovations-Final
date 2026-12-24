@@ -1,6 +1,20 @@
 import { auth } from '../backend/compat/instances';
-// The old Firebase project's id, kept only for the help links below (task 9.6b removed the config file).
-const firebaseConfig = { projectId: 'ai-studio-applet-webapp-540b4', firestoreDatabaseId: '(default)' };
+// Help links in admin error reports point to this site's Supabase project (task 9.12).
+// The project reference is the first part of the Supabase address, e.g. https://<ref>.supabase.co.
+function supabaseProjectRef(): string {
+  try {
+    const url = String(import.meta.env?.VITE_SUPABASE_URL || '');
+    const host = url ? new URL(url).hostname : '';
+    return host.endsWith('.supabase.co') ? host.split('.')[0] : '';
+  } catch {
+    return '';
+  }
+}
+
+function supabaseDashboardUrl(path = ''): string {
+  const ref = supabaseProjectRef();
+  return ref ? `https://supabase.com/dashboard/project/${ref}${path}` : 'https://supabase.com/dashboard/projects';
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -49,20 +63,23 @@ export interface ActionableErrorDetails {
   dedupeKey?: string;
 }
 
-export function getFirestoreUpgradeUrl(): string {
-  const projectId = firebaseConfig?.projectId || 'ai-studio-applet-webapp-540b4';
-  const dbId = firebaseConfig?.firestoreDatabaseId || '(default)';
-  return `https://console.firebase.google.com/project/${projectId}/firestore/databases/${dbId}/data?openUpgradeDialog=true`;
+/** Supabase project home: usage, plan and service health. */
+export function getDatabaseDashboardUrl(): string {
+  return supabaseDashboardUrl();
 }
 
-export function getFirebaseAuthSettingsUrl(): string {
-  const projectId = firebaseConfig?.projectId || 'ai-studio-applet-webapp-540b4';
-  return `https://console.firebase.google.com/project/${projectId}/authentication/settings`;
+/** Supabase Authentication → URL Configuration (site address and allowed redirect addresses). */
+export function getAuthUrlSettingsUrl(): string {
+  return supabaseDashboardUrl('/auth/url-configuration');
+}
+
+/** Supabase Authentication → Sign In / Providers. */
+export function getAuthProvidersUrl(): string {
+  return supabaseDashboardUrl('/auth/providers');
 }
 
 export function getCloudCredentialsUrl(): string {
-  const projectId = firebaseConfig?.projectId || 'ai-studio-applet-webapp-540b4';
-  return `https://console.cloud.google.com/apis/credentials?project=${projectId}`;
+  return 'https://console.cloud.google.com/apis/credentials';
 }
 
 export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
@@ -82,7 +99,7 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
     operationType,
     path,
   };
-  console.info('Firestore operation handled:', errInfo.operationType, errInfo.path);
+  console.info('Data operation handled:', errInfo.operationType, errInfo.path);
   throw new Error(JSON.stringify(errInfo));
 }
 
@@ -159,22 +176,22 @@ export function getActionableErrorDetails(
       ? String((error as { name?: unknown }).name || '').toLowerCase()
       : '';
 
-  // 1. Firestore Quota Exceeded
+  // 1. Database quota exceeded
   if (
     combined.includes('quota exceeded') ||
     combined.includes('free daily read units') ||
     combined.includes('resource-exhausted')
   ) {
-    const upgradeUrl = getFirestoreUpgradeUrl();
+    const upgradeUrl = getDatabaseDashboardUrl();
     return {
       title: 'Service Temporarily Busy',
-      locationLabel: 'Cloud Firestore · Daily Read/Write Quota',
+      locationLabel: 'Service · Usage Limit',
       message: 'The platform is temporarily busy right now. Please try again later or contact the Administrator.',
-      technicalDetails: `Cloud Firestore free daily quota limit reached (${rawMessage || code}).${parsedPath ? ` Path: ${parsedPath}` : ''}`,
-      userTaskPrompt: `Quota resets automatically tomorrow, or upgrade the Firestore database plan in Firebase Console: ${upgradeUrl}`,
+      technicalDetails: `Service usage limit reached (${rawMessage || code}).${parsedPath ? ` Path: ${parsedPath}` : ''}`,
+      userTaskPrompt: `Check the project's usage and plan in the Supabase dashboard: ${upgradeUrl}`,
       severity: 'error',
       actionType: 'external_link',
-      actionLabel: 'Open Firebase Console',
+      actionLabel: 'Open Supabase Dashboard',
       actionUrl: upgradeUrl,
       dedupeKey: 'firestore-quota-exceeded',
     };
@@ -259,7 +276,7 @@ export function getActionableErrorDetails(
       locationLabel: 'Sign In · Account Role Selection',
       message:
         resolvedPriv === 'revoked'
-          ? 'This email belongs to a previously deleted account whose login still exists in Firebase Authentication. Remove it from Firebase Console → Authentication → Users first, or use a different email.'
+          ? 'This email belongs to a previously deleted account. Ask a Sportech administrator to remove the old login, or use a different email.'
           : roleLabel
           ? `This email already exists with ${roleLabel} privileges. Please log in with another email, switch to ${roleLabel}, or sign up with a new email.`
           : 'This email already exists under another account privilege. Please log in with another email or sign up with a different email.',
@@ -289,13 +306,13 @@ export function getActionableErrorDetails(
     };
   }
 
-  // 3. Specific Firebase Auth Codes
+  // 3. Specific sign-in error codes
   if (combined.includes('auth/popup-blocked')) {
     return {
       title: 'Sign-In Window Blocked',
       locationLabel: 'Google Sign-In · Browser Popup Blocker',
       message: 'Your browser blocked the Google sign-in window. Please allow popups for this site and try again, or sign in with Email & Password.',
-      technicalDetails: `Firebase signInWithPopup failed with auth/popup-blocked. Raw: ${rawMessage}`,
+      technicalDetails: `Google sign-in pop-up failed with auth/popup-blocked. Raw: ${rawMessage}`,
       userTaskPrompt: 'Advise user to allow popups in the browser address bar or use Email & Password sign-in.',
       severity: 'warning',
       actionType: 'signin',
@@ -326,11 +343,11 @@ export function getActionableErrorDetails(
       technicalDetails: isIframe
         ? `Google Sign-In popup timed out inside embedded iframe on "${host}". Cross-origin opener or popup handler did not resolve within 25s.`
         : `Google Sign-In popup timed out on "${host}". COOP isolation, browser popup blocking, or unauthorized domain prevented callback.`,
-      userTaskPrompt: `Verify "${host}" is listed in Firebase Console → Authentication → Settings → Authorized domains and worker.ts serves Cross-Origin-Opener-Policy: same-origin-allow-popups.`,
+      userTaskPrompt: `Verify "${host}" is allowed in Supabase → Authentication → URL Configuration and worker.ts serves Cross-Origin-Opener-Policy: same-origin-allow-popups.`,
       severity: 'error',
       actionType: 'external_link',
-      actionLabel: 'Open Firebase Auth Settings',
-      actionUrl: getFirebaseAuthSettingsUrl(),
+      actionLabel: 'Open Supabase Auth Settings',
+      actionUrl: getAuthUrlSettingsUrl(),
       dedupeKey: 'auth-popup-timeout',
     };
   }
@@ -345,16 +362,16 @@ export function getActionableErrorDetails(
     combined.includes('origin not allowed')
   ) {
     const host = typeof window !== 'undefined' ? window.location.hostname : 'this hosted domain';
-    const authSettingsUrl = getFirebaseAuthSettingsUrl();
+    const authSettingsUrl = getAuthUrlSettingsUrl();
     return {
       title: 'Google Sign-In Unavailable Here',
       locationLabel: `Authentication · Hosted Domain (${host})`,
       message: 'Google sign-in is not available on this web address right now. Please sign in with your email and password, or contact the Administrator.',
-      technicalDetails: `Firebase Authentication rejected "${host}" as an unauthorized domain for project "${firebaseConfig?.projectId || 'ai-studio-applet-webapp-540b4'}". Raw: ${rawMessage}`,
-      userTaskPrompt: `Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains.`,
+      technicalDetails: `Sign-in rejected "${host}" as an address that is not allowed. Raw: ${rawMessage}`,
+      userTaskPrompt: `Add "${host}" in Supabase → Authentication → URL Configuration → Redirect URLs.`,
       severity: 'error',
       actionType: 'external_link',
-      actionLabel: 'Open Firebase Auth Settings',
+      actionLabel: 'Open Supabase Auth Settings',
       actionUrl: authSettingsUrl,
       dedupeKey: 'auth-unauthorized-domain',
     };
@@ -371,12 +388,12 @@ export function getActionableErrorDetails(
       title: 'Email Link Issue',
       locationLabel: `Authentication · Return Domain (${host})`,
       message: 'We could not set up the redirect link for your email. Please try again later or contact the Administrator.',
-      technicalDetails: `Continue URI domain "${host}" is not allowlisted in Firebase Authentication Authorized Domains (${rawMessage}).`,
-      userTaskPrompt: `Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains so verification/reset links redirect properly.`,
+      technicalDetails: `Return address "${host}" is not in the allowed redirect URLs (${rawMessage}).`,
+      userTaskPrompt: `Add "${host}" in Supabase → Authentication → URL Configuration → Redirect URLs so verification and reset links return to the site.`,
       severity: 'warning',
       actionType: 'external_link',
-      actionLabel: 'Open Firebase Auth Settings',
-      actionUrl: getFirebaseAuthSettingsUrl(),
+      actionLabel: 'Open Supabase Auth Settings',
+      actionUrl: getAuthUrlSettingsUrl(),
       dedupeKey: 'auth-unauthorized-continue-uri',
     };
   }
@@ -408,7 +425,7 @@ export function getActionableErrorDetails(
       title: 'Cookies or Storage Blocked',
       locationLabel: 'Authentication · Browser Cookies & Storage',
       message: 'Your browser privacy mode or cookie blocker is preventing sign-in. Please allow cookies for this site or use a standard browser tab.',
-      technicalDetails: `Firebase Auth failed with auth/web-storage-unsupported (${rawMessage}).`,
+      technicalDetails: `Sign-in failed with auth/web-storage-unsupported (${rawMessage}).`,
       userTaskPrompt: 'User must enable site cookies/localStorage or exit strict private/iframe blocking.',
       severity: 'warning',
       dedupeKey: 'auth-web-storage-unsupported',
@@ -447,7 +464,7 @@ export function getActionableErrorDetails(
       title: 'Use Your Original Sign-In Method',
       locationLabel: 'Sign In · Provider Mismatch',
       message: 'An account with this email already exists using a different sign-in method. Please sign in with the method you used when registering (Google or Email & Password).',
-      technicalDetails: `Firebase Auth returned auth/account-exists-with-different-credential.`,
+      technicalDetails: `Sign-in returned auth/account-exists-with-different-credential.`,
       userTaskPrompt: 'Link providers in account settings or instruct user to use original sign-in provider.',
       severity: 'warning',
       actionType: 'signin',
@@ -461,7 +478,7 @@ export function getActionableErrorDetails(
       title: 'Verification Link Expired',
       locationLabel: 'Email Verification / Reset Link',
       message: 'This verification or reset link has expired or was already used. Please request a new link.',
-      technicalDetails: `Firebase action code invalid/expired (${code || rawMessage}).`,
+      technicalDetails: `Email link invalid or expired (${code || rawMessage}).`,
       userTaskPrompt: 'Ask user to click Resend Verification Email or request a fresh password reset.',
       severity: 'warning',
       actionType: 'verify_email',
@@ -473,14 +490,14 @@ export function getActionableErrorDetails(
   if (combined.includes('auth/operation-not-allowed')) {
     return {
       title: 'Sign-In Method Disabled',
-      locationLabel: 'Firebase Authentication · Sign-In Providers',
+      locationLabel: 'Authentication · Sign-In Providers',
       message: 'This sign-in method is currently unavailable. Please use another sign-in option or contact the Administrator.',
-      technicalDetails: `Firebase sign-in provider is disabled (${rawMessage}).`,
-      userTaskPrompt: 'Enable the required authentication provider in Firebase Console → Authentication → Sign-in method.',
+      technicalDetails: `Sign-in provider is disabled (${rawMessage}).`,
+      userTaskPrompt: 'Enable the required sign-in provider in Supabase → Authentication → Sign In / Providers.',
       severity: 'error',
       actionType: 'external_link',
-      actionLabel: 'Open Firebase Auth Settings',
-      actionUrl: getFirebaseAuthSettingsUrl(),
+      actionLabel: 'Open Supabase Auth Settings',
+      actionUrl: getAuthProvidersUrl(),
       dedupeKey: 'auth-operation-not-allowed',
     };
   }
@@ -497,7 +514,7 @@ export function getActionableErrorDetails(
       locationLabel: 'Sign In · Credentials Verification',
       message:
         'Invalid sign-in credentials. Please verify your email/username and password, or click Forgot Password to reset your access.',
-      technicalDetails: `Firebase Auth rejected sign-in (${code || 'auth/invalid-credential'}).`,
+      technicalDetails: `Sign-in rejected (${code || 'auth/invalid-credential'}).`,
       userTaskPrompt:
         'Verify your email/username and password are typed accurately, or use Forgot Password to reset your password.',
       severity: 'warning',
@@ -510,7 +527,7 @@ export function getActionableErrorDetails(
       title: 'Two-Factor Verification Required',
       locationLabel: 'Sign In · Multi-Factor Authentication',
       message: 'Please enter the 6-digit verification code from your authenticator app to finish signing in.',
-      technicalDetails: 'Firebase Auth requires second-factor verification (auth/multi-factor-auth-required).',
+      technicalDetails: 'Sign-in requires second-factor verification (auth/multi-factor-auth-required).',
       userTaskPrompt: 'Open your authenticator app and enter the active 6-digit TOTP code.',
       severity: 'info',
       dedupeKey: 'auth-mfa-required',
@@ -522,7 +539,7 @@ export function getActionableErrorDetails(
       title: 'Invalid or Expired Verification Code',
       locationLabel: 'Security · 2FA Authenticator Code',
       message: 'That 6-digit authenticator code is invalid or expired. Wait for a fresh code in your authenticator app and try again.',
-      technicalDetails: `Firebase Auth rejected 2FA code (${code || 'invalid-verification-code'}).`,
+      technicalDetails: `Sign-in rejected the 2FA code (${code || 'invalid-verification-code'}).`,
       userTaskPrompt: 'Check your device time sync and enter the latest 6-digit authenticator code.',
       severity: 'warning',
       dedupeKey: 'auth-invalid-mfa-code',
@@ -561,7 +578,7 @@ export function getActionableErrorDetails(
       locationLabel: 'Account Security · Re-Authentication',
       message:
         'For your protection, please confirm your current password (or re-verify your sign-in) before making this sensitive security change.',
-      technicalDetails: 'Firebase Auth requires recent authentication (auth/requires-recent-login).',
+      technicalDetails: 'Sign-in requires recent authentication (auth/requires-recent-login).',
       userTaskPrompt: 'Enter your current password or re-authenticate before updating security settings.',
       severity: 'warning',
       dedupeKey: 'auth-requires-recent-login',
@@ -574,7 +591,7 @@ export function getActionableErrorDetails(
       locationLabel: 'Account Registration · Email Address',
       message:
         'Unable to complete registration with that email address. Please sign in with your existing password or reset your password if needed.',
-      technicalDetails: `Firebase Auth returned auth/email-already-in-use.`,
+      technicalDetails: `Sign-in returned auth/email-already-in-use.`,
       userTaskPrompt: 'Sign in with your existing account or use Forgot Password if you do not remember your credentials.',
       severity: 'warning',
       dedupeKey: 'auth-email-in-use',
@@ -599,7 +616,7 @@ export function getActionableErrorDetails(
       title: 'Invalid Email Address',
       locationLabel: 'Form Input · Email Address',
       message: 'Please enter a valid email address (for example: name@example.com).',
-      technicalDetails: `Firebase Auth returned auth/invalid-email.`,
+      technicalDetails: `Sign-in returned auth/invalid-email.`,
       userTaskPrompt: 'Verify email formatting and try again.',
       severity: 'warning',
       dedupeKey: 'auth-invalid-email',
@@ -684,16 +701,16 @@ export function getActionableErrorDetails(
     };
   }
 
-  // 6. Firestore Payload / Field Errors
+  // 6. Database payload / field errors
   if (rawMessage.includes('Unsupported field value: undefined')) {
     const fieldMatch = rawMessage.match(/in field (\w+)/);
     const fieldName = fieldMatch ? ` (${fieldMatch[1]})` : '';
     return {
       title: 'Missing Required Information',
-      locationLabel: fieldMatch ? `Form Validation · Field "${fieldMatch[1]}"` : 'Firestore Payload · Undefined Field',
+      locationLabel: fieldMatch ? `Form Validation · Field "${fieldMatch[1]}"` : 'Saved Data · Undefined Field',
       message: 'Please make sure all required fields are filled in before saving.',
-      technicalDetails: `Firestore rejected write due to undefined field${fieldName}: ${rawMessage}`,
-      userTaskPrompt: `Ensure cleanFirestorePayload() wraps the write and check form state for undefined values in field${fieldName}.`,
+      technicalDetails: `Save rejected due to undefined field${fieldName}: ${rawMessage}`,
+      userTaskPrompt: `Check the form for undefined values in field${fieldName} before saving.`,
       severity: 'error',
       dedupeKey: 'firestore-undefined-field',
     };
@@ -706,10 +723,10 @@ export function getActionableErrorDetails(
   ) {
     return {
       title: 'File or Content Too Large',
-      locationLabel: 'Upload / Form Content · 1 MB Firestore Limit',
+      locationLabel: 'Upload / Form Content · Size Limit',
       message: 'Your file or image is too large to upload directly. Please choose a smaller file or paste a web link instead.',
-      technicalDetails: `Firestore document write rejected (invalid-argument / > 1 MB payload): ${rawMessage}`,
-      userTaskPrompt: 'Compress uploaded images/attachments further or enforce client-side size validation before Firestore setDoc/updateDoc.',
+      technicalDetails: `Save rejected (invalid-argument / payload too large): ${rawMessage}`,
+      userTaskPrompt: 'Compress uploaded images/attachments further or enforce client-side size validation before saving.',
       severity: 'warning',
       dedupeKey: 'firestore-payload-too-large',
     };
@@ -718,10 +735,10 @@ export function getActionableErrorDetails(
   if (combined.includes('failed-precondition')) {
     return {
       title: 'Data View Needs Refresh',
-      locationLabel: `Cloud Firestore · Query Precondition${parsedPath ? ` (${parsedPath})` : ''}`,
+      locationLabel: `Records · Query Precondition${parsedPath ? ` (${parsedPath})` : ''}`,
       message: 'Some data could not be loaded right now. Please refresh the page and try again.',
-      technicalDetails: `Firestore query failed-precondition (missing composite index or precondition): ${rawMessage}`,
-      userTaskPrompt: 'Open browser console / Firebase Firestore Indexes link from error message to create the required composite index.',
+      technicalDetails: `Query failed-precondition: ${rawMessage}`,
+      userTaskPrompt: 'Check the query and the table definition in supabase/migrations; reproduce locally with the browser console open.',
       severity: 'error',
       actionType: 'reload',
       actionLabel: 'Refresh Page',
@@ -733,10 +750,10 @@ export function getActionableErrorDetails(
   if (combined.includes('permission-denied') || combined.includes('missing or insufficient permissions')) {
     return {
       title: 'Permission Required',
-      locationLabel: `Firestore Security Rules${parsedPath ? ` · ${parsedPath}` : ''}`,
+      locationLabel: `Access Rules${parsedPath ? ` · ${parsedPath}` : ''}`,
       message: 'You do not have permission to view or change this item. Please make sure you are signed in with the right account.',
-      technicalDetails: `Firestore denied ${parsedOperation || 'operation'} at path "${parsedPath || 'unknown'}": ${rawMessage}`,
-      userTaskPrompt: 'Check firestore.rules for this collection/operation, verify request.auth role/admins record, and redeploy rules if needed.',
+      technicalDetails: `Access denied for ${parsedOperation || 'operation'} at path "${parsedPath || 'unknown'}": ${rawMessage}`,
+      userTaskPrompt: 'Check the row-level security policies for this table in supabase/migrations and the user\'s role (profiles / admins records).',
       severity: 'error',
       actionType: 'signin',
       actionLabel: 'Sign In',
@@ -750,7 +767,7 @@ export function getActionableErrorDetails(
       locationLabel: 'Authentication · Session Expired',
       message: 'Your session has ended. Please sign in again to continue.',
       technicalDetails: `Unauthenticated request rejected (${rawMessage})${parsedPath ? ` at ${parsedPath}` : ''}.`,
-      userTaskPrompt: 'Prompt user to sign in again; verify Firebase Auth token persistence.',
+      userTaskPrompt: 'Prompt user to sign in again; verify the sign-in session is kept in the browser.',
       severity: 'warning',
       actionType: 'signin',
       actionLabel: 'Sign In',
@@ -769,7 +786,7 @@ export function getActionableErrorDetails(
       locationLabel: 'Network / Authentication · Timeout Watchdog',
       message: 'This took too long to respond. Please check your internet connection and try again.',
       technicalDetails: `Operation exceeded client watchdog timeout (${code || 'timeout'}): ${rawMessage}`,
-      userTaskPrompt: 'Check Firebase Auth / Firestore latency, authorized domains, or user network connectivity.',
+      userTaskPrompt: 'Check Supabase service status, allowed redirect URLs, or user network connectivity.',
       severity: 'warning',
       actionType: 'retry',
       actionLabel: 'Try Again',
@@ -793,7 +810,7 @@ export function getActionableErrorDetails(
       locationLabel: 'Network · Cloud Sync Unreachable',
       message: 'We could not connect right now. Please check your internet connection and try again.',
       technicalDetails: `Network/Cloud backend unreachable (${code || rawMessage}).`,
-      userTaskPrompt: 'Verify user network connectivity and Firebase/Cloudflare service availability.',
+      userTaskPrompt: 'Verify user network connectivity and Supabase/Cloudflare service availability.',
       severity: 'warning',
       actionType: 'retry',
       actionLabel: 'Try Again',
@@ -804,9 +821,9 @@ export function getActionableErrorDetails(
   if (combined.includes('not-found')) {
     return {
       title: 'Item Not Found',
-      locationLabel: `Cloud Firestore${parsedPath ? ` · ${parsedPath}` : ''}`,
+      locationLabel: `Records${parsedPath ? ` · ${parsedPath}` : ''}`,
       message: 'This item could not be found. It may have been moved or removed. Please refresh the list.',
-      technicalDetails: `Firestore document not-found: ${rawMessage}`,
+      technicalDetails: `Record not found: ${rawMessage}`,
       userTaskPrompt: 'Refresh local state after deletion or verify referenced document ID exists.',
       severity: 'warning',
       actionType: 'retry',
@@ -818,9 +835,9 @@ export function getActionableErrorDetails(
   if (combined.includes('already-exists')) {
     return {
       title: 'Already Exists',
-      locationLabel: 'Form / Database Record · Duplicate Key',
+      locationLabel: 'Form Record · Duplicate Key',
       message: 'An item with this name or ID already exists. Please use a different name.',
-      technicalDetails: `Firestore rejected write with already-exists: ${rawMessage}`,
+      technicalDetails: `Save rejected with already-exists: ${rawMessage}`,
       userTaskPrompt: 'Generate unique document IDs or check duplicate validation before create.',
       severity: 'warning',
       dedupeKey: 'firestore-already-exists',
@@ -848,7 +865,7 @@ export function getActionableErrorDetails(
 
   return {
     title: 'Something Went Wrong',
-    locationLabel: parsedPath ? `Firestore · ${parsedPath}` : 'Application Runtime',
+    locationLabel: parsedPath ? `Records · ${parsedPath}` : 'Application Runtime',
     message: cleanMsg,
     technicalDetails: rawMessage || fallback,
     userTaskPrompt: 'Inspect raw error text, source location, and stack context in this report, then reproduce and patch.',

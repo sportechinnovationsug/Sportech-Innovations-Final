@@ -21,7 +21,6 @@ import {
 import { downloadSoftwareUserGuidePdf } from '../../utils/softwareManualPdf';
 import {
   downloadSecurityAndReadinessReportPdf,
-  OVERALL_READINESS_SCORE,
 } from '../../utils/securityReadinessPdf';
 
 interface AdminDocumentationTabProps {
@@ -157,7 +156,7 @@ export const AdminDocumentationTab: React.FC<AdminDocumentationTabProps> = ({ sn
               {manualData.globalBrandName} — Complete Software User Guide
             </h2>
             <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
-              Automatically tracks new pages, console modules, Firestore schemas, and live catalog or branding updates. Download an always-current PDF manual or Markdown guide at any time.
+              Automatically tracks new pages, console modules, data tables, and live catalog or branding updates. Download an always-current PDF manual or Markdown guide at any time.
             </p>
           </div>
 
@@ -170,7 +169,7 @@ export const AdminDocumentationTab: React.FC<AdminDocumentationTabProps> = ({ sn
             >
               <Shield className="w-4 h-4 text-emerald-400" />
               <span>
-                Security &amp; Readiness Audit ({OVERALL_READINESS_SCORE}% · PDF)
+                Archived Prototype Audit (PDF)
               </span>
             </button>
 
@@ -253,7 +252,7 @@ export const AdminDocumentationTab: React.FC<AdminDocumentationTabProps> = ({ sn
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="text-[11px] font-semibold text-slate-500">Firestore & Approval Gate</div>
+            <div className="text-[11px] font-semibold text-slate-500">Access Rules & Approval Gate</div>
             <div className="text-xl font-bold text-slate-900 mt-1 tabular-nums">
               {manualData.manifest.collections.length} Collections
             </div>
@@ -525,13 +524,13 @@ export const AdminDocumentationTab: React.FC<AdminDocumentationTabProps> = ({ sn
           <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Database className="w-4 h-4 text-blue-600" />
-              <span>Detected Cloud Firestore Collections ({filteredCollections.length})</span>
+              <span>Detected Data Tables ({filteredCollections.length})</span>
             </h3>
             <div className="overflow-x-auto rounded-xl border border-slate-200">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
-                    <th className="py-2.5 px-3.5">Firestore Path</th>
+                    <th className="py-2.5 px-3.5">Table</th>
                     <th className="py-2.5 px-3.5">Blueprint Entity</th>
                     <th className="py-2.5 px-3.5">Purpose</th>
                   </tr>
@@ -560,7 +559,7 @@ export const AdminDocumentationTab: React.FC<AdminDocumentationTabProps> = ({ sn
                 Live Synchronized Markdown Manual
               </h3>
               <p className="text-xs text-slate-500">
-                Mirrors the repository&apos;s auto-generated Markdown manual merged with your live Firestore catalog and branding.
+                Mirrors the repository&apos;s auto-generated Markdown manual merged with your live catalog and branding.
               </p>
             </div>
             <span className="text-xs font-mono text-slate-500 tabular-nums">

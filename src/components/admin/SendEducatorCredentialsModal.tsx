@@ -83,10 +83,10 @@ export const SendEducatorCredentialsModal: React.FC<SendEducatorCredentialsModal
       `• Sign-In Role: Educator\n` +
       `• Username: ${educator.username}\n` +
       `• Email: ${target}\n` +
-      `• Password Setup: Use the official Firebase Password Setup email link sent to ${target} (no plaintext passwords are ever transmitted over email).\n` +
+      `• Password Setup: Use the official password setup email link sent to ${target} (no plaintext passwords are ever transmitted over email).\n` +
       `• Assigned Academies: ${academyScopeLabel}\n\n` +
       `How to Sign In & Secure Your Account:\n` +
-      `1. Click the Firebase Password Setup link in your inbox and set a strong password (12+ chars with uppercase, lowercase, number, and symbol).\n` +
+      `1. Click the password setup link in your inbox and set a strong password (12+ chars with uppercase, lowercase, number, and symbol).\n` +
       `2. Open ${portalUrl} and select "Educator" as your account role.\n` +
       `3. Enter your username (${educator.username}) or email (${target}) and your password.\n` +
       `4. Open Account Settings -> Security & 2FA to enable Authenticator App protection.\n\n` +
@@ -261,7 +261,7 @@ export const SendEducatorCredentialsModal: React.FC<SendEducatorCredentialsModal
             <div className="flex items-center justify-between">
               <span className="text-slate-500">Password Setup:</span>
               <span className="text-[11px] font-semibold text-emerald-700">
-                Single-use Firebase Email Link
+                Single-use Email Link
               </span>
             </div>
           </div>
@@ -275,7 +275,7 @@ export const SendEducatorCredentialsModal: React.FC<SendEducatorCredentialsModal
                   1. Send Official Password Setup Email from App
                 </h4>
                 <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-                  Dispatches an expiring single-use Firebase password setup link directly to <strong>{cleanEmail || 'the recipient'}</strong>. Plaintext passwords are never stored or emailed.
+                  Dispatches an expiring single-use password setup link directly to <strong>{cleanEmail || 'the recipient'}</strong>. Plaintext passwords are never stored or emailed.
                 </p>
               </div>
             </div>

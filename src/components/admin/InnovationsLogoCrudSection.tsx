@@ -186,7 +186,7 @@ export const InnovationsLogoCrudSection: React.FC = () => {
     const cleanUrl = resolveEffectiveLogoUrl(BRAND_KEY, logoUrl);
     if (cleanUrl.length > 450000) {
       reportError(
-        'Logo data exceeds the 450 KB Firestore limit. Upload a smaller image or link an external image URL.'
+        'Logo data exceeds the 450 KB limit. Upload a smaller image or link an external image URL.'
       );
       return;
     }
@@ -224,7 +224,7 @@ export const InnovationsLogoCrudSection: React.FC = () => {
       hasUnsavedEditsRef.current = false;
       setIsCloudCustom(true);
       setSuccessMsg(
-        'Saved unbordered Sportech Innovations logo to Cloud Firestore across top navigation bars and footers.'
+        'Saved unbordered Sportech Innovations logo across top navigation bars and footers.'
       );
       setTimeout(() => setSuccessMsg(null), 5000);
     } catch (err) {
@@ -247,7 +247,7 @@ export const InnovationsLogoCrudSection: React.FC = () => {
       );
       setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err) {
-      reportError(getReadableErrorMessage(err, 'Could not delete custom logo from Firestore.'));
+      reportError(getReadableErrorMessage(err, 'Could not delete custom logo.'));
     } finally {
       setDeleting(false);
     }
@@ -687,7 +687,7 @@ export const InnovationsLogoCrudSection: React.FC = () => {
       <ConfirmDialogModal
         isOpen={confirmDeleteOpen}
         title="Delete Custom Sportech Innovations Logo?"
-        message="This deletes your uploaded/custom Sportech Innovations logo from Cloud Firestore and reverts all headers and footers across the app to the default unbordered Sportech Innovations mark."
+        message="This deletes your uploaded/custom Sportech Innovations logo and reverts all headers and footers across the app to the default unbordered Sportech Innovations mark."
         confirmLabel="Delete & Reset"
         isProcessing={deleting}
         onClose={() => {

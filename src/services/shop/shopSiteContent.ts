@@ -668,7 +668,7 @@ export const shopSiteContentService = {
         return merged;
       }
     } catch (e) {
-      console.warn('Firestore shop site content sync notice (using local):', e);
+      console.warn('Shop site content sync notice (using local):', e);
     }
     return this.getSiteContent();
   },
@@ -696,7 +696,7 @@ export const shopSiteContentService = {
           updatedAt: now,
           updatedBy: auth.currentUser.uid,
         }).catch((err) => {
-          console.warn('Firestore shop site content set notice:', err);
+          console.warn('Shop site content set notice:', err);
         });
       }
 

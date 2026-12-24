@@ -1,3 +1,5 @@
+// Task 9.12: this PDF is an archived audit of the original Firebase prototype (before the move to
+// Supabase). Its wording is kept as it was; the admin button and the cover say it is archived.
 import { jsPDF } from 'jspdf';
 import { LivePlatformSnapshot } from './softwareManualBuilder';
 
@@ -295,7 +297,7 @@ export function buildSecurityAndReadinessReportPdf(snapshot?: LivePlatformSnapsh
   doc.setFontSize(10);
   doc.setTextColor(203, 213, 225);
   doc.text(
-    'Full-stack review covering Frontend SPA, Auth & RBAC, Cloud Firestore Rules, Edge Worker, Server APIs & Domain Cutover',
+    'ARCHIVED: audit of the original Firebase prototype. Current status: docs/LAUNCH_READINESS.md',
     MARGIN_X,
     40
   );

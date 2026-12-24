@@ -182,7 +182,7 @@ export const ROLE_PERMISSION_MATRIX: RolePermissionMatrixRow[] = [
       'purge_seeded_data',
     ],
     explicitRestrictions: [
-      'Cannot delete own Super Admin account or bypass Firestore schema/plaintext-password blocks',
+      'Cannot delete own Super Admin account or bypass data schema/plaintext-password blocks',
     ],
   },
 ];

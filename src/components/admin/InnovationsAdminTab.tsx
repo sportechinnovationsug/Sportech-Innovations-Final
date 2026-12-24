@@ -194,7 +194,7 @@ export const InnovationsAdminTab: React.FC<InnovationsAdminTabProps> = ({
       setEditingNavId(null);
       showNotice(
         editingNavId
-          ? 'Standalone menu page & carousel saved to Cloud Firestore.'
+          ? 'Standalone menu page & carousel saved.'
           : 'New standalone menu page added to 3-line navigation.'
       );
     } catch (err) {
@@ -431,7 +431,7 @@ export const InnovationsAdminTab: React.FC<InnovationsAdminTabProps> = ({
       const saved = await educationService.saveSitePageContent('innovations', pageContent, adminUid);
       setPageContent(saved);
       setDirtyCopy(false);
-      showNotice('Sportech Innovations landing carousels & words saved to Cloud Firestore.');
+      showNotice('Sportech Innovations landing carousels & words saved.');
     } catch (err) {
       reportErr(err, 'Could not save landing page content.');
     } finally {

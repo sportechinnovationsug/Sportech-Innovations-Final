@@ -1082,7 +1082,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
             {loadingLessons ? (
               <div className="py-8 text-center text-xs text-slate-500">
                 <span className="inline-block w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mr-2" />
-                Loading syllabus from Firestore...
+                Loading syllabus...
               </div>
             ) : (
               <div className="space-y-6">

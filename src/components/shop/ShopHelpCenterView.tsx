@@ -156,7 +156,7 @@ export const ShopHelpCenterView: React.FC<ShopHelpCenterViewProps> = ({
         setTrackError(
           user
             ? `No order matching "${trackQuery.trim()}" was found on your account. Verify the SPT-XXXX code or contact our WhatsApp desk.`
-            : 'No matching local order found. Sign in to inspect all synced Firestore orders under your athlete account.'
+            : 'No matching local order found. Sign in to inspect all saved orders under your athlete account.'
         );
       }
     } catch {

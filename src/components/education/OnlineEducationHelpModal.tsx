@@ -561,7 +561,7 @@ export const OnlineEducationHelpModal: React.FC<OnlineEducationHelpModalProps> =
                       <span>Clearing Local Storage & Refreshing</span>
                     </h4>
                     <p className="text-slate-600 text-[11px] leading-relaxed">
-                      If your enrolled course progress does not appear immediately after enrolling, click the "Refresh records" button in your dashboard or reload the page to sync with Cloud Firestore.
+                      If your enrolled course progress does not appear immediately after enrolling, click the "Refresh records" button in your dashboard or reload the page to refresh your records.
                     </p>
                   </div>
                 </div>

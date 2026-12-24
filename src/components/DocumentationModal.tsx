@@ -42,7 +42,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
         <div className="flex items-center gap-1 px-4 sm:px-6 border-b border-slate-200 bg-slate-50/50 overflow-x-auto py-2">
           {[
             { id: 'architecture', label: 'Architecture & Flow', icon: Cpu },
-            { id: 'schema', label: 'Firestore Data Dictionary', icon: Database },
+            { id: 'schema', label: 'Data Dictionary', icon: Database },
             { id: 'security', label: 'Security & Rules', icon: Shield },
             { id: 'roles', label: 'Roles & RBAC', icon: BookOpen },
             { id: 'charter', label: 'Project Charter & Scope', icon: GitBranch },
@@ -78,7 +78,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
                   System Architecture & Data-Flow
                 </h4>
                 <p className="text-slate-500 text-xs">
-                  Sportech Education is architected as a high-performance modern Single-Page Application (React 19 + TypeScript + Vite) coupled with Google Cloud Firebase serverless infrastructure.
+                  Sportech Education is architected as a high-performance modern Single-Page Application (React 19 + TypeScript + Vite) backed by Supabase (Postgres data storage, sign-in, file storage) and a Cloudflare Worker for server tasks.
                 </p>
               </div>
 
@@ -89,19 +89,21 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
                   <br />
                   &nbsp;&nbsp;&nbsp;&nbsp;│
                   <br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;├──► [Firebase Authentication] (Google OAuth & Email/Password State)
+                  &nbsp;&nbsp;&nbsp;&nbsp;├──► [Supabase Auth] (Google OAuth & Email/Password sign-in)
                   <br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── JWT verification, UID association
+                  &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── JWT sessions, user id association
                   <br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;├──► [Cloud Firestore Enterprise] (Custom Database ID: ai-studio-9096af3d-2167-4f13-84fb-4c6528b31c5b)
+                  &nbsp;&nbsp;&nbsp;&nbsp;├──► [Supabase Postgres] (row-level security on every table)
                   <br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── public collections: /services, /sports, /courses, /courses/[id]/lessons
+                  &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── public tables: services, sports, courses, lessons
                   <br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── educator/admin: /educators, /users
+                  &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── educator/admin: educators, profiles
                   <br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── learner restricted: /users/[uid], /enrolments/[id], /progress/[id]
+                  &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├── learner restricted: profiles, enrolments, progress
                   <br />
-                  &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── staff audit: /enquiries, /enrolments
+                  &nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└── staff audit: enquiries, enrolments
+                  <br />
+                  &nbsp;&nbsp;&nbsp;&nbsp;└──► [Cloudflare Worker] (/api: payments, error reports, file checks)
                 </div>
               </div>
 
@@ -133,30 +135,30 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
             <div className="space-y-6 animate-in fade-in">
               <div>
                 <h4 className="text-lg font-bold text-slate-900 mb-2">
-                  Cloud Firestore Entity Schema
+                  Data Tables
                 </h4>
                 <p className="text-slate-500 text-xs">
-                  Authoritative collections and data structures deployed to Cloud Firestore.
+                  Main data tables in Supabase. The full definitions live in supabase/migrations.
                 </p>
               </div>
 
               <div className="space-y-4">
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="font-mono text-xs font-bold text-blue-700">/educators/{'{educatorId}'}</div>
+                  <div className="font-mono text-xs font-bold text-blue-700">educators</div>
                   <p className="text-xs text-slate-600">
                     Stores educator accounts provisioned by administrators. Attributes: <code>username</code>, <code>email</code>, <code>displayName</code>, <code>role: 'educator'</code>, <code>targetService: 'all'</code>, <code>status: 'active'</code>.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="font-mono text-xs font-bold text-blue-700">/courses/{'{courseId}'}</div>
+                  <div className="font-mono text-xs font-bold text-blue-700">courses</div>
                   <p className="text-xs text-slate-600">
                     Stores full syllabus courses. Includes <code>serviceId</code>, <code>sportId</code>, <code>title</code>, <code>description</code>, <code>learningObjectives</code>, <code>publicationStatus</code>.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="font-mono text-xs font-bold text-blue-700">/enrolments/{'{enrolmentId}'}</div>
+                  <div className="font-mono text-xs font-bold text-blue-700">enrolments</div>
                   <p className="text-xs text-slate-600">
                     Tracks learner enrolment records with <code>userId</code>, <code>courseId</code>, <code>status: 'active' | 'completed'</code>, <code>enrolledAt</code>.
                   </p>
@@ -173,17 +175,17 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
                   Security Architecture & Access Rules
                 </h4>
                 <p className="text-slate-500 text-xs">
-                  Enforces least-privilege security via Firestore security rules.
+                  Least-privilege access is enforced on the server itself by row-level security policies.
                 </p>
               </div>
 
               <div className="p-3.5 sm:p-4 rounded-xl bg-slate-900 text-slate-100 font-mono text-[11px] sm:text-xs space-y-2 overflow-x-auto">
-                <div className="text-emerald-400 font-bold">// Rule Helpers Summary</div>
+                <div className="text-emerald-400 font-bold">-- Access rule helpers (server functions)</div>
                 <div className="text-slate-300">
-                  function isSignedIn() &#123; return request.auth != null; &#125;<br />
-                  function isAdmin() &#123; return isSignedIn() && (request.auth.token.email == 'admin@sportech.com' || exists(/databases/$(database)/documents/admins/$(request.auth.uid))); &#125;<br />
-                  function isEducator() &#123; return isSignedIn() && (exists(/databases/$(database)/documents/educators/$(request.auth.uid)) || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'educator'); &#125;<br />
-                  function canManageContent() &#123; return isAdmin() || isEducator(); &#125;
+                  private.is_super_admin(): verified super-admin email only<br />
+                  private.is_education_admin() / is_shop_admin() / is_podcast_admin(): admins limited to their own service<br />
+                  private.is_course_staff(course): educators of that academy<br />
+                  Every table: row-level security on, with select / insert / update / delete policies
                 </div>
               </div>
             </div>
@@ -259,13 +261,13 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
                     <li>Provide certified digital skill tracks tailored for the sports industry.</li>
                     <li>Equip athletes with financial literacy, media readiness, and second-career degrees.</li>
                     <li>Standardize coaching pedagogy across 10 core sports in Uganda and the region.</li>
-                    <li>Deploy a scalable serverless architecture on Google Cloud Firebase.</li>
+                    <li>Run on a scalable managed backend (Supabase) with Cloudflare hosting.</li>
                   </ul>
                 </div>
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <h5 className="font-bold text-slate-900 text-xs">Guiding Boundaries</h5>
                   <ul className="list-disc pl-4 space-y-1 text-slate-600 text-xs">
-                    <li>No mock persistence: All changes persist to Cloud Firestore.</li>
+                    <li>No mock persistence: all changes are saved.</li>
                     <li>No unaccredited license claims: Certificates represent internal Sportech completion.</li>
                     <li>Zero-Trust security rules deployed to prevent unauthorized record edits.</li>
                   </ul>
@@ -292,7 +294,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
                   <div>
                     <h5 className="font-bold text-slate-900 text-xs">Current MVP (Deployed)</h5>
                     <p className="text-xs text-slate-600">
-                      Full-stack website with 3 core services, 10-sport coach catalogue, Firebase Auth (Google & Email), Firestore data layer, real enrolment, interactive lesson viewer, lesson progress tracking, enquiry submission, and admin management console.
+                      Full-stack website with 3 core services, 10-sport coach catalogue, Supabase sign-in (Google & Email), Postgres data storage, real enrolment, interactive lesson viewer, lesson progress tracking, enquiry submission, and admin management console.
                     </p>
                   </div>
                 </div>
@@ -324,7 +326,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
 
         {/* Modal Footer */}
         <div className="px-4 sm:px-6 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-          <span className="truncate">Project ID: ai-studio-applet-webapp-540b4</span>
+          <span className="truncate">Backend: Supabase · Hosting: Cloudflare</span>
           <button
             onClick={onClose}
             className="px-4 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium transition-colors"
