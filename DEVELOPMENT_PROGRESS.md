@@ -137,7 +137,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 10.0a | Fix N1: paid orders can't be cancelled by the customer; late payments on cancelled orders flagged for refund | ✅ approved 24 Dec 2026 |
 | 10.0b | Fix N10: footer logo's spoken name includes its visible slogan | ✅ approved 24 Dec 2026 |
 | 10.0c | Small audit items: N4 sign-in limit proven live (10 tries, then blocked); N13 real sitemap; N15 stale Firebase comment removed | ✅ approved 24 Dec 2026 |
-| 10.1b | Interface polish 1: sign-in and register window redesigned (black brand panel with Azonix service name and pitch lines, short wording); behaviour unchanged | ⏳ awaiting review |
+| 10.1b | Interface polish 1: sign-in and register window redesigned (black brand panel with the service logos, Azonix service name and pitch lines, short wording); behaviour unchanged | ⏳ awaiting review |
 | 10.2 | Backups: Supabase Pro plan and leaked-password protection | ⬜ |
 | 10.3 | Own domain, DNS, HTTPS; update the site address, Supabase sign-in addresses and Pesapal addresses | ⬜ |
 | 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |

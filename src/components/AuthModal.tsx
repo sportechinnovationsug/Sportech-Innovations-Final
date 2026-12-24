@@ -13,11 +13,8 @@ import {
   UserPlus,
   KeyRound,
   ShieldCheck,
-  Code2,
   GraduationCap,
-  Trophy,
   BookOpen,
-  Scale,
   MailCheck,
   RefreshCw,
   Building2,
@@ -41,6 +38,13 @@ import {
   fieldWrap,
 } from './common/formStyles';
 import { dispatchRuntimeNotice } from '../utils/safeHelpers';
+import {
+  BrandingConfig,
+  DEFAULT_BRANDING,
+  getCustomBranding,
+  resolveEffectiveLogoUrl,
+  subscribeToBrandingChanges,
+} from '../utils/branding';
 import {
   GENERIC_LOGIN_ERROR,
   GENERIC_RESET_MESSAGE,
@@ -78,6 +82,32 @@ const INFRA_AUTH_ERROR_CODES = new Set([
   'quota-exceeded',
 ]);
 
+const BRAND_LOGO_NAMES: Record<string, string> = {
+  'sportech-innovations': 'Sportech Innovations',
+  'sportech-education': 'Sportech Education',
+  'sportech-podcast': 'Sportech Podcast',
+  'sportech-shop': 'Sportech Shop',
+  'code-academy': 'Sportech Code Academy',
+  'athlete-education': 'Sportech Athlete Academy',
+  'coach-education': 'Sportech Coaches Academy',
+  'referees-academy': 'Sportech Referees Academy',
+};
+
+/** A service logo in the site's white circular medallion (the logos carry dark lettering). */
+const BrandMedallion: React.FC<{ src: string; alt?: string; className?: string }> = ({ src, alt = '', className = '' }) => (
+  <span className={`inline-flex shrink-0 items-center justify-center rounded-full bg-white overflow-hidden ${className}`}>
+    <img
+      src={src}
+      alt={alt}
+      draggable={false}
+      className="w-full h-full object-contain p-[6%]"
+      onError={(e) => {
+        e.currentTarget.style.visibility = 'hidden';
+      }}
+    />
+  </span>
+);
+
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   onClose,
@@ -108,6 +138,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   } = useAuth();
 
   const [mode, setMode] = useState<'signin' | 'signup' | 'reset' | 'verify-email'>(initialMode);
+  // Logos follow the site's branding settings (admin uploads included); kept above any early return.
+  const [brandingConfig, setBrandingConfig] = useState<BrandingConfig>(() => getCustomBranding());
+  useEffect(() => subscribeToBrandingChanges(setBrandingConfig), []);
   const [selectedService, setSelectedService] = useState<ServiceId>(initialService || 'code-academy');
   const [selectedRole, setSelectedRole] = useState<'learner' | 'educator' | 'admin'>(initialRole || 'learner');
   const [selectedAdminPlatform, setSelectedAdminPlatform] = useState<string>(
@@ -666,6 +699,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   useDialogA11y(dialogRef, { active: isOpen, onClose: onClose });
   if (!isOpen) return null;
 
+  // Logos follow the same branding settings as the rest of the site (admin uploads included).
+  // Sportech Education's own logo is stored under the "global" branding key.
+  const brandKeyFor = (id: string) => (id === 'sportech-education' ? 'global' : id);
+  const hasBrandLogo = (id: string) => Boolean(DEFAULT_BRANDING[brandKeyFor(id)] || brandingConfig[brandKeyFor(id)]?.logoUrl);
+  const logoFor = (id: string) => resolveEffectiveLogoUrl(brandKeyFor(id), brandingConfig[brandKeyFor(id)]?.logoUrl);
+  const brandLogoKey =
+    selectedRole === 'admin'
+      ? hasBrandLogo(selectedAdminPlatform)
+        ? selectedAdminPlatform
+        : 'sportech-innovations'
+      : isPodcastDestination
+      ? 'sportech-podcast'
+      : isShopDestination
+      ? 'sportech-shop'
+      : selectedService;
+
   // Brand panel copy: one service name (Azonix "scoreboard" voice) and one short line.
   const brandServiceName =
     selectedRole === 'admin'
@@ -696,7 +745,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     : 'Welcome back';
   const showModeSwitch = !mfaChallenge && mode !== 'reset' && mode !== 'verify-email' && !isDedicatedAdminAuth;
   const brandChip = (active: boolean) =>
-    `px-2.5 py-2 rounded-[10px] border text-left transition-colors flex items-center gap-2 min-w-0 cursor-pointer text-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+    `pl-1 pr-2.5 py-1 rounded-[10px] border text-left transition-colors flex items-center gap-2 min-w-0 cursor-pointer text-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
       active
         ? 'bg-[#245BFF] border-[#245BFF] text-white font-semibold'
         : 'bg-[#141414] border-white/15 text-white/80 hover:border-white/40 hover:text-white font-medium'
@@ -745,9 +794,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </svg>
 
             <div className="relative pr-10 md:pr-0">
-              <p className="text-[12px] font-semibold text-white/60">Sportech Innovations</p>
-              <p className="font-scoreboard text-[22px] sm:text-[26px] leading-none mt-2">{brandServiceName}</p>
-              <p className="text-[13px] text-white/70 mt-2.5 leading-snug max-w-[30ch]">{brandLine}</p>
+              <div className="flex items-center gap-2">
+                <BrandMedallion src={logoFor('sportech-innovations')} className="w-6 h-6" />
+                <p className="text-[12px] font-semibold text-white/70">Sportech Innovations</p>
+              </div>
+              <div className="mt-4 flex items-center gap-4 md:block">
+                <BrandMedallion
+                  key={brandLogoKey}
+                  src={logoFor(brandLogoKey)}
+                  alt={`${BRAND_LOGO_NAMES[brandLogoKey] || 'Sportech Innovations'} logo`}
+                  className="w-16 h-16 md:w-24 md:h-24 ring-2 ring-[#245BFF] ring-offset-[3px] ring-offset-black animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none"
+                />
+                <div className="min-w-0 md:mt-4">
+                  <p className="font-scoreboard text-[22px] sm:text-[26px] leading-none">{brandServiceName}</p>
+                  <p className="text-[13px] text-white/70 mt-2 leading-snug max-w-[30ch]">{brandLine}</p>
+                </div>
+              </div>
             </div>
 
             <div className="relative space-y-4 min-w-0">
@@ -766,7 +828,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           onClick={() => setSelectedAdminPlatform(plat.id)}
                           className={brandChip(selectedAdminPlatform === plat.id)}
                         >
-                          <Icon className="w-3.5 h-3.5 shrink-0" />
+                          {hasBrandLogo(plat.id) ? (
+                            <BrandMedallion src={logoFor(plat.id)} className="w-7 h-7" />
+                          ) : (
+                            <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          )}
                           <span className="truncate">{plat.label}</span>
                         </button>
                       );
@@ -788,8 +854,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                             type="button"
                             aria-pressed={selectedService === srv.id}
                             onClick={() => setSelectedService(srv.id as ServiceId)}
-                            className={`${brandChip(selectedService === srv.id)} justify-center`}
+                            className={brandChip(selectedService === srv.id)}
                           >
+                            <BrandMedallion src={logoFor(srv.id)} className="w-6 h-6" />
                             <span className="truncate">{srv.label}</span>
                           </button>
                         ))}
@@ -802,12 +869,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <span className={brandLabel}>Academy</span>
                   <div className="grid grid-cols-2 gap-1.5">
                     {[
-                      { id: 'code-academy', label: 'Code', icon: Code2 },
-                      { id: 'athlete-education', label: 'Athlete', icon: GraduationCap },
-                      { id: 'coach-education', label: 'Coaches', icon: Trophy },
-                      { id: 'referees-academy', label: 'Referees', icon: Scale },
+                      { id: 'code-academy', label: 'Code' },
+                      { id: 'athlete-education', label: 'Athlete' },
+                      { id: 'coach-education', label: 'Coaches' },
+                      { id: 'referees-academy', label: 'Referees' },
                     ].map((srv) => {
-                      const Icon = srv.icon;
                       return (
                         <button
                           key={srv.id}
@@ -817,7 +883,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           onClick={() => setSelectedService(srv.id as ServiceId)}
                           className={brandChip(selectedService === srv.id)}
                         >
-                          <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <BrandMedallion src={logoFor(srv.id)} className="w-7 h-7" />
                           <span className="truncate">{srv.label}</span>
                         </button>
                       );
