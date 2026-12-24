@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Public pages of the site. When the site moves to its own domain (task 10.3),
+     change the address in every <loc> and the Sitemap line in robots.txt. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://sportech-innovations-final.sportechinnovationsug.workers.dev/</loc></url>
+  <url><loc>https://sportech-innovations-final.sportechinnovationsug.workers.dev/?section=sportech-education</loc></url>
+  <url><loc>https://sportech-innovations-final.sportechinnovationsug.workers.dev/?section=sportech-education&amp;service=code-academy</loc></url>
+  <url><loc>https://sportech-innovations-final.sportechinnovationsug.workers.dev/?section=sportech-education&amp;service=athlete-education</loc></url>
+  <url><loc>https://sportech-innovations-final.sportechinnovationsug.workers.dev/?section=sportech-education&amp;service=coach-education</loc></url>
+  <url><loc>https://sportech-innovations-final.sportechinnovationsug.workers.dev/?section=sportech-education&amp;service=referees-academy</loc></url>
+  <url><loc>https://sportech-innovations-final.sportechinnovationsug.workers.dev/?section=sportech-podcast</loc></url>
+  <url><loc>https://sportech-innovations-final.sportechinnovationsug.workers.dev/?section=sportech-shop</loc></url>
+</urlset>
