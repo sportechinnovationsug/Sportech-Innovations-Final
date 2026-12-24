@@ -186,3 +186,15 @@ connections work; the Design plugin's extra connections (Figma, Slack, etc.) are
 | Own domain | ❌ workers.dev |
 | Security gaps closed | ❌ see above |
 | SEO / legal pages | ❌ |
+
+## Demo content on the live site (24 Dec 2026)
+
+Added at the owner's request so they can test each service. Every row has an id starting with `demo-` (and `extra.demo = true`), so it can be removed in one step before launch.
+
+| Service | What was added |
+|---|---|
+| Education | 8 published courses, 2 per academy (Code, Athlete, Coach, Referees), half free and half paid (some included in the 7-day trial); 16 units with reading content, topics, quizzes and exercises |
+| Shop | 9 products across football, running, basketball, gym and tennis (one low on stock, one out of stock) and 1 demo pickup point |
+| Podcast | 6 published episodes: 4 recorded (waiting for an audio file) and 2 upcoming |
+
+To remove it all: delete from `lessons`, `courses`, `products`, `pickup_locations` and `sportech_talks` where the id starts with `demo-`.
