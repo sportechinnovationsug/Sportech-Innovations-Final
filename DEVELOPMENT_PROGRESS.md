@@ -195,6 +195,6 @@ Added at the owner's request so they can test each service. Every row has an id 
 |---|---|
 | Education | 8 published courses, 2 per academy (Code, Athlete, Coach, Referees), half free and half paid (some included in the 7-day trial); 16 units with reading content, topics, quizzes and exercises |
 | Shop | 9 products across football, running, basketball, gym and tennis (one low on stock, one out of stock) and 1 demo pickup point |
-| Podcast | 6 published episodes: 4 recorded (waiting for an audio file) and 2 upcoming |
+| Podcast | 6 published episodes: 4 recorded, each playing a 45-second instrumental demo clip from `public/assets/podcast-demo/`, and 2 upcoming |
 
-To remove it all: delete from `lessons`, `courses`, `products`, `pickup_locations` and `sportech_talks` where the id starts with `demo-`.
+To remove it all: delete from `lessons`, `courses`, `products`, `pickup_locations` and `sportech_talks` where the id starts with `demo-`, and delete the folder `public/assets/podcast-demo/`.
