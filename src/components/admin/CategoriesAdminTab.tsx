@@ -328,7 +328,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
       );
       await onRefresh();
     } catch (err) {
-      const msg = getReadableErrorMessage(err, 'Failed to save category to Cloud Firestore.');
+      const msg = getReadableErrorMessage(err, 'Failed to save category to the database.');
       setModalError(msg);
       onActionError?.(msg);
     } finally {
@@ -343,7 +343,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
       await educationService.deleteCategory(deleteTarget.id);
       const removedName = deleteTarget.name;
       setDeleteTarget(null);
-      onActionSuccess?.(`Category "${removedName}" deleted from Cloud Firestore.`);
+      onActionSuccess?.(`Category "${removedName}" deleted from the database.`);
       await onRefresh();
     } catch (err) {
       onActionError?.(getReadableErrorMessage(err, 'Failed to delete category.'));

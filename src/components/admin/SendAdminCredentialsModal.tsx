@@ -115,10 +115,10 @@ export const SendAdminCredentialsModal: React.FC<SendAdminCredentialsModalProps>
       `• Assigned Platform(s): ${platformScopeLabel}\n` +
       academyLine +
       `• Sign-In Email: ${target}\n` +
-      `• Password Setup: Use the official Firebase Password Setup email link sent to ${target} (no plaintext passwords are ever transmitted over email).\n` +
+      `• Password Setup: Use the official password setup email link sent to ${target} (no plaintext passwords are ever transmitted over email).\n` +
       `• Title / Responsibility: ${admin.title}\n\n` +
       `How to Sign In & Secure Your Account:\n` +
-      `1. Open your official Firebase Password Setup email and create a strong password (12+ chars with uppercase, lowercase, number, and symbol).\n` +
+      `1. Open your official password setup email and create a strong password (12+ chars with uppercase, lowercase, number, and symbol).\n` +
       `2. Open ${portalUrl}, scroll to the footer, and click "© ${new Date().getFullYear()} Sportech Innovations".\n` +
       `3. Select your Target Admin Platform (${platformScopeLabel}) and sign in with ${target}.\n` +
       `4. Open Account Settings -> Security & 2FA to enroll an Authenticator App (TOTP) for elevated protection.\n\n` +
@@ -300,7 +300,7 @@ export const SendAdminCredentialsModal: React.FC<SendAdminCredentialsModalProps>
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500">Password Setup:</span>
               <span className="text-[11px] font-semibold text-emerald-700">
-                Single-use Firebase Email Link
+                Single-use Email Link
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
@@ -317,10 +317,10 @@ export const SendAdminCredentialsModal: React.FC<SendAdminCredentialsModalProps>
               <Send className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
               <div>
                 <h4 className="font-bold text-slate-900 text-xs">
-                  1. Send Official Firebase Password Setup Link
+                  1. Send Official Password Setup Link
                 </h4>
                 <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
-                  Dispatches an expiring single-use Firebase password setup email directly to <strong>{cleanEmail || admin.email}</strong>. Plaintext passwords are never stored or emailed.
+                  Dispatches an expiring single-use password setup email directly to <strong>{cleanEmail || admin.email}</strong>. Plaintext passwords are never stored or emailed.
                 </p>
               </div>
             </div>
@@ -338,7 +338,7 @@ export const SendAdminCredentialsModal: React.FC<SendAdminCredentialsModalProps>
               ) : (
                 <>
                   <Send className="w-4 h-4" />
-                  <span>Send Official Firebase Email Now</span>
+                  <span>Send Official Email Now</span>
                 </>
               )}
             </button>

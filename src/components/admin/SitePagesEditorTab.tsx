@@ -137,7 +137,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
       setContent((prev) => ({ ...prev, [activePage]: saved }));
       setDirtyPages((prev) => ({ ...prev, [activePage]: false }));
       const label = activePage === 'home' ? 'Home Page' : activePage === 'about' ? 'About Us Page' : 'Contact Us Page';
-      setSuccessMsg(`${label} changes saved cleanly to Cloud Firestore and published live.`);
+      setSuccessMsg(`${label} changes saved cleanly to the database and published live.`);
       setTimeout(() => setSuccessMsg(null), 5000);
     } catch (err) {
       setErrorMsg(getReadableErrorMessage(err, 'Failed to save page changes. Please check your connection and Admin permissions.'));
@@ -385,7 +385,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
 
       {loading ? (
         <div className="p-12 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-500">
-          Loading latest page content from Cloud Firestore...
+          Loading latest page content from the database...
         </div>
       ) : null}
 
@@ -2103,7 +2103,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
       <ConfirmDialogModal
         isOpen={resetConfirmOpen}
         title={`Clear ${activePage === 'home' ? 'Home Page' : activePage === 'about' ? 'About Us Page' : 'Contact Us Page'} Content?`}
-        message="This clears custom text, slides, and section cards on this page back to a blank state in Cloud Firestore."
+        message="This clears custom text, slides, and section cards on this page back to a blank state in the database."
         confirmLabel="Yes, Clear Page Content"
         isProcessing={resetting}
         onConfirm={handleResetCurrentPage}

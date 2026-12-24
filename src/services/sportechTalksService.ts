@@ -189,7 +189,7 @@ export const sportechTalksService = {
       list = snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as SportechTalk);
       safeWriteCachedJson(TALKS_CACHE_KEY, list);
     } catch (err) {
-      console.warn('Could not fetch sportech_talks from Firestore, using cache fallback:', err);
+      console.warn('Could not fetch sportech_talks from the database, using cache fallback:', err);
       list = safeReadCachedArray<SportechTalk>(TALKS_CACHE_KEY, []);
     }
     return applyTalkFilters(list, filters);
@@ -579,7 +579,7 @@ export const sportechTalksService = {
       list = snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as SportechTalkShowcaseItem);
       safeWriteCachedJson(SHOWCASE_CACHE_KEY, list);
     } catch (err) {
-      console.warn('Could not fetch sportech_talk_showcase from Firestore, using cache fallback:', err);
+      console.warn('Could not fetch sportech_talk_showcase from the database, using cache fallback:', err);
       list = safeReadCachedArray<SportechTalkShowcaseItem>(SHOWCASE_CACHE_KEY, []);
     }
     return applyShowcaseFilters(list, filters);

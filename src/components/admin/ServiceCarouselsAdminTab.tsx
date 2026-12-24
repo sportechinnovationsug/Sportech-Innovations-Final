@@ -179,7 +179,7 @@ export const ServiceCarouselsAdminTab: React.FC<ServiceCarouselsAdminTabProps> =
         serviceCarousels: sanitized,
       };
       if (JSON.stringify(nextContent).length > 880000) {
-        throw new Error('Total page content + uploaded images exceeds Cloud Firestore size limit. Please use smaller images or presets.');
+        throw new Error('Total page content + uploaded images exceeds the size limit. Please use smaller images or presets.');
       }
       await educationService.saveSitePageContent('innovations', nextContent, adminUid);
       setPageContent(nextContent);

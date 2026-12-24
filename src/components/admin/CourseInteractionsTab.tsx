@@ -298,7 +298,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
       await onRefresh();
     } catch (err) {
       console.info('Interaction reply notice:', err);
-      setErrorToast(getReadableErrorMessage(err, 'Could not send reply to Firestore. Please try again.'));
+      setErrorToast(getReadableErrorMessage(err, 'Could not send reply to the database. Please try again.'));
     } finally {
       setSavingReplyId(null);
     }

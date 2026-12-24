@@ -116,7 +116,7 @@ export const PodcastAdminTab: React.FC<PodcastAdminTabProps> = ({
       const merged = mergePodcastContent(content);
       await educationService.saveSitePageContent('podcast', merged, currentUser.uid);
       setContent(merged);
-      setCmsSuccess('Sportech Podcast page copy saved to Cloud Firestore.');
+      setCmsSuccess('Sportech Podcast page copy saved to the database.');
       setTimeout(() => setCmsSuccess(null), 5000);
     } catch (err) {
       dispatchRuntimeNotice({

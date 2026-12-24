@@ -606,7 +606,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           failedSections.push(label);
           reportRuntimeError(
             err,
-            `Failed to load ${label} from Cloud Firestore.`,
+            `Failed to load ${label} from the database.`,
             `AdminPage.${label}`
           );
           return fallback;
@@ -717,7 +717,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       }
     } catch (err) {
       console.info('Error loading admin data:', err);
-      setActionError(getReadableErrorMessage(err, 'Failed to synchronize data with Cloud Firestore. Please check your connection.'));
+      setActionError(getReadableErrorMessage(err, 'Failed to synchronize data with the database. Please check your connection.'));
     } finally {
       setLoading(false);
     }
@@ -988,7 +988,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
       if (result.success) {
         setLastCreatedEducator(result.educator || null);
-        setEducatorSuccess('Educator account provisioned securely in Firebase! Click "Send Onboarding Guide" below to dispatch their password setup link and 2FA instructions.');
+        setEducatorSuccess('Educator account created securely! Click "Send Onboarding Guide" below to dispatch their password setup link and 2FA instructions.');
         setEducatorForm({
           displayName: '',
           username: '',
@@ -1336,7 +1336,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       `Name: ${edu.displayName}\n` +
       `Username: ${edu.username}\n` +
       `Email: ${edu.email}\n` +
-      `Password Setup: Use the official single-use Firebase Password Setup link sent to your inbox.\n` +
+      `Password Setup: Use the official single-use password setup link sent to your inbox.\n` +
       `Security Requirement: Enable Two-Factor Authentication (2FA) under Account Settings -> Security & 2FA after sign-in.\n` +
       `Scope: ${scopeLabel}\n` +
       `Portal: Sign in at Sportech Education Gateway`;
@@ -1583,7 +1583,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       isOpen: true,
       title: 'Purge All Pre-Seeded & AI-Generated Content',
       message:
-        'This removes all legacy demo profiles, sample articles, mock shop products, and pre-seeded marketing content across Firestore and clears browser caches. Real content you added manually in Admin panels is preserved. Continue?',
+        'This removes all legacy demo profiles, sample articles, mock shop products, and pre-seeded marketing content across the database and clears browser caches. Real content you added manually in Admin panels is preserved. Continue?',
       confirmLabel: 'Purge All Legacy Content',
       onConfirm: async () => {
         setConfirmProcessing(true);
@@ -1858,7 +1858,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       setNewSubcategoryInlineName('');
       setCourseUnitsToCreate([]);
       setExpandedCourseLessons((prev) => ({ ...prev, [id]: true }));
-      setActionSuccess(`Course "${courseToSave.title}" saved successfully to Cloud Firestore!`);
+      setActionSuccess(`Course "${courseToSave.title}" saved successfully to the database!`);
       setTimeout(() => setActionSuccess(null), 5000);
       await loadAllAdminData();
     } catch (err) {
@@ -1881,14 +1881,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     setConfirmDialog({
       isOpen: true,
       title: 'Delete Course',
-      message: `Are you sure you want to delete "${targetCourse?.title || 'this course'}" from Cloud Firestore? This will permanently remove the course and its syllabus units.`,
+      message: `Are you sure you want to delete "${targetCourse?.title || 'this course'}" from the database? This will permanently remove the course and its syllabus units.`,
       confirmLabel: 'Delete Course',
       onConfirm: async () => {
         setConfirmProcessing(true);
         setActionError(null);
         try {
           await educationService.deleteCourse(courseId);
-          setActionSuccess('Course deleted successfully from Cloud Firestore.');
+          setActionSuccess('Course deleted successfully from the database.');
           setTimeout(() => setActionSuccess(null), 4000);
           await loadAllAdminData();
           setConfirmDialog(prev => ({ ...prev, isOpen: false }));
@@ -3438,10 +3438,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <div>
                 <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
                   <Database className="w-5 h-5 text-blue-600" />
-                  <span>Cloud Firestore Structure Synchronizer</span>
+                  <span>Database Structure Synchronizer</span>
                 </h3>
                 <p className="text-xs text-slate-600 mt-1">
-                  Initialize or repair the 4 core academy routes in Cloud Firestore without adding any sample courses, demo accounts, or placeholder articles.
+                  Initialize or repair the 4 core academy routes in the database without adding any sample courses, demo accounts, or placeholder articles.
                 </p>
               </div>
               <button
@@ -3478,7 +3478,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     <span>Purge All AI-Generated &amp; Pre-Seeded Data</span>
                   </h3>
                   <p className="text-xs text-red-800/90 mt-1 max-w-2xl">
-                    Remove all legacy sample profiles, default newsroom/company entries, mock shop products, and pre-seeded marketing content stored in Cloud Firestore so you can test exclusively with real content created inside your Admin panels.
+                    Remove all legacy sample profiles, default newsroom/company entries, mock shop products, and pre-seeded marketing content stored in the database so you can test exclusively with real content created inside your Admin panels.
                   </p>
                 </div>
                 <button
@@ -3520,33 +3520,33 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 <div className="flex items-center gap-2">
                   <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    Google Cloud Firebase Backend
+                    Supabase Backend
                   </span>
                 </div>
                 <h3 className="text-base font-bold text-slate-900 mt-1 flex items-center gap-2">
                   <Database className="w-5 h-5 text-blue-600" />
-                  <span>Integrated Cloud Firestore & Firebase Auth Architecture</span>
+                  <span>Database & Sign-In Architecture</span>
                 </h3>
                 <p className="text-xs text-slate-600 mt-1 max-w-2xl">
-                  Your application is completely connected to Google Cloud Firebase. Every action across courses, units, topics, learning materials, and grading is handled with high-availability cloud persistence and real-time security rules.
+                  Your application is connected to Supabase. Every action across courses, units, topics, learning materials, and grading is handled with high-availability cloud storage and database access rules.
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
-              {/* Firestore Database */}
+              {/* Database */}
               <div className="p-4 rounded-2xl bg-[#faf8f5] border border-stone-200 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
                     <Database className="w-4 h-4 text-amber-600" />
-                    <span>Cloud Firestore</span>
+                    <span>Postgres Database</span>
                   </span>
                   <span className="px-2 py-0.5 rounded font-bold text-[10px] bg-emerald-100 text-emerald-800">
                     CONNECTED
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Dedicated database <code className="px-1.5 py-0.5 bg-white border rounded text-[11px] font-mono text-slate-800">ai-studio-9096af3d...</code> actively stores all collections and student progress.
+                  The Supabase database stores all records and student progress, with row-level security on every table.
                 </p>
                 <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold">
                   <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -3554,12 +3554,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 </div>
               </div>
 
-              {/* Firebase Authentication */}
+              {/* Sign-in */}
               <div className="p-4 rounded-2xl bg-[#faf8f5] border border-stone-200 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
                     <Lock className="w-4 h-4 text-blue-600" />
-                    <span>Firebase Auth</span>
+                    <span>Supabase Auth</span>
                   </span>
                   <span className="px-2 py-0.5 rounded font-bold text-[10px] bg-blue-100 text-blue-800">
                     VERIFIED
@@ -5628,7 +5628,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-2">
                   <p className="text-[11px] text-slate-500">
-                    The account will be provisioned securely in Firebase Auth. Send a single-use password setup link instead of sharing plaintext passwords.
+                    The account will be created securely. Send a single-use password setup link instead of sharing plaintext passwords.
                   </p>
                   <button
                     type="submit"
@@ -5756,7 +5756,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         <div className="flex items-center justify-between">
                           <span className="text-slate-500">Password Setup:</span>
                           <span className="text-[11px] font-semibold text-emerald-700">
-                            Single-use Firebase Email Link
+                            Single-use Email Link
                           </span>
                         </div>
                         <div className="flex flex-col gap-1 pt-1 border-t border-slate-200 text-[11px]">
@@ -6115,7 +6115,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             setQueuedErrorCount(errorReportService.getQueuedCount());
             setActionSuccess(
               synced > 0
-                ? `Synced ${synced} queued error report(s) to Firestore.`
+                ? `Synced ${synced} queued error report(s) to the database.`
                 : 'Error report queue is up to date.'
             );
           }}
@@ -7362,7 +7362,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   {savingCourse ? (
                     <>
                       <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>Saving to Firestore...</span>
+                      <span>Saving to the database...</span>
                     </>
                   ) : (
                     <span>{editingCourse ? 'Save Changes' : 'Create Course & Units'}</span>

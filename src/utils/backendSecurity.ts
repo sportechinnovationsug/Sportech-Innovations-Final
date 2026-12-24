@@ -514,7 +514,7 @@ async function fetchGoogleFirebaseJwks(
         }
       }
       if (keysByKid.size === 0) {
-        throw new Error('No RSA public keys returned by Firebase JWK endpoint');
+        throw new Error('No RSA public keys returned by Supabase JWK endpoint');
       }
       const ttlMs = parseMaxAgeMs(res.headers.get('cache-control'));
       cachedJwks = { keysByKid, expiresAtMs: Date.now() + ttlMs };

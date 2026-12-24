@@ -302,7 +302,7 @@ export const educationService = {
       }
       return snapshot.docs.map(doc => doc.data() as Service).sort((a, b) => a.sortOrder - b.sortOrder);
     } catch (err) {
-      console.warn('Could not fetch services from Firestore, using initial dataset:', err);
+      console.warn('Could not fetch services from the database, using initial dataset:', err);
       return INITIAL_SERVICES;
     }
   },
@@ -317,7 +317,7 @@ export const educationService = {
       }
       return snapshot.docs.map(doc => doc.data() as Sport).sort((a, b) => a.sortOrder - b.sortOrder);
     } catch (err) {
-      console.warn('Could not fetch sports from Firestore, using initial dataset:', err);
+      console.warn('Could not fetch sports from the database, using initial dataset:', err);
       return INITIAL_SPORTS;
     }
   },
@@ -358,7 +358,7 @@ export const educationService = {
         return (a.name || '').localeCompare(b.name || '');
       });
     } catch (err) {
-      console.warn('Could not fetch categories from Firestore:', err);
+      console.warn('Could not fetch categories from the database:', err);
       return [];
     }
   },
@@ -473,7 +473,7 @@ export const educationService = {
 
       return courses;
     } catch (err) {
-      console.warn('Could not fetch courses from Firestore:', err);
+      console.warn('Could not fetch courses from the database:', err);
       return [];
     }
   },
@@ -986,7 +986,7 @@ export const educationService = {
       const snapshot = await getDocs(collection(db, 'enquiries'));
       return snapshot.docs.map(doc => doc.data() as Enquiry).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     } catch (err) {
-      console.warn('Could not fetch enquiries from Firestore:', err);
+      console.warn('Could not fetch enquiries from the database:', err);
       return [];
     }
   },
@@ -1090,7 +1090,7 @@ export const educationService = {
       if (!snapshot) return [];
       return snapshot.docs.map(doc => doc.data() as Enrolment);
     } catch (err) {
-      console.warn('Could not fetch all enrolments from Firestore:', err);
+      console.warn('Could not fetch all enrolments from the database:', err);
       return [];
     }
   },
@@ -1104,7 +1104,7 @@ export const educationService = {
       const snapshot = await getDocs(targetQuery);
       return snapshot.docs.map((d) => ({ ...d.data(), uid: d.id }) as UserProfile);
     } catch (err) {
-      console.warn('Could not fetch users from Firestore:', err);
+      console.warn('Could not fetch users from the database:', err);
       return [];
     }
   },
@@ -1115,7 +1115,7 @@ export const educationService = {
       const snapshot = await getDocs(collection(db, 'progress'));
       return snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as Progress);
     } catch (err) {
-      console.warn('Could not fetch all progress records from Firestore:', err);
+      console.warn('Could not fetch all progress records from the database:', err);
       return [];
     }
   },
@@ -1149,7 +1149,7 @@ export const educationService = {
       sessionEducatorsCache = [];
       return [];
     } catch (err: any) {
-      console.warn('Could not fetch educators from Firestore:', err?.code || 'offline-fallback');
+      console.warn('Could not fetch educators from the database:', err?.code || 'offline-fallback');
       return sessionEducatorsCache.length > 0 ? [...sessionEducatorsCache] : INITIAL_EDUCATORS;
     }
   },
@@ -2266,7 +2266,7 @@ export const educationService = {
       }
       return materials;
     } catch (err) {
-      console.warn('Could not fetch materials from Firestore, using cache fallback:', err);
+      console.warn('Could not fetch materials from the database, using cache fallback:', err);
       const cached = safeReadCachedArray<LearningMaterial>('sportech_materials_cache', []);
       const filtered = includeDraftsForStaff
         ? cached
@@ -2417,7 +2417,7 @@ export const educationService = {
       }
       return list.sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || ''));
     } catch (err: any) {
-      console.warn('Could not fetch submissions from Firestore:', err?.code || 'offline-fallback');
+      console.warn('Could not fetch submissions from the database:', err?.code || 'offline-fallback');
       let list = [...sessionSubmissionsCache];
       if (filters?.courseId) {
         list = list.filter(s => s.courseId === filters.courseId);
@@ -2632,7 +2632,7 @@ export const educationService = {
         list = readCache();
       }
     } catch (err) {
-      console.warn('Could not fetch course_interactions from Firestore, using local cache fallback:', err);
+      console.warn('Could not fetch course_interactions from the database, using local cache fallback:', err);
       list = readCache();
     }
 
@@ -2908,7 +2908,7 @@ export const educationService = {
         list = safeReadCachedArray<CourseSuggestion>(cacheKey, []);
       }
     } catch (err) {
-      console.warn('Could not fetch course_suggestions from Firestore, using cache fallback:', err);
+      console.warn('Could not fetch course_suggestions from the database, using cache fallback:', err);
       list = safeReadCachedArray<CourseSuggestion>(cacheKey, []);
     }
 
@@ -3049,7 +3049,7 @@ export const educationService = {
       safeWriteCachedJson(cacheKey, list);
       return includeInactive ? list : list.filter((item) => item.isActive !== false);
     } catch (err) {
-      console.warn('Could not fetch partner_logos from Firestore, using cache fallback:', err);
+      console.warn('Could not fetch partner_logos from the database, using cache fallback:', err);
       const cached = safeReadCachedArray<PartnerLogo>(cacheKey, []).sort(
         (a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999)
       );
@@ -3177,7 +3177,7 @@ export const educationService = {
       safeWriteCachedJson(cacheKey, list);
       return includeInactive ? list : list.filter((item) => item.isActive !== false);
     } catch (err) {
-      console.warn('Could not fetch sport_logos from Firestore, using cache fallback:', err);
+      console.warn('Could not fetch sport_logos from the database, using cache fallback:', err);
       const cached = safeReadCachedArray<SportLogo>(cacheKey, []).sort(
         (a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999)
       );
@@ -3303,7 +3303,7 @@ export const educationService = {
       list = snapshot.docs.map((d) => ({ ...d.data(), id: d.id }) as LiveLectureSession);
       safeWriteCachedJson(cacheKey, list);
     } catch (err) {
-      console.warn('Could not fetch live_sessions from Firestore, using cache fallback:', err);
+      console.warn('Could not fetch live_sessions from the database, using cache fallback:', err);
       list = safeReadCachedArray<LiveLectureSession>(cacheKey, []);
     }
 
@@ -3971,7 +3971,7 @@ export const educationService = {
       });
       return saveAllCachedSiteContent(partial);
     } catch (err) {
-      console.warn('Could not fetch site_content from Firestore, using cache fallback:', err);
+      console.warn('Could not fetch site_content from the database, using cache fallback:', err);
       return cached;
     }
   },
@@ -4230,7 +4230,7 @@ export const educationService = {
     const approxBytes = JSON.stringify(payload).length;
     if (approxBytes > 920000) {
       throw new Error(
-        'This page has too many large embedded images (~920 KB limit per Firestore page document). Please remove an uploaded photo or use lighter/preset imagery.'
+        'This page has too many large embedded images (~920 KB limit per page). Please remove an uploaded photo or use lighter/preset imagery.'
       );
     }
 
@@ -4738,7 +4738,7 @@ export const educationService = {
     const approxBytes = JSON.stringify(payload).length;
     if (approxBytes > 900000) {
       throw new Error(
-        'This article exceeds the ~900 KB Firestore document size limit. Please upload a smaller cover photo.'
+        'This article exceeds the ~900 KB size limit. Please upload a smaller cover photo.'
       );
     }
 
@@ -5075,7 +5075,7 @@ export const educationService = {
     const approxBytes = JSON.stringify(payload).length;
     if (approxBytes > 900000) {
       throw new Error(
-        'This Company entry exceeds the ~900 KB Firestore document size limit. Please upload a smaller image.'
+        'This Company entry exceeds the ~900 KB size limit. Please upload a smaller image.'
       );
     }
 
@@ -5137,7 +5137,7 @@ export const educationService = {
       applyRemoteBrandingSnapshot(remoteMap);
       return remoteMap;
     } catch (err) {
-      console.warn('Could not fetch site_branding from Firestore, using local cache:', err);
+      console.warn('Could not fetch site_branding from the database, using local cache:', err);
       return remoteMap;
     }
   },
@@ -5181,7 +5181,7 @@ export const educationService = {
     const normalized = normalizeBrandingEntry(key, entry);
     if (normalized.logoUrl.length > 450000) {
       throw new Error(
-        'Logo image exceeds the 450 KB Firestore limit. Please upload a smaller image or provide an image URL.'
+        'Logo image exceeds the 450 KB limit. Please upload a smaller image or provide an image URL.'
       );
     }
 

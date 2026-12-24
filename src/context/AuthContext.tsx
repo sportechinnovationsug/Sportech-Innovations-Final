@@ -565,7 +565,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           getDoc(userRef),
           9000,
           'firestore/timeout',
-          'Timed out loading your user profile from Cloud Firestore.'
+          'Timed out loading your user profile from the database.'
         );
 
         if (snapshot.exists()) {
@@ -850,7 +850,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               }),
               { merge: true }
             ).catch((e: any) => {
-              console.warn('Could not sync Google photo/name to Firestore:', e?.code || 'sync-warning');
+              console.warn('Could not sync Google photo/name to the database:', e?.code || 'sync-warning');
             });
           }
 
@@ -1070,7 +1070,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           // save their first profile here (task 9.7).
           if (chosenRole !== 'admin' || isDefaultAdmin) {
             await withTimeout(setDoc(userRef, newProfile, { merge: true }), 9000, 'firestore/timeout').catch((writeErr: any) => {
-              console.warn('Could not persist initial user profile to Firestore:', writeErr?.code || 'write-warning');
+              console.warn('Could not persist initial user profile to the database:', writeErr?.code || 'write-warning');
             });
           }
           setProfile(newProfile);
@@ -1121,9 +1121,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           throw err;
         }
         if (isOfflineOrUnavailableError(err)) {
-          console.warn('Firestore temporarily slow or offline while fetching profile; using cached/fallback profile.');
+          console.warn('Database temporarily slow or offline while fetching profile; using cached/fallback profile.');
         } else {
-          console.warn('Could not fetch/create user profile in Firestore; using cached/fallback profile:', err?.code || 'profile-fallback');
+          console.warn('Could not fetch/create user profile in the database; using cached/fallback profile:', err?.code || 'profile-fallback');
         }
 
         const cachedProfile = readCachedUserProfile(firebaseUser.uid);
@@ -2104,7 +2104,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           signInWithPopup(auth, provider),
           90000,
           'auth/popup-timeout',
-          'Google Sign-In popup timed out waiting for browser response. Ensure popups are allowed and this domain is authorized in Firebase.'
+          'Google Sign-In popup timed out waiting for browser response. Ensure popups are allowed and this domain is allowed in Supabase Authentication settings.'
         );
         signedInUser = result.user;
       } catch (popupErr: any) {
@@ -2260,7 +2260,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             : signInWithEmailAndPassword(auth, cleanEmail, pass),
           15000,
           'auth/network-timeout',
-          'Sign-in timed out while contacting Firebase Authentication. Please check your connection and try again.'
+          'Sign-in timed out while contacting the sign-in service. Please check your connection and try again.'
         );
         authUser = result.user;
       } catch (authErr: any) {
@@ -2401,7 +2401,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           createUserWithEmailAndPassword(auth, cleanEmail, pass),
           15000,
           'auth/network-timeout',
-          'Account creation timed out while contacting Firebase Authentication. Please try again.'
+          'Account creation timed out while contacting the sign-in service. Please try again.'
         );
 
         if (result.user) {
@@ -2409,7 +2409,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             try {
               await updateProfile(result.user, { displayName: cleanName });
             } catch (e: any) {
-              console.warn('Could not update Firebase Auth displayName:', e?.code || 'profile-warning');
+              console.warn('Could not update sign-in display name:', e?.code || 'profile-warning');
             }
           }
 
@@ -2888,13 +2888,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (existingPriv?.privilege === 'educator') {
             return {
               success: false,
-              error: `An Educator account already uses email "${cleanEmail}" in Firebase Authentication. Please choose a different email or remove the existing account first.`,
+              error: `An Educator account already uses email "${cleanEmail}". Please choose a different email or remove the existing account first.`,
             };
           }
           if (existingPriv?.privilege === 'revoked') {
             return {
               success: false,
-              error: `Email "${cleanEmail}" belongs to a previously deleted account whose login still exists in Firebase Authentication. Delete that user in Firebase Console → Authentication → Users to reuse this email, or choose a different email.`,
+              error: `Email "${cleanEmail}" belongs to a previously deleted account whose login still exists. Delete that user in the Supabase dashboard → Authentication → Users to reuse this email, or choose a different email.`,
             };
           }
           if (existingPriv?.privilege === 'learner') {
@@ -2905,12 +2905,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
           return {
             success: false,
-            error: `Email "${cleanEmail}" already exists in Firebase Authentication. Delete it in Firebase Console → Authentication → Users if it was previously removed, or use a unique email dedicated to this Educator.`,
+            error: `Email "${cleanEmail}" already exists. Delete it in the Supabase dashboard → Authentication → Users if it was previously removed, or use a unique email dedicated to this Educator.`,
           };
         }
         return {
           success: false,
-          error: getReadableErrorMessage(authErr, 'Could not create Firebase Authentication account for this Educator.'),
+          error: getReadableErrorMessage(authErr, 'Could not create a login for this Educator.'),
         };
       }
 
@@ -2945,7 +2945,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
 
       await setDoc(doc(db, 'educators', educatorUid), cleanFirestorePayload(newEducator), { merge: true }).catch((dbErr: any) => {
-        console.warn('Firestore write notice:', dbErr?.code || 'write-warning');
+        console.warn('Database write notice:', dbErr?.code || 'write-warning');
       });
       await setDoc(
         doc(db, 'users', educatorUid),
@@ -3090,7 +3090,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         sentTo: targetEmail,
         firebaseEmailSent: true,
         updatedEducator,
-        message: `Official Firebase password setup & onboarding email sent to ${targetEmail}. Never share passwords in plain text.`,
+        message: `Official password setup & onboarding email sent to ${targetEmail}. Never share passwords in plain text.`,
       };
     } catch (err: any) {
       console.info('Failed to send educator login email:', err?.code || 'email-error');
@@ -3100,7 +3100,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         firebaseEmailSent: false,
         message: getReadableErrorMessage(
           err,
-          'Could not dispatch Firebase setup email automatically. Please confirm this email matches their Auth account or send onboarding instructions below.'
+          'Could not send the setup email automatically. Please confirm this email matches their Auth account or send onboarding instructions below.'
         ),
       };
     }
@@ -3188,29 +3188,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (existingPriv?.privilege === 'admin') {
             return {
               success: false,
-              error: `An Administrator account already exists for "${cleanEmail}" in Firebase Authentication.`,
+              error: `An Administrator account already exists for "${cleanEmail}".`,
             };
           }
           if (existingPriv?.privilege === 'revoked') {
             return {
               success: false,
-              error: `Email "${cleanEmail}" belongs to a previously deleted account still present in Firebase Authentication. Delete it in Firebase Console → Authentication → Users first, or use a different email.`,
+              error: `Email "${cleanEmail}" belongs to a previously deleted account whose login still exists. Delete it in the Supabase dashboard → Authentication → Users first, or use a different email.`,
             };
           }
           if (existingPriv) {
             return {
               success: false,
-              error: `Email "${cleanEmail}" is already registered with ${getPrivilegeLabel(existingPriv.privilege)} privileges in Firebase Authentication.`,
+              error: `Email "${cleanEmail}" is already registered with ${getPrivilegeLabel(existingPriv.privilege)} privileges.`,
             };
           }
           return {
             success: false,
-            error: `Email "${cleanEmail}" already exists in Firebase Authentication. Delete it in Firebase Console → Authentication → Users if it was previously removed, or use a dedicated email for this Admin account.`,
+            error: `Email "${cleanEmail}" already exists. Delete it in the Supabase dashboard → Authentication → Users if it was previously removed, or use a dedicated email for this Admin account.`,
           };
         }
         return {
           success: false,
-          error: getReadableErrorMessage(authErr, 'Could not create Firebase Authentication account for Admin.'),
+          error: getReadableErrorMessage(authErr, 'Could not create a login for Admin.'),
         };
       }
 
@@ -3315,7 +3315,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       emitAuthSecurityEvent('admin_password_reset_dispatched', 'medium', { targetUid: admin.uid || admin.id });
       return {
         success: true,
-        message: `Official Firebase password reset email sent to ${admin.email}. They can set a fresh strong password securely via the single-use expiring link.`,
+        message: `Official password reset email sent to ${admin.email}. They can set a fresh strong password securely via the single-use expiring link.`,
       };
     } catch (err: any) {
       return {
@@ -3383,7 +3383,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         sentTo: targetEmail,
         firebaseEmailSent: true,
         updatedAdmin,
-        message: `Official Firebase Admin password setup email sent to ${targetEmail}.`,
+        message: `Official admin password setup email sent to ${targetEmail}.`,
       };
     } catch (err: any) {
       return {
@@ -3392,7 +3392,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         firebaseEmailSent: false,
         message: getReadableErrorMessage(
           err,
-          'Could not dispatch Firebase setup email automatically. Please verify the address or send onboarding instructions below.'
+          'Could not send the setup email automatically. Please verify the address or send onboarding instructions below.'
         ),
       };
     }

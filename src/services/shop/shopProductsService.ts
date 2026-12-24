@@ -171,7 +171,7 @@ export async function fetchShopProducts(sport?: SportCategory, segment?: Product
       }
     }
   } catch (error: any) {
-    console.warn('Firestore read notice, using cached catalog:', error?.code || 'offline-fallback');
+    console.warn('Product catalogue read notice, using cached catalog:', error?.code || 'offline-fallback');
   }
 
   let result = Array.from(productMap.values());

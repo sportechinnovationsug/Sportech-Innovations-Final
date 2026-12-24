@@ -263,7 +263,7 @@ export const BrandEditorModal: React.FC<BrandEditorModalProps> = ({
         onClose();
       }, 900);
     } catch (err) {
-      setUploadError(getReadableErrorMessage(err, 'Failed to save branding to Cloud Firestore. Please verify your Admin permissions.'));
+      setUploadError(getReadableErrorMessage(err, 'Failed to save branding to the database. Please verify your Admin permissions.'));
     } finally {
       setSaving(false);
     }
@@ -291,7 +291,7 @@ export const BrandEditorModal: React.FC<BrandEditorModalProps> = ({
       setSuccessMessage('Custom branding deleted and reverted to authentic default across all runtimes.');
       setTimeout(() => setSuccessMessage(null), 3000);
     } catch (err) {
-      setUploadError(getReadableErrorMessage(err, 'Failed to delete custom branding from Cloud Firestore.'));
+      setUploadError(getReadableErrorMessage(err, 'Failed to delete custom branding from the database.'));
     } finally {
       setDeleting(false);
     }

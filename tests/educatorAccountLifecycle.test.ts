@@ -251,7 +251,7 @@ describe('Educator Deletion Revocation, Reassignment, Admin Editing & Password S
 
     // Clear actionable guidance when Auth still holds a revoked account vs active account
     assert.match(authSrc, /existingPriv\?\.privilege === 'revoked'/);
-    assert.match(authSrc, /Firebase Console → Authentication → Users/);
+    assert.match(authSrc, /Supabase dashboard → Authentication → Users/);
     assert.match(errorsSrc, /Previously Deleted Account/);
 
     // fetchProfile never matches an orphaned educator doc from a different UID

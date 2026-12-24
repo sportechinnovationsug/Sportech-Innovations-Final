@@ -207,7 +207,7 @@ export const ShopProductImageManager: React.FC<ShopProductImageManagerProps> = (
             Click to choose image files or drag &amp; drop here
           </div>
           <p className="text-[11px] text-slate-500 mt-1">
-            Automatically compressed for fast loading &amp; Firestore storage
+            Automatically compressed for fast loading &amp; storage
           </p>
         </div>
       )}

@@ -1309,7 +1309,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         {loading ? (
           <div className="py-16 text-center text-xs text-slate-500">
             <span className="inline-block w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mr-2" />
-            Loading your enrolments from Cloud Firestore...
+            Loading your enrolments from the database...
           </div>
         ) : displayedEnrolments.length === 0 ? (
           <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-4">
@@ -2849,7 +2849,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         {isCurrentLessonCompleted ? (
                           <span className="text-emerald-700 font-semibold flex items-center gap-1.5">
                             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                            Completed & saved to your Cloud Firestore profile
+                            Completed & saved to your profile
                           </span>
                         ) : !isUnitPrerequisitesMet ? (
                           <span className="text-amber-700 font-medium flex items-center gap-1.5">

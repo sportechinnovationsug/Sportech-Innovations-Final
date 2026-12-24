@@ -311,7 +311,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
         setLastCreatedAdmin(res.admin);
         setFormSuccess(
           `Admin account created for ${res.admin.displayName} (${res.admin.email}) scoped to ${normalizedPlatforms.map(resolvePlatformName).join(', ')}.${
-            res.setupEmailSent ? ' A Firebase password setup link was dispatched automatically.' : ''
+            res.setupEmailSent ? ' A password setup link was dispatched automatically.' : ''
           }`
         );
         setDisplayName('');
@@ -353,7 +353,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
       `Name: ${admin.displayName}\n` +
       `Email: ${admin.email}\n` +
       `Role: Admin\n` +
-      `Password Setup: Use the official Firebase Password Setup email link sent to your inbox\n` +
+      `Password Setup: Use the official password setup email link sent to your inbox\n` +
       `Assigned Platform(s): ${platformLabel}\n` +
       (hasEdu ? `Assigned Academies: ${scopeLabel}\n` : '') +
       `Portal: ${portalUrl}`;
@@ -493,7 +493,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
                 Create Admin &amp; Issue Password
               </h3>
               <p className="text-[11px] text-slate-500">
-                Creates Firebase Auth login + active Admin role without signing you out.
+                Creates the login + active Admin role without signing you out.
               </p>
             </div>
           </div>
@@ -615,7 +615,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
                 </button>
               </div>
               <p className="text-[10px] text-slate-500 mt-1">
-                Passwords are never stored in plaintext. An official Firebase setup link is dispatched to the Admin&apos;s inbox.
+                Passwords are never stored in plaintext. An official setup link is dispatched to the Admin&apos;s inbox.
               </p>
             </div>
 
@@ -741,7 +741,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
                 Admin Directory &amp; Security Controls ({normalizedAdmins.length})
               </h3>
               <p className="text-[11px] text-slate-500">
-                Manage Admin platform scope, 2FA posture, official Firebase password resets, or suspend/revoke access.
+                Manage Admin platform scope, 2FA posture, official password resets, or suspend/revoke access.
               </p>
             </div>
             <button
@@ -1057,7 +1057,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
                           onClick={() =>
                             onAskConfirm({
                               title: 'Send Official Password Reset Link',
-                              message: `Dispatch an expiring single-use Firebase password reset email directly to "${admin.displayName}" (${admin.email})? Plaintext passwords are never stored or shared.`,
+                              message: `Dispatch an expiring single-use password reset email directly to "${admin.displayName}" (${admin.email})? Plaintext passwords are never stored or shared.`,
                               confirmLabel: 'Send Reset Email',
                               onConfirm: async () => {
                                 await handleSendPasswordResetLink(admin);
