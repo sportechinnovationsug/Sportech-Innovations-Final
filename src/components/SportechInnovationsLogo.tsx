@@ -297,6 +297,10 @@ export const SportechInnovationsLogo: React.FC<SportechInnovationsLogoProps> = (
     Boolean(slogan?.trim()) &&
     (isCustomUploadedLogo || isWordmarkToken);
 
+  // The spoken name must contain the words people can see (WCAG 2.5.3): when the slogan
+  // shows under an uploaded logo, it is visible text, so it is added to the name.
+  const spokenLabel = shouldRenderSlogan && slogan?.trim() ? `${label}. ${slogan.trim()}` : label;
+
   const lockedContent = shouldRenderSlogan ? (
     <div className="flex flex-col items-center justify-center text-center min-w-0 shrink-0 w-44 sm:w-52 py-1">
       {unborderedBody}
@@ -323,7 +327,7 @@ export const SportechInnovationsLogo: React.FC<SportechInnovationsLogoProps> = (
       <button
         type="button"
         onClick={onClick}
-        aria-label={label}
+        aria-label={spokenLabel}
         className={`inline-flex items-center justify-center shrink-0 p-0 m-0 appearance-none bg-transparent border-0 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]/50 ${className}`}
       >
         {lockedContent}
@@ -333,7 +337,7 @@ export const SportechInnovationsLogo: React.FC<SportechInnovationsLogoProps> = (
 
   return (
     <div
-      aria-label={label}
+      aria-label={spokenLabel}
       className={`inline-flex items-center justify-center shrink-0 bg-transparent border-0 ${className}`}
     >
       {lockedContent}
