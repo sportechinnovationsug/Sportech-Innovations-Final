@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 10. Launch (phases 1 to 9 complete)
-- **Current task:** 10.1 Launch plan: ⏳ awaiting owner review
+- **Current task:** 10.2 Backups: 🔄 in progress (waiting for the owner to upgrade)
 - **Next recommended task:** 10.2 Backups (Supabase Pro plan). The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
@@ -132,7 +132,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 10: Launch
 | # | Task | Status |
 |---|---|---|
-| 10.1 | Launch plan (`docs/LAUNCH_PLAN.md`) | ⏳ awaiting review |
+| 10.1 | Launch plan (`docs/LAUNCH_PLAN.md`) | ✅ approved 24 Dec 2026 |
 | 10.2 | Backups: Supabase Pro plan and leaked-password protection | ⬜ |
 | 10.3 | Own domain, DNS, HTTPS; update the site address, Supabase sign-in addresses and Pesapal addresses | ⬜ |
 | 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |
