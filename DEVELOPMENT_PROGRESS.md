@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 10. Launch (phases 1 to 9 complete)
-- **Current task:** 10.2 Backups: 🔄 in progress (waiting for the owner to upgrade)
+- **Current task:** 10.0a Fix N1 (paid order cancel): ⏳ awaiting owner review. 10.2 Backups waits for the owner to upgrade.
 - **Next recommended task:** 10.2 Backups (Supabase Pro plan). The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
@@ -133,6 +133,8 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | # | Task | Status |
 |---|---|---|
 | 10.1 | Launch plan (`docs/LAUNCH_PLAN.md`) | ✅ approved 24 Dec 2026 |
+| 10.0 | Final verification audit (`docs/FINAL_VERIFICATION_REPORT.md`): verdict conditionally ready | ✅ 24 Dec 2026 |
+| 10.0a | Fix N1: paid orders can't be cancelled by the customer; late payments on cancelled orders flagged for refund | ⏳ awaiting review |
 | 10.2 | Backups: Supabase Pro plan and leaked-password protection | ⬜ |
 | 10.3 | Own domain, DNS, HTTPS; update the site address, Supabase sign-in addresses and Pesapal addresses | ⬜ |
 | 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |
@@ -145,7 +147,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 
 ## Outstanding bugs
 
-None open. The three bugs found in the audit were fixed in tasks 1.3, 1.4 and 1.5.
+From the final verification audit (24 Dec 2026), see `docs/FINAL_VERIFICATION_REPORT.md` section H: N1 being fixed (10.0a); N10 footer logo label (low); others are launch tasks 10.2–10.10.
 
 ## Open security gaps (copied from Firebase on purpose; no real users or payments yet)
 
