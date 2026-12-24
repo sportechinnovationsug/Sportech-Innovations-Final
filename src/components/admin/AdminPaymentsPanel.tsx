@@ -243,6 +243,11 @@ export const AdminPaymentsPanel: React.FC<{ service: 'education' | 'shop' }> = (
                   {p.refundedAt ? ` · refunded ${formatDate(p.refundedAt)}` : ''}
                 </p>
               )}
+              {p.status === 'paid' && p.paidAfterCancel && (
+                <p className="mt-2 text-[12px] font-semibold text-red-700" role="note">
+                  Refund needed: this payment arrived after the order was cancelled. Press "Request refund".
+                </p>
+              )}
               {p.status === 'paid' && p.refundError && (
                 <p className="mt-2 text-[12px] text-red-700">Last refund request was not accepted: {p.refundError}</p>
               )}

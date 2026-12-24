@@ -81,6 +81,8 @@ export interface AdminPayment {
   refundedAt: string | null;
   customerName: string | null;
   customerEmail: string | null;
+  /** Pesapal confirmed the payment after the order was cancelled: it needs a refund. */
+  paidAfterCancel: boolean;
 }
 
 export const ADMIN_PAYMENT_STATUS_LABEL: Record<AdminPaymentStatus, string> = {
@@ -115,6 +117,7 @@ export async function listAdminPayments(): Promise<AdminPayment[]> {
     refundedAt: (r.refunded_at as string) || null,
     customerName: (r.customer_name as string) || null,
     customerEmail: (r.customer_email as string) || null,
+    paidAfterCancel: r.paid_after_cancel === true,
   }));
 }
 

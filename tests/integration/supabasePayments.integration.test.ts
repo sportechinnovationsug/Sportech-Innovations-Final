@@ -406,6 +406,33 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
     const lo = (await admin.from('orders').select('payment_status, order_status').eq('id', late).single()).data!;
     assert.equal(lo.payment_status, 'unpaid');
     assert.equal(lo.order_status, 'cancelled');
+
+    // Fix N1: that late payment is flagged and announced, so it gets refunded.
+    assert.equal((await row(st.paymentId)).paid_after_cancel, true);
+    const custNote = await admin.from('notifications').select('kind').eq('user_id', customer.id).eq('kind', 'payment_after_cancel');
+    assert.equal(custNote.data?.length, 1, 'the customer is told a refund is coming');
+    const adminNote = await admin.from('notifications').select('kind').eq('user_id', shopAdmin.id).eq('kind', 'payment_after_cancel');
+    assert.equal(adminNote.data?.length, 1, 'the Shop admin is told to refund it');
+    const listed = ((await c.rpc('admin_payments_list')).data as Array<{ id: string; paid_after_cancel: boolean }>)
+      .find((p) => p.id === st.paymentId);
+    assert.equal(listed?.paid_after_cancel, true, 'the admin Payments list shows it');
+    assert.equal((await row(paymentId)).paid_after_cancel, false, 'a normal payment is not flagged');
+
+    // Fix N1: a customer cannot cancel an order that is already paid online.
+    const cust = createClient(k.url, k.publishable, { auth: { persistSession: false } });
+    const cs = await cust.auth.signInWithPassword({ email: customer.email, password });
+    if (cs.error) throw cs.error;
+    const stockBefore = (await admin.from('orders').select('order_status, payment_status').eq('id', orderId).single()).data!;
+    assert.equal(stockBefore.order_status, 'pending');
+    const refused = await cust.rpc('cancel_my_order', { p_order_id: orderId });
+    assert.ok(refused.error && /already paid/.test(refused.error.message), JSON.stringify(refused));
+    const still = (await admin.from('orders').select('order_status, payment_status').eq('id', orderId).single()).data!;
+    assert.equal(still.order_status, 'pending', 'the paid order stays open');
+    assert.equal(still.payment_status, 'paid');
+    // An unpaid order can still be cancelled by its customer.
+    const ok = await cust.rpc('cancel_my_order', { p_order_id: manual });
+    assert.ifError(ok.error);
+    assert.equal((await admin.from('orders').select('order_status').eq('id', manual).single()).data!.order_status, 'cancelled');
   });
 
   await t.test('task 8.5: refunds are asked for by an admin of the service, sent once, and applied when Pesapal confirms', async () => {
