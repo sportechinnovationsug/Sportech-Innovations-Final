@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 10. Launch (phases 1 to 9 complete)
-- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Fix N10 (footer logo label): ⏳ awaiting owner review.
+- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Next: small audit items N4, N13, N15.
 - **Next recommended task:** 10.2 Backups (Supabase Pro plan). The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
@@ -135,7 +135,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 10.1 | Launch plan (`docs/LAUNCH_PLAN.md`) | ✅ approved 24 Dec 2026 |
 | 10.0 | Final verification audit (`docs/FINAL_VERIFICATION_REPORT.md`): verdict conditionally ready | ✅ 24 Dec 2026 |
 | 10.0a | Fix N1: paid orders can't be cancelled by the customer; late payments on cancelled orders flagged for refund | ✅ approved 24 Dec 2026 |
-| 10.0b | Fix N10: footer logo's spoken name includes its visible slogan | ⏳ awaiting review |
+| 10.0b | Fix N10: footer logo's spoken name includes its visible slogan | ✅ approved 24 Dec 2026 |
 | 10.2 | Backups: Supabase Pro plan and leaked-password protection | ⬜ |
 | 10.3 | Own domain, DNS, HTTPS; update the site address, Supabase sign-in addresses and Pesapal addresses | ⬜ |
 | 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |
