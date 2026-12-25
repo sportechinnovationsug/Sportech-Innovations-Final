@@ -75,6 +75,17 @@ import {
   topBarPhoneMenuBody,
   topBarPhoneMenuSection,
   topBarPhoneMenuRow,
+  topBarMenuPanel,
+  topBarMenuHeader,
+  topBarMenuHeading,
+  topBarMenuSub,
+  topBarMenuItem,
+  topBarMenuIcon,
+  topBarMenuTitle,
+  topBarMenuHint,
+  topBarMenuLink,
+  topBarMenuSection,
+  topBarMenuLabel,
 } from './common/topBarStyles';
 import { SportIcon } from './SportIcon';
 import type { AdminTab } from '../pages/AdminPage';
@@ -554,7 +565,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         <header className={topBarCapsule}>
           <div className={topBarRow}>
           {/* Left Zone: Sportech Innovations Parent Brand Logo + Explore Trigger */}
-          <div className="flex items-center gap-2.5 min-[390px]:gap-3 sm:gap-4 lg:gap-5 shrink min-w-0">
+          <div className="flex items-center gap-1.5 min-[360px]:gap-2.5 min-[414px]:gap-3 sm:gap-4 lg:gap-5 shrink min-w-0">
             <div className="shrink-0 flex items-center">
               <SportechInnovationsLogo
                 variant="dark"
@@ -590,7 +601,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               aria-expanded={exploreOpen}
               aria-haspopup="true"
               aria-label="Explore"
-              className={`min-[390px]:ml-0.5 sm:ml-1 ${topBarMenuButton(exploreOpen)}`}
+              className={`min-[414px]:ml-0.5 sm:ml-1 ${topBarMenuButton(exploreOpen)}`}
             >
               <Compass className="w-4 h-4 shrink-0" />
               {/* Narrow phones show the compass only, so the top bar fits without overlapping */}
@@ -639,7 +650,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           </div>
 
           {/* Right Zone: Mobile Search Toggle + Quick Utilities + Auth/Account */}
-          <div className="flex items-center gap-1 min-[390px]:gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
+          <div className="flex items-center gap-0.5 min-[360px]:gap-1 min-[414px]:gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
             {/* Mobile Search Toggle */}
             <button
               ref={mobileSearchTriggerRef}
@@ -692,18 +703,11 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               </button>
 
               {helpDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-[min(92vw,19rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-2xl p-2.5 z-50 text-slate-800 space-y-1">
-                  <div className="px-3 py-2 border-b border-stone-100 flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <LifeBuoy className="w-4 h-4 text-[#245BFF]" />
-                      <span className="text-xs font-bold text-slate-900">
-                        Academic Help Desk
-                      </span>
-                    </div>
-                    <span className="text-[11px] font-semibold text-emerald-700">
-                      Student Services
-                    </span>
-                  </div>
+                <div className={topBarMenuPanel('20rem')}>
+                  <div className={topBarMenuHeader}>
+<p className={topBarMenuHeading}>Help</p>
+<p className={topBarMenuSub}>Studying with Sportech Education</p>
+</div>
 
                   <div className="pt-1 space-y-0.5">
                     <button
@@ -712,12 +716,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         setHelpDropdownOpen(false);
                         if (openHelpDeskModal) openHelpDeskModal('getting_started');
                       }}
-                      className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2.5 cursor-pointer transition-colors"
+                      className={topBarMenuItem}
                     >
-                      <GraduationCap className="w-4 h-4 text-[#245BFF] shrink-0" />
-                      <div>
-                        <div className="font-semibold leading-tight">Student Desk &amp; Orientation</div>
-                        <div className="text-[10px] text-slate-500">How to navigate academies &amp; trials</div>
+                      <span className={topBarMenuIcon}><GraduationCap className="w-[18px] h-[18px]" aria-hidden="true" /></span>
+<div className="min-w-0">
+                        <div className={topBarMenuTitle}>Getting started</div>
+                        <div className={topBarMenuHint}>Find your way around the academies</div>
                       </div>
                     </button>
 
@@ -727,12 +731,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         setHelpDropdownOpen(false);
                         openEnquiryModal();
                       }}
-                      className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2.5 cursor-pointer transition-colors"
+                      className={topBarMenuItem}
                     >
-                      <Mail className="w-4 h-4 text-purple-600 shrink-0" />
-                      <div>
-                        <div className="font-semibold leading-tight">Submit Support Ticket</div>
-                        <div className="text-[10px] text-slate-500">Direct inquiry to Registrar &amp; Advisors</div>
+                      <span className={topBarMenuIcon}><Mail className="w-[18px] h-[18px]" aria-hidden="true" /></span>
+<div className="min-w-0">
+                        <div className={topBarMenuTitle}>Contact support</div>
+                        <div className={topBarMenuHint}>Send a question to our team</div>
                       </div>
                     </button>
 
@@ -742,12 +746,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         setHelpDropdownOpen(false);
                         if (openHelpDeskModal) openHelpDeskModal('assessments');
                       }}
-                      className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2.5 cursor-pointer transition-colors"
+                      className={topBarMenuItem}
                     >
-                      <FileCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <div>
-                        <div className="font-semibold leading-tight">Study Notes vs Submissions</div>
-                        <div className="text-[10px] text-slate-500">Study guides vs graded assignments</div>
+                      <span className={topBarMenuIcon}><FileCheck className="w-[18px] h-[18px]" aria-hidden="true" /></span>
+<div className="min-w-0">
+                        <div className={topBarMenuTitle}>Notes and assignments</div>
+                        <div className={topBarMenuHint}>What to read and what to hand in</div>
                       </div>
                     </button>
 
@@ -757,12 +761,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         setHelpDropdownOpen(false);
                         if (openHelpDeskModal) openHelpDeskModal('grading');
                       }}
-                      className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2.5 cursor-pointer transition-colors"
+                      className={topBarMenuItem}
                     >
-                      <Award className="w-4 h-4 text-indigo-600 shrink-0" />
-                      <div>
-                        <div className="font-semibold leading-tight">Gradebook &amp; Certificates</div>
-                        <div className="text-[10px] text-slate-500">Grading scale, GPA &amp; credentials</div>
+                      <span className={topBarMenuIcon}><Award className="w-[18px] h-[18px]" aria-hidden="true" /></span>
+<div className="min-w-0">
+                        <div className={topBarMenuTitle}>Grades and certificates</div>
+                        <div className={topBarMenuHint}>How marks and certificates work</div>
                       </div>
                     </button>
 
@@ -772,12 +776,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         setHelpDropdownOpen(false);
                         if (openHelpDeskModal) openHelpDeskModal('integrity');
                       }}
-                      className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2.5 cursor-pointer transition-colors"
+                      className={topBarMenuItem}
                     >
-                      <Shield className="w-4 h-4 text-rose-600 shrink-0" />
-                      <div>
-                        <div className="font-semibold leading-tight">Academic Honor Code</div>
-                        <div className="text-[10px] text-slate-500">Original work expectations &amp; citations</div>
+                      <span className={topBarMenuIcon}><Shield className="w-[18px] h-[18px]" aria-hidden="true" /></span>
+<div className="min-w-0">
+                        <div className={topBarMenuTitle}>Honour code</div>
+                        <div className={topBarMenuHint}>Doing your own work and citing sources</div>
                       </div>
                     </button>
 
@@ -787,26 +791,27 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         setHelpDropdownOpen(false);
                         if (openHelpDeskModal) openHelpDeskModal('technical');
                       }}
-                      className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2.5 cursor-pointer transition-colors"
+                      className={topBarMenuItem}
                     >
-                      <Monitor className="w-4 h-4 text-slate-600 shrink-0" />
-                      <div>
-                        <div className="font-semibold leading-tight">Video &amp; Tech Troubleshooting</div>
-                        <div className="text-[10px] text-slate-500">Video player, streaming &amp; browser check</div>
+                      <span className={topBarMenuIcon}><Monitor className="w-[18px] h-[18px]" aria-hidden="true" /></span>
+<div className="min-w-0">
+                        <div className={topBarMenuTitle}>Video and technical help</div>
+                        <div className={topBarMenuHint}>Fix playback and browser problems</div>
                       </div>
                     </button>
 
-                    <div className="pt-1.5 border-t border-stone-100 space-y-0.5">
+                    <div className={topBarMenuSection}>
+<p className={topBarMenuLabel}>More help</p>
                       <button
                         type="button"
                         onClick={() => {
                           setHelpDropdownOpen(false);
                           openScheduleModal();
                         }}
-                        className="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                        className={topBarMenuLink}
                       >
-                        <Calendar className="w-3.5 h-3.5 text-indigo-600" />
-                        <span>Academic Term Schedule</span>
+                        <Calendar className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
+                        <span>Term dates</span>
                       </button>
 
                       <button
@@ -815,10 +820,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           setHelpDropdownOpen(false);
                           openDocsModal();
                         }}
-                        className="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                        className={topBarMenuLink}
                       >
-                        <Layers className="w-3.5 h-3.5 text-[#245BFF]" />
-                        <span>System Architecture Docs</span>
+                        <Layers className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
+                        <span>Platform documentation</span>
                       </button>
 
                       <button
@@ -827,10 +832,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           setHelpDropdownOpen(false);
                           navigateTo('contact');
                         }}
-                        className="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                        className={topBarMenuLink}
                       >
-                        <Phone className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>Admissions &amp; Desk Hotline</span>
+                        <Phone className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
+                        <span>Contact admissions</span>
                       </button>
                     </div>
                   </div>
@@ -895,7 +900,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 </button>
 
                 {userDropdownOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-[min(92vw,16.5rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-xl p-2 z-50 text-slate-800">
+                  <div className={topBarMenuPanel('16.5rem')}>
                     <AccountMenuHeader
                       name={profile?.displayName || user.displayName || user.email?.split('@')[0] || 'Member'}
                       email={user.email}
@@ -907,9 +912,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       <button
                         type="button"
                         onClick={() => navigateTo('learner-dashboard')}
-                        className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
+                        className={topBarMenuLink}
                       >
-                        <BookOpen className="w-4 h-4 text-[#245BFF]" />
+                        <BookOpen className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                         <span>My courses</span>
                       </button>
                     )}
@@ -918,9 +923,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       <button
                         type="button"
                         onClick={() => navigateTo('admin')}
-                        className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
+                        className={topBarMenuLink}
                       >
-                        <ShieldCheck className="w-4 h-4 text-[#245BFF] shrink-0" />
+                        <ShieldCheck className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                         <span className="truncate">
                           {isSuperAdmin
                             ? `Super Admin · ${getPlatformDisplayName(effectiveNavAdminPlatform)}`
@@ -940,9 +945,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           setUserDropdownOpen(false);
                           openBrandModal();
                         }}
-                        className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
+                        className={topBarMenuLink}
                       >
-                        <Edit3 className="w-4 h-4 text-[#245BFF]" />
+                        <Edit3 className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                         <span>Logos &amp; Slogans</span>
                       </button>
                     )}

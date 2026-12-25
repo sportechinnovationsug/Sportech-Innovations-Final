@@ -19,7 +19,6 @@ import {
   HelpCircle,
   Layers,
   LayoutGrid,
-  LifeBuoy,
   Mail,
   MapPin,
   Mic,
@@ -105,6 +104,17 @@ import {
   topBarPhoneMenuBody,
   topBarPhoneMenuSection,
   topBarPhoneMenuRow,
+  topBarMenuPanel,
+  topBarMenuHeader,
+  topBarMenuHeading,
+  topBarMenuSub,
+  topBarMenuItem,
+  topBarMenuIcon,
+  topBarMenuTitle,
+  topBarMenuHint,
+  topBarMenuLink,
+  topBarMenuSection,
+  topBarMenuLabel,
 } from '../components/common/topBarStyles';
 
 interface SportechInnovationsPageProps {
@@ -1130,7 +1140,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
           <header className={topBarCapsule}>
             <div className={topBarRow}>
             {/* TOP LEFT: Sportech Innovations Logo + Divider + Explore Trigger + Breadcrumb */}
-            <div className="flex items-center gap-2.5 min-[390px]:gap-3 sm:gap-4 lg:gap-5 shrink min-w-0">
+            <div className="flex items-center gap-1.5 min-[360px]:gap-2.5 min-[414px]:gap-3 sm:gap-4 lg:gap-5 shrink min-w-0">
               <div className="shrink-0 flex items-center">
                 <SportechInnovationsLogo
                   variant="dark"
@@ -1162,7 +1172,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 aria-expanded={menuOpen}
                 aria-haspopup="true"
                 aria-label={menuOpen ? 'Close explore menu' : 'Open explore menu'}
-                className={`min-[390px]:ml-0.5 sm:ml-1 ${topBarMenuButton(menuOpen)}`}
+                className={`min-[414px]:ml-0.5 sm:ml-1 ${topBarMenuButton(menuOpen)}`}
               >
                 <Compass className="w-[18px] h-[18px] shrink-0" />
                 {/* Phones show the compass only, so the top bar fits without overlapping */}
@@ -1190,7 +1200,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
             </div>
 
             {/* RIGHT ZONE: Share + Enquire + Help Desk + Edit in Admin + Get started OR Authenticated Account Dropdown */}
-            <div className="flex items-center gap-1 min-[390px]:gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
+            <div className="flex items-center gap-0.5 min-[360px]:gap-1 min-[414px]:gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
               <ShareButton
                 variant="topbar"
                 title={
@@ -1246,30 +1256,23 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 </button>
 
                 {helpDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-[min(92vw,19rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-2xl p-2.5 z-50 text-slate-800 space-y-1">
-                    <div className="px-3 py-2 border-b border-stone-100 flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        <LifeBuoy className="w-4 h-4 text-[#245BFF]" />
-                        <span className="text-xs font-bold text-slate-900">
-                          Innovations Desk
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-semibold text-[#245BFF]">
-                        Ecosystem Guide
-                      </span>
-                    </div>
+                  <div className={topBarMenuPanel('20rem')}>
+                    <div className={topBarMenuHeader}>
+<p className={topBarMenuHeading}>Help</p>
+<p className={topBarMenuSub}>Find your way around Sportech</p>
+</div>
 
                     <div className="pt-1 space-y-0.5">
                       <button
                         type="button"
                         onClick={openServiceChooser}
-                        className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2.5 cursor-pointer transition-colors"
+                        className={topBarMenuItem}
                       >
-                        <Compass className="w-4 h-4 text-[#245BFF] shrink-0" />
-                        <div>
-                          <div className="font-semibold leading-tight">Choose a Service</div>
-                          <div className="text-[10px] text-slate-500">
-                            Pick Education, Podcast or Shop &amp; continue
+                        <span className={topBarMenuIcon}><Compass className="w-[18px] h-[18px]" aria-hidden="true" /></span>
+<div className="min-w-0">
+                          <div className={topBarMenuTitle}>Choose a service</div>
+                          <div className={topBarMenuHint}>
+                            Education, Podcast or Shop
                           </div>
                         </div>
                       </button>
@@ -1281,42 +1284,43 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                             closeAllHeaderMenus();
                             onOpenEnquiryModal();
                           }}
-                          className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2.5 cursor-pointer transition-colors"
+                          className={topBarMenuItem}
                         >
-                          <Mail className="w-4 h-4 text-purple-600 shrink-0" />
-                          <div>
-                            <div className="font-semibold leading-tight">Corporate &amp; Partnership Enquiry</div>
-                            <div className="text-[10px] text-slate-500">
-                              Connect with our team &amp; divisions
+                          <span className={topBarMenuIcon}><Mail className="w-[18px] h-[18px]" aria-hidden="true" /></span>
+<div className="min-w-0">
+                            <div className={topBarMenuTitle}>Partnerships and enquiries</div>
+                            <div className={topBarMenuHint}>
+                              Talk to the Sportech team
                             </div>
                           </div>
                         </button>
                       )}
 
-                      <div className="pt-1.5 border-t border-stone-100 space-y-0.5">
+                      <div className={topBarMenuSection}>
+<p className={topBarMenuLabel}>Sportech services</p>
                         <button
                           type="button"
                           onClick={handleEnterEducationClean}
-                          className="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                          className={topBarMenuLink}
                         >
-                          <GraduationCap className="w-3.5 h-3.5 text-[#245BFF]" />
+                          <GraduationCap className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                           <span>Sportech Education</span>
                         </button>
                         <button
                           type="button"
                           onClick={handleEnterPodcastClean}
-                          className="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                          className={topBarMenuLink}
                         >
-                          <Mic className="w-3.5 h-3.5 text-indigo-600" />
+                          <Mic className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                           <span>Sportech Podcast</span>
                         </button>
                         {onEnterShop && (
                           <button
                             type="button"
                             onClick={handleEnterShopClean}
-                            className="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                            className={topBarMenuLink}
                           >
-                            <ShoppingBag className="w-3.5 h-3.5 text-emerald-600" />
+                            <ShoppingBag className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                             <span>Sportech Shop</span>
                           </button>
                         )}
@@ -1393,7 +1397,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   </button>
 
                   {userDropdownOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-[min(92vw,16.5rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-xl p-2 z-50 text-slate-800">
+                    <div className={topBarMenuPanel('16.5rem')}>
                       <AccountMenuHeader
                         name={profile?.displayName || user.displayName || user.email?.split('@')[0] || 'Member'}
                         email={user.email}
@@ -1408,9 +1412,9 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                             closeAllHeaderMenus();
                             onOpenDashboard();
                           }}
-                          className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
+                          className={topBarMenuLink}
                         >
-                          <LayoutGrid className="w-4 h-4 text-[#245BFF]" />
+                          <LayoutGrid className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                           <span>
                             {isAdmin ? 'Admin console' : 'Staff workspace'}
                           </span>
@@ -1425,9 +1429,9 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                             closeAllHeaderMenus();
                             onOpenAdminEditor();
                           }}
-                          className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
+                          className={topBarMenuLink}
                         >
-                          <Edit3 className="w-4 h-4 text-[#245BFF]" />
+                          <Edit3 className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                           <span>Innovations CMS</span>
                         </button>
                       )}

@@ -10,6 +10,7 @@ import {
   RotateCcw,
   ShieldCheck,
   HelpCircle,
+  LifeBuoy,
   Headphones,
   MessageCircle,
   Mail,
@@ -25,7 +26,6 @@ import {
   Building2,
   UserPlus,
   X,
-  LifeBuoy,
   Trophy,
   SlidersHorizontal,
 } from 'lucide-react';
@@ -68,6 +68,17 @@ import {
   topBarPhoneMenuBody,
   topBarPhoneMenuSection,
   topBarPhoneMenuRow,
+  topBarMenuPanel,
+  topBarMenuHeader,
+  topBarMenuHeading,
+  topBarMenuSub,
+  topBarMenuItem,
+  topBarMenuIcon,
+  topBarMenuTitle,
+  topBarMenuHint,
+  topBarMenuLink,
+  topBarMenuSection,
+  topBarMenuLabel,
 } from '../common/topBarStyles';
 import { ShopSportIcon, getShopSportDisplayName } from './ShopSportIcon';
 
@@ -273,14 +284,14 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
   const initials = (displayName || 'SP').charAt(0).toUpperCase();
 
   const ICON_MAP: Record<string, React.ReactNode> = {
-    order: <ShoppingBag className="w-4 h-4 text-[#245BFF]" />,
-    track: <Truck className="w-4 h-4 text-[#245BFF]" />,
-    returns: <RotateCcw className="w-4 h-4 text-slate-700" />,
-    warranty: <ShieldCheck className="w-4 h-4 text-emerald-600" />,
-    faqs: <HelpCircle className="w-4 h-4 text-slate-600" />,
-    live_help: <Headphones className="w-4 h-4 text-[#245BFF]" />,
-    whatsapp: <MessageCircle className="w-4 h-4 text-emerald-600" />,
-    message: <Mail className="w-4 h-4 text-slate-700" />,
+    order: <ShoppingBag className="w-[18px] h-[18px]" aria-hidden="true" />,
+    track: <Truck className="w-[18px] h-[18px]" aria-hidden="true" />,
+    returns: <RotateCcw className="w-[18px] h-[18px]" aria-hidden="true" />,
+    warranty: <ShieldCheck className="w-[18px] h-[18px]" aria-hidden="true" />,
+    faqs: <HelpCircle className="w-[18px] h-[18px]" aria-hidden="true" />,
+    live_help: <Headphones className="w-[18px] h-[18px]" aria-hidden="true" />,
+    whatsapp: <MessageCircle className="w-[18px] h-[18px]" aria-hidden="true" />,
+    message: <Mail className="w-[18px] h-[18px]" aria-hidden="true" />,
   };
 
   const dynamicMenuItems = (helpContent.menuItems || DEFAULT_HELP_CONTENT.menuItems)
@@ -291,7 +302,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
       title: it.title,
       subtitle: it.subtitle,
       badge: it.badge,
-      icon: ICON_MAP[it.id] || <HelpCircle className="w-4 h-4 text-slate-600" />,
+      icon: ICON_MAP[it.id] || <HelpCircle className="w-[18px] h-[18px]" aria-hidden="true" />,
     }));
 
   const exploreHeadings: {
@@ -535,7 +546,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                 onClick={() => handleNavigateScreen('help', item.id)}
                 className="w-full text-left px-3 py-2.5 rounded-xl border border-stone-200/70 bg-[#faf8f5] hover:bg-blue-50 transition-colors cursor-pointer flex items-start gap-2.5"
               >
-                <div className="p-1.5 rounded-lg bg-white border border-stone-200 shrink-0 mt-0.5">
+                <div className="p-1.5 rounded-lg bg-white border border-stone-200 shrink-0 mt-0.5 text-[#245BFF]">
                   {item.icon}
                 </div>
                 <div className="min-w-0">
@@ -634,7 +645,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
         <header className={topBarCapsule}>
           <div className={topBarRow}>
             {/* Left Zone: Sportech Innovations Logo + Divider + Explore Mega-Menu Trigger + Breadcrumb */}
-            <div className="flex items-center gap-2.5 min-[390px]:gap-3 sm:gap-4 lg:gap-5 shrink min-w-0">
+            <div className="flex items-center gap-1.5 min-[360px]:gap-2.5 min-[414px]:gap-3 sm:gap-4 lg:gap-5 shrink min-w-0">
               <div className="shrink-0 flex items-center">
                 <SportechInnovationsLogo
                   variant="dark"
@@ -675,7 +686,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                 aria-expanded={exploreOpen}
                 aria-haspopup="true"
                 aria-label="Explore"
-                className={`min-[390px]:ml-0.5 sm:ml-1 ${topBarMenuButton(exploreOpen)}`}
+                className={`min-[414px]:ml-0.5 sm:ml-1 ${topBarMenuButton(exploreOpen)}`}
               >
                 <Compass className="w-4 h-4 shrink-0" />
                 {/* Phones show the compass only, so the top bar fits without overlapping */}
@@ -747,7 +758,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
             </div>
 
             {/* Right Zone: Mobile Search + Enquire + Help Desk + Shopping Bag + Admin + Auth/Account */}
-            <div className="flex items-center gap-1 min-[390px]:gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
+            <div className="flex items-center gap-0.5 min-[360px]:gap-1 min-[414px]:gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
               <button
                 ref={mobileSearchTriggerRef}
                 type="button"
@@ -798,18 +809,11 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                 </button>
 
                 {isHelpDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-[min(92vw,21rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-2xl p-2.5 z-50 text-slate-800 space-y-1">
-                    <div className="px-3 py-2 border-b border-stone-100 flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        <LifeBuoy className="w-4 h-4 text-[#245BFF]" />
-                        <span className="text-xs font-bold text-slate-900">
-                          Shop Help Desk
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-semibold text-[#245BFF]">
-                        Kampala Hub
-                      </span>
-                    </div>
+                  <div className={topBarMenuPanel('22rem')}>
+                    <div className={topBarMenuHeader}>
+<p className={topBarMenuHeading}>Help</p>
+<p className={topBarMenuSub}>Orders, delivery and returns</p>
+</div>
 
                     <div className="pt-1 space-y-0.5">
                       {dynamicMenuItems.map((item) => (
@@ -817,21 +821,21 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                           key={item.id}
                           type="button"
                           onClick={() => handleNavigateScreen('help', item.id)}
-                          className="w-full px-3 py-2 flex items-start gap-2.5 hover:bg-blue-50/70 rounded-xl transition-colors text-left cursor-pointer group"
+                          className={topBarMenuItem}
                         >
-                          <div className="p-1.5 rounded-lg bg-[#FAF8F5] border border-stone-200 shrink-0 mt-0.5">
+                          <div className={topBarMenuIcon}>
                             {item.icon}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-xs font-semibold text-slate-900 group-hover:text-[#245BFF] transition-colors flex items-center gap-1.5">
+                            <div className={`${topBarMenuTitle} flex items-center gap-1.5`}>
                               <span className="truncate">{item.title}</span>
                               {item.badge && (
-                                <span className="text-[10px] text-[#245BFF] font-bold">
+                                <span className="text-[11px] text-[#245BFF] font-bold">
                                   {item.badge}
                                 </span>
                               )}
                             </div>
-                            <div className="text-[10px] text-slate-500 truncate">
+                            <div className={`${topBarMenuHint} truncate`}>
                               {item.subtitle}
                             </div>
                           </div>
@@ -840,16 +844,17 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     </div>
 
                     {onNavigateEcosystem && (
-                      <div className="pt-1.5 border-t border-stone-100 space-y-0.5">
+                      <div className={topBarMenuSection}>
+<p className={topBarMenuLabel}>Other Sportech services</p>
                         <button
                           type="button"
                           onClick={() => {
                             closeAllMenus();
                             onNavigateEcosystem('innovations');
                           }}
-                          className="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                          className={topBarMenuLink}
                         >
-                          <Building2 className="w-3.5 h-3.5 text-slate-600" />
+                          <Building2 className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                           <span>Sportech Innovations</span>
                         </button>
                         <button
@@ -858,9 +863,9 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                             closeAllMenus();
                             onNavigateEcosystem('education');
                           }}
-                          className="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                          className={topBarMenuLink}
                         >
-                          <GraduationCap className="w-3.5 h-3.5 text-[#245BFF]" />
+                          <GraduationCap className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                           <span>Sportech Education</span>
                         </button>
                         <button
@@ -869,20 +874,20 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                             closeAllMenus();
                             onNavigateEcosystem('podcast');
                           }}
-                          className="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                          className={topBarMenuLink}
                         >
-                          <Mic className="w-3.5 h-3.5 text-indigo-600" />
+                          <Mic className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                           <span>Sportech Podcast</span>
                         </button>
                       </div>
                     )}
 
                     {contactInfo.phone?.trim() && (
-                      <div className="px-3 py-2 bg-[#FAF8F5] border-t border-stone-100 flex items-center justify-between text-xs rounded-b-xl mt-1">
-                        <span className="text-slate-500 text-[11px]">Phone support:</span>
+                      <div className="mt-1.5 px-2.5 py-2.5 rounded-[12px] bg-[#F5F5F0] flex items-center justify-between gap-2 text-[13px]">
+                        <span className="text-[#5E6168]">Phone support</span>
                         <a
                           href={`tel:${contactInfo.phone.replace(/[^0-9+]/g, '')}`}
-                          className="text-[#245BFF] hover:underline font-bold text-[11px]"
+                          className="text-[#245BFF] hover:underline font-semibold"
                         >
                           {contactInfo.phone}
                         </a>
@@ -979,7 +984,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   </button>
 
                   {isUserDropdownOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-[min(92vw,16.5rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-xl p-2 z-50 text-slate-800">
+                    <div className={topBarMenuPanel('16.5rem')}>
                       <AccountMenuHeader
                         name={displayName}
                         email={user.email}
@@ -990,18 +995,18 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                       <button
                         type="button"
                         onClick={() => handleNavigateScreen('dashboard')}
-                        className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
+                        className={topBarMenuLink}
                       >
-                        <LayoutDashboard className="w-4 h-4 text-[#245BFF]" />
+                        <LayoutDashboard className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                         <span>Shop dashboard</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => handleNavigateScreen('schedule')}
-                        className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
+                        className={topBarMenuLink}
                       >
-                        <CalendarDays className="w-4 h-4 text-[#245BFF]" />
+                        <CalendarDays className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                         <span>My orders</span>
                       </button>
 
@@ -1012,9 +1017,9 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                             closeAllMenus();
                             onOpenAdmin();
                           }}
-                          className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
+                          className={topBarMenuLink}
                         >
-                          <ShieldCheck className="w-4 h-4 text-[#245BFF]" />
+                          <ShieldCheck className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                           <span>Shop admin console</span>
                         </button>
                       )}

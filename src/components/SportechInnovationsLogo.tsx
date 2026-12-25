@@ -191,7 +191,7 @@ export const SportechInnovationsLogo: React.FC<SportechInnovationsLogoProps> = (
         className={`flex flex-col items-start justify-center leading-none select-none ${borderlessNavBox} ${navHoverClasses}`}
       >
         <span
-          className={`font-scoreboard text-[13.5px] min-[390px]:text-[15px] sm:text-[17px] lg:text-[19px] font-black tracking-[0.12em] whitespace-nowrap leading-none ${
+          className={`font-scoreboard text-[12px] min-[360px]:text-[13.5px] min-[390px]:text-[15px] sm:text-[17px] lg:text-[19px] font-black tracking-[0.12em] whitespace-nowrap leading-none ${
             isDark ? 'text-white' : 'text-slate-950'
           }`}
         >
@@ -201,7 +201,7 @@ export const SportechInnovationsLogo: React.FC<SportechInnovationsLogoProps> = (
         {' '}
         {upperSub ? (
           <span
-            className={`text-[7.5px] min-[390px]:text-[8px] sm:text-[9px] lg:text-[9.5px] font-extrabold tracking-[0.32em] whitespace-nowrap leading-none mt-[3px] ${
+            className={`text-[7px] min-[360px]:text-[7.5px] min-[390px]:text-[8px] sm:text-[9px] lg:text-[9.5px] font-extrabold tracking-[0.32em] whitespace-nowrap leading-none mt-[3px] ${
               isDark ? 'text-sky-300' : 'text-[#245BFF]'
             }`}
           >
