@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 10. Launch (phases 1 to 9 complete)
-- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Interface polish continues on request (10.1b–10.1h done).
+- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Interface polish continues on request (10.1b–10.1i done).
 - **Next recommended task:** 10.2 Backups (Supabase Pro plan). The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
@@ -144,7 +144,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 10.1f | Interface polish 4: top bar menus. One shared style for the four Help menus, the account menu and notifications (larger text, blue icon tiles, plain labels); menus span the screen on phones; signed-in bars no longer overlap at 320 and 390 px | ✅ approved 25 Dec 2026 |
 | 10.1g | Top bar logo keeps clear of the Explore button: the logo zoom setting no longer makes an uploaded logo cover Explore or spill past the bar's edge, at any screen width | ✅ approved 25 Dec 2026 |
 | 10.1h | Interface polish 5: Education home page. Academy rows with their logos and lighter frames; courses without a picture get a branded cover; new "Start learning with Sportech" panel (milky texture, academy logos); no blank gap when there is no billboard; logo zoom applied in round logos (also in the sign-in window) | ✅ approved 25 Dec 2026 |
-| 10.1i | Interface polish 6: learner dashboard. Welcome header with the milky brand side and the academy logo; plain section titles (My courses, Assignments and quizzes, Grades and feedback, Questions to instructors) and shorter text; academy names instead of codes; courses without a picture get a branded cover; friendlier empty states; faint text darkened and the marks tables reachable by keyboard; behaviour unchanged | ⏳ awaiting review |
+| 10.1i | Interface polish 6: learner dashboard. Welcome header with the milky brand side and the academy logo; plain section titles (My courses, Assignments and quizzes, Grades and feedback, Questions to instructors) and shorter text; academy names instead of codes; courses without a picture get a branded cover; friendlier empty states; faint text darkened and the marks tables reachable by keyboard; behaviour unchanged | ✅ approved 25 Dec 2026 |
 | 10.2 | Backups: Supabase Pro plan and leaked-password protection | ⬜ |
 | 10.3 | Own domain, DNS, HTTPS; update the site address, Supabase sign-in addresses and Pesapal addresses | ⬜ |
 | 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |
