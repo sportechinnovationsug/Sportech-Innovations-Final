@@ -80,7 +80,7 @@ const CourseCover: React.FC<{ course: Course; dimmed: boolean }> = ({ course, di
   }
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(120%_90%_at_30%_20%,#FFFFFF_0%,#F1F1EC_55%,#E4E4DE_100%)]">
-      <BrandMedallion src={logo} zoom={zoom} className="w-[88px] h-[88px]" />
+      <BrandMedallion src={logo} zoom={zoom} keepInside className="w-[88px] h-[88px]" />
     </div>
   );
 };
@@ -525,6 +525,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
           <BrandMedallion
             src={brand.logo}
             zoom={brand.zoom}
+            keepInside
             className="relative w-20 h-20 sm:w-28 sm:h-28 shadow-[0_12px_32px_rgba(0,0,0,0.14)]"
           />
         </div>

@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 10. Launch (phases 1 to 9 complete)
-- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Interface polish continues on request (10.1b–10.1n done).
+- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Interface polish continues on request (10.1b–10.1n done; 10.1o awaiting approval, Podcast page plan 10b–10e proposed).
 - **Next recommended task:** 10.2 Backups (Supabase Pro plan). The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
@@ -150,6 +150,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 10.1l | Course page: darker green "Free" label so it is readable (found on the live site after 10.1k) | ✅ approved 25 Dec 2026 |
 | 10.1m | Interface polish 9: course catalogue. Milky header with the academy logo and a plain title; one filter panel (Category, Topic, Sport, Level) with removable filter tags and a course count; quiet category headings instead of coloured banners; branded covers for courses without a picture; shorter join and sign-in wording. Fixes: Referees courses were labelled "Coach"; category counts included other academies; courses with no unit count showed "4 units"; "Show all courses" now also clears the sport everywhere; the category menu closes with Escape or a click outside | ✅ approved 25 Dec 2026 |
 | 10.1n | Interface polish 9b: course catalogue follow-up. The Sport filter is built from the courses' own sports (the managed sports list in the database is empty) and sport names are shown properly (Football, Running); the page opens on "All together" when most categories hold one course, and keeps the person's own choice after that. No database change | ✅ approved 25 Dec 2026 |
+| 10.1o | Interface polish 10a: round logos on the course catalogue are no longer cut off by the circle (4 of 5 were); the frame measures the logo and lowers the zoom only when needed. The "Logos & Slogans" settings are unchanged | ⏳ awaiting approval |
 | 10.2 | Backups: Supabase Pro plan and leaked-password protection | ⬜ |
 | 10.3 | Own domain, DNS, HTTPS; update the site address, Supabase sign-in addresses and Pesapal addresses | ⬜ |
 | 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |

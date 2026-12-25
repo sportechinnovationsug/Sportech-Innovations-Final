@@ -78,21 +78,74 @@ export const MilkTexture: React.FC<{ idPrefix?: string }> = ({ idPrefix = 'st-au
   </svg>
 );
 
-/** A service logo in the site's white circular medallion (the logos carry dark lettering). */
-export const BrandMedallion: React.FC<{ src: string; alt?: string; className?: string; zoom?: number }> = ({ src, alt = '', className = '', zoom = 1 }) => (
-  <span className={`inline-flex shrink-0 items-center justify-center rounded-full bg-white overflow-hidden border border-[#E2E2DC] ${className}`}>
-    <img
-      src={src}
-      alt={alt}
-      draggable={false}
-      className="w-full h-full object-contain p-[6%]"
-      style={zoom !== 1 ? { transform: `scale(${zoom})` } : undefined}
-      onError={(e) => {
-        e.currentTarget.style.visibility = 'hidden';
-      }}
-    />
-  </span>
-);
+/** Largest zoom at which each logo still sits inside its circle, measured once per picture. */
+const circleZoomCache = new Map<string, number>();
+
+/** The farthest visible pixel from the centre, as a share of the circle's radius, gives the zoom that still fits. */
+export function largestCircleZoom(pixels: Uint8ClampedArray, size: number): number {
+  const half = size / 2;
+  let farthest = 0;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const o = (y * size + x) * 4;
+      if (Math.min(pixels[o], pixels[o + 1], pixels[o + 2]) >= 215) continue;
+      farthest = Math.max(farthest, Math.hypot(x + 0.5 - half, y + 0.5 - half));
+    }
+  }
+  // 4% breathing room, so the logo does not touch the edge.
+  return farthest > 0 ? (0.96 * half) / farthest : Infinity;
+}
+
+function measureCircleZoom(img: HTMLImageElement): number {
+  const cached = circleZoomCache.get(img.src);
+  if (cached !== undefined) return cached;
+  let limit = Infinity;
+  try {
+    const size = 240;
+    const box = size * 0.88; // the medallion's 6% padding on each side
+    const scale = Math.min(box / img.naturalWidth, box / img.naturalHeight);
+    const w = img.naturalWidth * scale;
+    const h = img.naturalHeight * scale;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (ctx && w > 0 && h > 0) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, size, size);
+      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+      limit = largestCircleZoom(ctx.getImageData(0, 0, size, size).data, size);
+    }
+  } catch {
+    // A picture from another website can't be measured: keep the zoom as set.
+  }
+  circleZoomCache.set(img.src, limit);
+  return limit;
+}
+
+/**
+ * A service logo in the site's white circular medallion (the logos carry dark lettering).
+ * `keepInside` lowers the zoom when it would cut the logo off at the circle's edge.
+ */
+export const BrandMedallion: React.FC<{ src: string; alt?: string; className?: string; zoom?: number; keepInside?: boolean }> = ({ src, alt = '', className = '', zoom = 1, keepInside = false }) => {
+  const [limit, setLimit] = useState<{ src: string; zoom: number } | null>(null);
+  const shownZoom = keepInside && limit?.src === src ? Math.min(zoom, limit.zoom) : zoom;
+  return (
+    <span className={`inline-flex shrink-0 items-center justify-center rounded-full bg-white overflow-hidden border border-[#E2E2DC] ${className}`}>
+      <img
+        src={src}
+        alt={alt}
+        draggable={false}
+        className="w-full h-full object-contain p-[6%]"
+        style={shownZoom !== 1 ? { transform: `scale(${shownZoom})` } : undefined}
+        onLoad={keepInside ? (e) => setLimit({ src, zoom: measureCircleZoom(e.currentTarget) }) : undefined}
+        onError={(e) => {
+          e.currentTarget.style.visibility = 'hidden';
+        }}
+      />
+    </span>
+  );
+};
 
 /**
  * How much to enlarge a service logo inside a round medallion. Follows the "Logos & Slogans"
