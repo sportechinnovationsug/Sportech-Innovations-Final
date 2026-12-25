@@ -30,7 +30,7 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
     variant === 'full'
       ? 'min-h-[100dvh] pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20'
       : variant === 'podcast'
-      ? 'min-h-[72dvh] sm:min-h-[80dvh] pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20'
+      ? 'min-h-[320px] sm:min-h-[380px] lg:min-h-[420px] pt-24 pb-10 sm:pt-28 sm:pb-12'
       : 'min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] pt-28 pb-12 sm:pt-32 sm:pb-16 lg:pt-36 lg:pb-20';
 
   return (
