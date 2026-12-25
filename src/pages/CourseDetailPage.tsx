@@ -6,7 +6,6 @@ import {
   BookOpen,
   CheckCircle2,
   Sparkles,
-  User,
   Shield,
   Layers,
   Check,
@@ -57,6 +56,7 @@ import {
 } from '../utils/unitPricing';
 import { buildCourseSharePayload } from '../utils/shareHelpers';
 import { ShareButton } from '../components/common/ShareButton';
+import { BrandMedallion, MilkTexture, useServiceBrand } from '../components/common/BrandSurfaces';
 
 interface CourseDetailPageProps {
   course: Course;
@@ -341,30 +341,23 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
   const accessInfo = getEnrolmentUnitAccess(activeEnrolment, lessons, hasCourseStaffPrivilege);
   const canViewContent = isEnrolled || hasCourseStaffPrivilege;
 
-  const getServiceBadgeClass = () => {
-    switch (course.serviceId) {
-      case 'code-academy':
-        return 'bg-blue-50 text-blue-700 border-blue-200';
-      case 'athlete-education':
-        return 'bg-indigo-50 text-indigo-700 border-indigo-200';
-      case 'coach-education':
-        return 'bg-teal-50 text-teal-800 border-teal-200';
-      case 'referees-academy':
-        return 'bg-amber-50 text-amber-800 border-amber-200';
-    }
-  };
+  // Academy logo for the course cover when there is no picture (follows "Logos & Slogans").
+  const academyBrand = useServiceBrand(course.serviceId);
+  const academyName = course.serviceId === 'code-academy' ? 'Code Academy' : course.serviceId === 'athlete-education' ? 'Athlete Academy' : course.serviceId === 'referees-academy' ? 'Referees Academy' : 'Coaches Academy';
+
 
   return (
-    <div className="space-y-8 sm:space-y-10 pb-16 sm:pb-20 max-w-[1440px] 3xl:max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-5 sm:pt-8 bg-white text-slate-900">
+    <div className="space-y-8 sm:space-y-10 pb-16 sm:pb-20 max-w-[1440px] 3xl:max-w-[1720px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-5 sm:pt-8 bg-[#F7F7F3] text-slate-900">
       
       {/* Top Action Strip: Back & Share Course */}
       <div className="flex items-center justify-between gap-3">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors py-1.5 px-3 rounded-lg hover:bg-slate-100 cursor-pointer"
+          type="button"
+          className="inline-flex items-center gap-2 text-[14px] font-semibold text-black hover:text-[#245BFF] transition-colors min-h-[40px] px-3 rounded-[12px] hover:bg-[#F3F3EF] cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Course Directory</span>
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          <span>Back to courses</span>
         </button>
 
         <ShareButton
@@ -378,7 +371,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
             description: course.description,
             imageUrl: getCourseCoverImage(course),
           })}
-          label="Share Course"
+          label="Share"
           variant="outline"
           size="sm"
           title="Share this course"
@@ -437,11 +430,11 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
       )}
 
       {/* Main Course Hero Card */}
-      <div className="relative rounded-2xl overflow-hidden bg-white border border-slate-200 shadow-sm">
+      <div className="relative rounded-[28px] overflow-hidden bg-white border border-[#E2E2DC]">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           
           {/* Thumbnail & Badges */}
-          <div className="lg:col-span-5 relative h-64 lg:h-auto min-h-[320px] bg-[#0f172a]">
+          <div className="lg:col-span-5 relative h-64 lg:h-auto min-h-[300px] bg-[#F3F3EF] overflow-hidden">
             {getCourseCoverImage(course) ? (
               <img
                 src={getCourseCoverImage(course)}
@@ -449,28 +442,28 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full bg-black flex items-center justify-center" aria-hidden="true">
-                <GraduationCap className="w-14 h-14 text-[#245BFF]" strokeWidth={1.5} />
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 pt-10" aria-hidden="true">
+                <MilkTexture idPrefix="st-course-milk" />
+                <BrandMedallion
+                  src={academyBrand.logo}
+                  zoom={academyBrand.zoom}
+                  className="relative w-28 h-28 sm:w-32 sm:h-32 ring-2 ring-[#245BFF] ring-offset-4 ring-offset-[#F3F3EF] shadow-[0_12px_32px_rgba(0,0,0,0.14)]"
+                />
+                <span className="relative font-scoreboard text-[17px] text-black">{academyName}</span>
               </div>
             )}
-            <div className="absolute inset-0 bg-linear-to-t from-slate-950/70 via-transparent to-transparent lg:bg-linear-to-r" />
-            <div className="absolute top-4 left-4 flex gap-2 flex-wrap">
-              <span className={`px-3 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border shadow-xs ${getServiceBadgeClass()}`}>
-                {course.serviceId === 'code-academy' ? 'Code Academy' : course.serviceId === 'athlete-education' ? 'Athlete Education' : course.serviceId === 'referees-academy' ? 'Referees Academy' : 'Coach Education'}
+            <div className="absolute top-4 left-4 right-4 flex gap-2 flex-wrap">
+              <span className="px-2.5 py-1 rounded-full text-[12px] font-semibold bg-white text-black border border-[#E2E2DC]">
+                {academyName}
               </span>
               {course.category && (
-                <span className="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-white/90 text-slate-800 shadow-xs border border-slate-200">
-                  {course.category}
-                </span>
-              )}
-              {course.subcategory && (
-                <span className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-indigo-600 text-white shadow-xs border border-indigo-700">
-                  {course.subcategory}
+                <span className="px-2.5 py-1 rounded-full text-[12px] font-medium bg-white text-black border border-[#E2E2DC]">
+                  {course.category}{course.subcategory ? ` › ${course.subcategory}` : ''}
                 </span>
               )}
               {(course.year || course.semester) && (
-                <span className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-teal-600 text-white shadow-xs border border-teal-700">
-                  {course.year || 'Year 1'}{course.semester ? ` • ${course.semester}` : ''}
+                <span className="px-2.5 py-1 rounded-full text-[12px] font-medium bg-white text-black border border-[#E2E2DC]">
+                  {course.year || 'Year 1'}{course.semester ? `, ${course.semester}` : ''}
                 </span>
               )}
             </div>
@@ -481,39 +474,40 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
                 {course.duration && (
-                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
-                    <Clock className="w-3.5 h-3.5 text-blue-600" />
+                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#245BFF] text-[13px] font-semibold">
+                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                     {course.duration}
                   </span>
                 )}
                 {course.level && (
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
-                    Level: {course.level}
+                  <span className="px-2.5 py-1 rounded-full bg-[#F3F3EF] text-black text-[13px] font-medium capitalize">
+                    {course.level}
                   </span>
                 )}
                 {course.deliveryMode && (
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
+                  <span className="px-2.5 py-1 rounded-full bg-[#F3F3EF] text-black text-[13px] font-medium">
                     {course.deliveryMode}
                   </span>
                 )}
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 leading-snug">
+              <h1 className="text-[28px] sm:text-[38px] font-extrabold tracking-tight text-black leading-[1.1]">
                 {course.title}
               </h1>
 
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="text-[15px] sm:text-[16px] text-[#5E6168] leading-relaxed max-w-[65ch]">
                 {course.description}
               </p>
 
               {course.instructorName && (
-                <div className="pt-2 flex items-center gap-3 text-xs text-slate-600">
-                  <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700 border border-slate-200 font-bold">
-                    <User className="w-4 h-4" />
+                <div className="pt-1 flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-[#245BFF] text-white flex items-center justify-center font-bold text-[15px] shrink-0" aria-hidden="true">
+                    {course.instructorName.charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <div className="font-semibold text-slate-900">{course.instructorName}</div>
-                    <div className="text-[11px] text-slate-500">{course.instructorRole}</div>
+                    <div className="text-[12px] text-[#5E6168]">Taught by</div>
+                    <div className="font-semibold text-[15px] text-black">{course.instructorName}</div>
+                    {course.instructorRole && <div className="text-[12px] text-[#5E6168]">{course.instructorRole}</div>}
                   </div>
                 </div>
               )}
@@ -523,15 +517,15 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                 const pricing = resolveCoursePricing(course, rateData.ugxPerUsd);
                 return (
                   <div
-                    className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+                    className={`p-4 rounded-[18px] border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
                       pricing.isFree
                         ? 'bg-emerald-50 border-emerald-200'
-                        : 'bg-slate-50 border-slate-200'
+                        : 'bg-[#F7F7F3] border-[#E2E2DC]'
                     }`}
                   >
                     <div>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                        {isEducator || isAdmin ? 'Course Tuition Reference' : 'Course Tuition Fee'}
+                      <div className="text-[13px] text-[#5E6168]">
+                        {isEducator || isAdmin ? 'Course Tuition Reference' : 'Course fee'}
                       </div>
                       {pricing.isFree ? (
                         <div className="flex items-center gap-2 mt-0.5 flex-wrap">
@@ -541,29 +535,30 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         </div>
                       ) : (
                         <div className="flex items-baseline gap-2.5 mt-0.5 flex-wrap">
-                          <span className="text-xl font-black text-slate-900">
+                          <span className="text-[26px] font-extrabold tracking-tight text-black">
                             {pricing.ugxFormatted}
                           </span>
-                          <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold">
-                            &asymp; {pricing.usdFormatted} USD
+                          <span className="text-[14px] font-semibold text-[#5E6168]">
+                            about {pricing.usdFormatted} USD
                           </span>
                         </div>
                       )}
                     </div>
 
                     {!pricing.isFree && (
-                      <div className="flex items-center gap-2 text-[11px] text-slate-500">
+                      <div className="flex items-center gap-2 text-[12px] text-[#5E6168]">
                         <span>
-                          FOREX: 1 USD = UGX {rateData.ugxPerUsd.toLocaleString()}
+                          1 USD = UGX {rateData.ugxPerUsd.toLocaleString()}
                         </span>
                         <button
                           type="button"
                           onClick={() => refreshRate()}
                           disabled={loadingForex}
                           className="p-1.5 rounded-lg bg-white hover:bg-blue-50 text-blue-600 border border-slate-200 cursor-pointer disabled:opacity-50"
-                          title="Refresh live FOREX rate"
+                          title="Refresh the exchange rate"
+                          aria-label="Refresh the exchange rate"
                         >
-                          <RefreshCw className={`w-3 h-3 ${loadingForex ? 'animate-spin' : ''}`} />
+                          <RefreshCw className={`w-3.5 h-3.5 ${loadingForex ? 'animate-spin' : ''}`} aria-hidden="true" />
                         </button>
                       </div>
                     )}
@@ -723,12 +718,12 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
               ) : isEnrolled ? (
                 <div className="space-y-2.5">
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                    <div className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <div className="flex-1 min-h-[48px] px-4 rounded-[12px] bg-emerald-50 border border-emerald-200 text-emerald-800 text-[14px] font-semibold flex items-center justify-center gap-2">
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
                       <span>
                         {accessInfo.accessScope === 'partial_units'
-                          ? `Partial Enrolment: ${accessInfo.ownedCount} of ${accessInfo.totalUnitsCount} Units Unlocked`
-                          : 'Full Course Enrolled (All Units Unlocked)'}
+                          ? `Enrolled: ${accessInfo.ownedCount} of ${accessInfo.totalUnitsCount} units unlocked`
+                          : 'Enrolled: all units unlocked'}
                       </span>
                     </div>
 
@@ -736,35 +731,35 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                       <button
                         type="button"
                         onClick={() => openOrderModal('selected_units', [])}
-                        className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs transition-colors shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="min-h-[48px] px-4 rounded-[12px] bg-white border border-[#245BFF] text-[#245BFF] hover:bg-[#EEF2FF] font-semibold text-[14px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                       >
-                        <Layers className="w-3.5 h-3.5" />
-                        <span>Pay / Unlock More Units ({accessInfo.remainingUnitsCount})</span>
+                        <Layers className="w-4 h-4" aria-hidden="true" />
+                        <span>Unlock more units ({accessInfo.remainingUnitsCount})</span>
                       </button>
                     )}
 
                     <button
                       type="button"
                       onClick={() => setCurrentView('learner-dashboard')}
-                      className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs uppercase tracking-wider transition-colors shadow-xs cursor-pointer"
+                      className="btn-primary min-h-[48px] px-5 text-[14px]"
                     >
-                      Open in Dashboard
+                      Open in my courses
                     </button>
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[13px] text-[#5E6168]">
                       {accessInfo.accessScope === 'partial_units'
-                        ? 'You can unlock additional units individually or upgrade to all units anytime.'
-                        : 'You have active access to all syllabus units in this course.'}
+                        ? 'Unlock more units one at a time, or all at once, whenever you like.'
+                        : 'Every unit in this course is open to you.'}
                     </span>
                     <button
                       type="button"
                       onClick={() => setUnenrolConfirmOpen(true)}
-                      className="px-3 py-1.5 rounded-lg bg-white hover:bg-red-50 text-red-600 border border-red-200 text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                      className="min-h-[36px] px-3 rounded-[10px] bg-white hover:bg-red-50 text-red-700 text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                     >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span>Unenrol from Course</span>
+                      <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Unenrol from course</span>
                     </button>
                   </div>
                 </div>
@@ -869,15 +864,15 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
         
         {/* Objectives */}
         {(course.learningObjectives?.filter((o) => o && o.trim()).length ?? 0) > 0 && (
-        <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-xs">
-          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-            <span>Learning Objectives</span>
-          </h3>
-          <ul className="space-y-2.5 text-xs text-slate-600">
+        <div className="p-6 rounded-[24px] bg-white border border-[#E2E2DC] space-y-4">
+          <h2 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-black flex items-center gap-2">
+            <CheckCircle2 className="w-5 h-5 text-[#245BFF]" aria-hidden="true" />
+            <span>What you'll learn</span>
+          </h2>
+          <ul className="space-y-2.5 text-[15px] text-black">
             {course.learningObjectives?.filter((o) => o && o.trim()).map((obj, idx) => (
               <li key={idx} className="flex items-start gap-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 mt-1.5 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#245BFF] mt-2 shrink-0" aria-hidden="true" />
                 <span className="leading-relaxed">{obj}</span>
               </li>
             ))}
@@ -886,29 +881,29 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
         )}
 
         {/* Prerequisites & Requirements */}
-        <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-xs">
-          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <Shield className="w-5 h-5 text-blue-600" />
-            <span>Prerequisites & Requirements</span>
-          </h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
+        <div className="p-6 rounded-[24px] bg-white border border-[#E2E2DC] space-y-4">
+          <h2 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-black flex items-center gap-2">
+            <Shield className="w-5 h-5 text-[#245BFF]" aria-hidden="true" />
+            <span>Before you start</span>
+          </h2>
+          <p className="text-[15px] text-[#5E6168] leading-relaxed">
             {course.prerequisites || 'No previous experience needed. Open to all students, athletes, and coaches.'}
           </p>
           {(course.deliveryMode || course.duration) && (
-            <div className="pt-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+            <dl className="grid grid-cols-2 gap-3 text-[14px]">
               {course.deliveryMode && (
-                <>
-                  <div className="font-semibold text-slate-800">Delivery Format:</div>
-                  <div>{course.deliveryMode}</div>
-                </>
+                <div className="p-3 rounded-[14px] bg-[#F7F7F3]">
+                  <dt className="text-[12px] text-[#5E6168]">How it's taught</dt>
+                  <dd className="font-semibold text-black mt-0.5">{course.deliveryMode}</dd>
+                </div>
               )}
               {course.duration && (
-                <>
-                  <div className={`font-semibold text-slate-800 ${course.deliveryMode ? 'pt-1' : ''}`}>Estimated Commitment:</div>
-                  <div>{course.duration}</div>
-                </>
+                <div className="p-3 rounded-[14px] bg-[#F7F7F3]">
+                  <dt className="text-[12px] text-[#5E6168]">Time needed</dt>
+                  <dd className="font-semibold text-black mt-0.5">{course.duration}</dd>
+                </div>
               )}
-            </div>
+            </dl>
           )}
         </div>
 
@@ -1033,12 +1028,12 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
 
       {/* Protected Content Section: Only visible once the user is signed in */}
       {!user ? (
-        <div className="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-xs">
+        <div className="p-6 sm:p-8 rounded-[24px] bg-white border border-[#E2E2DC] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <h2 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-black flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-[#245BFF] shrink-0" aria-hidden="true" />
               <span>What you'll study{lessons.length > 0 ? ` (${lessons.length} units)` : ''}</span>
-            </h3>
+            </h2>
           </div>
           {loadingLessons ? (
             <div className="py-6 text-center text-xs text-slate-500">Loading the course outline…</div>
@@ -1072,11 +1067,11 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           {/* Course Syllabus / Lessons List */}
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-blue-600 shrink-0" />
-                <span>Course Syllabus & Units ({lessons.length})</span>
-              </h3>
-              <span className="text-xs text-slate-500">Expand units to preview summary</span>
+              <h2 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-black flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-[#245BFF] shrink-0" aria-hidden="true" />
+                <span>What you'll study ({lessons.length} {lessons.length === 1 ? 'unit' : 'units'})</span>
+              </h2>
+              <span className="text-[13px] text-[#5E6168]">Open a unit to see what's inside.</span>
             </div>
 
             {loadingLessons ? (
@@ -1089,28 +1084,24 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                 {groupUnitsByYearAndSemester(lessons, course).map((yearGroup) => (
                   <div
                     key={yearGroup.yearLabel}
-                    className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5 space-y-4"
+                    className="rounded-[24px] border border-[#E2E2DC] bg-[#F7F7F3] p-4 sm:p-5 space-y-4"
                   >
-                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold">
-                          {yearGroup.yearLabel}
-                        </span>
-                        <span className="text-xs font-semibold text-slate-600">
-                          {yearGroup.semesters.length} {yearGroup.semesters.length === 1 ? 'Semester' : 'Semesters'}
-                        </span>
-                      </div>
+                    <div className="flex items-baseline gap-2 pb-2 border-b border-[#E2E2DC]">
+                      <h3 className="text-[16px] font-bold text-black">{yearGroup.yearLabel}</h3>
+                      <span className="text-[13px] text-[#5E6168]">
+                        {yearGroup.semesters.length} {yearGroup.semesters.length === 1 ? 'semester' : 'semesters'}
+                      </span>
                     </div>
 
                     <div className="space-y-4">
                       {yearGroup.semesters.map((semGroup) => (
                         <div key={`${yearGroup.yearLabel}_${semGroup.semesterLabel}`} className="space-y-2.5">
                           <div className="flex items-center gap-2">
-                            <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-800 border border-blue-200 text-[11px] font-bold">
+                            <span className="text-[14px] font-semibold text-black">
                               {semGroup.semesterLabel}
                             </span>
-                            <span className="text-[11px] text-slate-500">
-                              {semGroup.units.length} {semGroup.units.length === 1 ? 'Unit' : 'Units'}
+                            <span className="text-[13px] text-[#5E6168]">
+                              {semGroup.units.length} {semGroup.units.length === 1 ? 'unit' : 'units'}
                             </span>
                           </div>
 
@@ -1134,106 +1125,102 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                               return (
                                 <div
                                   key={lesson.id}
-                                  className="rounded-xl bg-white border border-slate-200 overflow-hidden transition-all shadow-xs"
+                                  className={`rounded-[18px] bg-white border overflow-hidden transition-colors ${isExpanded ? 'border-[#245BFF]' : 'border-[#E2E2DC]'}`}
                                 >
                                   <button
+                                    type="button"
+                                    aria-expanded={isExpanded}
                                     onClick={() => setExpandedLessonId(isExpanded ? null : lesson.id)}
-                                    className="w-full p-4 text-left flex items-center justify-between hover:bg-slate-50 transition-colors"
+                                    className="w-full p-4 text-left flex items-center justify-between gap-3 hover:bg-[#FAFAF7] transition-colors cursor-pointer"
                                   >
                                     <div className="flex items-center gap-3 min-w-0">
-                                      <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center border border-blue-200 shrink-0">
+                                      <span className={`w-8 h-8 rounded-full font-bold text-[13px] flex items-center justify-center shrink-0 ${canAccessThisUnit ? 'bg-[#245BFF] text-white' : 'bg-[#F3F3EF] text-black'}`}>
                                         {idx + 1}
                                       </span>
                                       <div className="min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                          <h4 className="text-sm font-semibold text-slate-900">{lesson.title}</h4>
-                                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-teal-50 text-teal-800 border border-teal-200">
-                                            {lesson.year || yearGroup.yearLabel} • {lesson.semester || semGroup.semesterLabel}
-                                          </span>
-                                          {unitAlloc && (
-                                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 text-amber-900 border border-amber-200">
-                                              {unitAlloc.percentage}% Fee
-                                              {!unitAllocations.coursePricing.isFree &&
-                                                ` • ${unitAlloc.ugxFormatted} (${unitAlloc.usdFormatted})`}
-                                            </span>
-                                          )}
+                                          <h4 className="text-[15px] font-semibold text-black">{lesson.title}</h4>
                                           {isOwned && isEnrolled && !hasCourseStaffPrivilege && (
-                                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-0.5">
-                                              <Unlock className="w-2.5 h-2.5" />
+                                            <span className="px-2 py-0.5 rounded-full text-[12px] font-semibold bg-emerald-50 text-emerald-800 flex items-center gap-1">
+                                              <Unlock className="w-3 h-3" aria-hidden="true" />
                                               <span>Unlocked</span>
                                             </span>
                                           )}
                                           {!canAccessThisUnit && !(isEducator || isAdmin) && (
-                                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-0.5">
-                                              <Lock className="w-2.5 h-2.5" />
+                                            <span className="px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[#F3F3EF] text-black flex items-center gap-1">
+                                              <Lock className="w-3 h-3" aria-hidden="true" />
                                               <span>
                                                 {!isOwned
-                                                  ? 'Unit Not Purchased'
-                                                  : `Complete Unit ${(blockingUnitIndex ?? idx - 1) + 1} First`}
+                                                  ? 'Locked'
+                                                  : `Finish unit ${(blockingUnitIndex ?? idx - 1) + 1} first`}
                                               </span>
                                             </span>
                                           )}
                                           {(isEducator || isAdmin) && (
-                                            <span className="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                                            <span className="px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[#F3F3EF] text-black">
                                               {hasCourseStaffPrivilege ? 'Faculty Access' : 'Read-Only Preview'}
                                             </span>
                                           )}
                                         </div>
-                                        <div className="flex items-center gap-2.5 text-[11px] text-slate-500 mt-0.5 flex-wrap">
+                                        <div className="flex items-center gap-2 text-[13px] text-[#5E6168] mt-0.5 flex-wrap">
                                           <span>{lesson.estimatedDuration}</span>
-                                          <span>•</span>
+                                          {unitAlloc && !unitAllocations.coursePricing.isFree && !isOwned && (
+                                            <>
+                                              <span aria-hidden="true">·</span>
+                                              <span className="font-semibold text-black">{unitAlloc.ugxFormatted}</span>
+                                            </>
+                                          )}
+                                          <span aria-hidden="true">·</span>
                                           <span className="capitalize">{lesson.contentType.replace('_', ' ')}</span>
                                           {lesson.instructorName && (
                                             <>
-                                              <span>•</span>
-                                              <span className="font-semibold text-blue-700">
-                                                Instructor: {lesson.instructorName}
-                                              </span>
+                                              <span aria-hidden="true">·</span>
+                                              <span>{lesson.instructorName}</span>
                                             </>
                                           )}
                               {lesson.topics && lesson.topics.length > 0 && (
-                                <span className="px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 font-medium text-[10px] border border-blue-200">
-                                  {lesson.topics.length} Topics
+                                <span className="px-2 py-0.5 rounded-full bg-[#F3F3EF] text-black font-medium text-[12px]">
+                                  {lesson.topics.length} topics
                                 </span>
                               )}
                               {lesson.videos && lesson.videos.length > 0 && (
-                                <span className="px-1.5 py-0.2 rounded bg-red-50 text-red-700 font-medium text-[10px] border border-red-200">
-                                  {lesson.videos.length} Videos
+                                <span className="px-2 py-0.5 rounded-full bg-[#F3F3EF] text-black font-medium text-[12px]">
+                                  {lesson.videos.length} videos
                                 </span>
                               )}
                               {lesson.exercises && lesson.exercises.length > 0 && (
-                                <span className="px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 font-medium text-[10px] border border-amber-200">
-                                  {lesson.exercises.length} Exercises
+                                <span className="px-2 py-0.5 rounded-full bg-[#F3F3EF] text-black font-medium text-[12px]">
+                                  {lesson.exercises.length} exercises
                                 </span>
                               )}
                               {lesson.quizQuestions && lesson.quizQuestions.length > 0 && (
-                                <span className="px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 font-medium text-[10px] border border-emerald-200">
-                                  {lesson.quizQuestions.length} MCQs
+                                <span className="px-2 py-0.5 rounded-full bg-[#F3F3EF] text-black font-medium text-[12px]">
+                                  {lesson.quizQuestions.length} quiz questions
                                 </span>
                               )}
                               {lesson.resources && lesson.resources.length > 0 && (
-                                <span className="px-1.5 py-0.2 rounded bg-purple-50 text-purple-700 font-medium text-[10px] border border-purple-200">
-                                  {lesson.resources.length} PDFs
+                                <span className="px-2 py-0.5 rounded-full bg-[#F3F3EF] text-black font-medium text-[12px]">
+                                  {lesson.resources.length} documents
                                 </span>
                               )}
                               {lesson.books && lesson.books.length > 0 && (
-                                <span className="px-1.5 py-0.2 rounded bg-sky-50 text-sky-700 font-medium text-[10px] border border-sky-200">
-                                  {lesson.books.length} Books
+                                <span className="px-2 py-0.5 rounded-full bg-[#F3F3EF] text-black font-medium text-[12px]">
+                                  {lesson.books.length} books
                                 </span>
                               )}
                             </div>
                           </div>
                         </div>
                         {isExpanded ? (
-                          <ChevronUp className="w-4 h-4 text-slate-400" />
+                          <ChevronUp className="w-5 h-5 text-[#5E6168] shrink-0" aria-hidden="true" />
                         ) : (
-                          <ChevronDown className="w-4 h-4 text-slate-400" />
+                          <ChevronDown className="w-5 h-5 text-[#5E6168] shrink-0" aria-hidden="true" />
                         )}
                       </button>
 
                       {isExpanded && (
                         (canAccessThisUnit || isEducator || isAdmin) ? (
-                          <div className="px-4 pb-5 pt-3 border-t border-slate-100 bg-slate-50/50 space-y-3">
+                          <div className="px-4 pb-5 pt-4 border-t border-[#E2E2DC] space-y-3">
                             {(isEducator || isAdmin) && !hasCourseStaffPrivilege && (
                               <div className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-[11px] text-slate-600 font-medium">
                                 Faculty Syllabus Preview (Read-Only) — This course belongs to another academy outside your assigned teaching scope.
@@ -1253,24 +1240,17 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                             />
                           </div>
                         ) : !isOwned ? (
-                          <div className="px-5 py-4 border-t border-slate-100 text-xs bg-amber-50/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                          <div className="px-5 py-4 border-t border-[#E2E2DC] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div className="flex items-start gap-3">
-                              <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+                              <div className="w-9 h-9 rounded-full bg-[#EEF2FF] text-[#245BFF] flex items-center justify-center shrink-0" aria-hidden="true">
                                 <Lock className="w-4 h-4" />
                               </div>
                               <div>
-                                <div className="font-bold text-slate-900 text-xs flex items-center gap-1.5 flex-wrap">
-                                  <span>Unit Content Locked</span>
-                                  <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-100 text-amber-900 border border-amber-300">
-                                    {unitAlloc
-                                      ? unitAllocations.coursePricing.isFree
-                                        ? `${unitAlloc.percentage}% Share • Free Enrolment`
-                                        : `${unitAlloc.percentage}% Share • ${unitAlloc.ugxFormatted} (${unitAlloc.usdFormatted})`
-                                      : 'Unit Order Required'}
-                                  </span>
-                                </div>
-                                <p className="text-slate-600 mt-1 leading-relaxed">
-                                  Pay flexibly for just this individual course unit, or unlock all units in the course together.
+                                <div className="font-bold text-black text-[15px]">This unit is locked</div>
+                                <p className="text-[14px] text-[#5E6168] mt-0.5 leading-relaxed">
+                                  {unitAlloc && !unitAllocations.coursePricing.isFree
+                                    ? `Unlock just this unit for ${unitAlloc.ugxFormatted} (about ${unitAlloc.usdFormatted}), or the whole course.`
+                                    : 'Unlock just this unit, or the whole course.'}
                                 </p>
                               </div>
                             </div>
@@ -1278,46 +1258,43 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                               <button
                                 type="button"
                                 onClick={() => openOrderModal('selected_units', [lesson.id])}
-                                className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                                className="btn-primary min-h-[44px] px-4 gap-1.5 text-[14px]"
                               >
-                                <Unlock className="w-3.5 h-3.5" />
-                                <span>
-                                  {unitAlloc && !unitAllocations.coursePricing.isFree
-                                    ? `Unlock This Unit (${unitAlloc.ugxFormatted})`
-                                    : 'Unlock This Unit'}
-                                </span>
+                                <Unlock className="w-4 h-4" aria-hidden="true" />
+                                <span>Unlock this unit</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => openOrderModal('full', [])}
-                                className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                                className="btn-secondary min-h-[44px] px-4 gap-1.5 text-[14px]"
                               >
-                                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                                <span>All Units</span>
+                                <Sparkles className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
+                                <span>Unlock all units</span>
                               </button>
                             </div>
                           </div>
                         ) : (
-                          <div className="px-5 py-4 border-t border-slate-100 text-xs bg-slate-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                          <div className="px-5 py-4 border-t border-[#E2E2DC] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                             <div className="flex items-start gap-3">
-                              <div className="w-8 h-8 rounded-lg bg-slate-200 text-slate-600 border border-slate-300 flex items-center justify-center shrink-0 mt-0.5">
+                              <div className="w-9 h-9 rounded-full bg-[#F3F3EF] text-black flex items-center justify-center shrink-0" aria-hidden="true">
                                 <Lock className="w-4 h-4" />
                               </div>
                               <div>
-                                <div className="font-bold text-slate-900 text-xs">
-                                  Sequential Unit Progression Locked
+                                <div className="font-bold text-black text-[15px]">
+                                  Opens after unit {(blockingUnitIndex ?? idx - 1) + 1}
                                 </div>
-                                <p className="text-slate-600 mt-1 leading-relaxed">
-                                  Owned units must be studied in order. Complete all materials, videos, and assessments in Unit {(blockingUnitIndex ?? idx - 1) + 1} inside your Learner Dashboard Study Room to unlock this unit.
+                                <p className="text-[14px] text-[#5E6168] mt-0.5 leading-relaxed">
+                                  Units are studied in order. Finish unit {(blockingUnitIndex ?? idx - 1) + 1} in your study room to open this one.
                                 </p>
                               </div>
                             </div>
                             <button
+                              type="button"
                               onClick={() => setCurrentView('learner-dashboard')}
-                              className="shrink-0 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                              className="btn-primary shrink-0 min-h-[44px] px-4 gap-1.5 text-[14px]"
                             >
-                              <BookOpen className="w-3.5 h-3.5" />
-                              <span>Go to Study Room</span>
+                              <BookOpen className="w-4 h-4" aria-hidden="true" />
+                              <span>Go to my study room</span>
                             </button>
                           </div>
                         )
@@ -1404,10 +1381,10 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
       {/* Learner Course Unenrolment Confirmation Modal */}
       <ConfirmDialogModal
         isOpen={unenrolConfirmOpen}
-        title="Unenrol from Course"
-        message={`Are you sure you want to unenrol from "${course.title}"? Your course access will be deactivated from your dashboard, though you can re-enrol anytime later.`}
-        confirmLabel="Confirm Unenrolment"
-        cancelLabel="Stay Enrolled"
+        title="Unenrol from this course?"
+        message={`"${course.title}" will leave My courses. You can enrol again at any time.`}
+        confirmLabel="Unenrol"
+        cancelLabel="Stay enrolled"
         variant="danger"
         isProcessing={unenrolling}
         onConfirm={handleConfirmUnenrol}
