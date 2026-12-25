@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   X,
   ThumbsUp,
@@ -118,6 +119,10 @@ export const StudentInstructorFeedbackModal: React.FC<StudentInstructorFeedbackM
     setSuccessMsg(null);
   }, [target]);
 
+  // Keyboard: focus stays inside, Escape closes this window only (task 10.1j).
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: !!target, onClose });
+
   if (!target) return null;
 
   const instructorOptions: ResolvedInstructor[] =
@@ -220,6 +225,7 @@ export const StudentInstructorFeedbackModal: React.FC<StudentInstructorFeedbackM
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-in fade-in"

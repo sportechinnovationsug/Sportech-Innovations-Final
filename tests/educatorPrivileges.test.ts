@@ -100,7 +100,7 @@ describe('Educator Course Access & Role Privileges', () => {
     const viewerSrc = readWorkspaceFile('src/components/education/UnitRichContentViewer.tsx');
     assert.match(viewerSrc, /isStaffView\?: boolean/);
     assert.match(viewerSrc, /if \(isStaffView \|\| !currentUser\?\.uid \|\| !lesson\?\.id\) return;/);
-    assert.match(viewerSrc, /Faculty Preview/);
+    assert.match(viewerSrc, /Faculty preview/i);
     assert.match(viewerSrc, /!isStaffView && \(/);
 
     const catalogueSrc = readWorkspaceFile('src/pages/CoursesCataloguePage.tsx');

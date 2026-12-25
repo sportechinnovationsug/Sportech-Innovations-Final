@@ -464,95 +464,88 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
     });
   };
 
+  const subTabClass = (active: boolean) =>
+    `relative min-h-[44px] px-3 flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer border-b-2 -mb-px focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#245BFF] ${
+      active ? 'border-[#245BFF] text-black font-semibold' : 'border-transparent text-[#5E6168] hover:text-black'
+    }`;
+  const filterPillClass = (active: boolean) =>
+    `min-h-[36px] px-3 rounded-full transition-colors cursor-pointer whitespace-nowrap text-[13px] ${
+      active ? 'bg-black text-white font-semibold' : 'bg-white text-black border border-[#E2E2DC] hover:border-[#9DB4FF]'
+    }`;
+
   return (
-    <div className="space-y-4 text-xs text-slate-700">
-      {/* Assigned Unit Instructor Profile Header (Requirements 1, 2 & 4) */}
-      <div className="p-3.5 rounded-xl bg-linear-to-r from-blue-50/90 via-slate-50 to-white border border-blue-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm shadow-xs shrink-0">
+    <div className="space-y-5 text-xs text-slate-700">
+      {/* Unit instructor, with Praise and Ask instructor. */}
+      <div className="p-3.5 sm:p-4 rounded-[18px] bg-white border border-[#E2E2DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-11 h-11 rounded-full bg-[#245BFF] text-white font-bold flex items-center justify-center text-[15px] shrink-0" aria-hidden="true">
             {unitInstructor.instructorName.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1">
-              <Award className="w-3.5 h-3.5" />
-              <span>Assigned Unit Instructor & Study Room Lead</span>
+            <div className="text-[12px] text-[#5E6168]">
+              {isStaffView ? 'Unit instructor (faculty preview)' : 'Your unit instructor'}
             </div>
-            <div className="font-bold text-slate-900 text-sm truncate">
+            <div className="font-bold text-black text-[15px] truncate">
               {unitInstructor.instructorName}
             </div>
-            <div className="text-[11px] text-slate-500 truncate">
-              {unitInstructor.instructorRole} {unitInstructor.instructorEmail ? `• ${unitInstructor.instructorEmail}` : ''}
-            </div>
+            {unitInstructor.instructorRole && (
+              <div className="text-[12px] text-[#5E6168] truncate">{unitInstructor.instructorRole}</div>
+            )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 flex-wrap">
-          {!isStaffView && (
-            <>
-              <button
-                type="button"
-                onClick={() => openUnitFeedback({ initialMode: 'praise' })}
-                className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs flex items-center gap-1 transition-colors cursor-pointer"
-              >
-                <ThumbsUp className="w-3 h-3" />
-                <span>Praise Unit</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => openUnitFeedback({ initialMode: 'question' })}
-                className="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-2xs flex items-center gap-1 transition-colors cursor-pointer"
-              >
-                <MessageSquare className="w-3 h-3" />
-                <span>Ask Instructor</span>
-              </button>
-            </>
-          )}
-          <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
-            <Check className="w-3 h-3 text-emerald-600" />
-            {isStaffView ? 'Faculty Preview' : 'Accredited Lead'}
-          </span>
-        </div>
+        {!isStaffView && (
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            <button
+              type="button"
+              onClick={() => openUnitFeedback({ initialMode: 'praise' })}
+              className="min-h-[40px] px-3.5 rounded-[12px] text-[14px] font-semibold bg-white text-black border border-[#E2E2DC] hover:bg-[#F3F3EF] flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <ThumbsUp className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
+              <span>Praise</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openUnitFeedback({ initialMode: 'question' })}
+              className="min-h-[40px] px-3.5 rounded-[12px] text-[14px] font-semibold bg-[#245BFF] hover:bg-[#1A46D6] text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <MessageSquare className="w-4 h-4" aria-hidden="true" />
+              <span>Ask instructor</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Unit Sub-tabs bar */}
-      <div className="flex items-center gap-1.5 border-b border-slate-200 overflow-x-auto pb-1 text-[11px] font-semibold">
+      <div className="flex items-center gap-1 border-b border-[#E2E2DC] overflow-x-auto text-[14px]" role="group" aria-label="Unit sections">
         <button
           type="button"
           onClick={() => setActiveSubTab('materials')}
-          className={`px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap font-bold ${
-            activeSubTab === 'materials'
-              ? 'bg-blue-600 text-white shadow-xs'
-              : 'text-blue-700 bg-blue-50 hover:bg-blue-100 hover:text-blue-900 border border-blue-200'
-          }`}
+          aria-pressed={activeSubTab === 'materials'}
+          className={subTabClass(activeSubTab === 'materials')}
         >
-          <BookOpen className="w-3.5 h-3.5" />
-          <span>Course Learning Room ({unitMaterials.length + videos.length + resources.length + books.length + links.length + exercises.length + quizQuestions.length})</span>
+          <BookOpen className="w-4 h-4" aria-hidden="true" />
+          <span>All materials ({unitMaterials.length + videos.length + resources.length + books.length + links.length + exercises.length + quizQuestions.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveSubTab('text')}
-          className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-            activeSubTab === 'text'
-              ? 'bg-blue-600 text-white shadow-xs'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-          }`}
+          aria-pressed={activeSubTab === 'text'}
+          className={subTabClass(activeSubTab === 'text')}
         >
-          <FileText className="w-3.5 h-3.5" />
-          <span>Instructional Text</span>
+          <FileText className="w-4 h-4" aria-hidden="true" />
+          <span>Unit text</span>
         </button>
 
         {topics.length > 0 && (
           <button
             type="button"
             onClick={() => setActiveSubTab('topics')}
-            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-              activeSubTab === 'topics'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
+            aria-pressed={activeSubTab === 'topics'}
+          className={subTabClass(activeSubTab === 'topics')}
           >
-            <Layers className="w-3.5 h-3.5" />
+            <Layers className="w-4 h-4" aria-hidden="true" />
             <span>Topics ({topics.length})</span>
           </button>
         )}
@@ -561,13 +554,10 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           <button
             type="button"
             onClick={() => setActiveSubTab('videos')}
-            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-              activeSubTab === 'videos'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
+            aria-pressed={activeSubTab === 'videos'}
+          className={subTabClass(activeSubTab === 'videos')}
           >
-            <Video className="w-3.5 h-3.5" />
+            <Video className="w-4 h-4" aria-hidden="true" />
             <span>Videos ({videos.length})</span>
           </button>
         )}
@@ -576,14 +566,11 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           <button
             type="button"
             onClick={() => setActiveSubTab('audios')}
-            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-              activeSubTab === 'audios'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
+            aria-pressed={activeSubTab === 'audios'}
+          className={subTabClass(activeSubTab === 'audios')}
           >
-            <Volume2 className="w-3.5 h-3.5" />
-            <span>Audio Lectures ({audioMaterials.length})</span>
+            <Volume2 className="w-4 h-4" aria-hidden="true" />
+            <span>Audio ({audioMaterials.length})</span>
           </button>
         )}
 
@@ -591,14 +578,11 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           <button
             type="button"
             onClick={() => setActiveSubTab('resources')}
-            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-              activeSubTab === 'resources'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
+            aria-pressed={activeSubTab === 'resources'}
+          className={subTabClass(activeSubTab === 'resources')}
           >
-            <Download className="w-3.5 h-3.5" />
-            <span>Documents & Resources ({resources.length})</span>
+            <Download className="w-4 h-4" aria-hidden="true" />
+            <span>Documents ({resources.length})</span>
           </button>
         )}
 
@@ -606,13 +590,10 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           <button
             type="button"
             onClick={() => setActiveSubTab('books')}
-            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-              activeSubTab === 'books'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
+            aria-pressed={activeSubTab === 'books'}
+          className={subTabClass(activeSubTab === 'books')}
           >
-            <BookMarked className="w-3.5 h-3.5" />
+            <BookMarked className="w-4 h-4" aria-hidden="true" />
             <span>Books ({books.length})</span>
           </button>
         )}
@@ -621,13 +602,10 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           <button
             type="button"
             onClick={() => setActiveSubTab('links')}
-            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-              activeSubTab === 'links'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
+            aria-pressed={activeSubTab === 'links'}
+          className={subTabClass(activeSubTab === 'links')}
           >
-            <LinkIcon className="w-3.5 h-3.5" />
+            <LinkIcon className="w-4 h-4" aria-hidden="true" />
             <span>Links ({links.length})</span>
           </button>
         )}
@@ -636,13 +614,10 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           <button
             type="button"
             onClick={() => setActiveSubTab('exercises')}
-            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-              activeSubTab === 'exercises'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
+            aria-pressed={activeSubTab === 'exercises'}
+          className={subTabClass(activeSubTab === 'exercises')}
           >
-            <Award className="w-3.5 h-3.5" />
+            <Award className="w-4 h-4" aria-hidden="true" />
             <span>Exercises ({exercises.length})</span>
           </button>
         )}
@@ -651,132 +626,90 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           <button
             type="button"
             onClick={() => setActiveSubTab('quiz')}
-            className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
-              activeSubTab === 'quiz'
-                ? 'bg-blue-600 text-white shadow-xs'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
+            aria-pressed={activeSubTab === 'quiz'}
+          className={subTabClass(activeSubTab === 'quiz')}
           >
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>MCQ Quiz ({quizQuestions.length})</span>
+            <HelpCircle className="w-4 h-4" aria-hidden="true" />
+            <span>Quiz ({quizQuestions.length})</span>
           </button>
         )}
 
         <button
           type="button"
           onClick={() => setActiveSubTab('qa')}
-          className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap font-bold ${
-            activeSubTab === 'qa'
-              ? 'bg-emerald-600 text-white shadow-xs'
-              : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200'
-          }`}
+          aria-pressed={activeSubTab === 'qa'}
+          className={subTabClass(activeSubTab === 'qa')}
         >
-          <MessageSquare className="w-3.5 h-3.5" />
-          <span>Q&A & Praise ({unitInteractions.length})</span>
+          <MessageSquare className="w-4 h-4" aria-hidden="true" />
+          <span>Questions ({unitInteractions.length})</span>
         </button>
       </div>
 
       {/* SUB-TAB 0: INTERACTIVE COURSE LEARNING ROOM & GROUPED MATERIALS */}
       {activeSubTab === 'materials' && (
         <div className="space-y-5 animate-in fade-in">
-          {/* Learning Room Overview Banner */}
-          <div className="p-4 rounded-2xl bg-linear-to-r from-blue-50/90 via-indigo-50/60 to-white border border-blue-200/90 shadow-2xs space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-blue-800 border border-blue-200">
-                  {isStaffView ? 'Educator Syllabus Inspection' : 'Course Learning Room Active'}
-                </span>
-                <h3 className="text-base font-bold text-slate-900 mt-1">
-                  {lesson.title} — {isStaffView ? 'Unit Content & Materials Preview' : 'Unit Study Room & Curriculum Materials'}
-                </h3>
-              </div>
-              <div className="text-left sm:text-right">
-                <span className="text-xs font-semibold text-slate-700 block">
-                  Lead Instructor: {lesson.instructorName || 'Sportech Faculty Educator'}
-                </span>
-                <span className="text-[11px] text-blue-700 font-bold">
-                  {unitMaterials.length + videos.length + resources.length + books.length + links.length + exercises.length + quizQuestions.length} Total Educational Item(s)
-                </span>
-              </div>
-            </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
+          {/* Short summary and filters for this unit's materials. */}
+          <div className="space-y-3">
+            <p className="text-[14px] text-[#5E6168]">
               {isStaffView
-                ? 'Faculty preview mode: inspect unit materials, video lectures, documents, and assessment prompts as learners see them—without learner completion tracking or submission prompts.'
-                : 'Every course material and unit content item is gathered directly inside this learning room. Click on any video or audio to play inside the room, or read documents, study notes, and Google Drive resources in the study room reader.'}
+                ? 'Faculty preview: what learners see, without tracking or hand-in.'
+                : `${unitMaterials.length + videos.length + resources.length + books.length + links.length + exercises.length + quizQuestions.length} items in this unit. Open any item to read, watch or hand in.`}
             </p>
 
             {/* Quick Category Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pt-1 pb-0.5 text-[11px] font-medium">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="Filter materials">
               <button
                 type="button"
                 onClick={() => setMaterialGroupFilter('all')}
-                className={`px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                  materialGroupFilter === 'all'
-                    ? 'bg-blue-600 text-white font-bold shadow-2xs'
-                    : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-                }`}
+                aria-pressed={materialGroupFilter === 'all'}
+                className={filterPillClass(materialGroupFilter === 'all')}
               >
-                All Content ({unitMaterials.length + videos.length + resources.length + books.length + links.length + exercises.length + quizQuestions.length})
+                All ({unitMaterials.length + videos.length + resources.length + books.length + links.length + exercises.length + quizQuestions.length})
               </button>
               <button
                 type="button"
                 onClick={() => setMaterialGroupFilter('documents')}
-                className={`px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                  materialGroupFilter === 'documents'
-                    ? 'bg-blue-600 text-white font-bold shadow-2xs'
-                    : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-                }`}
+                aria-pressed={materialGroupFilter === 'documents'}
+                className={filterPillClass(materialGroupFilter === 'documents')}
               >
-                📄 Documents & Notes ({documentMaterials.length + resources.length})
+                Documents ({documentMaterials.length + resources.length})
               </button>
               <button
                 type="button"
                 onClick={() => setMaterialGroupFilter('videos')}
-                className={`px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                  materialGroupFilter === 'videos'
-                    ? 'bg-blue-600 text-white font-bold shadow-2xs'
-                    : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-                }`}
+                aria-pressed={materialGroupFilter === 'videos'}
+                className={filterPillClass(materialGroupFilter === 'videos')}
               >
-                🎬 Videos & Streams ({videos.length})
+                Videos ({videos.length})
               </button>
               {audioMaterials.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setMaterialGroupFilter('audios')}
-                  className={`px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                    materialGroupFilter === 'audios'
-                      ? 'bg-blue-600 text-white font-bold shadow-2xs'
-                      : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-                  }`}
+                  aria-pressed={materialGroupFilter === 'audios'}
+                className={filterPillClass(materialGroupFilter === 'audios')}
                 >
-                  🎧 Audio Lectures ({audioMaterials.length})
+                  Audio ({audioMaterials.length})
                 </button>
               )}
               {(assignmentMaterials.length > 0 || exercises.length > 0) && (
                 <button
                   type="button"
                   onClick={() => setMaterialGroupFilter('assignments')}
-                  className={`px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                    materialGroupFilter === 'assignments'
-                      ? 'bg-blue-600 text-white font-bold shadow-2xs'
-                      : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-                  }`}
+                  aria-pressed={materialGroupFilter === 'assignments'}
+                className={filterPillClass(materialGroupFilter === 'assignments')}
                 >
-                  📝 Assignments ({assignmentMaterials.length + exercises.length})
+                  Assignments ({assignmentMaterials.length + exercises.length})
                 </button>
               )}
               {(testMaterials.length > 0 || quizQuestions.length > 0) && (
                 <button
                   type="button"
                   onClick={() => setMaterialGroupFilter('tests')}
-                  className={`px-3 py-1 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-                    materialGroupFilter === 'tests'
-                      ? 'bg-blue-600 text-white font-bold shadow-2xs'
-                      : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
-                  }`}
+                  aria-pressed={materialGroupFilter === 'tests'}
+                className={filterPillClass(materialGroupFilter === 'tests')}
                 >
-                  ⏱️ Tests & Quizzes ({testMaterials.length + quizQuestions.length})
+                  Tests and quizzes ({testMaterials.length + quizQuestions.length})
                 </button>
               )}
             </div>
@@ -786,16 +719,16 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           {(materialGroupFilter === 'all' || materialGroupFilter === 'documents') && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5 text-blue-700">
-                  <FileText className="w-4 h-4" />
-                  <span>Documents, Google Docs & Reading Notes ({documentMaterials.length + resources.length})</span>
+                <h4 className="font-bold text-black text-[16px] flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
+                  <span>Documents and notes ({documentMaterials.length + resources.length})</span>
                 </h4>
-                <span className="text-[10px] text-slate-500 font-medium">Ungraded Study Content</span>
+                <span className="text-[12px] text-[#5E6168]">Not graded</span>
               </div>
 
               {documentMaterials.length === 0 && resources.length === 0 ? (
                 <div className="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-slate-500 text-xs">
-                  No document notes added for this unit yet.
+                  No documents in this unit yet.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -819,7 +752,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                       >
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
+                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-blue-50 text-blue-700 border border-blue-200 flex items-center gap-1">
                               <FileText className="w-3 h-3 text-blue-600" />
                               <span>{parsed?.platform?.toUpperCase().replace('_', ' ') || 'STUDY DOCUMENT'}</span>
                             </span>
@@ -900,7 +833,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                                     <span>Read Verified ✓</span>
                                   </span>
                                 ) : (
-                                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
+                                  <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
                                     <Clock className="w-3 h-3 text-amber-600" />
                                     <span>Study Required</span>
                                   </span>
@@ -958,7 +891,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                       >
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-700 flex items-center gap-1">
+                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-slate-100 text-slate-700 flex items-center gap-1">
                               <Download className="w-3 h-3 text-slate-600" />
                               <span>{res.type.toUpperCase()} • {res.fileSize || '1.8 MB'}</span>
                             </span>
@@ -1028,7 +961,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                                     <span>Reviewed ✓</span>
                                   </span>
                                 ) : (
-                                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
+                                  <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-1">
                                     <Clock className="w-3 h-3 text-amber-600" />
                                     <span>Study Required</span>
                                   </span>
@@ -1087,12 +1020,12 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           {(materialGroupFilter === 'all' || materialGroupFilter === 'videos') && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5 text-purple-700">
-                  <Video className="w-4 h-4" />
-                  <span>Tactical Videos & Lecture Streams ({videos.length})</span>
+                <h4 className="font-bold text-black text-[16px] flex items-center gap-2">
+                  <Video className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
+                  <span>Videos ({videos.length})</span>
                 </h4>
-                <span className="text-[10px] text-purple-700 font-semibold bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
-                  Must Watch Until End to Complete
+                <span className="text-[12px] text-[#5E6168]">
+                  Watch to the end
                 </span>
               </div>
 
@@ -1111,7 +1044,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
 
               {videos.length === 0 ? (
                 <div className="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-slate-500 text-xs">
-                  No tactical video streams added for this unit yet.
+                  No videos in this unit yet.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1259,7 +1192,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                             return (
                               <>
                                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                                  <span className="text-[10px] font-bold uppercase text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                                  <span className="text-[11px] font-semibold capitalize text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
                                     {vidTotalSecs > 0
                                       ? `${learningSessionTracker.formatTime(vidTotalSecs)}`
                                       : vid.duration || 'Video Lecture'}{' '}
@@ -1396,12 +1329,12 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           {audioMaterials.length > 0 && (materialGroupFilter === 'all' || materialGroupFilter === 'audios') && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5 text-indigo-700">
-                  <Volume2 className="w-4 h-4" />
-                  <span>Audio Lectures & Podcasts ({audioMaterials.length})</span>
+                <h4 className="font-bold text-black text-[16px] flex items-center gap-2">
+                  <Volume2 className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
+                  <span>Audio lectures ({audioMaterials.length})</span>
                 </h4>
-                <span className="text-[10px] text-indigo-700 font-semibold bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
-                  Listen to End to Complete
+                <span className="text-[12px] text-[#5E6168]">
+                  Listen to the end
                 </span>
               </div>
 
@@ -1438,7 +1371,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
                             <Volume2 className="w-3 h-3" />
                             <span>Audio Lecture{audTotalSecs > 0 ? ` • ${learningSessionTracker.formatTime(audTotalSecs)}` : ''}</span>
                           </span>
@@ -1620,12 +1553,12 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
             (materialGroupFilter === 'all' || materialGroupFilter === 'assignments') && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5 text-amber-700">
-                    <Award className="w-4 h-4" />
-                    <span>Graded Assignments & Practical Drills ({assignmentMaterials.length + exercises.length})</span>
+                  <h4 className="font-bold text-black text-[16px] flex items-center gap-2">
+                    <Award className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
+                    <span>Assignments and drills ({assignmentMaterials.length + exercises.length})</span>
                   </h4>
-                  <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                    Graded Submissions
+                  <span className="text-[12px] text-[#5E6168]">
+                    Graded
                   </span>
                 </div>
 
@@ -1643,7 +1576,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-300">
+                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-amber-100 text-amber-800 border border-amber-300">
                               Assignment Assessment
                             </span>
                             <span className="text-xs font-bold text-slate-900">{asm.title}</span>
@@ -1742,7 +1675,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-blue-50 text-blue-700 border border-blue-200">
                             Practical Drill
                           </span>
                           <span className="text-xs font-bold text-slate-900">{ex.title}</span>
@@ -1772,12 +1705,12 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
             (materialGroupFilter === 'all' || materialGroupFilter === 'tests') && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5 text-rose-700">
-                    <HelpCircle className="w-4 h-4" />
-                    <span>Tests, Examinations & Quizzes ({testMaterials.length + quizQuestions.length})</span>
+                  <h4 className="font-bold text-black text-[16px] flex items-center gap-2">
+                    <HelpCircle className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
+                    <span>Tests and quizzes ({testMaterials.length + quizQuestions.length})</span>
                   </h4>
-                  <span className="text-[10px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
-                    Graded Assessments
+                  <span className="text-[12px] text-[#5E6168]">
+                    Graded
                   </span>
                 </div>
 
@@ -1796,7 +1729,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-100 text-rose-800 border border-rose-300">
+                              <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-rose-100 text-rose-800 border border-rose-300">
                                 {tm.type === 'quiz' ? 'Interactive Quiz' : 'Graded Test'}
                               </span>
                               <span className="text-xs font-bold text-slate-900">{tm.title}</span>
@@ -1902,9 +1835,9 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
       {activeSubTab === 'text' && (
         <div className="space-y-4">
           <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-3">
-            <h4 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5 text-blue-700">
-              <FileText className="w-3.5 h-3.5" />
-              <span>Core Instructional Breakdown</span>
+            <h4 className="font-bold text-black text-[16px] flex items-center gap-2">
+              <FileText className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
+              <span>Unit text</span>
             </h4>
             <p className="leading-relaxed text-slate-700 whitespace-pre-line text-xs sm:text-sm">
               {lesson.content || 'Instructional content for this unit is being authored by the faculty.'}
@@ -1913,7 +1846,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
 
           {lesson.keyTakeaways && lesson.keyTakeaways.length > 0 && (
             <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-200 space-y-2.5">
-              <span className="font-bold text-blue-900 text-[11px] uppercase tracking-wider block">
+              <span className="font-bold text-blue-900 text-[11px] capitalize block">
                 Key Pedagogical Takeaways
               </span>
               <ul className="space-y-1.5 pl-1">
@@ -1938,7 +1871,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {unitSpec.learningOutcomes.length > 0 && (
                   <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
-                    <span className="text-[11px] font-bold text-slate-900 uppercase tracking-wider block">
+                    <span className="text-[11px] font-bold text-slate-900 capitalize block">
                       Learning Outcomes
                     </span>
                     <ul className="space-y-1 text-xs text-slate-700">
@@ -1950,7 +1883,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                 )}
                 {unitSpec.competences.length > 0 && (
                   <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
-                    <span className="text-[11px] font-bold text-slate-900 uppercase tracking-wider block">
+                    <span className="text-[11px] font-bold text-slate-900 capitalize block">
                       Core Competences
                     </span>
                     <ul className="space-y-1 text-xs text-slate-700">
@@ -1962,7 +1895,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                 )}
                 {unitSpec.learningTools.length > 0 && (
                   <div className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
-                    <span className="text-[11px] font-bold text-slate-900 uppercase tracking-wider block">
+                    <span className="text-[11px] font-bold text-slate-900 capitalize block">
                       Learning Tools
                     </span>
                     <ul className="space-y-1 text-xs text-slate-700">
@@ -2113,7 +2046,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
 
                             {topicSubs.length > 0 && (
                               <div className="rounded-lg border border-indigo-200/80 bg-white p-3 space-y-2">
-                                <span className="font-bold text-indigo-900 text-[11px] uppercase tracking-wider block">
+                                <span className="font-bold text-indigo-900 text-[11px] capitalize block">
                                   Subtopics ({topicSubs.length})
                                 </span>
                                 <div className="space-y-2">
@@ -2189,7 +2122,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                       {/* Topic-Bound Videos & Recorded Live Lectures */}
                       {(topicVideos.length > 0 || topicStudyDocs.length > 0) && (
                         <div className="pt-2 border-t border-slate-200/80 space-y-2">
-                          <span className="text-[11px] font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                          <span className="text-[11px] font-bold text-slate-800 capitalize flex items-center gap-1.5">
                             <Video className="w-3.5 h-3.5 text-purple-600" />
                             <span>Topic Videos, Recorded Lectures &amp; Materials ({topicVideos.length + topicStudyDocs.length})</span>
                           </span>
@@ -2215,7 +2148,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                                 >
                                   <div className="space-y-1 min-w-0">
                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                      <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-purple-100 text-purple-800 border border-purple-300">
+                                      <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-purple-100 text-purple-800 border border-purple-300">
                                         {vm.liveSessionId ? 'Recorded Live Lecture' : 'Topic Video'}
                                       </span>
                                       {vm.duration && (
@@ -2257,7 +2190,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                                 >
                                   <div className="space-y-1 min-w-0">
                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                      <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-blue-100 text-blue-800 border border-blue-300">
+                                      <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-blue-100 text-blue-800 border border-blue-300">
                                         {dm.type}
                                       </span>
                                       <span className="text-xs font-bold text-slate-900">{dm.title}</span>
@@ -2305,7 +2238,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                       {/* Topic-Bound Assessments Section */}
                       <div className="pt-2 border-t border-slate-200/80 space-y-2">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                          <span className="text-[11px] font-bold text-slate-800 capitalize flex items-center gap-1.5">
                             <Award className="w-3.5 h-3.5 text-amber-600" />
                             <span>Topic Assessments & Practical Drills ({topicAssessments.length})</span>
                           </span>
@@ -2334,7 +2267,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                                 >
                                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                      <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
+                                      <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-amber-100 text-amber-800 border border-amber-300">
                                         {asm.type}
                                       </span>
                                       <span className="text-xs font-bold text-slate-900">{asm.title}</span>
@@ -2513,7 +2446,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2 flex-wrap text-[10px]">
-                      <span className="px-2 py-0.5 rounded font-bold uppercase bg-red-50 text-red-700 border border-red-200 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded font-semibold capitalize bg-red-50 text-red-700 border border-red-200 flex items-center gap-1">
                         <Video className="w-3 h-3" />
                         <span>{vid.provider || 'Video Lecture'}{vidTotalSecs > 0 ? ` • ${learningSessionTracker.formatTime(vidTotalSecs)}` : ''}</span>
                       </span>
@@ -2726,7 +2659,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                       </div>
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-100 text-indigo-800 border border-indigo-200">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-indigo-100 text-indigo-800 border border-indigo-200">
                             Audio Lecture{audTotalSecs > 0 ? ` • ${learningSessionTracker.formatTime(audTotalSecs)}` : ''}
                           </span>
                           {isListened ? (
@@ -2900,7 +2833,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-[10px]">
-                      <span className="px-2 py-0.5 rounded font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200">
+                      <span className="px-2 py-0.5 rounded font-semibold capitalize bg-amber-50 text-amber-800 border border-amber-200">
                         {res.type?.toUpperCase() || 'DOCUMENT'} • {resPacing.pageCount}p
                       </span>
                       <span className="text-indigo-700 font-bold">
@@ -2960,7 +2893,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {books.length === 0 ? (
             <div className="col-span-full py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              No literature or books listed for this unit.
+              No books listed for this unit.
             </div>
           ) : (
             books.map((book, idx) => {
@@ -3033,7 +2966,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
         <div className="space-y-2.5">
           {links.length === 0 ? (
             <div className="py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              No study links provided for this unit.
+              No links for this unit.
             </div>
           ) : (
             links.map((link, idx) => {
@@ -3060,7 +2993,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                 >
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">
+                      <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold capitalize bg-blue-50 text-blue-700 border border-blue-200">
                         In-App Resource
                       </span>
                       <h5 className="font-bold text-slate-900 text-xs group-hover:text-blue-600 transition-colors truncate">
@@ -3100,7 +3033,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
 
           {exercises.length === 0 ? (
             <div className="py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              No exercises assigned for this unit.
+              No exercises in this unit.
             </div>
           ) : (
             <div className="space-y-3">
@@ -3118,7 +3051,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                         <h5 className="font-bold text-slate-900 text-xs sm:text-sm">{ex.title}</h5>
                       </div>
                       <div className="flex items-center gap-2 text-[10px] text-slate-500">
-                        <span className="font-semibold text-indigo-700 uppercase">{ex.difficulty || 'Beginner'}</span>
+                        <span className="font-semibold text-indigo-700 capitalize">{ex.difficulty || 'Beginner'}</span>
                         {ex.expectedDuration && (
                           <>
                             <span aria-hidden="true">·</span>
@@ -3144,7 +3077,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
 
                   {ex.hints && ex.hints.length > 0 && (
                     <div className="p-2.5 rounded-lg bg-amber-50/60 border border-amber-200/80 text-[11px] text-amber-900 space-y-1">
-                      <div className="font-semibold flex items-center gap-1 text-[10px] uppercase tracking-wider text-amber-800">
+                      <div className="font-semibold flex items-center gap-1 text-[11px] capitalize text-amber-800">
                         <Sparkles className="w-3 h-3 text-amber-600" />
                         <span>Helpful Guidance & Hints</span>
                       </div>
@@ -3182,7 +3115,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
 
           {quizQuestions.length === 0 ? (
             <div className="py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              No multiple choice questions configured for this unit yet.
+              No quiz questions in this unit yet.
             </div>
           ) : (
             <div className="space-y-4">
@@ -3203,7 +3136,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                         </span>
                         <span>{q.question}</span>
                       </div>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
                         {q.points || 5} Pts
                       </span>
                     </div>
@@ -3283,7 +3216,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
 
                     {isChecked && q.explanation && (
                       <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-700 space-y-1">
-                        <span className="font-bold text-slate-900 block text-[10px] uppercase tracking-wider">
+                        <span className="font-bold text-slate-900 block text-[11px] capitalize">
                           Pedagogical Rationale & Explanation:
                         </span>
                         <p className="leading-relaxed">{q.explanation}</p>
