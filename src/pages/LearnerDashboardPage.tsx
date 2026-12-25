@@ -47,6 +47,16 @@ import { PopupMessageNotice } from '../components/PopupMessageNotice';
 import { Enrolment, Course, CourseInteraction, IssuedCertificate, IssuedTranscript, Lesson, Progress, ServiceId, Submission, LearningMaterial, LiveLectureSession } from '../types';
 import { UnitRichContentViewer } from '../components/education/UnitRichContentViewer';
 import { getCourseCoverImage } from '../utils/courseImages';
+import { BrandMedallion, MilkTexture, useServiceBrand } from '../components/common/BrandSurfaces';
+
+/** Plain academy names for labels (in place of codes such as "code-academy"). */
+const ACADEMY_LABELS: Record<string, string> = {
+  'code-academy': 'Code Academy',
+  'athlete-education': 'Athlete Academy',
+  'coach-education': 'Coaches Academy',
+  'referees-academy': 'Referees Academy',
+};
+const academyLabel = (id?: string | null) => (id && ACADEMY_LABELS[id]) || 'Sportech Education';
 import { InAppMediaViewerModal, InAppMediaItem } from '../components/education/InAppMediaViewerModal';
 import { AssessmentHandInModal } from '../components/education/AssessmentHandInModal';
 import { StudyMaterialModal } from '../components/education/StudyMaterialModal';
@@ -77,7 +87,6 @@ import {
   getEnrolmentUnitAccess,
   isOwnedUnitSequentiallyUnlocked,
   resolveUnitFeeAllocations, formatUnitLabel } from '../utils/unitPricing';
-import { SportechLogo } from '../components/SportechLogo';
 import { getCustomBranding, subscribeToBrandingChanges, BrandingConfig } from '../utils/branding';
 import { LearnerProgressReportSection } from '../components/progress/LearnerProgressReportSection';
 import {
@@ -118,6 +127,15 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   const [feedbackTarget, setFeedbackTarget] = useState<InteractionTargetContext | null>(null);
   const [brandingConfig, setBrandingConfig] = useState<BrandingConfig>(() => getCustomBranding());
   const [loading, setLoading] = useState(true);
+  // Academy logos for the header and the course covers (follow "Logos & Slogans").
+  const academyBrands: Record<string, { logo: string; zoom: number }> = {
+    'code-academy': useServiceBrand('code-academy'),
+    'athlete-education': useServiceBrand('athlete-education'),
+    'coach-education': useServiceBrand('coach-education'),
+    'referees-academy': useServiceBrand('referees-academy'),
+    'sportech-education': useServiceBrand('sportech-education'),
+  };
+  const brandFor = (id?: string | null) => (id && academyBrands[id]) || academyBrands['sportech-education'];
   const { rateData } = useForexRate();
 
   const [orderModalTarget, setOrderModalTarget] = useState<{
@@ -698,15 +716,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     ? enrolments.filter((e) => e.serviceId === activePlatform)
     : enrolments;
 
-  const platformTitle = activePlatform === 'code-academy'
-    ? 'My Code Academy Enrolments'
-    : activePlatform === 'athlete-education'
-    ? 'My Athlete Education Enrolments'
-    : activePlatform === 'referees-academy'
-    ? 'My Referees Academy Enrolments'
-    : activePlatform === 'coach-education'
-    ? 'My Coach Education Enrolments'
-    : 'My Active Enrolments';
+  const platformTitle = 'My courses';
 
   const enrolledLiveSessions = useMemo(() => {
     const enrolledCourseIds = new Set(displayedEnrolments.map((e) => e.courseId));
@@ -829,65 +839,47 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   const currentService: ServiceId = (activePlatform || profile?.serviceId || profile?.registeredServices?.[0] || 'coach-education') as ServiceId;
 
   return (
-    <div className="space-y-8 sm:space-y-10 pb-20 sm:pb-24 max-w-[1680px] 3xl:max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-5 sm:pt-8 bg-[#faf8f5] text-slate-900">
+    <div className="space-y-8 sm:space-y-10 pb-20 sm:pb-24 max-w-[1680px] 3xl:max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-5 sm:pt-8 bg-[#F7F7F3] text-slate-900">
       
-      {/* Learner Welcome Header with Official App Branding & Google Avatar */}
-      <div className="p-4 sm:p-6 rounded-3xl bg-white border border-[#E6E6E0] shadow-xs flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 sm:gap-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 min-w-0 flex-1 w-full">
-          {/* Authentic App Logo with Slogan Below */}
-          <SportechLogo
-            format="circular-emblem"
-            size="md"
-            activeService={currentService}
-            className="hidden sm:block w-36 shrink-0"
+      {/* Welcome header: milky brand side with the academy logo, then the learner's name and status. */}
+      <div className="rounded-[28px] bg-white border border-[#E2E2DC] overflow-hidden flex flex-col sm:flex-row">
+        <div className="relative overflow-hidden bg-[#F3F3EF] border-b sm:border-b-0 sm:border-r border-[#E2E2DC] px-5 py-5 sm:px-8 sm:py-7 flex items-center gap-4 sm:flex-col sm:justify-center sm:text-center sm:w-[15.5rem] shrink-0">
+          <MilkTexture idPrefix="st-dash-milk" />
+          <BrandMedallion
+            src={brandFor(currentService).logo}
+            zoom={brandFor(currentService).zoom}
+            alt={`${academyLabel(currentService)} logo`}
+            className="relative w-16 h-16 sm:w-24 sm:h-24 ring-2 ring-[#245BFF] ring-offset-[3px] ring-offset-[#F3F3EF] shadow-[0_10px_28px_rgba(0,0,0,0.12)]"
           />
-
-          <div className="min-w-0 flex-1 w-full">
-            <div className="flex items-center gap-2 flex-wrap mb-1">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F5F5F0] text-black border border-[#E6E6E0] capitalize">
-                {profile?.role || 'Learner'}
-              </span>
-            </div>
-
-            <h1 className="text-xl sm:text-3xl font-bold text-black tracking-tight wrap-break-word">
-              Welcome back, {profile?.displayName || user.displayName || user.email?.split('@')[0]}
-            </h1>
-
-            {freeTrial.active && freeTrial.courseIds.length > 0 && (
-              <p className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#245BFF]/10 text-[#245BFF] text-xs font-semibold">
-                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                Free trial: {freeTrialDaysLeft(freeTrial)} {freeTrialDaysLeft(freeTrial) === 1 ? 'day' : 'days'} left on selected paid courses
-              </p>
-            )}
-
-            <div className="hidden sm:flex items-start sm:items-center gap-3 mt-3 min-w-0">
-              <div className="w-8 h-8 rounded-full overflow-hidden bg-slate-200 border border-slate-300 shrink-0">
-                {profile?.photoURL || user.photoURL ? (
-                  <img
-                    src={profile?.photoURL || user.photoURL || ''}
-                    alt={profile?.displayName || user.displayName || 'Google Account'}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center font-bold text-xs text-slate-700">
-                    {(profile?.displayName || user.email || 'U').charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </div>
-              <div className="text-xs text-slate-600 min-w-0 flex-1 wrap-break-word">
-                <span className="font-semibold text-slate-800 break-all">{user.email}</span>
-                <span className="text-slate-400 mx-1.5">•</span>
-                <span>Track: {profile?.learnerCategories || 'Enrolled Student'}</span>
-              </div>
-            </div>
-          </div>
+          <p className="relative font-scoreboard text-[15px] sm:text-[17px] leading-tight text-black">{academyLabel(currentService)}</p>
         </div>
 
-        <div className="flex items-center gap-3 w-full lg:w-auto">
+        <div className="flex-1 min-w-0 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-[24px] sm:text-[30px] font-extrabold text-black tracking-tight leading-tight wrap-break-word">
+              Welcome back, {(profile?.displayName || user.displayName || user.email?.split('@')[0] || '').split(' ')[0]}
+            </h1>
+            <div className="mt-2 flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[13px] font-semibold bg-[#EEF2FF] text-[#245BFF] capitalize">
+                {profile?.role || 'Learner'}
+              </span>
+              {freeTrial.active && freeTrial.courseIds.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#245BFF] text-white text-[13px] font-semibold">
+                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                  Free trial: {freeTrialDaysLeft(freeTrial)} {freeTrialDaysLeft(freeTrial) === 1 ? 'day' : 'days'} left
+                </span>
+              )}
+            </div>
+            <p className="mt-2.5 text-[13px] sm:text-[14px] text-[#5E6168] min-w-0 wrap-break-word">
+              <span className="text-black font-medium break-all">{user.email}</span>
+              {profile?.learnerCategories ? <span className="hidden sm:inline">{`. Track: ${profile.learnerCategories}`}</span> : null}
+            </p>
+          </div>
+
           <button
+            type="button"
             onClick={() => setCurrentView('courses')}
-            className="btn-primary w-full lg:w-auto min-h-[44px] px-5 gap-2 text-sm"
+            className="btn-primary w-full lg:w-auto min-h-[48px] px-6 gap-2 text-[15px] shrink-0"
           >
             <BookOpen className="w-4 h-4" aria-hidden="true" />
             <span>Explore courses</span>
@@ -989,10 +981,10 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                 setResumeMaterialId(lastJourneyPos.lastMaterialId);
               }
             }}
-            className="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all shrink-0 cursor-pointer"
+            className="min-h-[48px] px-5 rounded-[12px] bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-[15px] flex items-center justify-center gap-2 transition-colors shrink-0 cursor-pointer"
           >
-            <PlayCircle className="w-4 h-4" />
-            <span>Resume Where You Left Off</span>
+            <PlayCircle className="w-4 h-4" aria-hidden="true" />
+            <span>Continue where you left off</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -1289,20 +1281,21 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         <div className="space-y-10">
       {/* Enrolled Courses Section */}
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">
-              {platformTitle} ({displayedEnrolments.length})
+            <h2 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-black leading-tight">
+              {platformTitle}
             </h2>
-            <p className="text-xs text-slate-500">
-              Only courses enrolled for this specific platform are displayed here.
+            <p className="text-[14px] text-[#5E6168] mt-0.5">
+              {displayedEnrolments.length} {displayedEnrolments.length === 1 ? 'course' : 'courses'} in {academyLabel(activePlatform || currentService)}
             </p>
           </div>
           <button
+            type="button"
             onClick={loadLearnerData}
-            className="text-xs text-blue-600 hover:underline font-semibold"
+            className="text-[14px] text-[#245BFF] hover:underline font-semibold min-h-[40px] px-1 cursor-pointer"
           >
-            Refresh records
+            Refresh
           </button>
         </div>
 
@@ -1312,17 +1305,18 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
             Loading your enrolments...
           </div>
         ) : displayedEnrolments.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-4">
-            <BookOpen className="w-12 h-12 text-slate-400 mx-auto" />
-            <h3 className="text-base font-bold text-slate-900">No enrolled courses in this platform yet</h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              You haven't enrolled in any {activePlatform ? activePlatform.replace('-', ' ') : 'Sportech'} courses yet. Explore the catalogue to get started!
+          <div className="px-6 py-10 rounded-[24px] bg-white border border-[#E2E2DC] text-center space-y-3">
+            <BrandMedallion src={brandFor(activePlatform || currentService).logo} zoom={brandFor(activePlatform || currentService).zoom} className="w-16 h-16 mx-auto" />
+            <h3 className="text-[18px] font-bold text-black">No courses yet</h3>
+            <p className="text-[14px] text-[#5E6168] max-w-sm mx-auto">
+              Courses you join in {academyLabel(activePlatform || currentService)} appear here.
             </p>
             <button
+              type="button"
               onClick={() => setCurrentView('courses')}
-              className="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-semibold text-xs uppercase tracking-wider shadow-xs hover:bg-blue-700 transition-colors"
+              className="min-h-[44px] px-5 rounded-[12px] bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-[14px] transition-colors cursor-pointer"
             >
-              Discover Courses
+              Find a course
             </button>
           </div>
         ) : (
@@ -1343,7 +1337,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
               return (
                 <div
                   key={enrolment.id}
-                  className="rounded-xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between shadow-xs hover:shadow-md transition-shadow"
+                  className="rounded-[20px] bg-white border border-[#E2E2DC] overflow-hidden flex flex-col justify-between hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.35)] transition-shadow"
                 >
                   <div>
                     {/* Course header */}
@@ -1355,15 +1349,17 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full bg-black flex items-center justify-center" aria-hidden="true">
-                          <GraduationCap className="w-10 h-10 text-[#245BFF]" strokeWidth={1.5} />
+                        <div className="w-full h-full flex items-center justify-center pt-8 bg-[radial-gradient(120%_90%_at_30%_20%,#FFFFFF_0%,#F1F1EC_55%,#E4E4DE_100%)]" aria-hidden="true">
+                          <BrandMedallion src={brandFor(enrolment.serviceId).logo} zoom={brandFor(enrolment.serviceId).zoom} className="w-20 h-20" />
                         </div>
                       )}
-                      <div className="absolute inset-0 bg-linear-to-t from-slate-950/70 via-transparent to-transparent" />
+                      {getCourseCoverImage(course) && (
+                        <div className="absolute inset-0 bg-linear-to-t from-slate-950/70 via-transparent to-transparent" />
+                      )}
                       
                       <div className="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
-                        <span className="px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-white/90 text-slate-800 shadow-xs border border-slate-200">
-                          {enrolment.serviceId}
+                        <span className="px-2.5 py-1 rounded-full text-[12px] font-semibold bg-white/95 text-black border border-[#E2E2DC]">
+                          {academyLabel(enrolment.serviceId)}
                         </span>
                         {course?.category && (
                           <span className="px-2 py-1 rounded text-[10px] font-bold bg-white/90 text-black shadow-xs border border-[#E6E6E0]">
@@ -1393,7 +1389,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                     </div>
 
                     <div className="p-5 space-y-3">
-                      <h3 className="text-base font-bold text-slate-900 line-clamp-2">
+                      <h3 className="text-[17px] font-bold text-black leading-snug line-clamp-2">
                         {enrolment.courseTitle}
                       </h3>
 
@@ -1657,36 +1653,22 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
       <div className="space-y-6 pt-4 border-t border-slate-200">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-bold text-slate-900">
-                Course Assessments & Unit Tasks
-              </h2>
-              <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">
-                Organized by Course & Unit
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Assignments, quizzes, and tests are placed strictly inside your enrolled courses and under their specific syllabus units.
+            <h2 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-black leading-tight">
+              Assignments and quizzes
+            </h2>
+            <p className="text-[14px] text-[#5E6168] mt-0.5">
+              Grouped by course and unit.
             </p>
           </div>
-          <span className="text-xs text-slate-500 font-medium">
-            Enrolled Courses: {displayedEnrolments.length}
-          </span>
         </div>
 
         {displayedEnrolments.length === 0 ? (
           <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-3">
-            <FileText className="w-10 h-10 text-slate-400 mx-auto" />
-            <h3 className="text-sm font-bold text-slate-800">No Enrolled Courses Found</h3>
-            <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-              You must be actively enrolled in a course to view and complete unit assignments and quizzes. Free courses open straight away; paid courses unlock once your payment is confirmed.
+            <FileText className="w-9 h-9 text-[#9A9B94] mx-auto" aria-hidden="true" />
+            <h3 className="text-[16px] font-bold text-black">Nothing to hand in yet</h3>
+            <p className="text-[14px] text-[#5E6168] max-w-md mx-auto leading-relaxed">
+              Assignments and quizzes appear here once you join a course. Free courses open straight away; paid courses open once payment is confirmed.
             </p>
-            <button
-              onClick={() => setCurrentView('courses')}
-              className="mt-1 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs uppercase tracking-wider shadow-xs transition-colors cursor-pointer"
-            >
-              Browse Course Catalogue
-            </button>
           </div>
         ) : (
           <div className="space-y-8">
@@ -1713,8 +1695,8 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       </div>
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">
-                            {enrolment.serviceId}
+                          <span className="px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[#EEF2FF] text-[#245BFF]">
+                            {academyLabel(enrolment.serviceId)}
                           </span>
                           {course?.category && (
                             <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-[#245BFF]/10 text-[#245BFF] border border-[#245BFF]/20">
@@ -2018,7 +2000,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                             })()
                                           )}
 
-                                          <span className="text-[9px] text-slate-400 truncate max-w-[110px]">
+                                          <span className="text-[11px] text-slate-600 truncate max-w-[130px]">
                                             {resolveTargetInstructor({ material: mat, lesson: unit, course }).instructorName}
                                           </span>
                                         </div>
@@ -2083,26 +2065,18 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
       <div className="space-y-6 pt-6 border-t border-slate-200">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-bold text-slate-900">
-                My Evaluated Submissions & Grades
-              </h2>
-              <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
-                Grouped by Course
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Grade records, official marks, and individual feedback comments organized within each enrolled course.
+            <h2 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-black leading-tight">
+              Grades and feedback
+            </h2>
+            <p className="text-[14px] text-[#5E6168] mt-0.5">
+              {submissions.length} {submissions.length === 1 ? 'piece of work' : 'pieces of work'} handed in, with marks and comments from your educators.
             </p>
           </div>
-          <span className="text-xs text-slate-500 font-medium">
-            Total Submissions: {submissions.length}
-          </span>
         </div>
 
         {submissions.length === 0 ? (
-          <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
-            No submissions recorded yet. Complete an assignment or quiz under your enrolled courses above to receive an official evaluation from your course educator.
+          <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center text-[14px] text-[#5E6168]">
+            No marks yet. Hand in an assignment or quiz above and your educator's mark appears here.
           </div>
         ) : (
           <div className="space-y-6">
@@ -2129,11 +2103,8 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">
-                          {enrolment.serviceId}
-                        </span>
-                        <span className="text-[10px] text-slate-500 font-medium">
-                          Course Gradebook
+                        <span className="px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[#EEF2FF] text-[#245BFF]">
+                          {academyLabel(enrolment.serviceId)}
                         </span>
                       </div>
                       <h3 className="font-bold text-base text-slate-900 mt-0.5">
@@ -2159,7 +2130,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                   </div>
 
                   {/* Course Submissions Breakdown Table */}
-                  <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <div className="overflow-x-auto rounded-xl border border-slate-200" tabIndex={0} role="region" aria-label={`Marks for ${enrolment.courseTitle}`}>
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
                         <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold">
@@ -2280,24 +2251,21 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
       <div className="space-y-5 pt-6 border-t border-slate-200">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-xl font-bold text-slate-900">
-                My Instructor Q&A, Topic Praise & Replies
-              </h2>
-              <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">
-                Direct Course & Unit Threads
-              </span>
-            </div>
-            <p className="text-xs text-slate-500">
-              Questions, enquiries, and thumbs-up appreciation you sent to specific unit or material instructors, along with their replies.
+            <h2 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-black leading-tight">
+              Questions to instructors
+            </h2>
+            <p className="text-[14px] text-[#5E6168] mt-0.5">
+              Questions and praise you sent, with your instructors' replies.
             </p>
           </div>
-          <div className="flex items-center gap-2 text-xs font-semibold">
-            <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
-              👍 {interactions.filter((i) => i.thumbsUp || i.type === 'praise').length} Praise Sent
+          <div className="flex items-center gap-2 text-[13px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#245BFF]">
+              <ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />
+              {interactions.filter((i) => i.thumbsUp || i.type === 'praise').length} praise
             </span>
-            <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">
-              ❓ {interactions.filter((i) => i.type === 'question' || i.type === 'enquiry').length} Questions
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#245BFF]">
+              <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+              {interactions.filter((i) => i.type === 'question' || i.type === 'enquiry').length} questions
             </span>
           </div>
         </div>
@@ -2305,11 +2273,11 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         {interactions.length === 0 ? (
           <div className="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-1.5">
             <MessageSquare className="w-7 h-7 text-slate-300 mx-auto" />
-            <div className="text-xs font-bold text-slate-700">
-              No questions or topic praise sent yet
+            <div className="text-[15px] font-bold text-black">
+              No questions or praise yet
             </div>
-            <p className="text-[11px] text-slate-500 max-w-md mx-auto">
-              Use the <strong>Praise</strong> or <strong>Ask Instructor</strong> buttons on any material card above or inside your Unit Study Room to message your instructor directly.
+            <p className="text-[13px] text-[#5E6168] max-w-md mx-auto">
+              Use <strong>Praise</strong> or <strong>Ask Instructor</strong> on any material above, or in a study room.
             </p>
           </div>
         ) : (
@@ -2325,8 +2293,8 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
                     <div>
-                      <span className="text-[10px] font-bold uppercase text-blue-600">
-                        {enrolment.serviceId}
+                      <span className="text-[12px] font-semibold text-[#245BFF]">
+                        {academyLabel(enrolment.serviceId)}
                       </span>
                       <h3 className="font-bold text-sm text-slate-900">
                         {enrolment.courseTitle}
@@ -2506,10 +2474,12 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                 </h3>
               </div>
               <button
+                type="button"
+                aria-label="Close study room"
                 onClick={() => setActiveCourseId(null)}
                 className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 transition-colors cursor-pointer shrink-0"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 

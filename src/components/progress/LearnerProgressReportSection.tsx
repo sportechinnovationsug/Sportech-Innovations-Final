@@ -205,7 +205,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
           {report.totalStudyMaterials > 0 ? (
             <div className="text-2xl font-black text-slate-900">
               {report.completedStudyMaterials}
-              <span className="text-sm font-semibold text-slate-400">
+              <span className="text-sm font-semibold text-slate-600">
                 /{report.totalStudyMaterials}
               </span>
             </div>
@@ -227,7 +227,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
           {report.totalAssessments > 0 ? (
             <div className="text-2xl font-black text-slate-900">
               {report.submittedAssessments}
-              <span className="text-sm font-semibold text-slate-400">/{report.totalAssessments}</span>
+              <span className="text-sm font-semibold text-slate-600">/{report.totalAssessments}</span>
             </div>
           ) : (
             <div className="text-lg font-semibold text-[#6B6B66]">None yet</div>
@@ -399,7 +399,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
 
                   <div className="flex flex-wrap items-center gap-4 shrink-0">
                     <div className="text-left lg:text-right">
-                      <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                      <span className="text-[10px] font-bold uppercase text-slate-600 block">
                         Units Done
                       </span>
                       <span className="text-sm font-black text-slate-900">
@@ -409,7 +409,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                     </div>
 
                     <div className="text-left lg:text-right">
-                      <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                      <span className="text-[10px] font-bold uppercase text-slate-600 block">
                         Materials
                       </span>
                       <span className={`text-sm font-bold ${course.totalStudyMaterials > 0 ? 'text-slate-800' : 'text-[#6B6B66]'}`}>
@@ -420,7 +420,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                     </div>
 
                     <div className="text-left lg:text-right">
-                      <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                      <span className="text-[10px] font-bold uppercase text-slate-600 block">
                         Avg Grade
                       </span>
                       <span className={`text-sm font-bold ${course.averageGradePercent !== null ? 'text-emerald-700' : 'text-[#6B6B66]'}`}>
@@ -448,7 +448,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                         No syllabus units configured yet for this course.
                       </p>
                     ) : (
-                      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" tabIndex={0} role="region" aria-label={`Units for ${course.courseTitle}`}>
                         <table className="w-full text-left text-xs border-collapse">
                           <thead>
                             <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold">
@@ -469,7 +469,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                                     {formatUnitLabel(u.unitNumber - 1, u.unitTitle)}
                                   </div>
                                   {u.lastStudiedAt && (
-                                    <div className="text-[10px] text-slate-400">
+                                    <div className="text-[10px] text-slate-600">
                                       Studied: {safeFormatDate(u.lastStudiedAt)}
                                     </div>
                                   )}
@@ -489,7 +489,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                                       {u.averageGradePercent}%
                                     </span>
                                   ) : (
-                                    <span className="text-[11px] text-slate-400">—</span>
+                                    <span className="text-[11px] text-slate-600">—</span>
                                   )}
                                 </td>
                                 <td className="py-2.5 px-3 font-mono text-[11px] text-slate-600">
