@@ -88,8 +88,6 @@ import {
   History,
   MailCheck,
   RefreshCw,
-  Mail,
-  LogOut,
   Clock,
 } from 'lucide-react';
 import { OnlineEducationHelpModal } from './components/education/OnlineEducationHelpModal';
@@ -1450,11 +1448,14 @@ function AppContent() {
           currentView !== 'sportech-podcast' &&
           currentView !== 'sportech-talks' &&
           currentView !== 'sportech-shop' && (
-          <div className="bg-amber-50 border-b border-amber-200 text-amber-950 px-3 sm:px-4 py-2.5 sm:py-3 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 z-40">
-            <div className="flex items-start sm:items-center gap-2.5 min-w-0 w-full sm:w-auto">
-              <MailCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5 sm:mt-0" />
+          <div className="bg-[#F5F5F0] border-b border-[#E2E2DC] text-black px-3 sm:px-4 py-2.5 text-[13px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 z-40">
+            <div className="flex items-center gap-2.5 min-w-0 w-full sm:w-auto">
+              <span className="w-7 h-7 shrink-0 rounded-full bg-[#245BFF] text-white flex items-center justify-center">
+                <MailCheck className="w-4 h-4" aria-hidden="true" />
+              </span>
               <span className="min-w-0 wrap-break-word">
-                <strong>Verify your email ({user.email}):</strong> Click the confirmation link sent to your inbox to activate full learner dashboard access.
+                <span className="font-semibold">Confirm your email</span>{' '}
+                <span className="text-[#3A3B40]">to unlock your dashboard. We sent a link to {user.email}.</span>
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -1467,11 +1468,11 @@ function AppContent() {
                   try {
                     const ok = await checkEmailVerification();
                     if (ok) {
-                      setNoticeBanner('Email verified successfully! Your learner account is now fully active.');
+                      setNoticeBanner('Email confirmed. Your account is ready.');
                     } else {
                       showErrorPopup(
-                        'Your email is still unverified. Please click the verification link in your inbox, then check again.',
-                        'Email Verification Pending'
+                        'Your email isn\'t confirmed yet. Open the link we sent you, then try again.',
+                        'Email not confirmed'
                       );
                     }
                   } catch (err: any) {
@@ -1484,10 +1485,10 @@ function AppContent() {
                     setCheckingEmailVerify(false);
                   }
                 }}
-                className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3.5 min-h-[36px] rounded-[10px] bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${checkingEmailVerify ? 'animate-spin' : ''}`} />
-                <span>{checkingEmailVerify ? 'Checking...' : "I've Verified"}</span>
+                {checkingEmailVerify && <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+                <span>{checkingEmailVerify ? 'Checking…' : "I've confirmed my email"}</span>
               </button>
               <button
                 type="button"
@@ -1500,7 +1501,7 @@ function AppContent() {
                     if (already) {
                       setNoticeBanner('Email verified successfully!');
                     } else {
-                      setNoticeBanner(`Verification email sent to ${user.email}. Please check your inbox and spam folder.`);
+                      setNoticeBanner(`New link sent to ${user.email}. Check your spam folder if it doesn't arrive.`);
                     }
                   } catch (err: any) {
                     reportRuntimeError(
@@ -1512,10 +1513,9 @@ function AppContent() {
                     setResendingEmailVerify(false);
                   }
                 }}
-                className="px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                className="px-3.5 min-h-[36px] rounded-[10px] bg-white border border-[#C9CAC4] hover:bg-[#F7F7F2] text-black font-semibold flex items-center gap-1.5 cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
               >
-                <Mail className="w-3.5 h-3.5" />
-                <span>{resendingEmailVerify ? 'Sending...' : 'Resend Link'}</span>
+                <span>{resendingEmailVerify ? 'Sending…' : 'Resend email'}</span>
               </button>
             </div>
           </div>
@@ -2027,22 +2027,15 @@ function AppContent() {
                 </div>
               </div>
             ) : requiresEmailVerification ? (
-              <div className="max-w-xl mx-auto my-12 p-8 rounded-3xl bg-white border border-amber-200 shadow-lg text-center space-y-5">
-                <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto border border-amber-200">
-                  <MailCheck className="w-7 h-7" />
-                </div>
+              <div className="max-w-lg mx-4 sm:mx-auto my-12 p-6 sm:p-8 rounded-2xl bg-white border border-[#E2E2DC] shadow-[0_8px_30px_rgba(0,0,0,0.06)] text-center space-y-5">
+                <span className="w-12 h-12 rounded-full bg-[#245BFF] text-white flex items-center justify-center mx-auto"><MailCheck className="w-6 h-6" aria-hidden="true" /></span>
                 <div>
-                  <span className="px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-900">
-                    Email Verification Required
-                  </span>
-                  <h2 className="text-xl font-bold text-slate-900 mt-3">
-                    Verify Your Email to Access Your Dashboard
-                  </h2>
-                  <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                    A verification link was sent to <strong>{user.email}</strong>. Open that email and click the link to confirm your address, then continue below.
+                  <h2 className="text-[24px] font-bold text-black tracking-tight">Verify your email</h2>
+                  <p className="text-[14px] text-[#5E6168] mt-1.5 leading-relaxed">
+                    Open the link we sent to <span className="font-semibold text-black break-all">{user.email}</span>, then continue here.
                   </p>
                 </div>
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 pt-1">
                   <button
                     type="button"
                     disabled={checkingEmailVerify}
@@ -2052,11 +2045,11 @@ function AppContent() {
                       try {
                         const ok = await checkEmailVerification();
                         if (ok) {
-                          setNoticeBanner('Email verified! Welcome to your learner workspace.');
+                          setNoticeBanner('Email confirmed. Welcome to your dashboard.');
                         } else {
                           showErrorPopup(
-                            'Email not verified yet. Please click the verification link in your email inbox.',
-                            'Email Verification Pending'
+                            'Your email isn\'t confirmed yet. Open the link we sent you, then try again.',
+                            'Email not confirmed'
                           );
                         }
                       } catch (err: any) {
@@ -2069,10 +2062,10 @@ function AppContent() {
                         setCheckingEmailVerify(false);
                       }
                     }}
-                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-[14px] rounded-[12px] min-h-[44px] px-5 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
                   >
-                    <RefreshCw className={`w-4 h-4 ${checkingEmailVerify ? 'animate-spin' : ''}`} />
-                    <span>{checkingEmailVerify ? 'Checking...' : "I've Verified — Enter Dashboard"}</span>
+                    {checkingEmailVerify && <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                    <span>{checkingEmailVerify ? 'Checking…' : "I've confirmed my email"}</span>
                   </button>
                   <button
                     type="button"
@@ -2083,7 +2076,7 @@ function AppContent() {
                       try {
                         const already = await resendVerificationEmail();
                         if (!already) {
-                          setNoticeBanner(`Verification email sent to ${user.email}.`);
+                          setNoticeBanner(`New link sent to ${user.email}.`);
                         }
                       } catch (err: any) {
                         reportRuntimeError(
@@ -2095,18 +2088,16 @@ function AppContent() {
                         setResendingEmailVerify(false);
                       }
                     }}
-                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="bg-white hover:bg-[#F7F7F2] border border-[#C9CAC4] text-black font-semibold text-[14px] rounded-[12px] min-h-[44px] px-5 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
                   >
-                    <Mail className="w-4 h-4 text-blue-600" />
-                    <span>{resendingEmailVerify ? 'Sending...' : 'Resend Verification Email'}</span>
+                    <span>{resendingEmailVerify ? 'Sending…' : 'Resend email'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => authLogout()}
-                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-stone-200 hover:bg-stone-100 text-slate-600 font-semibold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="text-[14px] font-semibold text-[#245BFF] hover:underline cursor-pointer min-h-[44px] px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF] rounded"
                   >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
+                    <span>Sign out</span>
                   </button>
                 </div>
               </div>
