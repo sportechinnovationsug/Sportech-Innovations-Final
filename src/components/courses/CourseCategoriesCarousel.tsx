@@ -300,35 +300,33 @@ export const CourseCategoriesCarousel: React.FC<CourseCategoriesCarouselProps> =
 
       {/* Header Container: Title, Quick Slide Arrows, Manage Categories (Admin), and See All Button */}
       <div className="relative flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 mb-4 sm:mb-6 z-10 min-w-0">
-        <div className="min-w-0 flex-1 flex items-center gap-2.5 flex-wrap">
-          <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
-            Course Categories
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[20px] sm:text-[24px] lg:text-[28px] font-extrabold tracking-tight text-white leading-[1.15]">
+            Course categories
           </h2>
-          {!loading && (
-            <span className="px-2.5 py-0.5 rounded-full bg-black/20 border border-white/25 text-white text-[11px] font-bold tabular-nums">
-              {displayCategories.length} {displayCategories.length === 1 ? 'Category' : 'Categories'}
-            </span>
-          )}
+          <p className="text-[13px] sm:text-[14px] text-white/80 mt-0.5">
+            {loading ? 'Loading categories…' : `${displayCategories.length} ${displayCategories.length === 1 ? 'category' : 'categories'}`}
+          </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end ml-auto">
           {isAdmin && onManageCategories && (
             <button
               type="button"
               onClick={onManageCategories}
               className="px-3.5 py-2 rounded-full bg-slate-950/30 hover:bg-slate-950/50 text-white border border-white/30 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Manage Categories</span>
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Manage categories</span>
             </button>
           )}
 
           {unitSequence.length > 1 && (
-            <div className="flex items-center gap-1.5" role="group" aria-label="Navigate course categories">
+            <div className="hidden sm:flex items-center gap-1.5" role="group" aria-label="Navigate course categories">
               <button
                 type="button"
                 onClick={() => handleQuickNavigate('prev')}
-                className="w-9 h-9 rounded-full bg-white/20 hover:bg-white text-white hover:text-blue-700 border border-white/30 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
+                className="w-10 h-10 rounded-full bg-white/15 hover:bg-white text-white hover:text-[#245BFF] border border-white/30 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
                 aria-label="Slide categories left"
                 title="Previous categories"
               >
@@ -337,7 +335,7 @@ export const CourseCategoriesCarousel: React.FC<CourseCategoriesCarouselProps> =
               <button
                 type="button"
                 onClick={() => handleQuickNavigate('next')}
-                className="w-9 h-9 rounded-full bg-white/20 hover:bg-white text-white hover:text-blue-700 border border-white/30 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
+                className="w-10 h-10 rounded-full bg-white/15 hover:bg-white text-white hover:text-[#245BFF] border border-white/30 flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
                 aria-label="Slide categories right"
                 title="Next categories"
               >
@@ -350,9 +348,9 @@ export const CourseCategoriesCarousel: React.FC<CourseCategoriesCarouselProps> =
             <button
               type="button"
               onClick={onSeeAll}
-              className="px-4 py-2 rounded-full bg-white hover:bg-blue-50 active:scale-95 text-blue-700 text-xs sm:text-sm font-bold transition-all shadow-md cursor-pointer shrink-0"
+              className="min-h-[40px] px-4 py-2 rounded-full bg-white hover:bg-[#EEF2FF] active:scale-95 text-[#245BFF] text-[13px] sm:text-[14px] font-semibold transition-colors cursor-pointer shrink-0"
             >
-              See All
+              See all
             </button>
           )}
         </div>
