@@ -2,7 +2,8 @@
  * Shared look of the Sportech top bar (design direction v2, task 3.3).
  * Every service's top bar uses these classes, so a design change is made once.
  * Black capsule, white text, Sportech Blue for the main action and the open menu,
- * touch targets of 40 px on the smallest phones and 44 px from 390 px up.
+ * touch targets of 36 px on phones under 360 px, 40 px up to 413 px and 44 px from 414 px up
+ * (sized so a signed-in bar with every button fits without overlap).
  */
 
 /** Sticky wrapper around the bar. `overlayHero` lets a page hero sit underneath. */
@@ -15,40 +16,40 @@ export const topBarInset = (overlayHero?: boolean) =>
 
 /** The black capsule itself. */
 export const topBarCapsule =
-  'pointer-events-auto relative z-50 mx-auto max-w-[1440px] rounded-full bg-black text-white shadow-[0_14px_34px_-12px_rgba(0,0,0,0.5)] pl-3 pr-1.5 min-[360px]:pl-3.5 min-[390px]:pl-4 sm:pl-5 sm:pr-2 lg:pl-7';
+  'pointer-events-auto relative z-50 mx-auto max-w-[1440px] rounded-full bg-black text-white shadow-[0_14px_34px_-12px_rgba(0,0,0,0.5)] pl-2.5 pr-1.5 min-[360px]:pl-3.5 min-[414px]:pl-4 sm:pl-5 sm:pr-2 lg:pl-7';
 
 /** Row inside the capsule. */
 export const topBarRow =
-  'h-[52px] min-[390px]:h-[56px] sm:h-[60px] lg:h-[64px] flex items-center justify-between gap-0.5 min-[360px]:gap-1 min-[390px]:gap-1.5 sm:gap-2 lg:gap-3 min-w-0';
+  'h-[52px] min-[414px]:h-[56px] sm:h-[60px] lg:h-[64px] flex items-center justify-between gap-0.5 min-[360px]:gap-1 min-[414px]:gap-1.5 sm:gap-2 lg:gap-3 min-w-0';
 
 const focusRing =
   'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]';
 
 /** Round icon-only button (search toggle, help on phones). */
 export const topBarIconButton =
-  `w-[40px] h-[40px] min-[390px]:w-[44px] min-[390px]:h-[44px] shrink-0 rounded-full flex items-center justify-center text-white hover:bg-[#1C1C1F] transition-colors cursor-pointer ${focusRing}`;
+  `w-[36px] h-[36px] min-[360px]:w-[40px] min-[360px]:h-[40px] min-[414px]:w-[44px] min-[414px]:h-[44px] shrink-0 rounded-full flex items-center justify-center text-white hover:bg-[#1C1C1F] transition-colors cursor-pointer ${focusRing}`;
 
 /** Text button without a fill (Enquire, Help Desk, Bag). Has no display value: add `inline-flex`, or e.g. `hidden md:inline-flex`. */
 export const topBarGhostButton =
-  `min-w-[40px] min-h-[40px] min-[390px]:min-w-[44px] min-[390px]:min-h-[44px] shrink-0 px-2.5 lg:px-3.5 rounded-full items-center justify-center gap-1.5 text-[13px] lg:text-sm font-semibold text-white hover:bg-[#1C1C1F] transition-colors cursor-pointer whitespace-nowrap ${focusRing}`;
+  `min-w-[36px] min-h-[36px] min-[360px]:min-w-[40px] min-[360px]:min-h-[40px] min-[414px]:min-w-[44px] min-[414px]:min-h-[44px] shrink-0 px-2.5 lg:px-3.5 rounded-full items-center justify-center gap-1.5 text-[13px] lg:text-sm font-semibold text-white hover:bg-[#1C1C1F] transition-colors cursor-pointer whitespace-nowrap ${focusRing}`;
 
 /** Explore / menu trigger: outlined, turns blue while its menu is open. */
 export const topBarMenuButton = (open: boolean) =>
-  `min-w-[40px] min-h-[40px] min-[390px]:min-w-[44px] min-[390px]:min-h-[44px] shrink-0 px-2.5 sm:px-4 rounded-full inline-flex items-center justify-center gap-1.5 text-[13px] lg:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${focusRing} ${
+  `min-w-[36px] min-h-[36px] min-[360px]:min-w-[40px] min-[360px]:min-h-[40px] min-[414px]:min-w-[44px] min-[414px]:min-h-[44px] shrink-0 px-2.5 sm:px-4 rounded-full inline-flex items-center justify-center gap-1.5 text-[13px] lg:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${focusRing} ${
     open ? 'bg-[#245BFF] text-white' : 'text-white shadow-[inset_0_0_0_1.5px_#3A3B40] hover:bg-[#1C1C1F]'
   }`;
 
 /** The blue main action (Get started / Join). */
 export const topBarPrimaryButton =
-  `min-h-[40px] min-[390px]:min-h-[44px] shrink-0 px-3 min-[360px]:px-3.5 sm:px-4 lg:px-5 rounded-full inline-flex items-center justify-center gap-1.5 bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-[13px] lg:text-sm transition-colors cursor-pointer whitespace-nowrap ${focusRing}`;
+  `min-h-[36px] min-[360px]:min-h-[40px] min-[414px]:min-h-[44px] shrink-0 px-3 min-[360px]:px-3.5 sm:px-4 lg:px-5 rounded-full inline-flex items-center justify-center gap-1.5 bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-[13px] lg:text-sm transition-colors cursor-pointer whitespace-nowrap ${focusRing}`;
 
 /** Signed-in account button (avatar, name on wide screens). */
 export const topBarAccountButton =
-  `min-w-[40px] min-[390px]:min-w-[44px] min-h-[40px] min-[390px]:min-h-[44px] shrink-0 pl-1 pr-1 xl:pr-3 rounded-full inline-flex items-center gap-2 text-white hover:bg-[#1C1C1F] transition-colors cursor-pointer ${focusRing}`;
+  `min-w-[36px] min-[360px]:min-w-[40px] min-[414px]:min-w-[44px] min-h-[36px] min-[360px]:min-h-[40px] min-[414px]:min-h-[44px] shrink-0 pl-1 pr-1 xl:pr-3 rounded-full inline-flex items-center gap-2 text-white hover:bg-[#1C1C1F] transition-colors cursor-pointer ${focusRing}`;
 
 /** Avatar circle inside the account button. */
 export const topBarAvatar =
-  'w-[32px] h-[32px] min-[390px]:w-[36px] min-[390px]:h-[36px] rounded-full bg-[#245BFF] flex items-center justify-center text-xs font-bold text-white overflow-hidden shrink-0';
+  'w-[30px] h-[30px] min-[360px]:w-[32px] min-[360px]:h-[32px] min-[414px]:w-[36px] min-[414px]:h-[36px] rounded-full bg-[#245BFF] flex items-center justify-center text-xs font-bold text-white overflow-hidden shrink-0';
 
 /** Count badge on a bar button (Shop bag). Sits on the button's corner; the button needs `relative`. */
 export const topBarBadge =
@@ -99,3 +100,34 @@ export const topBarPhoneMenuRow = (active: boolean) =>
   `w-full min-h-[56px] text-left px-4 py-3 flex items-center justify-between gap-3 transition-colors cursor-pointer ${focusRing} ${
     active ? 'bg-[#EEF2FF] text-[#245BFF]' : 'text-black hover:bg-[#F7F7F2]'
   }`;
+
+/* ---------- Drop-down menus under the bar (Help, account), task 10.1f ---------- */
+
+const menuFocus =
+  'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#245BFF]';
+
+/** White panel that drops under a bar button. `width` is the widest it gets on large screens; on phones it spans the screen under the bar. */
+export const topBarMenuPanel = (width: '16.5rem' | '20rem' | '22rem' = '20rem') =>
+  `absolute right-0 top-full mt-2 ${
+    width === '16.5rem' ? 'w-[min(92vw,17.5rem)]' : width === '22rem' ? 'w-[min(92vw,22rem)]' : 'w-[min(92vw,20rem)]'
+  } max-md:fixed max-md:inset-x-2 max-md:w-auto max-md:mt-0 max-md:top-[64px] min-[414px]:max-md:top-[70px] sm:max-md:top-[80px] max-h-[75dvh] overflow-y-auto bg-white border border-[#E2E2DC] rounded-[18px] shadow-[0_18px_44px_-14px_rgba(0,0,0,0.35)] p-2 z-50 text-black`;
+
+/** Heading block at the top of a menu. */
+export const topBarMenuHeader = 'px-2.5 pt-1.5 pb-2.5 mb-1 border-b border-[#EDEDE8]';
+export const topBarMenuHeading = 'text-[15px] font-bold text-black leading-tight';
+export const topBarMenuSub = 'text-[12px] text-[#5E6168] mt-0.5 leading-snug';
+
+/** A row with an icon tile, a title and a short hint. */
+export const topBarMenuItem = `w-full text-left px-2 py-2 rounded-[12px] flex items-center gap-3 hover:bg-[#F5F5F0] transition-colors cursor-pointer ${menuFocus}`;
+/** The blue icon tile at the start of a row. */
+export const topBarMenuIcon =
+  'w-9 h-9 shrink-0 rounded-[10px] bg-[#EEF2FF] text-[#245BFF] flex items-center justify-center';
+export const topBarMenuTitle = 'text-[14px] font-semibold text-black leading-tight';
+export const topBarMenuHint = 'text-[12px] text-[#5E6168] leading-snug mt-0.5';
+
+/** A plain one-line row (icon and label). */
+export const topBarMenuLink = `w-full text-left px-2.5 min-h-[40px] py-2 rounded-[12px] flex items-center gap-3 text-[14px] font-medium text-black hover:bg-[#F5F5F0] transition-colors cursor-pointer ${menuFocus}`;
+
+/** A group of rows under a thin divider, with an optional small label. */
+export const topBarMenuSection = 'mt-1 pt-1 border-t border-[#EDEDE8] space-y-0.5';
+export const topBarMenuLabel = 'px-2.5 pt-1.5 pb-0.5 text-[12px] font-medium text-[#5E6168]';

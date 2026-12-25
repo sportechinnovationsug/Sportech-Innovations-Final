@@ -124,10 +124,10 @@ export const NotificationBell: React.FC<Props> = ({ onOpen }) => {
         <div
           role="dialog"
           aria-label="Notifications"
-          className="fixed left-3 right-3 top-[4.75rem] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[22rem] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-xl z-50 text-slate-800"
+          className="fixed left-2 right-2 top-[64px] min-[414px]:top-[70px] sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[22rem] max-h-[75dvh] overflow-y-auto bg-white border border-[#E2E2DC] rounded-[18px] shadow-[0_18px_44px_-14px_rgba(0,0,0,0.35)] z-50 text-black"
         >
-          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-stone-100 sticky top-0 bg-white">
-            <p className="text-sm font-bold text-[#111111]">Notifications</p>
+          <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#EDEDE8] sticky top-0 bg-white rounded-t-[18px]">
+            <p className="text-[15px] font-bold text-black">Notifications</p>
             {unread.length > 0 && (
               <button type="button" onClick={markAllRead} className="text-xs font-semibold text-[#245BFF] hover:underline cursor-pointer">
                 Mark all as read

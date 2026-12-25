@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 10. Launch (phases 1 to 9 complete)
-- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Interface polish continues on request (10.1b–10.1e done).
+- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Interface polish continues on request (10.1b–10.1f done).
 - **Next recommended task:** 10.2 Backups (Supabase Pro plan). The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
@@ -141,6 +141,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 10.1c | Interface polish 2: the "Verify your email" and two-step verification screens restyled to match the new sign-in window; shorter wording | ✅ approved 24 Dec 2026 |
 | 10.1d | Interface polish 2b: sign-in window's left panel changed from black to a milky textured background with water droplets (drawn in code, no image file); right panel unchanged | ✅ approved 24 Dec 2026 |
 | 10.1e | Interface polish 3: email-confirmation screens outside the sign-in window (top strip, dashboard, Podcast, Education home) restyled to match, with plain wording; stray green "Success" box removed from the window's verify screen | ✅ approved 25 Dec 2026 |
+| 10.1f | Interface polish 4: top bar menus. One shared style for the four Help menus, the account menu and notifications (larger text, blue icon tiles, plain labels); menus span the screen on phones; signed-in bars no longer overlap at 320 and 390 px | ✅ approved 25 Dec 2026 |
 | 10.2 | Backups: Supabase Pro plan and leaked-password protection | ⬜ |
 | 10.3 | Own domain, DNS, HTTPS; update the site address, Supabase sign-in addresses and Pesapal addresses | ⬜ |
 | 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |

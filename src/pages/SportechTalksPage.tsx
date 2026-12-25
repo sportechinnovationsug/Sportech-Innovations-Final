@@ -55,7 +55,6 @@ import {
   Globe,
   Home,
   Layers,
-  LifeBuoy,
   ShoppingBag,
   X,
 } from 'lucide-react';
@@ -150,6 +149,17 @@ import {
   topBarPhoneMenuBody,
   topBarPhoneMenuSection,
   topBarPhoneMenuRow,
+  topBarMenuPanel,
+  topBarMenuHeader,
+  topBarMenuHeading,
+  topBarMenuSub,
+  topBarMenuItem,
+  topBarMenuIcon,
+  topBarMenuTitle,
+  topBarMenuHint,
+  topBarMenuLink,
+  topBarMenuSection,
+  topBarMenuLabel,
 } from '../components/common/topBarStyles';
 
 interface SportechTalksPageProps {
@@ -1168,7 +1178,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           <header className={topBarCapsule}>
             <div className={topBarRow}>
             {/* Left Zone: Top-Left Sportech Innovations Logo + Vertical Divider + Explore Menu Trigger */}
-            <div className="flex items-center gap-2.5 min-[390px]:gap-3 sm:gap-4 lg:gap-5 shrink min-w-0">
+            <div className="flex items-center gap-1.5 min-[360px]:gap-2.5 min-[414px]:gap-3 sm:gap-4 lg:gap-5 shrink min-w-0">
               <div className="shrink-0 flex items-center">
                 <SportechInnovationsLogo
                   variant="dark"
@@ -1206,7 +1216,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 aria-expanded={exploreOpen}
                 aria-haspopup="true"
                 aria-label="Explore"
-                className={`min-[390px]:ml-0.5 sm:ml-1 ${topBarMenuButton(exploreOpen)}`}
+                className={`min-[414px]:ml-0.5 sm:ml-1 ${topBarMenuButton(exploreOpen)}`}
               >
                 <Compass className="w-[18px] h-[18px] shrink-0" />
                 {/* Phones show the compass only, so the top bar fits without overlapping */}
@@ -1220,7 +1230,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             </div>
 
             {/* Right Zone: Share + Quick Utilities + Help Desk + Auth/Account (Matches Sportech Education) */}
-            <div className="flex items-center gap-1 min-[390px]:gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
+            <div className="flex items-center gap-0.5 min-[360px]:gap-1 min-[414px]:gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
               <ShareButton
                 payload={portalSharePayload}
                 variant="topbar"
@@ -1265,18 +1275,11 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 </button>
 
                 {helpDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-[min(92vw,19rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-2xl p-2.5 z-50 text-slate-800 space-y-1">
-                    <div className="px-3 py-2 border-b border-stone-100 flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        <LifeBuoy className="w-4 h-4 text-[#245BFF]" />
-                        <span className="text-xs font-bold text-slate-900">
-                          Podcast Studio Desk
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-semibold text-[#1B47D6]">
-                        Listener &amp; Host Support
-                      </span>
-                    </div>
+                  <div className={topBarMenuPanel('20rem')}>
+                    <div className={topBarMenuHeader}>
+<p className={topBarMenuHeading}>Help</p>
+<p className={topBarMenuSub}>Listening and taking part</p>
+</div>
 
                     <div className="pt-1 space-y-0.5">
                       <button
@@ -1285,13 +1288,13 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           closeAllHeaderMenus();
                           scrollToCatalogue();
                         }}
-                        className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2.5 cursor-pointer transition-colors"
+                        className={topBarMenuItem}
                       >
-                        <Mic className="w-4 h-4 text-[#245BFF] shrink-0" />
-                        <div>
-                          <div className="font-semibold leading-tight">Browse Podcast Directory</div>
-                          <div className="text-[10px] text-slate-500">
-                            Filter by Language, Track &amp; Sport
+                        <span className={topBarMenuIcon}><Mic className="w-[18px] h-[18px]" aria-hidden="true" /></span>
+<div className="min-w-0">
+                          <div className={topBarMenuTitle}>Browse episodes</div>
+                          <div className={topBarMenuHint}>
+                            Filter by language, topic and sport
                           </div>
                         </div>
                       </button>
@@ -1303,13 +1306,13 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             closeAllHeaderMenus();
                             onOpenEnquiryModal();
                           }}
-                          className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2.5 cursor-pointer transition-colors"
+                          className={topBarMenuItem}
                         >
-                          <Mail className="w-4 h-4 text-[#245BFF] shrink-0" />
-                          <div>
-                            <div className="font-semibold leading-tight">Guest &amp; Studio Enquiry</div>
-                            <div className="text-[10px] text-slate-500">
-                              Pitch an episode or contact our hosts
+                          <span className={topBarMenuIcon}><Mail className="w-[18px] h-[18px]" aria-hidden="true" /></span>
+<div className="min-w-0">
+                            <div className={topBarMenuTitle}>Be a guest or pitch an idea</div>
+                            <div className={topBarMenuHint}>
+                              Contact our hosts
                             </div>
                           </div>
                         </button>
@@ -1322,20 +1325,21 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             closeAllHeaderMenus();
                             onOpenDocsModal();
                           }}
-                          className="w-full text-left px-3 py-2 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2.5 cursor-pointer transition-colors"
+                          className={topBarMenuItem}
                         >
-                          <Layers className="w-4 h-4 text-[#245BFF] shrink-0" />
-                          <div>
-                            <div className="font-semibold leading-tight">Platform Documentation</div>
-                            <div className="text-[10px] text-slate-500">
-                              Streaming, formats &amp; portal guide
+                          <span className={topBarMenuIcon}><Layers className="w-[18px] h-[18px]" aria-hidden="true" /></span>
+<div className="min-w-0">
+                            <div className={topBarMenuTitle}>How the podcast works</div>
+                            <div className={topBarMenuHint}>
+                              Streaming, formats and your account
                             </div>
                           </div>
                         </button>
                       )}
 
                       {((canJumpToEducation && onEnterEducation) || onEnterShop || onBackToInnovations) && (
-                        <div className="pt-1.5 border-t border-stone-100 space-y-0.5">
+                        <div className={topBarMenuSection}>
+<p className={topBarMenuLabel}>Other Sportech services</p>
                           {canJumpToEducation && onEnterEducation && (
                             <button
                               type="button"
@@ -1343,10 +1347,10 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                 closeAllHeaderMenus();
                                 onEnterEducation();
                               }}
-                              className="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                              className={topBarMenuLink}
                             >
-                              <GraduationCap className="w-3.5 h-3.5 text-[#245BFF]" />
-                              <span>Sportech Education Gateway</span>
+                              <GraduationCap className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
+                              <span>Sportech Education</span>
                             </button>
                           )}
                           {onEnterShop && (
@@ -1356,9 +1360,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                 closeAllHeaderMenus();
                                 onEnterShop();
                               }}
-                              className="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                              className={topBarMenuLink}
                             >
-                              <ShoppingBag className="w-3.5 h-3.5 text-[#245BFF]" />
+                              <ShoppingBag className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                               <span>Sportech Shop</span>
                             </button>
                           )}
@@ -1369,9 +1373,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                 closeAllHeaderMenus();
                                 onBackToInnovations();
                               }}
-                              className="w-full text-left px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer transition-colors"
+                              className={topBarMenuLink}
                             >
-                              <Building2 className="w-3.5 h-3.5 text-slate-600" />
+                              <Building2 className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                               <span>Sportech Innovations</span>
                             </button>
                           )}
@@ -1456,7 +1460,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   </button>
 
                   {userDropdownOpen && (
-                    <div className="absolute right-0 top-full mt-2 w-[min(92vw,16.5rem)] max-h-[75dvh] overflow-y-auto bg-white border border-stone-200 rounded-2xl shadow-xl p-2 z-50 text-slate-800">
+                    <div className={topBarMenuPanel('16.5rem')}>
                       <AccountMenuHeader
                         name={profile?.displayName || user.displayName || user.email?.split('@')[0] || 'Member'}
                         email={user.email}
@@ -1472,9 +1476,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             closeAllHeaderMenus();
                             onOpenTalkStudio();
                           }}
-                          className="w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer"
+                          className={topBarMenuLink}
                         >
-                          <ShieldCheck className="w-4 h-4 text-[#245BFF] shrink-0" />
+                          <ShieldCheck className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
                           <span className="truncate">
                             {isSuperAdmin || isAdmin ? 'Podcast Studio (admin)' : 'Podcast Studio'}
                           </span>

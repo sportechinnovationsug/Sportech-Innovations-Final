@@ -1,5 +1,6 @@
 import React from 'react';
 import { Building2, GraduationCap, LayoutGrid, LogOut, Mic, Settings, ShoppingBag } from 'lucide-react';
+import { topBarMenuLabel, topBarMenuLink, topBarMenuSection } from './topBarStyles';
 
 /**
  * Shared pieces of the account menu (task 7.3), so the menu reads the same in
@@ -22,8 +23,7 @@ export function accountRoleLabel(flags: {
   return 'Member';
 }
 
-export const accountMenuItemClass =
-  'w-full text-left px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#245BFF] rounded-xl flex items-center gap-2 cursor-pointer';
+export const accountMenuItemClass = topBarMenuLink;
 
 interface HeaderProps {
   name: string;
@@ -33,18 +33,18 @@ interface HeaderProps {
 }
 
 export const AccountMenuHeader: React.FC<HeaderProps> = ({ name, email, photoURL, roleLabel }) => (
-  <div className="px-3 py-2.5 border-b border-stone-100 mb-1 flex items-center gap-3">
-    <div className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden shrink-0 border border-stone-200">
+  <div className="px-2.5 pt-1.5 pb-2.5 mb-1 border-b border-[#EDEDE8] flex items-center gap-3">
+    <div className="w-10 h-10 rounded-full bg-[#245BFF] text-white flex items-center justify-center overflow-hidden shrink-0">
       {photoURL ? (
         <img src={photoURL} alt={name} referrerPolicy="no-referrer" className="w-full h-full object-cover" />
       ) : (
-        <span className="text-xs font-bold text-slate-700">{(name || 'U').charAt(0).toUpperCase()}</span>
+        <span className="text-[14px] font-bold">{(name || 'U').charAt(0).toUpperCase()}</span>
       )}
     </div>
     <div className="min-w-0 flex-1">
-      <p className="text-xs font-bold text-slate-900 truncate">{name}</p>
-      {email && <p className="text-[11px] text-slate-500 truncate">{email}</p>}
-      <span className="text-[11px] font-semibold text-[#245BFF]">{roleLabel}</span>
+      <p className="text-[15px] font-bold text-black truncate leading-tight">{name}</p>
+      {email && <p className="text-[12px] text-[#5E6168] truncate mt-0.5">{email}</p>}
+      <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[11px] font-semibold text-[#245BFF]">{roleLabel}</span>
     </div>
   </div>
 );
@@ -78,26 +78,26 @@ export const AccountMenuCommon: React.FC<CommonProps> = ({
     fn?.();
   };
   const services: Array<{ key: SportechSection; label: string; icon: React.ReactNode; fn?: () => void }> = [
-    { key: 'education', label: 'Sportech Education', icon: <GraduationCap className="w-4 h-4 text-[#245BFF]" />, fn: onEducation },
-    { key: 'podcast', label: 'Sportech Podcast', icon: <Mic className="w-4 h-4 text-[#245BFF]" />, fn: onPodcast },
-    { key: 'shop', label: 'Sportech Shop', icon: <ShoppingBag className="w-4 h-4 text-[#245BFF]" />, fn: onShop },
-    { key: 'innovations', label: 'Sportech Innovations', icon: <Building2 className="w-4 h-4 text-slate-500" />, fn: onInnovations },
+    { key: 'education', label: 'Sportech Education', icon: <GraduationCap className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />, fn: onEducation },
+    { key: 'podcast', label: 'Sportech Podcast', icon: <Mic className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />, fn: onPodcast },
+    { key: 'shop', label: 'Sportech Shop', icon: <ShoppingBag className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />, fn: onShop },
+    { key: 'innovations', label: 'Sportech Innovations', icon: <Building2 className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />, fn: onInnovations },
   ];
   const shown = services.filter((s) => s.key !== current && s.fn);
 
   return (
     <>
       {(onMyAccount || onSettings) && (
-        <div className="pt-1 mt-1 border-t border-stone-100 space-y-0.5">
+        <div className={topBarMenuSection}>
           {onMyAccount && (
             <button type="button" onClick={run(onMyAccount)} className={accountMenuItemClass}>
-              <LayoutGrid className="w-4 h-4 text-[#245BFF]" />
+              <LayoutGrid className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
               <span>My account</span>
             </button>
           )}
           {onSettings && (
             <button type="button" onClick={run(onSettings)} className={accountMenuItemClass}>
-              <Settings className="w-4 h-4 text-slate-500" />
+              <Settings className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
               <span>Profile and settings</span>
             </button>
           )}
@@ -105,8 +105,8 @@ export const AccountMenuCommon: React.FC<CommonProps> = ({
       )}
 
       {shown.length > 0 && (
-        <div className="pt-1 mt-1 border-t border-stone-100 space-y-0.5">
-          <p className="px-3 pt-1 pb-0.5 text-[11px] font-medium text-slate-500">Other Sportech services</p>
+        <div className={topBarMenuSection}>
+          <p className={topBarMenuLabel}>Other Sportech services</p>
           {shown.map((s) => (
             <button key={s.key} type="button" onClick={run(s.fn)} className={accountMenuItemClass}>
               {s.icon}
@@ -116,14 +116,16 @@ export const AccountMenuCommon: React.FC<CommonProps> = ({
         </div>
       )}
 
+      <div className="mt-1 pt-1 border-t border-[#EDEDE8]">
       <button
         type="button"
         onClick={run(onSignOut)}
-        className="w-full text-left px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 rounded-xl flex items-center gap-2 mt-1 border-t border-stone-100 pt-2 cursor-pointer"
+        className="w-full text-left px-2.5 min-h-[40px] py-2 rounded-[12px] flex items-center gap-3 text-[14px] font-semibold text-[#C81E1E] hover:bg-[#FDECEC] cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#245BFF]"
       >
-        <LogOut className="w-4 h-4" />
+        <LogOut className="w-4 h-4" aria-hidden="true" />
         <span>Sign out</span>
       </button>
+      </div>
     </>
   );
 };
