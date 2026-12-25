@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { applyFreeTrial, freeTrialDaysLeft, isTrialEnrolment, NO_FREE_TRIAL, type FreeTrialInfo } from '../utils/freeTrial';
 import {
   BookOpen,
@@ -771,6 +772,18 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     submissions,
     activePlatform,
   ]);
+
+  // Study room window: keyboard focus stays inside, Escape closes it (task 10.1j).
+  const studyRoomRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(studyRoomRef, {
+    active: !!(activeCourse && isEnrolledInActiveCourse),
+    onClose: () => {
+      // Leave the room open when a smaller window (praise, quiz, unlock) is open on top of it.
+      const others = Array.from(document.querySelectorAll('[role="dialog"]')).filter((el) => el !== studyRoomRef.current);
+      if (others.length > 0) return;
+      setActiveCourseId(null);
+    },
+  });
 
   if (authLoading) {
     return (
@@ -2443,41 +2456,35 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
 
       {/* Interactive Study Room Modal */}
       {activeCourse && isEnrolledInActiveCourse && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-slate-900/50 backdrop-blur-xs animate-in fade-in">
-          <div className="relative w-full max-w-5xl 2xl:max-w-7xl 3xl:max-w-[1600px] h-[94dvh] sm:h-[88dvh] bg-white border border-slate-200 rounded-2xl shadow-2xl flex flex-col text-slate-900 overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/50 backdrop-blur-xs animate-in fade-in">
+          <div
+            ref={studyRoomRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="study-room-title"
+            className="relative w-full max-w-5xl 2xl:max-w-7xl 3xl:max-w-[1600px] h-[94dvh] sm:h-[88dvh] bg-white border border-[#E2E2DC] rounded-[24px] shadow-2xl flex flex-col text-slate-900 overflow-hidden"
+          >
             
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-200 bg-slate-50 gap-2 shrink-0">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                    Interactive Unit Study Room
-                  </span>
-                  {activeCourse.category && (
-                    <span className="text-[10px] font-bold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
-                      {activeCourse.category}{activeCourse.subcategory ? ` › ${activeCourse.subcategory}` : ''}
-                    </span>
-                  )}
-                  {(currentLesson?.year || activeCourse.year || currentLesson?.semester || activeCourse.semester) && (
-                    <span className="text-[10px] font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                      {currentLesson?.year || activeCourse.year || 'Year 1'} • {currentLesson?.semester || activeCourse.semester || 'Semester 1'}
-                    </span>
-                  )}
-                  {currentLesson?.instructorName && (
-                    <span className="text-[10px] font-semibold text-slate-500">
-                      Instructor: <strong className="text-slate-800">{currentLesson.instructorName}</strong>
-                    </span>
-                  )}
+            {/* Header: academy logo, course and unit, close. */}
+            <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 sm:py-4 border-b border-[#E2E2DC] bg-white shrink-0">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
+                <BrandMedallion
+                  src={brandFor(activeCourse.serviceId).logo}
+                  zoom={brandFor(activeCourse.serviceId).zoom}
+                  className="hidden sm:flex w-11 h-11 ring-1 ring-[#E2E2DC]"
+                />
+                <div className="min-w-0">
+                  <p className="text-[13px] text-[#5E6168] truncate">{activeCourse.title}</p>
+                  <h2 id="study-room-title" className="font-bold text-[16px] sm:text-[18px] text-black leading-tight truncate">
+                    {currentLesson ? currentLesson.title : 'Study room'}
+                  </h2>
                 </div>
-                <h3 className="font-bold text-sm sm:text-base text-slate-900 truncate mt-0.5">
-                  {currentLesson ? `${currentLesson.title} — ${activeCourse.title}` : activeCourse.title}
-                </h3>
               </div>
               <button
                 type="button"
                 aria-label="Close study room"
                 onClick={() => setActiveCourseId(null)}
-                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 transition-colors cursor-pointer shrink-0"
+                className="w-10 h-10 rounded-full flex items-center justify-center text-[#5E6168] hover:text-black hover:bg-[#F3F3EF] transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#245BFF]"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -2491,26 +2498,25 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                 const activeAccessInfo = getEnrolmentUnitAccess(activeEnrolment, activeLessons, isEducator || isAdmin);
                 const activeUnitAllocations = resolveUnitFeeAllocations(activeCourse, activeLessons, rateData.ugxPerUsd);
                 return (
-                  <div className="w-full md:w-72 lg:w-80 max-h-[34dvh] md:max-h-none border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50/70 p-3 sm:p-4 overflow-y-auto space-y-3 shrink-0">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                        Course Units ({activeLessons.length})
+                  <nav aria-label="Units" className="w-full md:w-72 lg:w-80 max-h-[30dvh] md:max-h-none border-b md:border-b-0 md:border-r border-[#E2E2DC] bg-[#F7F7F3] p-3 sm:p-4 overflow-y-auto space-y-3 shrink-0">
+                    <div className="flex items-baseline justify-between gap-2 px-1">
+                      <span className="text-[15px] font-bold text-black">
+                        Units
                       </span>
-                      {activeAccessInfo.accessScope === 'partial_units' && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">
-                          {activeAccessInfo.ownedUnitIds.size}/{activeLessons.length} Owned
-                        </span>
-                      )}
+                      <span className="text-[13px] text-[#5E6168]">
+                        {activeAccessInfo.accessScope === 'partial_units'
+                          ? `${activeAccessInfo.ownedUnitIds.size} of ${activeLessons.length} unlocked`
+                          : `${activeLessons.length} ${activeLessons.length === 1 ? 'unit' : 'units'}`}
+                      </span>
                     </div>
                     {groupUnitsByYearAndSemester(activeLessons, activeCourse).map((yearGroup) => (
                       <div key={yearGroup.yearLabel} className="space-y-2">
-                        <div className="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-[10px] font-bold uppercase tracking-wider flex items-center justify-between">
-                          <span>{yearGroup.yearLabel}</span>
-                          <span>{yearGroup.semesters.reduce((acc, s) => acc + s.units.length, 0)} Units</span>
+                        <div className="px-1 pt-1 text-[13px] font-semibold text-black">
+                          {yearGroup.yearLabel}
                         </div>
                         {yearGroup.semesters.map((semGroup) => (
                           <div key={`${yearGroup.yearLabel}_${semGroup.semesterLabel}`} className="space-y-1.5 pl-1">
-                            <div className="text-[10px] font-bold uppercase tracking-wider text-blue-700 px-1">
+                            <div className="text-[12px] font-medium text-[#5E6168] px-1">
                               {semGroup.semesterLabel}
                             </div>
                             {semGroup.units.map(({ unit: lesson, globalIndex: idx }) => {
@@ -2538,74 +2544,63 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                       return;
                                     }
                                     if (!isUnlocked) {
-                                      setLockedUnitNotification(`Unit ${idx + 1} is locked! Complete the previous unlocked unit first to proceed in order.`);
+                                      setLockedUnitNotification(`Unit ${idx + 1} opens after you finish the unit before it.`);
                                       setTimeout(() => setLockedUnitNotification(null), 4000);
                                       return;
                                     }
                                     setActiveLessonId(lesson.id);
                                   }}
                                   disabled={isOwned && !isUnlocked}
-                                  className={`w-full p-3 rounded-xl text-left transition-all flex items-start gap-3 ${
+                                  aria-current={isSelected ? 'true' : undefined}
+                                  className={`w-full p-3 rounded-[14px] text-left transition-colors flex items-start gap-3 border ${
                                     !isOwned
-                                      ? 'bg-amber-50/80 hover:bg-amber-100/80 border border-amber-200 text-amber-950 cursor-pointer'
+                                      ? 'bg-white border-dashed border-[#C9CBD1] hover:border-[#245BFF] cursor-pointer'
                                       : !isUnlocked
-                                      ? 'bg-slate-50 border border-slate-200 text-slate-400 cursor-not-allowed opacity-75'
+                                      ? 'bg-[#F3F3EF] border-[#E2E2DC] cursor-not-allowed'
                                       : isSelected
-                                      ? 'bg-blue-50 text-blue-900 border border-blue-200 shadow-xs font-medium cursor-pointer'
-                                      : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 cursor-pointer'
+                                      ? 'bg-white border-[#245BFF] ring-1 ring-[#245BFF] cursor-pointer'
+                                      : 'bg-white border-[#E2E2DC] hover:border-[#9DB4FF] cursor-pointer'
                                   }`}
                                 >
                                   <span
-                                    className={`w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
+                                    className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 ${
                                       isCompleted
                                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                         : !isOwned
-                                        ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                                        ? 'bg-[#EEF2FF] text-[#245BFF]'
                                         : !isUnlocked
-                                        ? 'bg-slate-100 text-slate-400 border border-slate-200'
+                                        ? 'bg-[#E9E9E4] text-[#5E6168]'
                                         : isSelected
-                                        ? 'bg-blue-600 text-white'
-                                        : 'bg-slate-100 text-slate-500'
+                                        ? 'bg-[#245BFF] text-white'
+                                        : 'bg-[#F3F3EF] text-black'
                                     }`}
                                   >
                                     {isCompleted ? (
                                       <Check className="w-3.5 h-3.5 text-emerald-600" />
                                     ) : !isOwned ? (
-                                      <Unlock className="w-3 h-3 text-amber-700" />
+                                      <Unlock className="w-3.5 h-3.5" aria-hidden="true" />
                                     ) : !isUnlocked ? (
-                                      <Lock className="w-3 h-3 text-slate-400" />
+                                      <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                                     ) : (
                                       idx + 1
                                     )}
                                   </span>
                                   <div className="min-w-0 flex-1">
-                                    <div className={`text-xs font-semibold truncate ${
-                                      !isOwned
-                                        ? 'text-amber-950'
-                                        : !isUnlocked
-                                        ? 'text-slate-400'
-                                        : isSelected
-                                        ? 'text-blue-950 font-bold'
-                                        : 'text-slate-900'
+                                    <div className={`text-[14px] font-semibold leading-snug truncate ${
+                                      !isUnlocked && isOwned ? 'text-[#5E6168]' : 'text-black'
                                     }`}>
                                       {lesson.title}
                                     </div>
-                                    <div className={`text-[10px] mt-0.5 truncate ${
-                                      !isOwned
-                                        ? 'text-amber-800 font-semibold'
-                                        : !isUnlocked
-                                        ? 'text-slate-400'
-                                        : isSelected
-                                        ? 'text-blue-700'
-                                        : 'text-slate-500'
+                                    <div className={`text-[12px] mt-0.5 truncate ${
+                                      !isOwned ? 'text-[#245BFF] font-semibold' : 'text-[#5E6168]'
                                     }`}>
                                       {!isOwned
-                                        ? `Click to unlock (${alloc?.percentage || 0}%${alloc && alloc.priceUgx > 0 ? ` • ${alloc.ugxFormatted}` : ' • Free'})`
+                                        ? `Unlock${alloc && alloc.priceUgx > 0 ? `: ${alloc.ugxFormatted}` : ' free'}`
                                         : !isUnlocked
-                                        ? '🔒 Complete previous unlocked unit first'
-                                        : lesson.instructorName
-                                        ? `👨‍🏫 ${lesson.instructorName} • ${lesson.estimatedDuration}`
-                                        : `${lesson.estimatedDuration} • ${lesson.contentType}`}
+                                        ? 'Finish the previous unit first'
+                                        : isCompleted
+                                        ? `Completed. ${lesson.estimatedDuration}`
+                                        : lesson.estimatedDuration}
                                     </div>
                                   </div>
                                 </button>
@@ -2627,18 +2622,18 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                             mode: 'selected_units',
                           })
                         }
-                        className="w-full py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
+                        className="w-full min-h-[44px] px-3 rounded-[12px] bg-white border border-[#245BFF] text-[#245BFF] hover:bg-[#EEF2FF] font-semibold text-[14px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
-                        <Unlock className="w-3.5 h-3.5" />
-                        <span>Unlock {activeAccessInfo.remainingUnitsCount} Remaining Units</span>
+                        <Unlock className="w-4 h-4" aria-hidden="true" />
+                        <span>Unlock {activeAccessInfo.remainingUnitsCount === 1 ? 'the last unit' : `${activeAccessInfo.remainingUnitsCount} more units`}</span>
                       </button>
                     )}
-                  </div>
+                  </nav>
                 );
               })()}
 
               {/* Lesson Main Content Area */}
-              <div className="flex-1 p-6 sm:p-8 overflow-y-auto space-y-6">
+              <div className="flex-1 p-4 sm:p-8 overflow-y-auto space-y-6">
                 {lockedUnitNotification && (
                   <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between gap-2 animate-in fade-in">
                     <div className="flex items-center gap-2">
@@ -2646,10 +2641,12 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       <span>{lockedUnitNotification}</span>
                     </div>
                     <button
+                      type="button"
+                      aria-label="Dismiss"
                       onClick={() => setLockedUnitNotification(null)}
-                      className="text-amber-600 hover:text-amber-800 p-1"
+                      className="text-amber-700 hover:text-amber-900 p-1"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </div>
                 )}
@@ -2657,16 +2654,23 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                 {currentLesson ? (
                   <>
                     <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-xs text-blue-600 font-semibold uppercase tracking-wider">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>Estimated Duration: {currentLesson.estimatedDuration}</span>
+                      <div className="flex items-center gap-2 flex-wrap text-[13px] text-[#5E6168]">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#245BFF] font-semibold">
+                          <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                          {currentLesson.estimatedDuration}
+                        </span>
+                        {(currentLesson.year || activeCourse.year || currentLesson.semester || activeCourse.semester) && (
+                          <span>{currentLesson.year || activeCourse.year || 'Year 1'}, {currentLesson.semester || activeCourse.semester || 'Semester 1'}</span>
+                        )}
                       </div>
-                      <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+                      <h3 className="text-[24px] sm:text-[30px] font-extrabold tracking-tight text-black leading-tight">
                         {currentLesson.title}
-                      </h2>
-                      <p className="text-xs text-slate-500">
-                        {currentLesson.description}
-                      </p>
+                      </h3>
+                      {currentLesson.description && (
+                        <p className="text-[15px] text-[#5E6168] leading-relaxed max-w-[70ch]">
+                          {currentLesson.description}
+                        </p>
+                      )}
                     </div>
 
                     <div className="pt-2">
@@ -2698,62 +2702,62 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                     </div>
 
                     {/* Completion Requirement Status Gate */}
-                    <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                          <CheckCircle2 className="w-4 h-4 text-blue-600" />
-                          Unit Completion Checklist
-                        </span>
-                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                    <div className="p-4 sm:p-5 rounded-[20px] bg-[#F7F7F3] border border-[#E2E2DC] space-y-3">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <h4 className="text-[16px] font-bold text-black flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
+                          Unit checklist
+                        </h4>
+                        <span className={`text-[13px] font-semibold px-2.5 py-1 rounded-full ${
                           isUnitPrerequisitesMet
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                            : 'bg-amber-100 text-amber-800 border border-amber-300'
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            : 'bg-white text-[#5E6168] border border-[#E2E2DC]'
                         }`}>
-                          {isUnitPrerequisitesMet ? '✓ All Requirements Completed' : 'Prerequisites Incomplete'}
+                          {isUnitPrerequisitesMet ? 'All done' : 'Still to do'}
                         </span>
                       </div>
 
-                      <div className={`grid grid-cols-1 ${audioCount > 0 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'} gap-2.5 text-xs`}>
+                      <div className={`grid grid-cols-1 ${audioCount > 0 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'} gap-2.5 text-[14px]`}>
                         {/* Readings */}
                         <div className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
-                          readingsCompleted ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-white border-slate-200 text-slate-700'
+                          readingsCompleted ? 'bg-white border-emerald-200 text-black' : 'bg-white border-[#E2E2DC] text-black'
                         }`}>
                           <div className="min-w-0">
                             <div className="font-semibold flex items-center gap-1.5 truncate">
-                              <BookOpen className={`w-3.5 h-3.5 shrink-0 ${readingsCompleted ? 'text-emerald-600' : 'text-blue-600'}`} />
-                              <span className="truncate">Readings & Docs</span>
+                              <BookOpen className={`w-3.5 h-3.5 shrink-0 ${readingsCompleted ? 'text-emerald-600' : 'text-[#245BFF]'}`} />
+                              <span className="truncate">Readings</span>
                             </div>
-                            <div className="text-[10px] text-slate-500 mt-0.5">
+                            <div className="text-[12px] text-[#5E6168] mt-0.5">
                               {readingsCount === 0 ? 'No reading items' : `${completedReadingsCount} of ${readingsCount} studied`}
                             </div>
                           </div>
                           {readingsCompleted ? (
                             <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                           ) : (
-                            <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded shrink-0">
-                              Pending
+                            <span className="text-[12px] font-semibold text-[#5E6168] shrink-0">
+                              To do
                             </span>
                           )}
                         </div>
 
                         {/* Videos */}
                         <div className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
-                          videosCompleted ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-white border-slate-200 text-slate-700'
+                          videosCompleted ? 'bg-white border-emerald-200 text-black' : 'bg-white border-[#E2E2DC] text-black'
                         }`}>
                           <div className="min-w-0">
                             <div className="font-semibold flex items-center gap-1.5 truncate">
-                              <PlayCircle className={`w-3.5 h-3.5 shrink-0 ${videosCompleted ? 'text-emerald-600' : 'text-purple-600'}`} />
-                              <span className="truncate">Video Lectures</span>
+                              <PlayCircle className={`w-3.5 h-3.5 shrink-0 ${videosCompleted ? 'text-emerald-600' : 'text-[#245BFF]'}`} />
+                              <span className="truncate">Videos</span>
                             </div>
-                            <div className="text-[10px] text-slate-500 mt-0.5">
+                            <div className="text-[12px] text-[#5E6168] mt-0.5">
                               {videosCount === 0 ? 'No videos' : `${watchedVideosCount} of ${videosCount} watched`}
                             </div>
                           </div>
                           {videosCompleted ? (
                             <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                           ) : (
-                            <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded shrink-0">
-                              Pending
+                            <span className="text-[12px] font-semibold text-[#5E6168] shrink-0">
+                              To do
                             </span>
                           )}
                         </div>
@@ -2761,22 +2765,22 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         {/* Audio Lectures (when present in unit) */}
                         {audioCount > 0 && (
                           <div className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
-                            audiosCompleted ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-white border-slate-200 text-slate-700'
+                            audiosCompleted ? 'bg-white border-emerald-200 text-black' : 'bg-white border-[#E2E2DC] text-black'
                           }`}>
                             <div className="min-w-0">
                               <div className="font-semibold flex items-center gap-1.5 truncate">
-                                <Sparkles className={`w-3.5 h-3.5 shrink-0 ${audiosCompleted ? 'text-emerald-600' : 'text-indigo-600'}`} />
-                                <span className="truncate">Audio Lectures</span>
+                                <Sparkles className={`w-3.5 h-3.5 shrink-0 ${audiosCompleted ? 'text-emerald-600' : 'text-[#245BFF]'}`} />
+                                <span className="truncate">Audio</span>
                               </div>
-                              <div className="text-[10px] text-slate-500 mt-0.5">
+                              <div className="text-[12px] text-[#5E6168] mt-0.5">
                                 {completedAudioCount} of {audioCount} completed
                               </div>
                             </div>
                             {audiosCompleted ? (
                               <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                             ) : (
-                              <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded shrink-0">
-                                Pending
+                              <span className="text-[12px] font-semibold text-[#5E6168] shrink-0">
+                                To do
                               </span>
                             )}
                           </div>
@@ -2784,52 +2788,52 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
 
                         {/* Assessments */}
                         <div className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
-                          assessmentsCompleted ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900' : 'bg-white border-slate-200 text-slate-700'
+                          assessmentsCompleted ? 'bg-white border-emerald-200 text-black' : 'bg-white border-[#E2E2DC] text-black'
                         }`}>
                           <div className="min-w-0">
                             <div className="font-semibold flex items-center gap-1.5 truncate">
-                              <FileCheck className={`w-3.5 h-3.5 shrink-0 ${assessmentsCompleted ? 'text-emerald-600' : 'text-indigo-600'}`} />
-                              <span className="truncate">Tasks & Quizzes</span>
+                              <FileCheck className={`w-3.5 h-3.5 shrink-0 ${assessmentsCompleted ? 'text-emerald-600' : 'text-[#245BFF]'}`} />
+                              <span className="truncate">Tasks</span>
                             </div>
-                            <div className="text-[10px] text-slate-500 mt-0.5">
+                            <div className="text-[12px] text-[#5E6168] mt-0.5">
                               {assessmentsCount === 0 ? 'No assessments' : `${submittedAssessmentsCount} of ${assessmentsCount} submitted`}
                             </div>
                           </div>
                           {assessmentsCompleted ? (
                             <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                           ) : (
-                            <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded shrink-0">
-                              Pending
+                            <span className="text-[12px] font-semibold text-[#5E6168] shrink-0">
+                              To do
                             </span>
                           )}
                         </div>
                       </div>
 
                       {!isUnitPrerequisitesMet && !isCurrentLessonCompleted && (
-                        <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 flex items-center gap-1.5">
-                          <Lock className="w-3.5 h-3.5 shrink-0 text-amber-600" />
-                          <span>You must open and study all reading documents to the end, watch/listen to all video & audio lectures to the end, and submit all tasks/quizzes before the green unit completion button is unlocked.</span>
+                        <p className="text-[13px] text-[#5E6168] flex items-center gap-1.5">
+                          <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>Read each reading to the end, watch or listen to each lecture, and hand in each task to finish this unit.</span>
                         </p>
                       )}
                     </div>
 
                     {/* Completion Action (Green for success!) */}
-                    <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-                      <div className="text-xs text-slate-500">
+                    <div className="pt-4 border-t border-[#E2E2DC] flex flex-col sm:flex-row items-center justify-between gap-4">
+                      <div className="text-[14px] text-[#5E6168]">
                         {isCurrentLessonCompleted ? (
                           <span className="text-emerald-700 font-semibold flex items-center gap-1.5">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                            Completed & saved to your profile
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                            Unit completed and saved
                           </span>
                         ) : !isUnitPrerequisitesMet ? (
-                          <span className="text-amber-700 font-medium flex items-center gap-1.5">
-                            <Lock className="w-3.5 h-3.5 text-amber-600" />
-                            Complete all unit items above to unlock completion.
+                          <span className="font-medium flex items-center gap-1.5">
+                            <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                            Finish the checklist above to complete this unit.
                           </span>
                         ) : (
                           <span className="text-emerald-700 font-semibold flex items-center gap-1.5">
-                            <Sparkles className="w-4 h-4 text-emerald-600" />
-                            All criteria met! You can now mark this unit completed.
+                            <Sparkles className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                            Checklist done. You can complete this unit.
                           </span>
                         )}
                       </div>
@@ -2839,16 +2843,16 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           handleToggleLessonComplete(activeCourse.id, currentLesson.id, isCurrentLessonCompleted)
                         }
                         disabled={updatingProgress || (!isCurrentLessonCompleted && !isUnitPrerequisitesMet)}
-                        className={`w-full sm:w-auto px-6 py-2.5 rounded-xl font-semibold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
+                        className={`w-full sm:w-auto min-h-[48px] px-6 rounded-[12px] font-semibold text-[15px] transition-colors flex items-center justify-center gap-2 ${
                           isCurrentLessonCompleted
-                            ? 'bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer'
+                            ? 'bg-white text-black border border-[#E2E2DC] hover:bg-[#F3F3EF] cursor-pointer'
                             : isUnitPrerequisitesMet
-                            ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs cursor-pointer'
-                            : 'bg-slate-200 text-slate-400 cursor-not-allowed border border-slate-300'
+                            ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer'
+                            : 'bg-[#E9E9E4] text-[#5E6168] cursor-not-allowed'
                         }`}
                         title={
                           !isCurrentLessonCompleted && !isUnitPrerequisitesMet
-                            ? 'Complete all reading, watching videos, and submitting assessments in this unit first.'
+                            ? 'Finish the checklist first.'
                             : undefined
                         }
                       >
@@ -2857,25 +2861,25 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         ) : isCurrentLessonCompleted ? (
                           <>
                             <Check className="w-4 h-4 text-emerald-600" />
-                            <span>Completed (Click to Re-Open)</span>
+                            <span>Completed. Reopen unit</span>
                           </>
                         ) : !isUnitPrerequisitesMet ? (
                           <>
                             <Lock className="w-4 h-4" />
-                            <span>Complete All Unit Materials First</span>
+                            <span>Finish the checklist first</span>
                           </>
                         ) : (
                           <>
                             <CheckCircle2 className="w-4 h-4" />
-                            <span>Mark Unit Completed</span>
+                            <span>Complete unit</span>
                           </>
                         )}
                       </button>
                     </div>
                   </>
                 ) : (
-                  <div className="text-center py-12 text-slate-400 text-xs">
-                    Select a lesson from the left syllabus to start reading.
+                  <div className="text-center py-12 text-[#5E6168] text-[14px]">
+                    Choose a unit to start.
                   </div>
                 )}
               </div>
@@ -2883,13 +2887,20 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
             </div>
 
             {/* Modal Footer */}
-            <div className="px-6 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-600">
-              <span>Overall Progress: {getCourseCompletionPercentage(activeCourse.id)}%</span>
+            <div className="px-4 sm:px-6 py-3 border-t border-[#E2E2DC] bg-white flex items-center justify-between gap-4 shrink-0">
+              <div className="flex items-center gap-3 min-w-0 flex-1 max-w-sm">
+                <span className="text-[13px] text-[#5E6168] whitespace-nowrap">Course progress</span>
+                <div className="h-2 flex-1 rounded-full bg-[#E9E9E4] overflow-hidden" role="progressbar" aria-label="Course progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={getCourseCompletionPercentage(activeCourse.id)}>
+                  <div className="h-full rounded-full bg-[#245BFF]" style={{ width: `${getCourseCompletionPercentage(activeCourse.id)}%` }} />
+                </div>
+                <span className="text-[13px] font-bold text-black">{getCourseCompletionPercentage(activeCourse.id)}%</span>
+              </div>
               <button
+                type="button"
                 onClick={() => setActiveCourseId(null)}
-                className="px-4 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium transition-colors cursor-pointer"
+                className="min-h-[40px] px-4 rounded-[12px] bg-white border border-[#E2E2DC] hover:bg-[#F3F3EF] text-black font-semibold text-[14px] transition-colors cursor-pointer shrink-0"
               >
-                Close Study Room
+                Close
               </button>
             </div>
 

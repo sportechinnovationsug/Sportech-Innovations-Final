@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   X,
   Upload,
@@ -43,6 +44,10 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
   onSubmitted,
 }) => {
   const isQuiz = material.type === 'quiz' || (material.quizData?.questions && material.quizData.questions.length > 0);
+
+  // Keyboard: focus stays inside this window (task 10.1j). Escape is left off so answers are not lost by accident.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y(dialogRef, { active: true });
 
   // Active method for non-quiz assessments
   const [activeMethod, setActiveMethod] = useState<'file' | 'link' | 'text'>(
@@ -304,7 +309,13 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in overflow-y-auto">
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="hand-in-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-xs animate-in fade-in overflow-y-auto"
+    >
       <div className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-2xl shadow-2xl text-slate-900 my-6 flex flex-col max-h-[92vh] overflow-hidden">
         {/* Header */}
         <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
@@ -323,7 +334,7 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
                 </span>
               )}
             </div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-1">
+            <h3 id="hand-in-title" className="text-base sm:text-lg font-bold text-slate-900 mt-1">
               {material.title}
             </h3>
             {material.dueDate && (
