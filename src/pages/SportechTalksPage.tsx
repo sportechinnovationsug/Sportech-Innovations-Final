@@ -3,13 +3,11 @@ import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../compo
 import { NotificationBell } from '../components/common/NotificationBell';
 import {
   cardAction,
-  cardChip,
   cardChipLight,
   cardDivider,
   cardInteractiveWithin,
   cardOverlayAbove,
   cardStretchedButton,
-  cardMediaFallback,
   cardMediaImage,
   cardMeta,
   cardSurface,
@@ -23,7 +21,6 @@ import {
   Play,
   Clock,
   Film,
-  UserCheck,
   Building2,
   Plus,
   Calendar,
@@ -76,24 +73,27 @@ import {
   resolveInnovationsImage,
   subscribeToSiteContentChanges,
 } from '../utils/siteContent';
-import { bySoonest, isUpcomingSlide, orderFeaturedSlides, startsInLabel } from '../utils/podcastFeatured';
+import {
+  bySoonest,
+  defaultEpisodeGrouping,
+  isUpcomingSlide,
+  orderFeaturedSlides,
+  startsInLabel,
+  usedValues,
+} from '../utils/podcastFeatured';
 import { PageHeroBanner } from '../components/common/PageHeroBanner';
 import {
   ALL_PODCAST_FORMAT_OPTIONS,
-  PODCAST_AUDIO_FORMAT_OPTIONS,
   PODCAST_CATEGORY_OPTIONS,
   PODCAST_LANGUAGES,
   PODCAST_SPORT_OPTIONS,
   PODCAST_TECH_TOPIC_OPTIONS,
-  PODCAST_VIDEO_FORMAT_OPTIONS,
   formatEpisodeNumberTag,
   getPodcastCategoryLabel,
   getPodcastFormatLabel,
   getShowcaseContentFormatLabel,
   getTalkDomainFullLabel,
   getTalkDomainLabel,
-  getTalkStatusLabel,
-  getTalkTargetAppLabel,
   inferShowcaseContentFormat,
   inferShowcaseMediaKind,
   inferTalkCategory,
@@ -159,6 +159,7 @@ import {
 } from '../components/common/topBarStyles';
 
 const sectionTitle = 'text-[24px] sm:text-[30px] font-extrabold text-black tracking-tight leading-[1.15]';
+const episodeGrid = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6';
 const sectionButton = 'btn-secondary min-h-[44px] px-4 gap-1.5 text-[14px]';
 
 const featuredArrow =
@@ -252,7 +253,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
   const [selectedLanguage, setSelectedLanguage] = useState<'all' | PodcastLanguage>('all');
   const [selectedCategory, setSelectedCategory] = useState<'all' | PodcastCategory>('all');
   const [selectedSportTopic, setSelectedSportTopic] = useState<string>('all');
-  const [groupBy, setGroupBy] = useState<'category' | 'language' | 'sport' | 'none'>('category');
+  // The person's own choice; until they choose, the length of the list decides (see groupBy below).
+  const [chosenGroupBy, setGroupBy] = useState<'category' | 'language' | 'sport' | 'none' | null>(null);
   const [registeredSportNames, setRegisteredSportNames] = useState<string[]>(PODCAST_SPORT_OPTIONS);
 
   const [activeTalk, setActiveTalk] = useState<SportechTalk | null>(null);
@@ -487,17 +489,6 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
       return true;
     });
   }, [talks, isStaff, selectedLanguage, selectedCategory, selectedSportTopic]);
-
-  const directoryVideoCount = useMemo(
-    () => baseFilteredTalks.filter((t) => inferTalkMediaKind(t) === 'video').length,
-    [baseFilteredTalks]
-  );
-
-  const directoryAudioCount = useMemo(
-    () => baseFilteredTalks.filter((t) => inferTalkMediaKind(t) === 'audio').length,
-    [baseFilteredTalks]
-  );
-
   const visibleTalks = useMemo(() => {
     return baseFilteredTalks.filter((talk) => {
       const kind = inferTalkMediaKind(talk);
@@ -506,6 +497,10 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
       return true;
     });
   }, [baseFilteredTalks, streamMode, podcastFormatFilter]);
+
+  const groupBy = chosenGroupBy ?? defaultEpisodeGrouping(
+    talks.filter((t) => isStaff || t.publicationStatus === 'published').length // all episodes, so filtering never switches the view
+  );
 
   const groupedTalkSections = useMemo<
     Array<{
@@ -1041,7 +1036,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
   };
 
   /** A card's action wording: `ready` for listeners, otherwise the step still needed. */
-  const accessLabel = (ready: string, verb: 'listen' | 'join'): string => {
+  const accessLabel = (ready: string, verb: 'listen' | 'watch' | 'join'): string => {
     if (hasPodcastAccess) return ready;
     if (!user) return `Sign in to ${verb}`;
     return requiresEmailVerification ? `Verify your email to ${verb}` : `Add Podcast to ${verb}`;
@@ -1181,6 +1176,56 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
     );
   };
 
+  // Filters for the episode list. Each one offers only what the episodes and clips really have,
+  // and is left out when there is nothing to choose between.
+  const listItems = [...talks, ...showcaseItems].filter((item) => isStaff || item.publicationStatus === 'published');
+  const topicItems = selectedCategory === 'all' ? listItems : listItems.filter((item) => inferTalkCategory(item) === selectedCategory);
+  const formatIds = new Set(
+    talks.filter((t) => (isStaff || t.publicationStatus === 'published') && (streamMode === 'all' || inferTalkMediaKind(t) === streamMode)).map(inferTalkFormat)
+  );
+  if (podcastFormatFilter !== 'all') formatIds.add(podcastFormatFilter);
+  const categoryIds = new Set(listItems.map((item) => inferTalkCategory(item)));
+  if (selectedCategory !== 'all') categoryIds.add(selectedCategory);
+
+  const asOptions = (values: string[]): Array<[string, string]> => values.map((v) => [v, v]);
+  const formatOptions = ALL_PODCAST_FORMAT_OPTIONS.filter((f) => formatIds.has(f.id)).map((f): [string, string] => [f.id, f.shortLabel]);
+  const categoryOptions = PODCAST_CATEGORY_OPTIONS.filter((c) => categoryIds.has(c.id)).map((c): [string, string] => [c.id, c.shortLabel]);
+  const languageOptions = asOptions(usedValues(listItems.map((item) => inferTalkLanguage(item)), selectedLanguage));
+  const topicOptions = asOptions(usedValues(topicItems.map((item) => inferTalkSportTopic(item)), selectedSportTopic));
+
+  const listFilters: Array<{
+    id: string;
+    label: string;
+    value: string;
+    options: Array<[string, string]>;
+    onChange: (value: string) => void;
+  }> = [
+    { id: 'format', label: 'Format', value: podcastFormatFilter, all: 'All formats', options: formatOptions, onChange: (v: string) => setPodcastFormatFilter(v as 'all' | PodcastFormatType) },
+    { id: 'category', label: 'Category', value: selectedCategory, all: 'All categories', options: categoryOptions, onChange: (v: string) => handleCategoryDropdownChange(v as 'all' | PodcastCategory) },
+    { id: 'topic', label: 'Topic', value: selectedSportTopic, all: 'All topics', options: topicOptions, onChange: (v: string) => setSelectedSportTopic(v) },
+    { id: 'language', label: 'Language', value: selectedLanguage, all: 'All languages', options: languageOptions, onChange: (v: string) => setSelectedLanguage(v as 'all' | PodcastLanguage) },
+  ]
+    .filter((f) => f.options.length > 1 || f.value !== 'all')
+    .map(({ all, options, ...f }) => ({ ...f, options: [['all', all], ...options] as Array<[string, string]> }));
+  const groupOptions: Array<[string, string]> = [['none', 'All together'], ['category', 'By category']];
+  if (languageOptions.length > 1 || groupBy === 'language') groupOptions.push(['language', 'By language']);
+  if (topicOptions.length > 1 || groupBy === 'sport') groupOptions.push(['sport', 'By topic']);
+  listFilters.push({ id: 'group', label: 'Show', value: groupBy, options: groupOptions, onChange: (v) => setGroupBy(v as 'category' | 'language' | 'sport' | 'none') });
+
+  const activeListFilters: Array<{ key: string; label: string; clear: () => void }> = [];
+  if (streamMode !== 'all') activeListFilters.push({ key: 'kind', label: streamMode === 'audio' ? 'Audio only' : 'Video only', clear: () => handleSelectStreamMode('all') });
+  if (podcastFormatFilter !== 'all') activeListFilters.push({ key: 'format', label: getPodcastFormatLabel(podcastFormatFilter, true), clear: () => setPodcastFormatFilter('all') });
+  if (selectedCategory !== 'all') activeListFilters.push({ key: 'category', label: getPodcastCategoryLabel(selectedCategory, true), clear: () => setSelectedCategory('all') });
+  if (selectedSportTopic !== 'all') activeListFilters.push({ key: 'topic', label: selectedSportTopic, clear: () => setSelectedSportTopic('all') });
+  if (selectedLanguage !== 'all') activeListFilters.push({ key: 'language', label: selectedLanguage, clear: () => setSelectedLanguage('all') });
+  const clearListFilters = () => {
+    setStreamMode('all');
+    setPodcastFormatFilter('all');
+    setSelectedLanguage('all');
+    setSelectedCategory('all');
+    setSelectedSportTopic('all');
+  };
+
   /** Picture for a card, or a milky cover with the Podcast logo when there is none. */
   const renderCover = (src: string, logoSize: string, wholePicture = false) =>
     src ? (
@@ -1200,12 +1245,12 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
     );
 
   /** The title is the card's real button; its invisible layer covers the whole card. */
-  const renderCardTitle = (title: string, onOpen: () => void, visuallyHidden = false) => (
-    <h3 className={`${cardTitle} !text-[17px] !line-clamp-none`}>
+  const renderCardTitle = (title: string, onOpen: () => void, visuallyHidden = false, Heading: 'h3' | 'h4' = 'h3') => (
+    <Heading className={`${cardTitle} !text-[17px] !line-clamp-none`}>
       <button type="button" data-card-target onClick={onOpen} className={cardStretchedButton}>
         <span className={visuallyHidden ? 'sr-only' : undefined}>{title}</span>
       </button>
-    </h3>
+    </Heading>
   );
 
   const renderCardShare = (title: string, payload: SharePayload, position = '') => (
@@ -1236,6 +1281,75 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
       </button>
     </span>
   );
+
+  /** One card for every episode: recorded, live or upcoming, video or audio. */
+  const renderEpisodeCard = (talk: SportechTalk, heading: 'h3' | 'h4' = 'h3') => {
+    const isAudio = inferTalkMediaKind(talk) === 'audio';
+    const isLive = talk.status === 'live';
+    const isUpcoming = talk.status === 'scheduled';
+    const countdown = startsInLabel(talk.scheduledStart);
+    const facts = [
+      talk.episodeNumber ? `Episode ${talk.episodeNumber}` : '',
+      talk.durationMinutes ? `${talk.durationMinutes} min` : '',
+      inferTalkLanguage(talk),
+      talk.status === 'pending_upload' ? 'Recording coming soon' : '',
+    ].filter(Boolean);
+    const verb = isAudio ? 'listen' : 'watch';
+    const ready = isUpcoming ? 'See details' : `${isAudio ? 'Listen' : 'Watch'}${isLive ? ' live' : ''}`;
+
+    return (
+      <article key={talk.id} className={`overflow-hidden flex flex-col ${cardSurface} !rounded-[20px] ${cardInteractiveWithin()}`}>
+        <div className="relative w-full aspect-video bg-[#F3F3EF] overflow-hidden">
+          {renderCover(
+            resolveTalkVisualImage(talk.thumbnailUrl, isAudio ? undefined : talk.recordingUrl || talk.streamUrl, talk.domain),
+            'w-24 h-24'
+          )}
+          <div className="absolute top-3 left-3 right-16 flex flex-wrap gap-1.5">
+            {isLive && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full bg-[#D21F2B] text-white text-[11px] font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-white" aria-hidden="true" />
+                Live now
+              </span>
+            )}
+            <span className={`${cardChipLight} !bg-white`}>
+              {isAudio ? <Headphones className="w-3.5 h-3.5" aria-hidden="true" /> : <Film className="w-3.5 h-3.5" aria-hidden="true" />}
+              <span>{getPodcastFormatLabel(inferTalkFormat(talk), true)}</span>
+            </span>
+            {talk.publicationStatus === 'draft' && <span className={`${cardChipLight} !bg-white`}>Draft</span>}
+          </div>
+          {renderCardShare(talk.title, buildPodcastEpisodeSharePayload(talk), 'absolute top-3 right-3')}
+        </div>
+
+        <div className="p-5 flex-1 flex flex-col gap-3">
+          <div className="flex-1 space-y-1.5">
+            {isUpcoming ? (
+              <p className="text-[13px] font-semibold text-[#1A46D6] flex items-start gap-1.5">
+                <Calendar className="w-4 h-4 shrink-0 mt-px" aria-hidden="true" />
+                <span>
+                  {talk.scheduledStart
+                    ? `${formatScheduledDateTime(talk.scheduledStart)}${countdown ? `, ${countdown}` : ''}`
+                    : 'Date to be announced'}
+                </span>
+              </p>
+            ) : (
+              <p className={cardMeta}>{facts.join(' · ')}</p>
+            )}
+            {renderCardTitle(talk.title, () => openGuardedTalk(talk), false, heading)}
+            <p className={cardMeta}>{[talk.speakerName, talk.speakerRole].filter(Boolean).join(' · ')}</p>
+            {(talk.description || talk.topicTheme) && (
+              <p className={`${cardText} line-clamp-2`}>{talk.description || talk.topicTheme}</p>
+            )}
+          </div>
+          <div className={`pt-3 ${cardDivider}`}>
+            <span className={cardAction}>
+              <span>{accessLabel(ready, isUpcoming ? 'join' : verb)}</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </span>
+          </div>
+        </div>
+      </article>
+    );
+  };
 
   const renderAudioCard = (card: {
     key: string;
@@ -3385,511 +3499,129 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   );
                 })}
 
-                {scheduledTalks.map((talk) => {
-                  const countdown = startsInLabel(talk.scheduledStart);
-                  return (
-                    <article key={`upcoming_talk_${talk.id}`} className={`overflow-hidden flex flex-col ${cardSurface} !rounded-[20px] ${cardInteractiveWithin()}`}>
-                      <div className="relative w-full aspect-video bg-[#F3F3EF] overflow-hidden">
-                        {renderCover(resolveTalkVisualImage(talk.thumbnailUrl, talk.streamUrl, talk.domain), 'w-24 h-24')}
-                        <span className={`${cardChipLight} !bg-white absolute top-3 left-3`}>
-                          {inferTalkMediaKind(talk) === 'audio' ? (
-                            <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
-                          ) : (
-                            <Film className="w-3.5 h-3.5" aria-hidden="true" />
-                          )}
-                          <span>{getPodcastFormatLabel(inferTalkFormat(talk), true)}</span>
-                        </span>
-                        {renderCardShare(talk.title, buildPodcastEpisodeSharePayload(talk), 'absolute top-3 right-3')}
-                      </div>
-
-                      <div className="p-5 flex-1 flex flex-col gap-3">
-                        <div className="flex-1 space-y-1.5">
-                          <p className="text-[13px] font-semibold text-[#1A46D6] flex items-start gap-1.5">
-                            <Calendar className="w-4 h-4 shrink-0 mt-px" aria-hidden="true" />
-                            <span>
-                              {talk.scheduledStart
-                                ? `${formatScheduledDateTime(talk.scheduledStart)}${countdown ? `, ${countdown}` : ''}`
-                                : 'Date to be announced'}
-                            </span>
-                          </p>
-                          {renderCardTitle(talk.title, () => openGuardedTalk(talk))}
-                          <p className={cardMeta}>{[talk.speakerName, talk.speakerRole].filter(Boolean).join(' · ')}</p>
-                          {talk.description && <p className={`${cardText} line-clamp-2`}>{talk.description}</p>}
-                        </div>
-                        <div className={`pt-3 ${cardDivider}`}>
-                          <span className={cardAction}>
-                            <span>{accessLabel('See details', 'join')}</span>
-                            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                          </span>
-                        </div>
-                      </div>
-                    </article>
-                  );
-                })}
+                {scheduledTalks.map((talk) => renderEpisodeCard(talk))}
               </div>
             )}
           </section>
         )}
 
         {/* ====================================================== */}
-        {/* 4. FILTERABLE ALL SPORTECH TALKS DIRECTORY             */}
+        {/* 4. FILTERABLE ALL EPISODES                             */}
         {/* ====================================================== */}
-        <section id="sportech-talks-directory" className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-600">
-                <Sparkles className="w-3.5 h-3.5 text-[#245BFF] shrink-0" />
-                <span>{content.directoryBadge}</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                {streamMode === 'video'
-                  ? 'Video Podcasts & Reels Directory'
-                  : streamMode === 'audio'
-                  ? 'Audio Podcasts & Soundbites Directory'
-                  : content.directoryTitle}
-              </h2>
-            </div>
-            <div className="text-xs font-medium text-slate-500 tabular-nums">
-              Showing {visibleTalks.length} {visibleTalks.length === 1 ? 'episode' : 'episodes'}
-            </div>
+        <section id="sportech-talks-directory" className="space-y-5" aria-label={content.directoryTitle}>
+          <div className="min-w-0">
+            {content.directoryBadge?.trim() &&
+              !(content.directoryTitle || '').toLowerCase().includes(content.directoryBadge.trim().toLowerCase()) && (
+                <p className="text-[14px] text-[#5E6168]">{content.directoryBadge}</p>
+              )}
+            <h2 className={sectionTitle}>{content.directoryTitle}</h2>
           </div>
 
-          {/* Interactive Filters Toolbar */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-stone-200 shadow-xs space-y-4">
-            {/* Stream Kind & Domain Filter Row */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-stone-100 pb-3.5">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => handleSelectStreamMode('all')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
-                    streamMode === 'all'
-                      ? 'bg-slate-950 text-white'
-                      : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                  }`}
-                >
-                  All episodes ({directoryVideoCount + directoryAudioCount})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectStreamMode('video')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
-                    streamMode === 'video'
-                      ? 'bg-blue-600 text-white'
-                      : 'bg-blue-50 hover:bg-blue-100 text-blue-800'
-                  }`}
-                >
-                  <Film className="w-3.5 h-3.5" />
-                  <span>Video Podcasts ({directoryVideoCount})</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectStreamMode('audio')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
-                    streamMode === 'audio'
-                      ? 'bg-[#245BFF] text-white'
-                      : 'bg-[#245BFF]/5 hover:bg-[#245BFF]/10 text-[#1B47D6]'
-                  }`}
-                >
-                  <Headphones className="w-3.5 h-3.5" />
-                  <span>Audio Podcasts ({directoryAudioCount})</span>
-                </button>
-              </div>
-
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-                <button
-                  type="button"
-                  onClick={() => setPodcastFormatFilter('all')}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
-                    podcastFormatFilter === 'all'
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-                  }`}
-                >
-                  All Formats
-                </button>
-                {(streamMode === 'video'
-                  ? PODCAST_VIDEO_FORMAT_OPTIONS
-                  : streamMode === 'audio'
-                  ? PODCAST_AUDIO_FORMAT_OPTIONS
-                  : ALL_PODCAST_FORMAT_OPTIONS
-                ).map((fmt) => (
-                  <button
-                    key={fmt.id}
-                    type="button"
-                    onClick={() => setPodcastFormatFilter(fmt.id)}
-                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
-                      podcastFormatFilter === fmt.id
-                        ? fmt.mediaKind === 'audio'
-                          ? 'bg-[#245BFF] text-white'
-                          : 'bg-blue-600 text-white'
-                        : 'bg-slate-100 hover:bg-slate-200 text-slate-600'
-                    }`}
+          {(loading || visibleTalks.length > 0 || activeListFilters.length > 0) && (
+          <div className="p-4 sm:p-6 rounded-[20px] bg-white border border-[#E2E2DC] space-y-4">
+            <div className="grid grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
+              {listFilters.map((filter) => (
+                <div key={filter.id} className="min-w-0">
+                  <label htmlFor={`podcast-${filter.id}`} className="block text-[13px] font-semibold text-black mb-1.5">
+                    {filter.label}
+                  </label>
+                  <select
+                    id={`podcast-${filter.id}`}
+                    value={filter.value}
+                    onChange={(e) => filter.onChange(e.target.value)}
+                    className="w-full min-h-[44px] px-3 bg-white border border-[#C9CAC2] hover:border-black rounded-[14px] text-[14px] text-black transition-colors focus:outline-none focus-visible:border-[#245BFF] focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/30"
                   >
-                    {fmt.shortLabel}
-                  </button>
-                ))}
-              </div>
+                    {filter.options.map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </select>
+                </div>
+              ))}
             </div>
 
-            {/* Primary Dropdown Arrangement Bar: Language, Podcast Track, Sport / Tech Focus & Group By */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-0.5">
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Language
-                </label>
-                <select
-                  value={selectedLanguage}
-                  onChange={(e) => setSelectedLanguage(e.target.value as 'all' | PodcastLanguage)}
-                  aria-label="Filter podcasts by language"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white"
+            <div className="flex items-center gap-2 flex-wrap min-h-[40px]">
+              <span role="status" className="text-[14px] font-semibold text-black mr-1">
+                {loading ? 'Loading episodes…' : `${visibleTalks.length} ${visibleTalks.length === 1 ? 'episode' : 'episodes'}`}
+              </span>
+              {activeListFilters.map((filter) => (
+                <button
+                  key={filter.key}
+                  type="button"
+                  onClick={filter.clear}
+                  aria-label={`Remove filter ${filter.label}`}
+                  className="min-h-[40px] max-w-full px-3.5 rounded-full bg-white border border-[#C9CAC2] hover:border-black text-[13px] font-semibold text-black inline-flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
                 >
-                  <option value="all">All Languages (English · Luganda · Swahili)</option>
-                  {PODCAST_LANGUAGES.map((lang) => (
-                    <option key={lang} value={lang}>
-                      {lang}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Podcast Category
-                </label>
-                <select
-                  value={selectedCategory}
-                  onChange={(e) => handleCategoryDropdownChange(e.target.value as 'all' | PodcastCategory)}
-                  aria-label="Filter podcasts by category"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white"
+                  <span className="truncate">{filter.label}</span>
+                  <X className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                </button>
+              ))}
+              {activeListFilters.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearListFilters}
+                  className="min-h-[40px] px-2 text-[14px] text-[#245BFF] hover:underline font-semibold cursor-pointer rounded-lg focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
                 >
-                  <option value="all">All Categories (Tech · Sports · Sports Tech)</option>
-                  {PODCAST_CATEGORY_OPTIONS.map((cat) => (
-                    <option key={cat.id} value={cat.id}>
-                      {cat.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  {selectedCategory === 'tech'
-                    ? 'Tech Focus / Custom Topic'
-                    : selectedCategory === 'sports' || selectedCategory === 'sports_tech'
-                    ? 'Sport Discipline'
-                    : 'Sport / Tech Focus'}
-                </label>
-                <select
-                  value={selectedSportTopic}
-                  onChange={(e) => setSelectedSportTopic(e.target.value)}
-                  aria-label="Filter podcasts by sport or focus topic"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white"
-                >
-                  <option value="all">
-                    {selectedCategory === 'tech'
-                      ? 'All Tech Topics'
-                      : selectedCategory === 'sports' || selectedCategory === 'sports_tech'
-                      ? 'All Sports'
-                      : 'All Sports & Tech Topics'}
-                  </option>
-                  {selectedCategory === 'tech' ? (
-                    techFilterList.map((topic) => (
-                      <option key={topic} value={topic}>
-                        {topic}
-                      </option>
-                    ))
-                  ) : selectedCategory === 'sports' || selectedCategory === 'sports_tech' ? (
-                    sportFilterList.map((sport) => (
-                      <option key={sport} value={sport}>
-                        {sport}
-                      </option>
-                    ))
-                  ) : (
-                    <>
-                      <optgroup label="Sports (Sports & Sports Tech Podcasts)">
-                        {sportFilterList.map((sport) => (
-                          <option key={`sp_${sport}`} value={sport}>
-                            {sport}
-                          </option>
-                        ))}
-                      </optgroup>
-                      <optgroup label="Tech Topics (Tech Podcasts)">
-                        {techFilterList.map((topic) => (
-                          <option key={`tc_${topic}`} value={topic}>
-                            {topic}
-                          </option>
-                        ))}
-                      </optgroup>
-                    </>
-                  )}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Group by
-                </label>
-                <select
-                  value={groupBy}
-                  onChange={(e) =>
-                    setGroupBy(e.target.value as 'category' | 'language' | 'sport' | 'none')
-                  }
-                  aria-label="Group podcast sessions"
-                  className="w-full px-3 py-2 rounded-xl bg-blue-50/70 border border-blue-200 text-xs font-bold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white"
-                >
-                  <option value="category">Category (Tech · Sports · Sports Tech)</option>
-                  <option value="language">Language (English · Luganda · Swahili)</option>
-                  <option value="sport">Sport or topic</option>
-                  <option value="none">No grouping</option>
-                </select>
-              </div>
+                  Clear all
+                </button>
+              )}
             </div>
           </div>
+          )}
 
-          {/* Talks Grid (Grouped or Flat) */}
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3, 4, 5, 6].map((idx) => (
-                <div key={idx} className="h-80 rounded-2xl bg-white border border-stone-200 animate-pulse" />
+            <div className={episodeGrid} aria-hidden="true">
+              {[1, 2, 3].map((idx) => (
+                <div key={idx} className="h-80 rounded-[20px] bg-white border border-[#E6E6E0] animate-pulse motion-reduce:animate-none" />
               ))}
             </div>
           ) : visibleTalks.length === 0 ? (
             <EmptyState
               icon={streamMode === 'audio' ? Headphones : Mic}
-              title={`No ${streamMode === 'audio' ? 'audio' : streamMode === 'video' ? 'video' : 'podcast'} episodes match your filters`}
-              message="Clear the language, category, sport or format filters to see every episode."
-              actionLabel="Show all episodes"
-              onAction={() => {
-                setStreamMode('all');
-                setPodcastFormatFilter('all');
-                setSelectedLanguage('all');
-                setSelectedCategory('all');
-                setSelectedSportTopic('all');
-              }}
+              title={activeListFilters.length > 0 ? 'No episodes match your filters' : 'New episodes are coming soon'}
+              message={
+                activeListFilters.length > 0
+                  ? 'Remove a filter, or clear them all to see every episode.'
+                  : 'Episodes will show here as soon as they are published.'
+              }
+              actionLabel={activeListFilters.length > 0 ? 'Show all episodes' : undefined}
+              onAction={clearListFilters}
             >
               {isStaff && onOpenTalkStudio && (
-                <button
-                  type="button"
-                  onClick={onOpenTalkStudio}
-                  className="min-h-[44px] px-5 rounded-full border border-[#C9CAC4] bg-white hover:border-black text-black text-[14px] font-semibold flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
-                >
+                <button type="button" onClick={onOpenTalkStudio} className={sectionButton}>
                   <Plus className="w-4 h-4" aria-hidden="true" />
                   <span>Create podcast episode</span>
                 </button>
               )}
             </EmptyState>
-          ) : (() => {
-            const renderEpisodeCard = (talk: SportechTalk) => {
-              const mediaKind = inferTalkMediaKind(talk);
-              const podcastFmt = inferTalkFormat(talk);
-              const isAudio = mediaKind === 'audio';
-              const isVertical = isVerticalPodcastFormat(podcastFmt, undefined, talk.recordingUrl || talk.streamUrl);
-              const epTag = formatEpisodeNumberTag(talk);
-              const langLabel = inferTalkLanguage(talk);
-              const catLabel = getPodcastCategoryLabel(inferTalkCategory(talk), true);
-              const sportLabel = inferTalkSportTopic(talk);
-              const visualImg = resolveTalkVisualImage(
-                talk.thumbnailUrl,
-                isAudio ? undefined : talk.recordingUrl || talk.streamUrl,
-                talk.domain
-              );
-              return (
-                <article
-                  key={talk.id}
-                  className={`overflow-hidden flex flex-col justify-between ${cardInteractiveWithin()} ${
-                    talk.status === 'live'
-                      ? `${cardSurface.replace('border-[#E6E6E0]', 'border-[#D21F2B]')} ring-1 ring-[#D21F2B]/30`
-                      : cardSurface
-                  }`}
-                >
-                  <div>
-                    <div className="relative aspect-video overflow-hidden bg-black rounded-t-[15px]">
-                      {visualImg ? (
-                        <img
-                          src={visualImg}
-                          alt={talk.title}
-                          referrerPolicy="no-referrer"
-                          className={cardMediaImage}
-                        />
-                      ) : (
-                        <div className={cardMediaFallback}>
-                          <Mic className="w-8 h-8" aria-hidden="true" />
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/25 to-transparent" />
-
-                      {talk.status === 'live' ? (
-                        <div className="absolute top-3 left-3">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-[3px] rounded-full bg-[#D21F2B] text-white text-[11px] font-bold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping motion-reduce:animate-none" />
-                            <span>Live now</span>
-                          </span>
-                        </div>
-                      ) : isAudio ? (
-                        <div className="absolute top-3 left-3">
-                          <span className={cardChip}>
-                            <Headphones className="w-3 h-3" />
-                            <span>{getPodcastFormatLabel(podcastFmt, true)}</span>
-                          </span>
-                        </div>
-                      ) : (
-                        <div className="absolute top-3 left-3">
-                          <span className={cardChip}>
-                            {isVertical ? (
-                              <Smartphone className="w-3 h-3" />
-                            ) : (
-                              <Film className="w-3 h-3" />
-                            )}
-                            <span>{getPodcastFormatLabel(podcastFmt, true)}</span>
-                          </span>
-                        </div>
-                      )}
-
-                      <div className="absolute top-3 right-3 z-[3]">
-                        <ShareButton
-                          variant="icon"
-                          size="xs"
-                          title={`Share ${talk.title}`}
-                          payload={buildPodcastEpisodeSharePayload(talk)}
-                        />
-                      </div>
-
-                      <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-[11px] text-white font-medium gap-2 tabular-nums">
-                        <span className="truncate">
-                          {langLabel} · {catLabel}
-                          {sportLabel ? ` · ${sportLabel}` : ''}
-                          {talk.status !== 'live' ? ` · ${getTalkStatusLabel(talk.status)}` : ''}
-                          {talk.publicationStatus === 'draft' ? ' · Draft' : ''}
-                        </span>
-                        <span className="shrink-0 flex items-center gap-1 text-white">
-                          {talk.durationMinutes ? (
-                            <>
-                              <Clock className="w-3 h-3" />
-                              <span>{talk.durationMinutes} min</span>
-                            </>
-                          ) : talk.scheduledStart ? (
-                            <>
-                              <Calendar className="w-3 h-3" />
-                              <span>{formatScheduledDateTime(talk.scheduledStart)}</span>
-                            </>
-                          ) : null}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="p-5 space-y-2">
-                      <div className={`truncate tabular-nums ${cardMeta}`}>
-                        {epTag ? `${epTag} · ` : ''}
-                        {(talk.targetApps || ['all']).map(getTalkTargetAppLabel).join(' · ')}
-                      </div>
-                      <h3 className={cardTitle}>
-                        <button type="button" data-card-target onClick={() => openGuardedTalk(talk)} className={cardStretchedButton}>
-                          {talk.title}
-                        </button>
-                      </h3>
-                      <p className={`line-clamp-2 ${cardText}`}>
-                        {talk.description || talk.topicTheme}
+          ) : groupBy === 'none' ? (
+            <div className={episodeGrid}>{visibleTalks.map((talk) => renderEpisodeCard(talk))}</div>
+          ) : (
+            <div className="space-y-10">
+              {groupedTalkSections.map((section) => (
+                <div key={section.key} className="space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1 basis-[260px]">
+                      <h3 className="text-[19px] sm:text-[22px] font-extrabold text-black tracking-tight leading-[1.2]">{section.title}</h3>
+                      <p className="mt-0.5 text-[14px] text-[#5E6168]">
+                        {section.items.length} {section.items.length === 1 ? 'episode' : 'episodes'}
                       </p>
                     </div>
+                    {section.categoryId && selectedCategory === 'all' && (
+                      <button
+                        type="button"
+                        onClick={() => handleCategoryDropdownChange(section.categoryId!)}
+                        aria-label={`Show only ${section.title}`}
+                        className={sectionButton}
+                      >
+                        Show only these
+                      </button>
+                    )}
                   </div>
-
-                  <div className={`px-5 py-3.5 flex items-center justify-between gap-3 ${cardDivider}`}>
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-bold text-black flex items-center gap-1.5 truncate">
-                        <UserCheck className="w-3.5 h-3.5 text-[#245BFF] shrink-0" />
-                        <span className="truncate">{talk.speakerName}</span>
-                      </div>
-                      <div className={`truncate flex items-center gap-1 ${cardMeta}`}>
-                        <span>{talk.speakerRole}</span>
-                        {talk.speakerOrganization && (
-                          <>
-                            <span>·</span>
-                            <Building2 className="w-3 h-3 inline shrink-0" />
-                            <span className="truncate">{talk.speakerOrganization}</span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-
-                    <span
-                      className={`min-h-[36px] px-3.5 rounded-full text-white transition-colors text-[13px] font-semibold flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
-                        talk.status === 'live' ? 'bg-[#D21F2B]' : 'bg-[#245BFF] group-hover:bg-[#1A46D6]'
-                      }`}
-                    >
-                      {isAudio ? (
-                        <Headphones className="w-3.5 h-3.5" />
-                      ) : isVertical ? (
-                        <Smartphone className="w-3.5 h-3.5" />
-                      ) : (
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                      )}
-                      <span>
-                        {!hasPodcastAccess
-                          ? isAudio
-                            ? 'Sign in to listen'
-                            : 'Sign in to watch'
-                          : talk.status === 'live'
-                          ? 'Live'
-                          : isAudio
-                          ? 'Listen'
-                          : podcastFmt === 'short'
-                          ? 'Short'
-                          : podcastFmt === 'reel'
-                          ? 'Reel'
-                          : 'Watch'}
-                      </span>
-                    </span>
-                  </div>
-                </article>
-              );
-            };
-
-            if (groupBy === 'none') {
-              return (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {visibleTalks.map(renderEpisodeCard)}
+                  <div className={episodeGrid}>{section.items.map((talk) => renderEpisodeCard(talk, 'h4'))}</div>
                 </div>
-              );
-            }
-
-            return (
-              <div className="space-y-10">
-                {groupedTalkSections.map((section) => (
-                  <div key={section.key} className="space-y-4">
-                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-stone-200 pb-3">
-                      <div className="space-y-0.5 min-w-0">
-                        <h3 className="text-lg sm:text-xl font-extrabold text-slate-950 tracking-tight">
-                          {section.title}
-                        </h3>
-                        <p className="text-xs text-slate-600">{section.description}</p>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-xs font-semibold text-slate-500 tabular-nums">
-                          {section.items.length} {section.items.length === 1 ? 'session' : 'sessions'}
-                        </span>
-                        {section.categoryId && selectedCategory === 'all' && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleCategoryDropdownChange(section.categoryId!)
-                              }
-                              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-semibold cursor-pointer whitespace-nowrap"
-                            >
-                              Show only this
-                            </button>
-                          )}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {section.items.map(renderEpisodeCard)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            );
-          })()}
+              ))}
+            </div>
+          )}
         </section>
         </>
       </div>

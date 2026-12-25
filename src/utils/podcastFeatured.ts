@@ -45,3 +45,17 @@ export function startsInLabel(iso?: string, nowMs: number = Date.now()): string 
   const days = Math.floor(hours / 24);
   return days === 1 ? 'in 1 day' : `in ${days} days`;
 }
+
+/** Filter choices that at least one item has, A to Z. A value already chosen elsewhere stays in the list. */
+export function usedValues(values: Array<string | undefined>, selected = 'all'): string[] {
+  const found = new Map<string, string>();
+  [...values, selected === 'all' ? '' : selected].forEach((value) => {
+    const clean = (value || '').trim();
+    if (clean && !found.has(clean.toLowerCase())) found.set(clean.toLowerCase(), clean);
+  });
+  return Array.from(found.values()).sort((a, b) => a.localeCompare(b));
+}
+
+/** Short lists read better as one grid; longer ones open grouped by category. */
+export const defaultEpisodeGrouping = (episodeCount: number): 'none' | 'category' =>
+  episodeCount > 9 ? 'category' : 'none';
