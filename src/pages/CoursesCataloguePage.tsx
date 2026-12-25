@@ -23,6 +23,7 @@ import {
 import { Course, Sport, CourseCategory, ServiceId } from '../types';
 import { educationService } from '../services/educationService';
 import { useAuth } from '../context/AuthContext';
+import { catalogueSportOptions, defaultCatalogueView, sportDisplayName } from '../utils/catalogueView';
 import { getCourseCoverImage } from '../utils/courseImages';
 import { resolveCoursePricing, useForexRate } from '../utils/forex';
 import { getReadableErrorMessage } from '../firebase/errors';
@@ -126,7 +127,8 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>(initialSubcategory || 'all');
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const { rateData } = useForexRate();
-  const [viewMode, setViewMode] = useState<'grouped' | 'grid'>('grouped');
+  // The person's own choice; until they choose, the courses decide (see viewMode below).
+  const [chosenView, setChosenView] = useState<'grouped' | 'grid' | null>(null);
   const [categories, setCategories] = useState<CourseCategory[]>(initialCategories || []);
 
   useEffect(() => {
@@ -340,6 +342,12 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     [courses, activePlatform]
   );
 
+  const viewMode = chosenView ?? defaultCatalogueView(academyCourses);
+  const sportOptions = useMemo(
+    () => catalogueSportOptions(academyCourses, sports, selectedSport),
+    [academyCourses, sports, selectedSport]
+  );
+
   const changeSport = (sportId: string) => {
     setSelectedSport(sportId);
     if (setSelectedSportId) setSelectedSportId(sportId);
@@ -359,7 +367,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
   if (searchTerm) activeFilters.push({ key: 'search', label: `“${searchTerm}”`, clear: () => setSearchTerm('') });
   if (selectedCategory !== 'all') activeFilters.push({ key: 'category', label: selectedCategory, clear: () => changeCategory('all') });
   if (selectedSubcategory !== 'all') activeFilters.push({ key: 'subcategory', label: selectedSubcategory, clear: () => setSelectedSubcategory('all') });
-  if (selectedSport !== 'all') activeFilters.push({ key: 'sport', label: sports.find((s) => s.id === selectedSport)?.name || selectedSport, clear: () => changeSport('all') });
+  if (selectedSport !== 'all') activeFilters.push({ key: 'sport', label: sportDisplayName(selectedSport, sports), clear: () => changeSport('all') });
   if (selectedLevel !== 'all') activeFilters.push({ key: 'level', label: selectedLevel, clear: () => setSelectedLevel('all') });
 
   // The category menu closes on Escape (focus returns to its button) or a click outside it.
@@ -398,10 +406,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
         setSelectedCourse(course);
       }
     };
-    const sportName =
-      course.sportId && course.sportId !== 'all-sports'
-        ? sports.find((s) => s.id === course.sportId)?.name || course.sportId
-        : '';
+    const sportName = sportDisplayName(course.sportId, sports);
     const facts = [
       course.duration,
       course.lessonCount ? `${course.lessonCount} ${course.lessonCount === 1 ? 'unit' : 'units'}` : '',
@@ -627,7 +632,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                 key={mode}
                 type="button"
                 aria-pressed={viewMode === mode}
-                onClick={() => setViewMode(mode)}
+                onClick={() => setChosenView(mode)}
                 className={`flex-1 md:flex-initial min-h-[40px] px-3.5 rounded-[10px] text-[14px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${focusRing} ${
                   viewMode === mode ? 'bg-[#245BFF] text-white' : 'text-black hover:bg-[#F7F7F2]'
                 }`}
@@ -723,7 +728,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
               className={fieldControl}
             >
               <option value="all">All sports</option>
-              {sports.map((s) => (
+              {sportOptions.map((s) => (
                 <option key={s.id} value={s.id}>{s.name}</option>
               ))}
             </select>
