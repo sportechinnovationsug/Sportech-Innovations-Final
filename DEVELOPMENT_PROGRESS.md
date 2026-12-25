@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 10. Launch (phases 1 to 9 complete)
-- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Interface polish continues on request (10.1b–10.1l done).
+- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Interface polish continues on request (10.1b–10.1l done; 10.1m awaiting approval).
 - **Next recommended task:** 10.2 Backups (Supabase Pro plan). The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
@@ -148,6 +148,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 10.1j | Interface polish 7: study room window. Header with the academy logo, course and unit; simple unit list (Unlock price, locked and done states); unit heading with duration; unit instructor card with Praise and Ask instructor; plain section tabs and filters (no emoji or capitals); shorter checklist and buttons; footer progress bar. The room, the praise/question window and the quiz window are now proper windows for screen readers and keyboards (Escape closes the top window only; a quiz is not closed by Escape). Same learning area on the course page and the educator workspace. Behaviour unchanged | ✅ approved 25 Dec 2026 |
 | 10.1k | Interface polish 8: course page. Milky cover with the academy logo when there is no picture, plain chips, larger title, "Taught by", simpler fee box, short enrolment and unlock wording, "What you'll learn" / "Before you start" / "What you'll study", units open one at a time with a clear locked state, shorter unenrol question; fixes faint text and the Share button name. Educator and admin wording kept; behaviour unchanged | ✅ approved 25 Dec 2026 |
 | 10.1l | Course page: darker green "Free" label so it is readable (found on the live site after 10.1k) | ✅ approved 25 Dec 2026 |
+| 10.1m | Interface polish 9: course catalogue. Milky header with the academy logo and a plain title; one filter panel (Category, Topic, Sport, Level) with removable filter tags and a course count; quiet category headings instead of coloured banners; branded covers for courses without a picture; shorter join and sign-in wording. Fixes: Referees courses were labelled "Coach"; category counts included other academies; courses with no unit count showed "4 units"; "Show all courses" now also clears the sport everywhere; the category menu closes with Escape or a click outside | ⏳ awaiting approval |
 | 10.2 | Backups: Supabase Pro plan and leaked-password protection | ⬜ |
 | 10.3 | Own domain, DNS, HTTPS; update the site address, Supabase sign-in addresses and Pesapal addresses | ⬜ |
 | 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |

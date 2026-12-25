@@ -104,7 +104,7 @@ describe('Educator Course Access & Role Privileges', () => {
     assert.match(viewerSrc, /!isStaffView && \(/);
 
     const catalogueSrc = readWorkspaceFile('src/pages/CoursesCataloguePage.tsx');
-    assert.match(catalogueSrc, /isAdmin \|\| isEducator \? 'Open Course Workspace' : 'View Syllabus'/);
+    assert.match(catalogueSrc, /isAdmin \|\| isEducator \? 'Open Course Workspace' : 'View course'/);
 
     const carouselSrc = readWorkspaceFile('src/components/courses/CourseHorizontalCarousel.tsx');
     assert.match(carouselSrc, /isStaffUser \? 'Open Course Workspace' : 'Quick View \/ Enroll'/);

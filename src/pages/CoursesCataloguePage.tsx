@@ -1,9 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { EmptyState } from '../components/common/EmptyState';
+import { BrandMedallion, MilkTexture, useServiceBrand } from '../components/common/BrandSurfaces';
 import {
   BookOpen,
   Search,
-  Clock,
   ArrowRight,
   Trophy,
   CheckCircle2,
@@ -14,11 +14,8 @@ import {
   Palette,
   Calculator,
   ChevronDown,
-  ChevronRight,
   X,
   Lock,
-  Unlock,
-  Compass,
   Scale,
   Cpu,
   Briefcase,
@@ -33,14 +30,13 @@ import { dispatchRuntimeNotice } from '../utils/safeHelpers';
 import { buildCourseSharePayload } from '../utils/shareHelpers';
 import { ShareButton } from '../components/common/ShareButton';
 import {
-  cardChip,
+  cardChipLight,
   cardDivider,
   cardFreeTag,
   cardInteractiveWithin,
   cardOverlayAbove,
   cardStretchedButton,
   cardMedia,
-  cardMediaFallback,
   cardMediaImage,
   cardMeta,
   cardPrice,
@@ -50,6 +46,43 @@ import {
   cardTitle,
   cardAction,
 } from '../components/common/cardStyles';
+
+const ACADEMY_LABELS: Record<string, string> = {
+  'code-academy': 'Code Academy',
+  'athlete-education': 'Athlete Academy',
+  'coach-education': 'Coaches Academy',
+  'referees-academy': 'Referees Academy',
+};
+const academyLabel = (id?: string | null) => (id && ACADEMY_LABELS[id]) || 'Sportech Education';
+
+const countLabel = (n: number) => `${n} ${n === 1 ? 'course' : 'courses'}`;
+
+const fieldLabel = 'block text-[13px] font-semibold text-black mb-1.5';
+const fieldControl =
+  'w-full min-h-[44px] px-3 bg-white border border-[#C9CAC2] hover:border-black rounded-[14px] text-[14px] text-black transition-colors focus:outline-none focus-visible:border-[#245BFF] focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/30';
+const focusRing = 'focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40';
+
+/** Course picture, or a milky cover with the academy logo when there is none. */
+const CourseCover: React.FC<{ course: Course; dimmed: boolean }> = ({ course, dimmed }) => {
+  const { logo, zoom } = useServiceBrand(course.serviceId);
+  const src = getCourseCoverImage(course);
+  const [failedSrc, setFailedSrc] = useState('');
+  if (src && src !== failedSrc) {
+    return (
+      <img
+        src={src}
+        alt=""
+        onError={() => setFailedSrc(src)}
+        className={`${cardMediaImage} ${dimmed ? 'grayscale-[25%] opacity-90' : ''}`}
+      />
+    );
+  }
+  return (
+    <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(120%_90%_at_30%_20%,#FFFFFF_0%,#F1F1EC_55%,#E4E4DE_100%)]">
+      <BrandMedallion src={logo} zoom={zoom} className="w-[88px] h-[88px]" />
+    </div>
+  );
+};
 
 interface CoursesCataloguePageProps {
   courses: Course[];
@@ -131,52 +164,22 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     }
   }, [initialCategories]);
 
-  const getPlatformDetails = () => {
+  const brand = useServiceBrand(activePlatform || 'sportech-education');
+  const academyName = academyLabel(activePlatform);
+  const getSubtitle = () => {
     switch (activePlatform) {
       case 'code-academy':
-        return {
-          title: 'Sportech Code Academy Courses',
-          subtitle: 'Software engineering, Python data analytics, AI & digital skills for sports organizations.',
-          badge: 'Code Academy App',
-          badgeClass: 'bg-blue-50 text-blue-700 border border-blue-200',
-          themeColor: 'text-blue-600',
-        };
+        return 'Learn software, data and digital skills for sport.';
       case 'athlete-education':
-        return {
-          title: 'Sportech Athlete Academy Programmes',
-          subtitle: 'Dual-career planning, personal finance, WADA integrity, and life beyond competition.',
-          badge: 'Athlete Academy App',
-          badgeClass: 'bg-indigo-50 text-indigo-700 border border-indigo-200',
-          themeColor: 'text-indigo-600',
-        };
+        return 'Plan your career, your money and your life beyond competition.';
       case 'coach-education':
-        return {
-          title: 'Sportech Coaches Academy Curricula',
-          subtitle: 'Tactical periodisation, game models, session plans, and safeguarding across sporting disciplines.',
-          badge: 'Coaches Academy App',
-          badgeClass: 'bg-teal-50 text-teal-800 border border-teal-200',
-          themeColor: 'text-teal-700',
-        };
+        return 'Plan better sessions, read the game and keep players safe.';
       case 'referees-academy':
-        return {
-          title: 'Sportech Referees Academy Curricula',
-          subtitle: 'FIFA & IFAB Laws of the Game, VAR video incident review protocols, match conditioning & conflict control.',
-          badge: 'Referees Academy App',
-          badgeClass: 'bg-amber-50 text-amber-800 border border-amber-200',
-          themeColor: 'text-amber-700',
-        };
+        return 'Learn the Laws of the Game, video review and match control.';
       default:
-        return {
-          title: 'Curriculum & Courses Catalogue',
-          subtitle: 'Explore courses organized across Math, Technology and Engineering, Sports, Science, Business, Management, and Humanities and Arts.',
-          badge: 'All Platform Tracks',
-          badgeClass: 'bg-slate-100 text-slate-700 border border-slate-200',
-          themeColor: 'text-blue-600',
-        };
+        return 'Find a course from any of our four academies.';
     }
   };
-
-  const details = getPlatformDetails();
 
   const isUserRegisteredForThisApp = useMemo(() => {
     if (!activePlatform) return true;
@@ -187,14 +190,11 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
 
   const registeredAppNames = useMemo(() => {
     if (!profile?.registeredServices || profile.registeredServices.length === 0) {
-      if (profile?.targetService && profile.targetService !== 'all') {
-        return profile.targetService === 'code-academy' ? 'Code Academy' : profile.targetService === 'athlete-education' ? 'Athlete Education' : profile.targetService === 'referees-academy' ? 'Referees Academy' : 'Coach Education';
-      }
-      return 'Code Academy';
+      return academyLabel(
+        profile?.targetService && profile.targetService !== 'all' ? profile.targetService : 'code-academy'
+      );
     }
-    return profile.registeredServices
-      .map((s) => (s === 'code-academy' ? 'Code Academy' : s === 'athlete-education' ? 'Athlete Education' : s === 'referees-academy' ? 'Referees Academy' : 'Coach Education'))
-      .join(', ');
+    return profile.registeredServices.map((s) => academyLabel(s)).join(', ');
   }, [profile]);
 
   const handleRegisterForCurrentApp = async () => {
@@ -209,7 +209,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     setRegisteringApp(true);
     try {
       await registerForApp(activePlatform);
-      setRegisterSuccess(`Account registered for ${details.badge}! The entire course menu is now unlocked.`);
+      setRegisterSuccess(`You have joined ${academyName}. You can now open its courses.`);
       setTimeout(() => setRegisterSuccess(null), 5000);
     } catch (err: any) {
       console.info('App registration handled:', err?.code || 'register-error');
@@ -238,20 +238,6 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     if (lower.includes('human') || lower.includes('art') || lower.includes('graphic') || lower.includes('design') || lower.includes('media')) return <Palette className={className} />;
     if (lower.includes('referee') || lower.includes('law') || lower.includes('var')) return <Scale className={className} />;
     return <BookOpen className={className} />;
-  };
-
-  // Color theme per category
-  const getCategoryColor = (categoryName: string) => {
-    const lower = categoryName.toLowerCase();
-    if (lower.includes('math')) return { bg: 'bg-purple-50', text: 'text-purple-800', border: 'border-purple-200', iconBg: 'bg-purple-100 text-purple-900 border-purple-300' };
-    if (lower.includes('tech') || lower.includes('engin') || lower.includes('software') || lower.includes('code') || lower.includes('data')) return { bg: 'bg-blue-50', text: 'text-blue-800', border: 'border-blue-200', iconBg: 'bg-blue-100 text-blue-900 border-blue-300' };
-    if (lower.includes('sport') || lower.includes('coach')) return { bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-200', iconBg: 'bg-amber-100 text-amber-900 border-amber-300' };
-    if (lower.includes('scien') || lower.includes('chem') || lower.includes('bio') || lower.includes('physic')) return { bg: 'bg-cyan-50', text: 'text-cyan-800', border: 'border-cyan-200', iconBg: 'bg-cyan-100 text-cyan-900 border-cyan-300' };
-    if (lower.includes('busin') || lower.includes('financ') || lower.includes('econ')) return { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', iconBg: 'bg-emerald-100 text-emerald-900 border-emerald-300' };
-    if (lower.includes('manag') || lower.includes('admin') || lower.includes('lead')) return { bg: 'bg-indigo-50', text: 'text-indigo-800', border: 'border-indigo-200', iconBg: 'bg-indigo-100 text-indigo-900 border-indigo-300' };
-    if (lower.includes('human') || lower.includes('art') || lower.includes('graphic')) return { bg: 'bg-rose-50', text: 'text-rose-800', border: 'border-rose-200', iconBg: 'bg-rose-100 text-rose-900 border-rose-300' };
-    if (lower.includes('referee') || lower.includes('law') || lower.includes('var')) return { bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-200', iconBg: 'bg-amber-100 text-amber-900 border-amber-300' };
-    return { bg: 'bg-slate-50', text: 'text-slate-800', border: 'border-slate-200', iconBg: 'bg-slate-100 text-slate-800 border-slate-300' };
   };
 
   const resolveCategoryServiceId = (cat: CourseCategory): ServiceId | 'all' => {
@@ -348,11 +334,63 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     return Array.from(names);
   }, [displayCategories, courses, activePlatform, selectedCategory]);
 
+  // Courses in the current academy (all of them outside an academy), before any filter.
+  const academyCourses = useMemo(
+    () => (activePlatform ? courses.filter((c) => c.serviceId === activePlatform) : courses),
+    [courses, activePlatform]
+  );
+
+  const changeSport = (sportId: string) => {
+    setSelectedSport(sportId);
+    if (setSelectedSportId) setSelectedSportId(sportId);
+  };
+  const changeCategory = (name: string) => {
+    setSelectedCategory(name);
+    setSelectedSubcategory('all');
+  };
+  const resetFilters = () => {
+    setSearchTerm('');
+    changeCategory('all');
+    changeSport('all');
+    setSelectedLevel('all');
+  };
+
+  const activeFilters: Array<{ key: string; label: string; clear: () => void }> = [];
+  if (searchTerm) activeFilters.push({ key: 'search', label: `“${searchTerm}”`, clear: () => setSearchTerm('') });
+  if (selectedCategory !== 'all') activeFilters.push({ key: 'category', label: selectedCategory, clear: () => changeCategory('all') });
+  if (selectedSubcategory !== 'all') activeFilters.push({ key: 'subcategory', label: selectedSubcategory, clear: () => setSelectedSubcategory('all') });
+  if (selectedSport !== 'all') activeFilters.push({ key: 'sport', label: sports.find((s) => s.id === selectedSport)?.name || selectedSport, clear: () => changeSport('all') });
+  if (selectedLevel !== 'all') activeFilters.push({ key: 'level', label: selectedLevel, clear: () => setSelectedLevel('all') });
+
+  // The category menu closes on Escape (focus returns to its button) or a click outside it.
+  const categoryMenuRef = useRef<HTMLDivElement | null>(null);
+  const categoryButtonRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (!categoryMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setCategoryMenuOpen(false);
+      categoryButtonRef.current?.focus();
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!categoryMenuRef.current?.contains(e.target as Node)) setCategoryMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, [categoryMenuOpen]);
+  const pickCategory = (name: string) => {
+    changeCategory(name);
+    setCategoryMenuOpen(false);
+    categoryButtonRef.current?.focus();
+  };
+
   // Render a Course Card
-  const renderCourseCard = (course: Course) => {
-    const isCode = course.serviceId === 'code-academy';
-    const isAthlete = course.serviceId === 'athlete-education';
-    const isLockedForUser = activePlatform && !isUserRegisteredForThisApp;
+  const renderCourseCard = (course: Course, Heading: 'h2' | 'h3' | 'h4') => {
+    const isLockedForUser = Boolean(activePlatform) && !isUserRegisteredForThisApp;
     const openCourse = () => {
       if (isLockedForUser) {
         handleRegisterForCurrentApp();
@@ -360,6 +398,23 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
         setSelectedCourse(course);
       }
     };
+    const sportName =
+      course.sportId && course.sportId !== 'all-sports'
+        ? sports.find((s) => s.id === course.sportId)?.name || course.sportId
+        : '';
+    const facts = [
+      course.duration,
+      course.lessonCount ? `${course.lessonCount} ${course.lessonCount === 1 ? 'unit' : 'units'}` : '',
+      course.level,
+    ].filter(Boolean);
+    const topics = [
+      course.subcategory,
+      sportName,
+      course.year || course.semester
+        ? `${course.year || 'Year 1'}${course.semester ? `, ${course.semester}` : ''}`
+        : '',
+    ].filter(Boolean);
+    const pricing = resolveCoursePricing(course, rateData.ugxPerUsd);
 
     return (
       <div
@@ -367,45 +422,12 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
         className={`overflow-hidden flex flex-col justify-between ${cardSurface} ${cardInteractiveWithin()}`}
       >
         <div>
-          <div className={`${cardMedia} h-44 rounded-none rounded-t-[15px]`}>
-            {getCourseCoverImage(course) ? (
-              <img
-                src={getCourseCoverImage(course)}
-                alt={course.title}
-                className={`${cardMediaImage} ${isLockedForUser ? 'filter grayscale-[25%] opacity-90' : ''}`}
-              />
-            ) : (
-              <div className={cardMediaFallback}>
-                <BookOpen className="w-8 h-8" aria-hidden="true" />
-              </div>
-            )}
-            <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent" />
+          <div className={`${cardMedia} h-44 rounded-none rounded-t-[15px] !bg-[#F3F3EF]`}>
+            <CourseCover course={course} dimmed={isLockedForUser} />
 
-            <div className="absolute top-3 left-3 flex gap-1.5 flex-wrap">
-              <span className="inline-flex items-center px-2.5 py-[3px] rounded-full bg-[#245BFF] text-white text-[11px] font-semibold">
-                {isCode ? 'Code' : isAthlete ? 'Athlete' : 'Coach'}
-              </span>
-              <span className={cardChip}>
-                {renderCategoryIcon(course.category, "w-3 h-3")}
-                <span>{course.category}</span>
-              </span>
-              {course.subcategory && (
-                <span className={cardChip}>
-                  {course.subcategory}
-                </span>
-              )}
-              {course.sportId && course.sportId !== 'all-sports' && (
-                <span className={cardChip}>
-                  <Compass className="w-3 h-3" />
-                  <span>{sports.find((s) => s.id === course.sportId)?.name || course.sportId}</span>
-                </span>
-              )}
-              {isLockedForUser && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-[3px] rounded-full bg-white text-black text-[11px] font-semibold">
-                  <Lock className="w-3 h-3" />
-                  <span>Sign up to unlock</span>
-                </span>
-              )}
+            <div className="absolute top-3 left-3 right-14 flex gap-1.5 flex-wrap">
+              {!activePlatform && <span className={`${cardChipLight} !bg-white`}>{academyLabel(course.serviceId)}</span>}
+              {course.category && <span className={`${cardChipLight} !bg-white`}>{course.category}</span>}
             </div>
 
             <div className="absolute top-3 right-3 z-10">
@@ -423,67 +445,42 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                 variant="icon"
                 size="xs"
                 title={`Share ${course.title}`}
+                className="!w-10 !h-10 !rounded-full"
               />
-            </div>
-
-            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-white">
-              <span className="flex items-center gap-1 text-[12px] font-medium text-white">
-                <Clock className="w-3.5 h-3.5" />
-                {course.duration}
-              </span>
-              <span className={cardChip}>
-                {course.level}
-              </span>
             </div>
           </div>
 
-          <div className="p-5">
-            <div className={`flex items-center justify-between gap-2 mb-1.5 flex-wrap ${cardMeta}`}>
-              <span className="flex items-center gap-1">
-                <Layers className="w-3.5 h-3.5" />
-                <span>{course.lessonCount || 4} Units / Lessons</span>
-              </span>
-              {(course.year || course.semester) && (
-                <span className="px-2 py-[2px] rounded-full bg-[#F7F7F2] border border-[#E6E6E0] text-black text-[11px] font-semibold">
-                  {course.year || 'Year 1'}{course.semester ? ` • ${course.semester}` : ''}
-                </span>
-              )}
-            </div>
-            <h4 className={cardTitle}>
+          <div className="p-5 pb-3">
+            {facts.length > 0 && <p className={`mb-1.5 ${cardMeta}`}>{facts.join(' · ')}</p>}
+            <Heading className={`${cardTitle} !text-[17px]`}>
               <button type="button" data-card-target onClick={openCourse} className={cardStretchedButton}>
                 {course.title}
               </button>
-            </h4>
-            <p className={`mt-2 line-clamp-3 ${cardText}`}>
-              {course.description}
-            </p>
+            </Heading>
+            <p className={`mt-2 line-clamp-3 ${cardText}`}>{course.description}</p>
+            {topics.length > 0 && (
+              <div className="mt-3 flex gap-1.5 flex-wrap">
+                {topics.map((topic) => (
+                  <span key={topic} className={cardChipLight}>{topic}</span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
-        <div className={`px-5 pb-4 pt-3 mt-2 space-y-2.5 ${cardDivider}`}>
-          {(() => {
-            const pricing = resolveCoursePricing(course, rateData.ugxPerUsd);
-            return pricing.isFree ? (
-              <div className="flex items-center justify-between gap-2">
-                <span className={cardFreeTag}>
-                  Free course
-                </span>
-              </div>
+        <div className={`mx-5 pb-4 pt-3 space-y-2.5 ${cardDivider}`}>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            {pricing.isFree ? (
+              <span className={cardFreeTag}>Free course</span>
             ) : (
-              <div className="flex items-center justify-between gap-2">
-                <span className={cardPrice}>
-                  {pricing.ugxFormatted}
-                </span>
-                <span className={cardPriceNote}>
-                  &asymp; {pricing.usdFormatted} USD
-                </span>
-              </div>
-            );
-          })()}
-          <div className="flex items-center justify-between gap-2">
-            <div className={`truncate max-w-[140px] ${cardMeta}`}>
-              {course.instructorName || 'Sportech Faculty'}
-            </div>
+              <>
+                <span className={cardPrice}>{pricing.ugxFormatted}</span>
+                <span className={cardPriceNote}>&asymp; {pricing.usdFormatted} USD</span>
+              </>
+            )}
+          </div>
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span className={`truncate max-w-[160px] ${cardMeta}`}>{course.instructorName || 'Sportech Education'}</span>
             <div className="flex items-center gap-2 shrink-0">
               {onManageCourse && (isAdmin || isEducator) && (
                 <button
@@ -492,14 +489,18 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                     e.stopPropagation();
                     onManageCourse(course);
                   }}
-                  className={`${cardOverlayAbove} min-h-[36px] px-3 rounded-full bg-white hover:bg-[#F7F7F2] text-black border border-[#C9CAC4] text-[12px] font-semibold transition-colors cursor-pointer`}
+                  aria-label={`Select ${course.title}`}
+                  className={`${cardOverlayAbove} ${focusRing} min-h-[40px] px-3.5 rounded-full bg-white hover:bg-[#F7F7F2] text-black border border-[#C9CAC4] text-[13px] font-semibold transition-colors cursor-pointer`}
                 >
                   Select
                 </button>
               )}
               <span className={cardAction}>
-                <span>{isAdmin || isEducator ? 'Open Course Workspace' : 'View Syllabus'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                {isLockedForUser && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
+                <span>
+                  {isLockedForUser ? 'Join to open' : isAdmin || isEducator ? 'Open Course Workspace' : 'View course'}
+                </span>
+                {!isLockedForUser && <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
               </span>
             </div>
           </div>
@@ -508,381 +509,235 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     );
   };
 
+  const courseGrid = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6';
+
   return (
-    <div className="space-y-8 sm:space-y-10 pb-16 sm:pb-20 max-w-[1680px] 3xl:max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-5 sm:pt-8 bg-white text-slate-900">
-      
+    <div className="space-y-6 sm:space-y-8 pb-16 sm:pb-20 max-w-[1680px] 3xl:max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-5 sm:pt-8 bg-white text-black">
       {/* Header */}
-      <div className="text-center max-w-3xl mx-auto space-y-3">
-        <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${details.badgeClass}`}>
-          <BookOpen className="w-3.5 h-3.5" />
-          <span>{details.badge}</span>
+      <div className="rounded-[28px] overflow-hidden bg-white border border-[#E2E2DC] flex flex-col sm:flex-row">
+        <div className="relative shrink-0 h-32 sm:h-auto sm:w-56 lg:w-72 sm:min-h-[200px] bg-[#F3F3EF] overflow-hidden flex items-center justify-center">
+          <MilkTexture idPrefix="st-catalogue-milk" />
+          <BrandMedallion
+            src={brand.logo}
+            zoom={brand.zoom}
+            className="relative w-20 h-20 sm:w-28 sm:h-28 shadow-[0_12px_32px_rgba(0,0,0,0.14)]"
+          />
         </div>
-        <h1 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          {details.title}
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">
-          {details.subtitle}
-        </p>
+        <div className="flex-1 min-w-0 p-5 sm:p-8 flex flex-col justify-center items-start gap-3">
+          <h1 className="text-[28px] sm:text-[38px] font-extrabold tracking-tight text-black leading-[1.1]">
+            {activePlatform ? `${academyName} courses` : 'All courses'}
+          </h1>
+          <p className="text-[15px] sm:text-[16px] text-[#5E6168] leading-relaxed max-w-[60ch]">{getSubtitle()}</p>
 
-        {activePlatform && onSwitchPlatform && isAdmin && (
-          <div className="pt-1">
-            <button
-              onClick={onSwitchPlatform}
-              className="inline-flex items-center gap-1.5 text-xs text-blue-600 hover:text-blue-700 font-semibold underline cursor-pointer"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>Looking for another platform? Switch application (Admin)</span>
-            </button>
-          </div>
-        )}
-
-        {/* REGISTRATION NOTICE BANNER (Enforces: user signs up for another app to view entire course menu) */}
-        {activePlatform && user && !isUserRegisteredForThisApp && (
-          <div className="mt-4 p-5 rounded-2xl bg-linear-to-r from-blue-50 to-indigo-50 border border-blue-200 text-left space-y-3 shadow-xs animate-in fade-in">
-            <div className="flex items-start gap-3.5">
-              <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                <Lock className="w-5 h-5" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-bold text-slate-900 text-base">
-                    Sign up for {details.badge} to View the Entire Course Menu
-                  </h3>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-100 text-blue-800 border border-blue-200">
-                    Registration Required
-                  </span>
-                </div>
-                <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                  You are signed in as <strong className="text-slate-800">{user.email}</strong> (Currently registered for: <strong className="text-slate-800">{registeredAppNames}</strong>). To unlock the full course catalog, syllabus breakdowns, unit topics, quizzes, and learning materials in <strong>{details.title}</strong>, please sign up / register for this application.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 pt-1 flex-wrap">
-              <button
-                type="button"
-                onClick={handleRegisterForCurrentApp}
-                disabled={registeringApp}
-                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
-              >
-                <Unlock className="w-4 h-4" />
-                <span>
-                  {registeringApp ? 'Registering Account...' : `Sign Up / Register for ${details.badge} (Unlock Entire Menu)`}
-                </span>
-              </button>
-
-              {openAuthModal && (
-                <button
-                  type="button"
-                  onClick={() => openAuthModal('signup', activePlatform, 'learner')}
-                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold transition-colors shadow-xs cursor-pointer"
-                >
-                  Sign Up with Full Form
-                </button>
-              )}
-
-              {onSwitchPlatform && (
-                <button
-                  type="button"
-                  onClick={onSwitchPlatform}
-                  className="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:underline cursor-pointer"
-                >
-                  Switch back to your registered app
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {registerSuccess && (
-          <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2 animate-in fade-in">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{registerSuccess}</span>
-          </div>
-        )}
-
-        {/* GUEST NOTICE BANNER */}
-        {!user && activePlatform && (
-          <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left">
-            <div className="flex items-start sm:items-center gap-3 min-w-0 w-full sm:w-auto">
-              <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
-                <BookOpen className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-slate-900">
-                  Welcome to {details.badge}
-                </p>
-                <p className="text-[11px] text-slate-500 leading-snug">
-                  Sign in to your registered application, or sign up for this app to unlock the entire course menu.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
+          {!user && activePlatform && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
               <button
                 type="button"
                 onClick={() => openAuthModal && openAuthModal('signup', activePlatform, 'learner')}
-                className="flex-1 sm:flex-initial px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer text-center"
+                className="btn-primary min-h-[44px] px-5 text-[14px]"
               >
                 Get started
               </button>
+              <span className="text-[13px] text-[#5E6168]">Sign in or create an account to open these courses.</span>
             </div>
-          </div>
-        )}
+          )}
+
+          {activePlatform && onSwitchPlatform && isAdmin && (
+            <button
+              type="button"
+              onClick={onSwitchPlatform}
+              className={`min-h-[40px] inline-flex items-center gap-1.5 text-[14px] text-[#245BFF] hover:underline font-semibold cursor-pointer rounded-lg ${focusRing}`}
+            >
+              <LayoutGrid className="w-4 h-4" aria-hidden="true" />
+              <span>Switch academy (Admin)</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Filter and Search Bar with Category Dropdown Menu */}
-      <div className="p-4 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 shadow-xs">
-        
-        {/* Top Search & Category Menu Bar */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
-          {/* Search input */}
-          <div className="relative flex-1 w-full">
-            <Search className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
+      {/* Signed in, but not registered for this academy yet */}
+      {activePlatform && user && !isUserRegisteredForThisApp && (
+        <div className="p-5 sm:p-6 rounded-[20px] bg-[#F7F7F2] border border-[#E2E2DC] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h2 className="font-bold text-black text-[17px]">Join {academyName} to open its courses</h2>
+            <p className="text-[14px] text-[#5E6168] mt-1 leading-relaxed break-words">
+              You are signed in as <strong className="text-black font-semibold">{user.email}</strong> and registered for{' '}
+              <strong className="text-black font-semibold">{registeredAppNames}</strong>.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap shrink-0">
+            <button
+              type="button"
+              onClick={handleRegisterForCurrentApp}
+              disabled={registeringApp}
+              className="btn-primary min-h-[44px] px-5 text-[14px]"
+            >
+              {registeringApp ? 'Joining…' : `Join ${academyName}`}
+            </button>
+            {openAuthModal && (
+              <button
+                type="button"
+                onClick={() => openAuthModal('signup', activePlatform, 'learner')}
+                className="btn-secondary min-h-[44px] px-5 text-[14px]"
+              >
+                Use the full form
+              </button>
+            )}
+            {onSwitchPlatform && (
+              <button
+                type="button"
+                onClick={onSwitchPlatform}
+                className={`min-h-[44px] px-3 text-[14px] font-semibold text-black hover:underline cursor-pointer rounded-lg ${focusRing}`}
+              >
+                Switch academy
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {registerSuccess && (
+        <div role="status" className="p-4 rounded-[14px] bg-emerald-50 border border-emerald-200 text-emerald-800 text-[14px] font-semibold flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>{registerSuccess}</span>
+        </div>
+      )}
+
+      {/* Search and filters */}
+      <div className="p-4 sm:p-6 rounded-[20px] bg-[#F7F7F2] border border-[#E2E2DC] space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center gap-3">
+          <div className="relative flex-1 min-w-0">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#5E6168]" aria-hidden="true" />
             <input
-              type="text"
+              type="search"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search courses, topics, keywords..."
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600"
+              aria-label="Search courses"
+              placeholder="Search courses"
+              className={`${fieldControl} !min-h-[48px] !pl-11 !text-[16px] placeholder:text-[#5E6168]`}
             />
           </div>
 
-          {/* CATEGORY DROPDOWN MENU (No horizontal scrolling!) */}
-          <div className="relative shrink-0">
+          <div className="flex items-center p-1 rounded-[14px] bg-white border border-[#C9CAC2] shrink-0" role="group" aria-label="How to show courses">
+            {([
+              ['grouped', 'By category', Layers],
+              ['grid', 'All together', LayoutGrid],
+            ] as const).map(([mode, label, Icon]) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={viewMode === mode}
+                onClick={() => setViewMode(mode)}
+                className={`flex-1 md:flex-initial min-h-[40px] px-3.5 rounded-[10px] text-[14px] font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${focusRing} ${
+                  viewMode === mode ? 'bg-[#245BFF] text-white' : 'text-black hover:bg-[#F7F7F2]'
+                }`}
+              >
+                <Icon className="w-4 h-4" aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className={`grid grid-cols-2 ${availableSubcategories.length > 0 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-3`}>
+          <div ref={categoryMenuRef} className="relative min-w-0">
+            <span id="catalogue-category-label" className={fieldLabel}>Category</span>
             <button
+              ref={categoryButtonRef}
+              id="catalogue-category-button"
               type="button"
+              aria-expanded={categoryMenuOpen}
+              aria-controls="catalogue-category-menu"
+              aria-labelledby="catalogue-category-label catalogue-category-button"
               onClick={() => setCategoryMenuOpen(!categoryMenuOpen)}
-              className="w-full md:w-auto px-4 py-2.5 bg-white border border-slate-300 hover:border-slate-400 rounded-xl text-xs font-semibold text-slate-800 flex items-center justify-between gap-2 shadow-xs transition-colors cursor-pointer"
+              className={`${fieldControl} !pl-4 flex items-center justify-between gap-2 cursor-pointer text-left`}
             >
-              <div className="flex items-center gap-2 min-w-0">
-                <Layers className="w-4 h-4 text-blue-600 shrink-0" />
-                <span className="truncate">
-                  {selectedCategory === 'all'
-                    ? `Categories Menu (${displayCategories.length})`
-                    : `Category: ${selectedCategory}`}
-                </span>
-              </div>
-              <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${categoryMenuOpen ? 'rotate-180' : ''}`} />
+              <span className="truncate">{selectedCategory === 'all' ? 'All categories' : selectedCategory}</span>
+              <ChevronDown className={`w-4 h-4 shrink-0 transition-transform motion-reduce:transition-none ${categoryMenuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
 
-            {/* Menu Dropdown Panel */}
             {categoryMenuOpen && (
-              <div className="absolute right-0 mt-2 w-[min(90vw,20rem)] bg-white border border-slate-200 rounded-2xl shadow-2xl z-40 p-2 space-y-1 animate-in fade-in">
-                <div className="px-3 py-2 border-b border-slate-100 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <span>Select Curriculum Category</span>
-                  <button
-                    type="button"
-                    onClick={() => setCategoryMenuOpen(false)}
-                    className="p-1 text-slate-400 hover:text-slate-700 rounded"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <div className="max-h-72 overflow-y-auto space-y-1 py-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory('all');
-                      setSelectedSubcategory('all');
-                      setCategoryMenuOpen(false);
-                    }}
-                    className={`w-full px-3 py-2 rounded-xl text-left text-xs font-semibold flex items-center justify-between transition-colors ${
-                      selectedCategory === 'all'
-                        ? 'bg-slate-900 text-white'
-                        : 'text-slate-700 hover:bg-slate-100'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <Layers className="w-4 h-4" />
-                      <span>All Categories</span>
-                    </div>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] bg-slate-200 text-slate-800 font-bold">
-                      {courses.length}
-                    </span>
-                  </button>
-
-                  {displayCategories.map((cat) => {
-                    const count = courses.filter(
-                      (c) => c.category?.toLowerCase() === cat.name.toLowerCase()
-                    ).length;
-                    const isSelected = selectedCategory.toLowerCase() === cat.name.toLowerCase();
-
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => {
-                          setSelectedCategory(cat.name);
-                          setSelectedSubcategory('all');
-                          setCategoryMenuOpen(false);
-                        }}
-                        className={`w-full px-3 py-2 rounded-xl text-left text-xs flex items-center justify-between transition-colors ${
-                          isSelected
-                            ? 'bg-blue-600 text-white font-semibold'
-                            : 'text-slate-700 hover:bg-slate-100'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="shrink-0">{renderCategoryIcon(cat.name, "w-4 h-4")}</span>
-                          <span className="truncate">{cat.name}</span>
-                        </div>
-                        <span
-                          className={`ml-2 px-1.5 py-0.2 rounded-full text-[10px] font-bold shrink-0 ${
-                            isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
-                          }`}
-                        >
-                          {count}
+              <div
+                id="catalogue-category-menu"
+                role="group"
+                aria-label="Choose a category"
+                className="absolute left-0 mt-2 w-[min(320px,calc(100vw-64px))] max-h-80 overflow-y-auto bg-white border border-[#E2E2DC] rounded-[20px] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.35)] z-40 p-2 space-y-0.5"
+              >
+                {[
+                  { id: 'all', name: 'all', label: 'All categories', count: academyCourses.length },
+                  ...displayCategories.map((cat) => ({
+                    id: cat.id,
+                    name: cat.name,
+                    label: cat.name,
+                    count: academyCourses.filter((c) => c.category?.toLowerCase() === cat.name.toLowerCase()).length,
+                  })),
+                ].map((option) => {
+                  const isSelected = selectedCategory.toLowerCase() === option.name.toLowerCase();
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => pickCategory(option.name)}
+                      className={`w-full min-h-[44px] px-3 rounded-[12px] text-left text-[14px] flex items-center justify-between gap-3 transition-colors cursor-pointer ${focusRing} ${
+                        isSelected ? 'bg-[#245BFF] text-white font-semibold' : 'text-black hover:bg-[#F7F7F2]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span className="shrink-0" aria-hidden="true">
+                          {option.name === 'all' ? <Layers className="w-4 h-4" /> : renderCategoryIcon(option.name, 'w-4 h-4')}
                         </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                        <span className="truncate">{option.label}</span>
+                      </span>
+                      <span className={`text-[13px] shrink-0 ${isSelected ? 'text-white' : 'text-[#5E6168]'}`}>{option.count}</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
 
-          {/* View mode toggle */}
-          <div className="flex items-center justify-center bg-white p-1 rounded-xl border border-slate-300 text-xs shrink-0 self-stretch sm:self-end md:self-auto">
-            <button
-              type="button"
-              onClick={() => setViewMode('grouped')}
-              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                viewMode === 'grouped'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Grouped</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('grid')}
-              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>Grid</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Secondary Filters & Active Category Badge */}
-        <div className={`grid grid-cols-1 sm:grid-cols-2 ${availableSubcategories.length > 0 ? 'md:grid-cols-4' : 'md:grid-cols-3'} gap-3 pt-3 border-t border-slate-200`}>
-          
-          {/* Active Category Indicator */}
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-              Selected Category
-            </label>
-            <div className="flex items-center gap-2">
-              <span className="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 flex-1 truncate">
-                {selectedCategory === 'all' ? 'All Categories in this App' : selectedCategory}
-              </span>
-              {selectedCategory !== 'all' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory('all');
-                    setSelectedSubcategory('all');
-                  }}
-                  className="px-2.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold"
-                  title="Clear Category Filter"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-          </div>
-
           {availableSubcategories.length > 0 && (
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                Subcategory
-              </label>
-              <div className="flex items-center gap-2">
-                <select
-                  value={selectedSubcategory}
-                  onChange={(e) => setSelectedSubcategory(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 font-medium"
-                >
-                  <option value="all">All Subcategories</option>
-                  {availableSubcategories.map((subName) => (
-                    <option key={subName} value={subName}>
-                      {subName}
-                    </option>
-                  ))}
-                </select>
-                {selectedSubcategory !== 'all' && (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSubcategory('all')}
-                    className="px-2.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold shrink-0"
-                    title="Clear Subcategory Filter"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
+            <div className="min-w-0">
+              <label htmlFor="catalogue-topic" className={fieldLabel}>Topic</label>
+              <select
+                id="catalogue-topic"
+                value={selectedSubcategory}
+                onChange={(e) => setSelectedSubcategory(e.target.value)}
+                className={fieldControl}
+              >
+                <option value="all">All topics</option>
+                {availableSubcategories.map((subName) => (
+                  <option key={subName} value={subName}>{subName}</option>
+                ))}
+              </select>
             </div>
           )}
 
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-              Associated Sport Discipline
-            </label>
-            <div className="flex items-center gap-2">
-              <select
-                value={selectedSport}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setSelectedSport(val);
-                  if (setSelectedSportId) {
-                    setSelectedSportId(val);
-                  }
-                }}
-                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600 font-medium"
-              >
-                <option value="all">All Sports / Cross-Discipline</option>
-                {sports.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-                ))}
-              </select>
-              {selectedSport !== 'all' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedSport('all');
-                    if (setSelectedSportId) {
-                      setSelectedSportId('all');
-                    }
-                  }}
-                  className="px-2.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold shrink-0"
-                  title="Clear Sport Filter"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
+          <div className="min-w-0">
+            <label htmlFor="catalogue-sport" className={fieldLabel}>Sport</label>
+            <select
+              id="catalogue-sport"
+              value={selectedSport}
+              onChange={(e) => changeSport(e.target.value)}
+              className={fieldControl}
+            >
+              <option value="all">All sports</option>
+              {sports.map((s) => (
+                <option key={s.id} value={s.id}>{s.name}</option>
+              ))}
+            </select>
           </div>
 
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-              Target Level
-            </label>
+          <div className="min-w-0">
+            <label htmlFor="catalogue-level" className={fieldLabel}>Level</label>
             <select
+              id="catalogue-level"
               value={selectedLevel}
               onChange={(e) => setSelectedLevel(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600"
+              className={fieldControl}
             >
-              <option value="all">All Levels</option>
+              <option value="all">All levels</option>
               <option value="Beginner">Beginner</option>
               <option value="Intermediate">Intermediate</option>
               <option value="Advanced">Advanced</option>
@@ -890,45 +745,43 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
           </div>
         </div>
 
-        {/* Active Filters Bar */}
-        {(searchTerm || selectedCategory !== 'all' || selectedSubcategory !== 'all' || selectedSport !== 'all' || selectedLevel !== 'all') && (
-          <div className="pt-2 flex items-center justify-between text-xs text-slate-600 border-t border-slate-200">
-            <span>Showing {filteredCourses.length} courses matching your criteria</span>
+        <div className="flex items-center gap-2 flex-wrap min-h-[40px]">
+          <span role="status" className="text-[14px] font-semibold text-black mr-1">{countLabel(filteredCourses.length)}</span>
+          {activeFilters.map((filter) => (
             <button
-              onClick={() => {
-                setSearchTerm('');
-                setSelectedCategory('all');
-                setSelectedSubcategory('all');
-                setSelectedSport('all');
-                if (setSelectedSportId) setSelectedSportId('all');
-                setSelectedLevel('all');
-              }}
-              className="text-blue-600 hover:underline font-semibold cursor-pointer"
+              key={filter.key}
+              type="button"
+              onClick={filter.clear}
+              aria-label={`Remove filter ${filter.label}`}
+              className={`min-h-[40px] max-w-full px-3.5 rounded-full bg-white border border-[#C9CAC2] hover:border-black text-[13px] font-semibold text-black inline-flex items-center gap-1.5 transition-colors cursor-pointer ${focusRing}`}
             >
-              Reset all filters
+              <span className="truncate">{filter.label}</span>
+              <X className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </button>
-          </div>
-        )}
+          ))}
+          {activeFilters.length > 0 && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className={`min-h-[40px] px-2 text-[14px] text-[#245BFF] hover:underline font-semibold cursor-pointer rounded-lg ${focusRing}`}
+            >
+              Clear all
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Courses Content */}
+      {/* Courses */}
       {filteredCourses.length === 0 ? (
         <EmptyState
           icon={BookOpen}
           title="No courses match your search"
           message="Try another category, or clear your search to see every course."
           actionLabel="Show all courses"
-          onAction={() => {
-            setSearchTerm('');
-            setSelectedCategory('all');
-            setSelectedSubcategory('all');
-            setSelectedSport('all');
-            setSelectedLevel('all');
-          }}
+          onAction={resetFilters}
         />
       ) : viewMode === 'grouped' ? (
-        /* Grouped by Category View */
-        <div className="space-y-12">
+        <div className="space-y-10 sm:space-y-12">
           {displayCategories
             .filter((cat) => selectedCategory === 'all' || cat.name.toLowerCase() === selectedCategory.toLowerCase())
             .map((cat) => {
@@ -937,8 +790,6 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
               );
 
               if (catCourses.length === 0) return null;
-
-              const colors = getCategoryColor(cat.name);
 
               // Collect ordered subcategories for this category (declared + any on courses)
               const orderedSubNames: string[] = [];
@@ -956,111 +807,67 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                 }
               });
 
-              const coursesWithSub = catCourses.filter((c) => c.subcategory && c.subcategory.trim());
+              const groups = orderedSubNames
+                .map((name) => ({
+                  name,
+                  courses: catCourses.filter((c) => (c.subcategory || '').toLowerCase() === name.toLowerCase()),
+                }))
+                .filter((group) => group.courses.length > 0);
               const coursesWithoutSub = catCourses.filter((c) => !c.subcategory || !c.subcategory.trim());
-              const shouldGroupBySub = orderedSubNames.length > 0 && coursesWithSub.length > 0;
+              if (groups.length > 0 && coursesWithoutSub.length > 0) {
+                groups.push({ name: 'General', courses: coursesWithoutSub });
+              }
 
               return (
-                <section key={cat.id} className="space-y-6">
-                  {/* Category Banner */}
-                  <div className={`p-5 rounded-2xl border ${colors.border} ${colors.bg} flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs`}>
-                    <div className="flex items-start gap-3.5">
-                      <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border shadow-xs ${colors.iconBg}`}>
-                        {renderCategoryIcon(cat.name, "w-6 h-6")}
+                <section key={cat.id} className="space-y-5" aria-label={cat.name}>
+                  <div className="flex items-start justify-between gap-3 flex-wrap">
+                    <div className="flex items-start gap-3.5 min-w-0 flex-1 basis-[260px]">
+                      <div className="w-12 h-12 rounded-[14px] flex items-center justify-center shrink-0 bg-[#EEF2FF] text-[#245BFF]" aria-hidden="true">
+                        {renderCategoryIcon(cat.name, 'w-6 h-6')}
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">
-                            {cat.name}
-                          </h2>
-                          {orderedSubNames.length > 0 && (
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-indigo-600 text-white shadow-xs">
-                              {orderedSubNames.length} {orderedSubNames.length === 1 ? 'Subcategory' : 'Subcategories'}
-                            </span>
-                          )}
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-white/80 text-slate-800 border border-slate-200 shadow-xs">
-                            {catCourses.length} {catCourses.length === 1 ? 'Course' : 'Courses'}
-                          </span>
-                        </div>
-                        <p className="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
-                          {cat.description}
+                      <div className="min-w-0">
+                        <h2 className="text-[20px] sm:text-[24px] font-extrabold text-black tracking-tight leading-[1.2]">{cat.name}</h2>
+                        <p className="text-[14px] text-[#5E6168] mt-0.5 max-w-[65ch] leading-relaxed">
+                          {countLabel(catCourses.length)}
+                          {cat.description ? `. ${cat.description}` : ''}
                         </p>
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCategory(cat.name);
-                        setSelectedSubcategory('all');
-                      }}
-                      className="text-xs font-bold text-blue-700 hover:text-blue-800 hover:underline flex items-center gap-1 self-start sm:self-auto cursor-pointer"
-                    >
-                      <span>Filter to {cat.name}</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
+                    {selectedCategory === 'all' && (
+                      <button
+                        type="button"
+                        onClick={() => changeCategory(cat.name)}
+                        aria-label={`Show only ${cat.name}`}
+                        className={`min-h-[40px] px-4 rounded-full bg-white hover:bg-[#F7F7F2] border border-[#C9CAC2] text-[13px] font-semibold text-black transition-colors cursor-pointer ${focusRing}`}
+                      >
+                        Show only these
+                      </button>
+                    )}
                   </div>
 
-                  {/* Courses grouped by Subcategory or Flat Grid */}
-                  {shouldGroupBySub ? (
-                    <div className="space-y-7 pl-0 sm:pl-3 border-l-0 sm:border-l-2 sm:border-slate-200">
-                      {orderedSubNames.map((subName) => {
-                        const subCourses = catCourses.filter(
-                          (c) => (c.subcategory || '').toLowerCase() === subName.toLowerCase()
-                        );
-                        if (subCourses.length === 0) return null;
-
-                        return (
-                          <div key={subName} className="space-y-4">
-                            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
-                              <div className="flex items-center gap-2">
-                                <span className="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold">
-                                  {subName}
-                                </span>
-                                <span className="text-xs font-semibold text-slate-500">
-                                  {subCourses.length} {subCourses.length === 1 ? 'Course' : 'Courses'}
-                                </span>
-                              </div>
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                              {subCourses.map((course) => renderCourseCard(course))}
-                            </div>
-                          </div>
-                        );
-                      })}
-
-                      {coursesWithoutSub.length > 0 && (
-                        <div className="space-y-4">
-                          <div className="flex items-center gap-2 pb-2 border-b border-slate-200">
-                            <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">
-                              General / Core Modules
-                            </span>
-                            <span className="text-xs font-semibold text-slate-500">
-                              {coursesWithoutSub.length} {coursesWithoutSub.length === 1 ? 'Course' : 'Courses'}
-                            </span>
-                          </div>
-                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {coursesWithoutSub.map((course) => renderCourseCard(course))}
-                          </div>
+                  {groups.length > 0 ? (
+                    <div className="space-y-7">
+                      {groups.map((group) => (
+                        <div key={group.name} className="space-y-3.5">
+                          <h3 className="text-[16px] font-bold text-black">
+                            {group.name}{' '}
+                            <span className="text-[13px] font-medium text-[#5E6168]">{countLabel(group.courses.length)}</span>
+                          </h3>
+                          <div className={courseGrid}>{group.courses.map((course) => renderCourseCard(course, 'h4'))}</div>
                         </div>
-                      )}
+                      ))}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                      {catCourses.map((course) => renderCourseCard(course))}
-                    </div>
+                    <div className={courseGrid}>{catCourses.map((course) => renderCourseCard(course, 'h3'))}</div>
                   )}
                 </section>
               );
             })}
         </div>
       ) : (
-        /* Flat Grid View */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCourses.map((course) => renderCourseCard(course))}
-        </div>
+        <div className={courseGrid}>{filteredCourses.map((course) => renderCourseCard(course, 'h2'))}</div>
       )}
-
     </div>
   );
 };
