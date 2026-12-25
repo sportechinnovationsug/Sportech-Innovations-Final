@@ -1473,7 +1473,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                             />
                           </div>
                         ) : (
-                          <div className="text-[11px] text-slate-400 italic">No audio stream attached</div>
+                          <div className="text-[11px] text-slate-600 italic">No audio stream attached</div>
                         )}
                       </div>
 
@@ -1624,7 +1624,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                               <span>Due Date: {safeFormatDate(asm.dueDate)}</span>
                             </div>
                           ) : (
-                            <span className="text-[11px] text-slate-400">Open submission period</span>
+                            <span className="text-[11px] text-slate-600">Open submission period</span>
                           )}
 
                           <div className="flex items-center gap-2">
@@ -1771,7 +1771,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                           </p>
 
                           <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-[11px] text-slate-600">
                               {tm.quizData?.questions?.length
                                 ? `${tm.quizData.questions.length} question(s)`
                                 : 'Written assessment / file upload'}

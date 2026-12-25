@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 10. Launch (phases 1 to 9 complete)
-- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Interface polish continues on request (10.1b–10.1j done).
+- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Interface polish continues on request (10.1b–10.1j done; 10.1k awaiting review).
 - **Next recommended task:** 10.2 Backups (Supabase Pro plan). The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
@@ -146,6 +146,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 10.1h | Interface polish 5: Education home page. Academy rows with their logos and lighter frames; courses without a picture get a branded cover; new "Start learning with Sportech" panel (milky texture, academy logos); no blank gap when there is no billboard; logo zoom applied in round logos (also in the sign-in window) | ✅ approved 25 Dec 2026 |
 | 10.1i | Interface polish 6: learner dashboard. Welcome header with the milky brand side and the academy logo; plain section titles (My courses, Assignments and quizzes, Grades and feedback, Questions to instructors) and shorter text; academy names instead of codes; courses without a picture get a branded cover; friendlier empty states; faint text darkened and the marks tables reachable by keyboard; behaviour unchanged | ✅ approved 25 Dec 2026 |
 | 10.1j | Interface polish 7: study room window. Header with the academy logo, course and unit; simple unit list (Unlock price, locked and done states); unit heading with duration; unit instructor card with Praise and Ask instructor; plain section tabs and filters (no emoji or capitals); shorter checklist and buttons; footer progress bar. The room, the praise/question window and the quiz window are now proper windows for screen readers and keyboards (Escape closes the top window only; a quiz is not closed by Escape). Same learning area on the course page and the educator workspace. Behaviour unchanged | ✅ approved 25 Dec 2026 |
+| 10.1k | Interface polish 8: course page. Milky cover with the academy logo when there is no picture, plain chips, larger title, "Taught by", simpler fee box, short enrolment and unlock wording, "What you'll learn" / "Before you start" / "What you'll study", units open one at a time with a clear locked state, shorter unenrol question; fixes faint text and the Share button name. Educator and admin wording kept; behaviour unchanged | ⏳ awaiting review |
 | 10.2 | Backups: Supabase Pro plan and leaked-password protection | ⬜ |
 | 10.3 | Own domain, DNS, HTTPS; update the site address, Supabase sign-in addresses and Pesapal addresses | ⬜ |
 | 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |
