@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   BrandingConfig,
   DEFAULT_BRANDING,
   INNOVATIONS_WORDMARK_TOKEN,
   ServiceBranding,
+  clampLogoOffset,
+  clampLogoScale,
   getCustomBranding,
   getLogoTransformStyle,
   resolveEffectiveLogoUrl,
@@ -153,6 +155,29 @@ export const SportechInnovationsLogo: React.FC<SportechInnovationsLogoProps> = (
 
   const isNavPlacement = size === 'nav' || format === 'rectangular';
 
+  // The logo zoom setting enlarges the uploaded image around its centre, which does not
+  // take up room in the layout. In the top bar, measure the image and keep that extra room
+  // free on each side, so a zoomed logo never covers the Explore button or the bar's edge.
+  const navImgRef = useRef<HTMLImageElement | null>(null);
+  const [navImgWidth, setNavImgWidth] = useState(0);
+  const navNeedsRoom = isNavPlacement && isCustomUploadedLogo;
+  useEffect(() => {
+    const el = navImgRef.current;
+    if (!navNeedsRoom || !el) return;
+    const update = () => setNavImgWidth(el.offsetWidth);
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [navNeedsRoom, displayImgUrl]);
+  const zoom = clampLogoScale(effective.logoScale, 1);
+  const shiftX = (clampLogoOffset(effective.offsetX, 0) / 100) * navImgWidth;
+  const spill = ((zoom - 1) / 2) * navImgWidth;
+  const navRoomStyle: React.CSSProperties = navNeedsRoom
+    ? { marginLeft: Math.max(0, Math.round(spill - shiftX)), marginRight: Math.max(0, Math.round(spill + shiftX)) }
+    : {};
+
   // Pure unbordered, transparent hover scale (zero background fill, zero border ring)
   const navHoverClasses = isDark
     ? 'relative z-10 hover:z-50 will-change-transform transition-transform duration-300 ease-out origin-top-left hover:scale-[1.42] sm:hover:scale-[1.58] bg-transparent border-0 ring-0 shadow-none hover:drop-shadow-[0_10px_24px_rgba(0,0,0,0.48)]'
@@ -174,8 +199,10 @@ export const SportechInnovationsLogo: React.FC<SportechInnovationsLogoProps> = (
     const navBody = isCustomUploadedLogo ? (
       <div
         className={`h-9 min-[390px]:h-10 sm:h-11 lg:h-[50px] 3xl:h-[54px] max-w-[148px] min-[390px]:max-w-[172px] sm:max-w-[218px] lg:max-w-[250px] flex items-center justify-center overflow-visible ${borderlessNavBox} ${navHoverClasses}`}
+        style={navRoomStyle}
       >
         <img
+          ref={navImgRef}
           src={displayImgUrl}
           alt={label}
           referrerPolicy="no-referrer"
