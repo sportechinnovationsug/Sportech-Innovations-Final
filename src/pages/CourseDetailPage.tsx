@@ -529,7 +529,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                       </div>
                       {pricing.isFree ? (
                         <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                          <span className="px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-sm font-bold">
+                          <span className="px-2.5 py-0.5 rounded-md bg-emerald-700 text-white text-sm font-bold">
                             Free
                           </span>
                         </div>
