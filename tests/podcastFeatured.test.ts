@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { orderFeaturedSlides } from '../src/utils/podcastFeatured';
+import { bySoonest, orderFeaturedSlides, startsInLabel } from '../src/utils/podcastFeatured';
 
 const slide = (id: string, slideKind: string, status?: string, featured = false) => ({
   id,
@@ -24,5 +24,31 @@ describe('Podcast featured card (polish 10b)', () => {
 
   it('never changes by itself: the page has no slide timer', () => {
     assert.doesNotMatch(fs.readFileSync('src/pages/SportechTalksPage.tsx', 'utf8'), /setInterval/);
+  });
+});
+
+describe('Podcast audio and upcoming cards (polish 10c)', () => {
+  const now = Date.parse('2026-12-25T12:00:00Z');
+
+  it('says how soon a session starts in plain words', () => {
+    assert.equal(startsInLabel('2027-01-09T14:00:00Z', now), 'in 15 days');
+    assert.equal(startsInLabel('2026-12-26T13:00:00Z', now), 'in 1 day');
+    assert.equal(startsInLabel('2026-12-25T15:30:00Z', now), 'in 3 hours');
+    assert.equal(startsInLabel('2026-12-25T11:00:00Z', now), 'starting soon');
+    assert.equal(startsInLabel(undefined, now), '');
+    assert.equal(startsInLabel('soon', now), '');
+  });
+
+  it('lists the soonest session first and undated ones last', () => {
+    const list = [{ id: 'none' }, { id: 'late', scheduledStart: '2027-02-01' }, { id: 'early', scheduledStart: '2027-01-01' }];
+    assert.deepEqual([...list].sort(bySoonest).map((x) => x.id), ['early', 'late', 'none']);
+  });
+
+  it('opens audio and upcoming cards from a real button on the title', () => {
+    const page = fs.readFileSync('src/pages/SportechTalksPage.tsx', 'utf8');
+    const part = page.slice(page.indexOf('2C. AUDIO PODCASTS'), page.indexOf('4. FILTERABLE ALL'));
+    assert.doesNotMatch(part, /<article[^>]*onClick/);
+    assert.match(part, /renderAudioCard/);
+    assert.match(page, /const renderCardTitle[\s\S]{0,500}data-card-target/);
   });
 });

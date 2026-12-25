@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../components/common/AccountMenuParts';
 import { NotificationBell } from '../components/common/NotificationBell';
 import {
+  cardAction,
   cardChip,
+  cardChipLight,
   cardDivider,
   cardInteractiveWithin,
   cardOverlayAbove,
@@ -25,8 +27,6 @@ import {
   Building2,
   Plus,
   Calendar,
-  Image as ImageIcon,
-  ArrowUpRight,
   Sparkles,
   ChevronLeft,
   ChevronRight,
@@ -76,7 +76,7 @@ import {
   resolveInnovationsImage,
   subscribeToSiteContentChanges,
 } from '../utils/siteContent';
-import { isUpcomingSlide, orderFeaturedSlides } from '../utils/podcastFeatured';
+import { bySoonest, isUpcomingSlide, orderFeaturedSlides, startsInLabel } from '../utils/podcastFeatured';
 import { PageHeroBanner } from '../components/common/PageHeroBanner';
 import {
   ALL_PODCAST_FORMAT_OPTIONS,
@@ -105,7 +105,6 @@ import {
   resolveTalkVisualImage,
 } from '../utils/talkHelpers';
 import {
-  formatCountdownUntil,
   formatScheduledDateTime,
   resolveExternalStreamSource,
 } from '../utils/streamEmbed';
@@ -158,6 +157,9 @@ import {
   topBarMenuSection,
   topBarMenuLabel,
 } from '../components/common/topBarStyles';
+
+const sectionTitle = 'text-[24px] sm:text-[30px] font-extrabold text-black tracking-tight leading-[1.15]';
+const sectionButton = 'btn-secondary min-h-[44px] px-4 gap-1.5 text-[14px]';
 
 const featuredArrow =
   'w-11 h-11 rounded-full bg-white hover:bg-[#F7F7F2] border border-[#C9CAC2] text-black flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40';
@@ -583,6 +585,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
     [talks, isStaff, selectedLanguage, selectedCategory, selectedSportTopic]
   );
 
+  // Scheduled audio episodes are listed under upcoming sessions, not here.
+  const playableAudio = useMemo(() => audioTalksPool.filter((t) => t.status !== 'scheduled'), [audioTalksPool]);
+
   // Combined Showcase Media: Widescreen Highlights, Vertical Shorts/Reels, and Audio Soundbites
   const allHighlightItems = useMemo(() => {
     const uploaded = showcaseItems.filter((item) => {
@@ -727,7 +732,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         if (!matchesClassification(t)) return false;
         if (streamMode !== 'all' && inferTalkMediaKind(t) !== streamMode) return false;
         return true;
-      }),
+      }).sort(bySoonest),
     [
       talks,
       isStaff,
@@ -1022,33 +1027,36 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
     (t) => t.publicationStatus === 'published' && inferTalkMediaKind(t) === 'audio'
   ).length;
 
-  const openGuardedTalk = (talk: SportechTalk) => {
-    if (!hasPodcastAccess) {
-      onOpenAuthModal?.(user ? 'signin' : 'signup');
-      return;
-    }
-    setActiveTalk(talk);
-  };
-
-  const openGuardedShowcase = (item: SportechTalkShowcaseItem) => {
-    if (!hasPodcastAccess) {
-      onOpenAuthModal?.(user ? 'signin' : 'signup');
-      return;
-    }
-    setActiveShowcase(item);
-  };
-
-  const handleOpenSlide = (slide?: HeroSlide) => {
-    if (!hasPodcastAccess && user) {
+  /** True when episodes may be opened. If not, takes the person to the step they still need. */
+  const passPodcastGate = (): boolean => {
+    if (hasPodcastAccess) return true;
+    if (user) {
       // Already signed in: go to the box above that adds the Podcast or checks the email.
       gateRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       gateRef.current?.focus({ preventScroll: true });
-      return;
+    } else {
+      onOpenAuthModal?.('signup');
     }
-    if (!hasPodcastAccess) {
-      onOpenAuthModal?.(user ? 'signin' : 'signup');
-      return;
-    }
+    return false;
+  };
+
+  /** A card's action wording: `ready` for listeners, otherwise the step still needed. */
+  const accessLabel = (ready: string, verb: 'listen' | 'join'): string => {
+    if (hasPodcastAccess) return ready;
+    if (!user) return `Sign in to ${verb}`;
+    return requiresEmailVerification ? `Verify your email to ${verb}` : `Add Podcast to ${verb}`;
+  };
+
+  const openGuardedTalk = (talk: SportechTalk) => {
+    if (passPodcastGate()) setActiveTalk(talk);
+  };
+
+  const openGuardedShowcase = (item: SportechTalkShowcaseItem) => {
+    if (passPodcastGate()) setActiveShowcase(item);
+  };
+
+  const handleOpenSlide = (slide?: HeroSlide) => {
+    if (!passPodcastGate()) return;
     const target = slide || currentHeroSlide;
     if (!target) return;
     if (target.showcaseRef) {
@@ -1125,7 +1133,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
   ) => {
     const cls = `${getShowcaseButtonClassName(
       btn.variant
-    )} px-3 py-1.5 rounded-xl text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0`;
+    )} min-h-[40px] px-4 rounded-[14px] text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer`;
 
     if (btn.actionType === 'external_link' && sanitizeSafeHref(btn.url)) {
       return (
@@ -1172,6 +1180,100 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
       </button>
     );
   };
+
+  /** Picture for a card, or a milky cover with the Podcast logo when there is none. */
+  const renderCover = (src: string, logoSize: string, wholePicture = false) =>
+    src ? (
+      <img
+        src={src}
+        alt=""
+        referrerPolicy="no-referrer"
+        className={wholePicture ? 'absolute inset-0 w-full h-full object-contain' : `absolute inset-0 ${cardMediaImage}`}
+      />
+    ) : (
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(120%_90%_at_30%_20%,#FFFFFF_0%,#F1F1EC_55%,#E4E4DE_100%)]"
+      >
+        <BrandMedallion src={podcastBrand.logo} zoom={podcastBrand.zoom} keepInside className={logoSize} />
+      </span>
+    );
+
+  /** The title is the card's real button; its invisible layer covers the whole card. */
+  const renderCardTitle = (title: string, onOpen: () => void, visuallyHidden = false) => (
+    <h3 className={`${cardTitle} !text-[17px] !line-clamp-none`}>
+      <button type="button" data-card-target onClick={onOpen} className={cardStretchedButton}>
+        <span className={visuallyHidden ? 'sr-only' : undefined}>{title}</span>
+      </button>
+    </h3>
+  );
+
+  const renderCardShare = (title: string, payload: SharePayload, position = '') => (
+    <span className={`${position || 'relative'} z-[2]`}>
+      <ShareButton variant="icon" title={`Share ${title}`} payload={payload} className="!w-10 !h-10 !rounded-full" />
+    </span>
+  );
+
+  const renderStaffTools = (item: SportechTalkShowcaseItem, noun: string) => (
+    <span className={`${cardOverlayAbove} inline-flex items-center gap-1.5`}>
+      <button
+        type="button"
+        onClick={() => setEditingOverlayItem(item)}
+        aria-label={`Edit text and buttons on ${item.title}`}
+        title="Edit text & buttons"
+        className="btn-secondary w-10 h-10"
+      >
+        <Edit3 className="w-4 h-4" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        onClick={() => setDeleteShowcaseTarget(item)}
+        aria-label={`Delete ${item.title}`}
+        title={`Delete ${noun}`}
+        className="btn-secondary w-10 h-10 !text-red-700"
+      >
+        <Trash2 className="w-4 h-4" aria-hidden="true" />
+      </button>
+    </span>
+  );
+
+  const renderAudioCard = (card: {
+    key: string;
+    title: string;
+    image: string;
+    meta: string;
+    speaker: string;
+    isLive?: boolean;
+    share: SharePayload;
+    onOpen: () => void;
+    staffItem?: SportechTalkShowcaseItem;
+  }) => (
+    <article key={card.key} className={`p-4 sm:p-5 flex flex-col gap-4 ${cardSurface} !rounded-[20px] ${cardInteractiveWithin()}`}>
+      <div className="flex-1 flex items-start gap-4">
+        <div className="relative w-[84px] h-[84px] rounded-[14px] overflow-hidden bg-[#F3F3EF] shrink-0">
+          {renderCover(card.image, 'w-[60px] h-[60px]')}
+        </div>
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className={cardMeta}>
+            {card.isLive && <span className="font-semibold text-[#D21F2B]">Live now · </span>}
+            {card.meta}
+          </p>
+          {renderCardTitle(card.title, card.onOpen)}
+          {card.speaker && <p className={cardMeta}>{card.speaker}</p>}
+        </div>
+      </div>
+      <div className={`pt-3 flex items-center justify-between gap-2 ${cardDivider}`}>
+        <span className={cardAction}>
+          <Headphones className="w-4 h-4" aria-hidden="true" />
+          <span>{accessLabel('Listen', 'listen')}</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          {card.staffItem && renderStaffTools(card.staffItem, 'clip')}
+          {renderCardShare(card.title, card.share)}
+        </span>
+      </div>
+    </article>
+  );
 
   return (
     <div className="min-h-screen bg-[#faf8f5] text-slate-900 flex flex-col justify-between overflow-x-clip">
@@ -3131,471 +3233,195 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         )}
 
         {/* ====================================================== */}
-        {/* 2C. AUDIO PODCASTS & SOUNDBITES STUDIO SHELF           */}
+        {/* 2C. AUDIO PODCASTS AND SHORT CLIPS                      */}
         {/* ====================================================== */}
-        {streamMode !== 'video' && (audioTalksPool.length > 0 || audioSoundbites.length > 0 || (isStaff && streamMode === 'audio')) && (
-          <section className="space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#1B47D6]">
-                  <Headphones className="w-3.5 h-3.5 shrink-0" />
-                  <span>Episodes and short audio clips</span>
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                  Audio Podcasts
-                </h2>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
+        {streamMode !== 'video' && (playableAudio.length > 0 || audioSoundbites.length > 0 || (isStaff && streamMode === 'audio')) && (
+          <section className="space-y-5" aria-label="Audio Podcasts">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className={sectionTitle}>Audio Podcasts</h2>
+              <div className="flex flex-wrap items-center gap-2">
                 {streamMode !== 'audio' && (
-                  <button
-                    type="button"
-                    onClick={() => handleSelectStreamMode('audio')}
-                    className="px-3.5 py-2 rounded-xl bg-[#245BFF]/5 hover:bg-[#245BFF]/10 text-[#1B47D6] border border-[#245BFF]/20 text-xs font-bold cursor-pointer whitespace-nowrap"
-                  >
+                  <button type="button" onClick={() => handleSelectStreamMode('audio')} className={sectionButton}>
                     Show audio only
                   </button>
                 )}
                 {isStaff && onOpenTalkStudio && (
-                  <button
-                    type="button"
-                    onClick={onOpenTalkStudio}
-                    className="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-[#1B47D6] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
+                  <button type="button" onClick={onOpenTalkStudio} className={sectionButton}>
+                    <Plus className="w-4 h-4" aria-hidden="true" />
                     <span>Add Audio Episode</span>
                   </button>
                 )}
               </div>
             </div>
 
-            {audioTalksPool.length === 0 && audioSoundbites.length === 0 ? (
-              isStaff &&
-              onOpenTalkStudio && (
-                <div className="p-6 sm:p-8 rounded-2xl bg-white border border-dashed border-[#245BFF]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <h3 className="text-base font-bold text-slate-900">
-                      Publish Your First Audio Podcast or Soundbite
-                    </h3>
-                    <p className="text-xs text-slate-600 max-w-xl">
-                      Record directly with your microphone in Sportech Podcast Studio, upload MP3/WAV soundbites, or paste Spotify, SoundCloud &amp; Apple Podcasts episode links.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onOpenTalkStudio}
-                    className="px-4 py-2.5 rounded-xl bg-[#245BFF] hover:bg-[#1B47D6] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
-                  >
-                    <Headphones className="w-4 h-4" />
-                    <span>Open Audio Studio</span>
-                  </button>
-                </div>
-              )
+            {playableAudio.length === 0 && audioSoundbites.length === 0 ? (
+              <EmptyState
+                icon={Headphones}
+                title="No audio episodes yet"
+                message="Record with your microphone, upload an MP3 or WAV file, or paste a Spotify, SoundCloud or Apple Podcasts link."
+                actionLabel={onOpenTalkStudio ? 'Open Audio Studio' : undefined}
+                onAction={onOpenTalkStudio}
+              />
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                {audioSoundbites.map((bite) => {
-                  const thumb = resolveTalkVisualImage(bite.imageUrl, undefined, bite.domain);
-                  return (
-                    <article
-                      key={`audio_bite_card_${bite.id}`}
-                      onClick={() => openGuardedShowcase(bite)}
-                      className="group cursor-pointer p-4 rounded-2xl bg-white border border-[#245BFF]/20 hover:border-[#245BFF]/50 shadow-2xs hover:shadow-md transition-all flex items-center gap-4"
-                    >
-                      <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-slate-950 shrink-0">
-                        {thumb ? (
-                          <img
-                            src={thumb}
-                            alt={bite.title}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
-                        )}
-                        <div className="absolute inset-0 bg-slate-950/30 flex items-center justify-center">
-                          <span className="w-9 h-9 rounded-full bg-[#245BFF] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-                            <Headphones className="w-4 h-4" />
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="text-[11px] font-semibold text-[#1B47D6] truncate tabular-nums">
-                          Audio Soundbite · {getTalkDomainLabel(bite.domain)}
-                          {bite.durationLabel ? ` · ${bite.durationLabel}` : ''}
-                        </div>
-                        <h3 className="text-sm font-bold text-slate-950 group-hover:text-[#1B47D6] transition-colors line-clamp-2">
-                          {bite.title}
-                        </h3>
-                        {bite.speakerName && (
-                          <div className="text-[11px] text-slate-500 truncate">{bite.speakerName}</div>
-                        )}
-                      </div>
-
-                      <div className="flex flex-col items-end gap-1.5 shrink-0">
-                        <div onClick={(e) => e.stopPropagation()} className="flex items-center gap-1">
-                          <ShareButton
-                            variant="outline"
-                            size="xs"
-                            title={`Share ${bite.title}`}
-                            payload={buildShowcaseSharePayload(bite)}
-                          />
-                          {isStaff && !bite.id.startsWith('talk_hl_') && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => setEditingOverlayItem(bite)}
-                                title="Edit text & buttons"
-                                className="p-1 rounded-lg bg-slate-100 hover:bg-blue-600 text-slate-600 hover:text-white cursor-pointer"
-                              >
-                                <Edit3 className="w-3 h-3" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setDeleteShowcaseTarget(bite)}
-                                title="Delete soundbite"
-                                className="p-1 rounded-lg bg-slate-100 hover:bg-red-600 text-slate-600 hover:text-white cursor-pointer"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
-                            </>
-                          )}
-                        </div>
-                        <span className="px-2.5 py-1.5 rounded-xl bg-[#245BFF] group-hover:bg-[#1B47D6] text-white text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap">
-                          <Headphones className="w-3 h-3" />
-                          <span>{hasPodcastAccess ? 'Listen' : 'Sign in to listen'}</span>
-                        </span>
-                      </div>
-                    </article>
-                  );
-                })}
-
-                {audioTalksPool.map((talk) => {
-                  const cover = resolveTalkVisualImage(talk.thumbnailUrl, undefined, talk.domain);
-                  const epTag = formatEpisodeNumberTag(talk);
-                  const fmtLabel = getPodcastFormatLabel(inferTalkFormat(talk), true);
-                  return (
-                    <article
-                      key={`audio_ep_${talk.id}`}
-                      onClick={() => openGuardedTalk(talk)}
-                      className="group cursor-pointer p-4 rounded-2xl bg-white border border-stone-200 hover:border-[#245BFF]/50 shadow-2xs hover:shadow-md transition-all flex items-center gap-4"
-                    >
-                      <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-slate-950 shrink-0">
-                        {cover ? (
-                          <img
-                            src={cover}
-                            alt={talk.title}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
-                        )}
-                        <div className="absolute inset-0 bg-slate-950/30 flex items-center justify-center">
-                          <span className="w-9 h-9 rounded-full bg-[#245BFF] text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-                            <Headphones className="w-4 h-4" />
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="min-w-0 flex-1 space-y-1">
-                        <div className="text-[11px] font-semibold text-[#1B47D6] truncate tabular-nums">
-                          {fmtLabel}
-                          {epTag ? ` · ${epTag}` : ''}
-                          {talk.durationMinutes ? ` · ${talk.durationMinutes} min` : ''}
-                        </div>
-                        <h3 className="text-sm font-bold text-slate-950 group-hover:text-[#1B47D6] transition-colors line-clamp-2">
-                          {talk.title}
-                        </h3>
-                        <div className="text-[11px] text-slate-500 truncate">
-                          {talk.speakerName} · {inferTalkLanguage(talk)} ·{' '}
-                          {getPodcastCategoryLabel(inferTalkCategory(talk), true)}
-                          {talk.sportTopic ? ` · ${talk.sportTopic}` : ''}
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <ShareButton
-                          variant="outline"
-                          size="xs"
-                          title={`Share ${talk.title}`}
-                          payload={buildPodcastEpisodeSharePayload(talk)}
-                        />
-                        <span className="px-3 py-1.5 rounded-xl bg-slate-950 group-hover:bg-[#245BFF] text-white text-[11px] font-bold inline-flex items-center gap-1 whitespace-nowrap transition-colors">
-                          <Headphones className="w-3.5 h-3.5" />
-                          <span>{hasPodcastAccess ? 'Listen' : 'Sign in to listen'}</span>
-                        </span>
-                      </div>
-                    </article>
-                  );
-                })}
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                {audioSoundbites.map((bite) =>
+                  renderAudioCard({
+                    key: `audio_bite_card_${bite.id}`,
+                    title: bite.title,
+                    image: resolveTalkVisualImage(bite.imageUrl, undefined, bite.domain),
+                    meta: ['Short audio clip', bite.durationLabel].filter(Boolean).join(' · '),
+                    speaker: bite.speakerName || '',
+                    share: buildShowcaseSharePayload(bite),
+                    onOpen: () => openGuardedShowcase(bite),
+                    staffItem: isStaff && !bite.id.startsWith('talk_hl_') ? bite : undefined,
+                  })
+                )}
+                {playableAudio.map((talk) =>
+                  renderAudioCard({
+                    key: `audio_ep_${talk.id}`,
+                    title: talk.title,
+                    image: resolveTalkVisualImage(talk.thumbnailUrl, undefined, talk.domain),
+                    meta: [
+                      // "Audio Episode · Episode 1" would say it twice
+                      talk.episodeNumber && inferTalkFormat(talk) === 'audio_episode'
+                        ? ''
+                        : getPodcastFormatLabel(inferTalkFormat(talk), true),
+                      talk.episodeNumber ? `Episode ${talk.episodeNumber}` : '',
+                      talk.durationMinutes ? `${talk.durationMinutes} min` : '',
+                      inferTalkLanguage(talk),
+                    ].filter(Boolean).join(' · '),
+                    speaker: talk.speakerName,
+                    isLive: talk.status === 'live',
+                    share: buildPodcastEpisodeSharePayload(talk),
+                    onOpen: () => openGuardedTalk(talk),
+                  })
+                )}
               </div>
             )}
           </section>
         )}
 
         {/* ====================================================== */}
-        {/* 3. UPCOMING EPISODES VISUAL POSTERS & EVENT FLYERS     */}
+        {/* 3. UPCOMING EPISODES AND POSTERS                       */}
         {/* ====================================================== */}
         {((streamMode !== 'audio' && upcomingPosters.length > 0) || scheduledTalks.length > 0 || (isStaff && streamMode !== 'audio')) && (
-          <section className="space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-xs font-bold text-amber-700">
-                  <ImageIcon className="w-3.5 h-3.5 shrink-0" />
-                  <span>{content.upcomingBadge}</span>
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                  {content.upcomingTitle}
-                </h2>
+          <section className="space-y-5" aria-label={content.upcomingTitle}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                {content.upcomingBadge?.trim() &&
+                  !(content.upcomingTitle || '').toLowerCase().includes(content.upcomingBadge.trim().toLowerCase()) && (
+                    <p className="text-[14px] text-[#5E6168]">{content.upcomingBadge}</p>
+                  )}
+                <h2 className={sectionTitle}>{content.upcomingTitle}</h2>
               </div>
-
               {isStaff && onOpenTalkStudio && (
-                <button
-                  type="button"
-                  onClick={onOpenTalkStudio}
-                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-stone-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <Plus className="w-3.5 h-3.5" />
+                <button type="button" onClick={onOpenTalkStudio} className={sectionButton}>
+                  <Plus className="w-4 h-4" aria-hidden="true" />
                   <span>Upload Episode Poster</span>
                 </button>
               )}
             </div>
 
             {upcomingPosters.length === 0 && scheduledTalks.length === 0 ? (
-              isStaff &&
-              onOpenTalkStudio && (
-                <div className="p-6 sm:p-8 rounded-2xl bg-white border border-dashed border-stone-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <h3 className="text-base font-bold text-slate-900">
-                      Showcase Upcoming Episodes with Event Posters &amp; Flyers
-                    </h3>
-                    <p className="text-xs text-slate-600 max-w-xl">
-                      Upload promotional graphics, guest speaker announcements, and schedules in Sportech Podcast Studio &rarr; Upcoming Posters.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onOpenTalkStudio}
-                    className="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
-                  >
-                    <ImageIcon className="w-4 h-4" />
-                    <span>Upload Episode Poster</span>
-                  </button>
-                </div>
-              )
+              <EmptyState
+                icon={Calendar}
+                title="No upcoming episodes yet"
+                message="Upload a poster or schedule an episode in Podcast Studio and it will show here."
+                actionLabel={onOpenTalkStudio ? 'Open Podcast Studio' : undefined}
+                onAction={onOpenTalkStudio}
+              />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {/* Admin-Uploaded Upcoming Posters — uniform 4:3 card framing so every poster fits cleanly */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                 {upcomingPosters.map((poster) => {
                   const posterImg = resolveTalkVisualImage(poster.imageUrl, undefined, poster.domain);
                   const customButtons = Array.isArray(poster.actionButtons) ? poster.actionButtons : [];
+                  const showText = poster.showOverlayText !== false;
                   return (
-                    <article
-                      key={poster.id}
-                      onClick={() => openGuardedShowcase(poster)}
-                      className="group cursor-pointer rounded-2xl bg-white border border-stone-200 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col justify-between"
-                    >
-                      <div className="relative w-full aspect-[4/3] bg-slate-950 overflow-hidden">
-                        {posterImg ? (
-                          <>
-                            <img
-                              src={posterImg}
-                              alt=""
-                              aria-hidden="true"
-                              referrerPolicy="no-referrer"
-                              className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-50 brightness-50"
-                            />
-                            <img
-                              src={posterImg}
-                              alt={poster.title}
-                              referrerPolicy="no-referrer"
-                              className={`relative z-[1] w-full h-full object-contain px-2 pt-2 ${
-                                poster.showOverlayText !== false ? 'pb-16' : 'pb-2'
-                              } group-hover:scale-[1.03] transition-transform duration-500`}
-                            />
-                          </>
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 flex items-center justify-center">
-                            <ImageIcon className="w-9 h-9 text-blue-300/60" />
-                          </div>
+                    <article key={poster.id} className={`overflow-hidden flex flex-col ${cardSurface} !rounded-[20px] ${cardInteractiveWithin()}`}>
+                      <div className="relative w-full aspect-[4/3] bg-[#F3F3EF] overflow-hidden">
+                        {renderCover(posterImg, 'w-24 h-24', true)}
+                        {poster.showBadge !== false && poster.badgeText?.trim() && (
+                          <span className={`${cardChipLight} !bg-white absolute top-3 left-3 max-w-[calc(100%-76px)]`}>
+                            <span className="truncate">{poster.badgeText.trim()}</span>
+                          </span>
                         )}
-                        {poster.showOverlayText !== false && (
-                          <div className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-slate-950 via-slate-950/80 to-transparent z-[2]" />
-                        )}
-
-                        <div className="absolute top-3 left-3 right-3 z-[3] flex items-center justify-between gap-2">
-                          <div>
-                            {poster.showBadge !== false && poster.badgeText?.trim() && (
-                              <span className="px-2.5 py-1 rounded-lg bg-white/95 text-slate-900 text-[10px] font-bold uppercase tracking-wider shadow-xs">
-                                {poster.badgeText.trim()}
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-1.5">
-                            <ShareButton
-                              variant="icon"
-                              size="xs"
-                              title={`Share ${poster.title}`}
-                              payload={buildShowcaseSharePayload(poster)}
-                            />
-                            {isStaff && (
-                              <div
-                                onClick={(e) => e.stopPropagation()}
-                                className="flex items-center gap-1"
-                              >
-                                <button
-                                  type="button"
-                                  onClick={() => setEditingOverlayItem(poster)}
-                                  title="Edit text & buttons on poster"
-                                  className="px-2.5 py-1.5 rounded-xl bg-white/95 hover:bg-blue-600 text-slate-900 hover:text-white text-[11px] font-bold inline-flex items-center gap-1 shadow-xs cursor-pointer transition-colors"
-                                >
-                                  <Edit3 className="w-3 h-3" />
-                                  <span>Edit Text &amp; Buttons</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setDeleteShowcaseTarget(poster)}
-                                  title="Delete poster"
-                                  aria-label="Delete poster"
-                                  className="p-1.5 rounded-xl bg-white/95 hover:bg-red-600 text-slate-700 hover:text-white shadow-xs cursor-pointer transition-colors"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            )}
-
-                            <span className="p-2 rounded-xl bg-slate-950/80 text-white inline-flex items-center justify-center backdrop-blur-xs opacity-90 group-hover:opacity-100">
-                              <ArrowUpRight className="w-4 h-4" />
-                            </span>
-                          </div>
-                        </div>
-
-                        {poster.showOverlayText !== false && (
-                          <div className="absolute bottom-3.5 left-4 right-4 z-[3] text-white space-y-1">
-                            {poster.eventDateLabel && (
-                              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5 tabular-nums">
-                                <Calendar className="w-3.5 h-3.5 shrink-0" />
-                                <span>{poster.eventDateLabel}</span>
-                              </div>
-                            )}
-                            <h3 className="text-base sm:text-lg font-extrabold line-clamp-2 leading-snug text-white">
-                              {poster.title}
-                            </h3>
-                          </div>
-                        )}
+                        {renderCardShare(poster.title, buildShowcaseSharePayload(poster), 'absolute top-3 right-3')}
                       </div>
 
-                      {(poster.showOverlayText !== false || customButtons.length > 0) && (
-                        <div className="p-4 space-y-2.5">
-                          {poster.showOverlayText !== false && (
-                            <div className="space-y-1.5">
-                              <div className="text-[11px] font-medium text-slate-500 truncate">
-                                {poster.eyebrowText?.trim() ||
-                                  `${getTalkDomainLabel(poster.domain)} · ${(
-                                    poster.targetApps || ['all']
-                                  )
-                                    .map(getTalkTargetAppLabel)
-                                    .join(' · ')}`}
-                              </div>
+                      <div className="p-5 flex-1 flex flex-col gap-3">
+                        <div className="flex-1 space-y-1.5">
+                          {showText && poster.eventDateLabel && (
+                            <p className="text-[13px] font-semibold text-[#1A46D6] flex items-center gap-1.5">
+                              <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
+                              <span>{poster.eventDateLabel}</span>
+                            </p>
+                          )}
+                          {renderCardTitle(poster.title, () => openGuardedShowcase(poster), !showText)}
+                          {showText && (
+                            <>
+                              {poster.eyebrowText?.trim() && <p className={cardMeta}>{poster.eyebrowText.trim()}</p>}
                               {poster.speakerName && (
-                                <div className="text-xs font-bold text-slate-900 truncate">
-                                  {poster.speakerName}
-                                  {poster.speakerRole ? (
-                                    <span className="font-normal text-slate-600">
-                                      {' '}
-                                      · {poster.speakerRole}
-                                    </span>
-                                  ) : null}
-                                </div>
-                              )}
-                              {poster.caption && (
-                                <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                                  {poster.caption}
+                                <p className={cardMeta}>
+                                  {[poster.speakerName, poster.speakerRole].filter(Boolean).join(' · ')}
                                 </p>
                               )}
-                            </div>
-                          )}
-
-                          {customButtons.length > 0 && (
-                            <div
-                              onClick={(e) => e.stopPropagation()}
-                              className="flex flex-wrap items-center gap-2 pt-0.5"
-                            >
-                              {customButtons.map((btn) => renderShowcaseActionButton(btn, poster))}
-                            </div>
+                              {poster.caption && <p className={`${cardText} line-clamp-3`}>{poster.caption}</p>}
+                            </>
                           )}
                         </div>
-                      )}
+                        {customButtons.length > 0 && (
+                          <div className={`${cardOverlayAbove} flex flex-wrap items-center gap-2`}>
+                            {customButtons.map((btn) => renderShowcaseActionButton(btn, poster))}
+                          </div>
+                        )}
+                        <div className={`pt-3 flex flex-wrap items-center justify-between gap-2 ${cardDivider}`}>
+                          <span className={cardAction}>
+                            <span>{accessLabel('See poster', 'join')}</span>
+                          </span>
+                          {isStaff && renderStaffTools(poster, 'poster')}
+                        </div>
+                      </div>
                     </article>
                   );
                 })}
 
-                {/* Scheduled Upcoming Live Talks */}
                 {scheduledTalks.map((talk) => {
-                  const thumb = resolveTalkVisualImage(
-                    talk.thumbnailUrl,
-                    talk.streamUrl,
-                    talk.domain
-                  );
+                  const countdown = startsInLabel(talk.scheduledStart);
                   return (
-                    <article
-                      key={`upcoming_talk_${talk.id}`}
-                      onClick={() => openGuardedTalk(talk)}
-                      className="group cursor-pointer rounded-2xl bg-white border border-stone-200 overflow-hidden shadow-xs hover:shadow-lg transition-all flex flex-col justify-between"
-                    >
-                      <div className="relative w-full aspect-[4/3] bg-slate-950 overflow-hidden">
-                        {thumb ? (
-                          <img
-                            src={thumb}
-                            alt={talk.title}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
-                        )}
-                        <div className="absolute inset-0 bg-linear-to-t from-slate-950/92 via-slate-950/30 to-transparent" />
-                        <div className="absolute top-3 right-3 z-[3]">
-                          <ShareButton
-                            variant="icon"
-                            size="xs"
-                            title={`Share ${talk.title}`}
-                            payload={buildPodcastEpisodeSharePayload(talk)}
-                          />
-                        </div>
-                        <div className="absolute bottom-4 left-4 right-4 text-white space-y-1">
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5 tabular-nums">
-                            <Calendar className="w-3.5 h-3.5 shrink-0" />
-                            <span>
-                              {talk.autoStartOnYouTubeLive
-                                ? 'YouTube Studio Auto-Live Ready'
-                                : talk.scheduledStart
-                                ? `${formatScheduledDateTime(talk.scheduledStart)} · ${formatCountdownUntil(
-                                    talk.scheduledStart
-                                  )}`
-                                : 'Upcoming Live Session'}
-                            </span>
-                          </div>
-                          <h3 className="text-base sm:text-lg font-extrabold line-clamp-2 leading-snug text-white">
-                            {talk.title}
-                          </h3>
-                        </div>
+                    <article key={`upcoming_talk_${talk.id}`} className={`overflow-hidden flex flex-col ${cardSurface} !rounded-[20px] ${cardInteractiveWithin()}`}>
+                      <div className="relative w-full aspect-video bg-[#F3F3EF] overflow-hidden">
+                        {renderCover(resolveTalkVisualImage(talk.thumbnailUrl, talk.streamUrl, talk.domain), 'w-24 h-24')}
+                        <span className={`${cardChipLight} !bg-white absolute top-3 left-3`}>
+                          {inferTalkMediaKind(talk) === 'audio' ? (
+                            <Headphones className="w-3.5 h-3.5" aria-hidden="true" />
+                          ) : (
+                            <Film className="w-3.5 h-3.5" aria-hidden="true" />
+                          )}
+                          <span>{getPodcastFormatLabel(inferTalkFormat(talk), true)}</span>
+                        </span>
+                        {renderCardShare(talk.title, buildPodcastEpisodeSharePayload(talk), 'absolute top-3 right-3')}
                       </div>
 
-                      <div className="p-4 flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="text-xs font-bold text-slate-900 truncate">
-                            {talk.speakerName}
-                          </div>
-                          <div className="text-[11px] text-slate-500 truncate">
-                            {talk.speakerRole} · {getTalkDomainLabel(talk.domain)}
-                          </div>
+                      <div className="p-5 flex-1 flex flex-col gap-3">
+                        <div className="flex-1 space-y-1.5">
+                          <p className="text-[13px] font-semibold text-[#1A46D6] flex items-start gap-1.5">
+                            <Calendar className="w-4 h-4 shrink-0 mt-px" aria-hidden="true" />
+                            <span>
+                              {talk.scheduledStart
+                                ? `${formatScheduledDateTime(talk.scheduledStart)}${countdown ? `, ${countdown}` : ''}`
+                                : 'Date to be announced'}
+                            </span>
+                          </p>
+                          {renderCardTitle(talk.title, () => openGuardedTalk(talk))}
+                          <p className={cardMeta}>{[talk.speakerName, talk.speakerRole].filter(Boolean).join(' · ')}</p>
+                          {talk.description && <p className={`${cardText} line-clamp-2`}>{talk.description}</p>}
                         </div>
-                        <span className="px-3 py-1.5 rounded-xl bg-slate-900 group-hover:bg-blue-600 text-white text-xs font-bold shrink-0 whitespace-nowrap transition-colors">
-                          {hasPodcastAccess ? 'Watch live' : 'Sign in to watch'}
-                        </span>
+                        <div className={`pt-3 ${cardDivider}`}>
+                          <span className={cardAction}>
+                            <span>{accessLabel('See details', 'join')}</span>
+                            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          </span>
+                        </div>
                       </div>
                     </article>
                   );
