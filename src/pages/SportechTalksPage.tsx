@@ -5,6 +5,7 @@ import {
   cardChip,
   cardDivider,
   cardInteractiveWithin,
+  cardOverlayAbove,
   cardStretchedButton,
   cardMediaFallback,
   cardMediaImage,
@@ -14,6 +15,7 @@ import {
   cardTitle,
 } from '../components/common/cardStyles';
 import { EmptyState } from '../components/common/EmptyState';
+import { BrandMedallion, MilkTexture, useServiceBrand } from '../components/common/BrandSurfaces';
 import {
   Mic,
   Play,
@@ -23,7 +25,6 @@ import {
   Building2,
   Plus,
   Calendar,
-  Youtube,
   Image as ImageIcon,
   ArrowUpRight,
   Sparkles,
@@ -33,14 +34,9 @@ import {
   Trash2,
   ExternalLink,
   ArrowRight,
-  ArrowLeft,
   GraduationCap,
-  LogOut,
-  Lock,
   Mail,
-  MailCheck,
   MapPin,
-  RefreshCw,
   ShieldCheck,
   UserPlus,
   CheckCircle2,
@@ -80,6 +76,7 @@ import {
   resolveInnovationsImage,
   subscribeToSiteContentChanges,
 } from '../utils/siteContent';
+import { isUpcomingSlide, orderFeaturedSlides } from '../utils/podcastFeatured';
 import { PageHeroBanner } from '../components/common/PageHeroBanner';
 import {
   ALL_PODCAST_FORMAT_OPTIONS,
@@ -161,6 +158,9 @@ import {
   topBarMenuSection,
   topBarMenuLabel,
 } from '../components/common/topBarStyles';
+
+const featuredArrow =
+  'w-11 h-11 rounded-full bg-white hover:bg-[#F7F7F2] border border-[#C9CAC2] text-black flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40';
 
 interface SportechTalksPageProps {
   activePlatform?: ServiceId | null;
@@ -259,7 +259,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
   const [deleteShowcaseTarget, setDeleteShowcaseTarget] = useState<SportechTalkShowcaseItem | null>(null);
   const [deletingShowcase, setDeletingShowcase] = useState(false);
 
-  // Hero 3-second auto-advancing showcase slider state
+  // Which featured episode is showing (changed only by the visitor)
+  const podcastBrand = useServiceBrand('sportech-podcast');
+  const gateRef = useRef<HTMLElement>(null);
   const [heroSlideIndex, setHeroSlideIndex] = useState(0);
 
   // Sportech Education-style Top Header Navigation State
@@ -776,14 +778,14 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           slides.push({
             id: key,
             slideKind: 'live_talk',
-            badgeText: talk.status === 'live' ? 'LIVE ON YOUTUBE' : 'AUTO-LIVE STAGE READY',
+            badgeText: talk.status === 'live' ? 'Live now' : 'Upcoming live session',
             showBadge: true,
             isLive: talk.status === 'live',
             isAutoLive: Boolean(talk.autoStartOnYouTubeLive && talk.status !== 'live'),
             isPosterFit: false,
             metaLine: `${getTalkDomainFullLabel(talk.domain)} · ${getPodcastFormatLabel(inferTalkFormat(talk), true)} · ${talk.speakerName}`,
             title: talk.title,
-            subtitle: talk.topicTheme || talk.description || 'Join the live broadcast stage.',
+            subtitle: talk.topicTheme || talk.description || 'Join us live.',
             showOverlayText: true,
             actionButtons: [],
             imageUrl: resolveTalkVisualImage(
@@ -813,7 +815,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         slides.push({
           id: key,
           slideKind: 'video_highlight',
-          badgeText: item.badgeText?.trim() || getShowcaseContentFormatLabel(fmt).toUpperCase(),
+          badgeText: item.badgeText?.trim() || getShowcaseContentFormatLabel(fmt),
           showBadge: item.showBadge !== false,
           isPosterFit: item.aspectOrientation === 'portrait' || item.aspectOrientation === 'square' || fmt === 'short' || fmt === 'reel',
           metaLine: item.eyebrowText?.trim() || parts.join(' · '),
@@ -843,7 +845,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         slides.push({
           id: key,
           slideKind: 'audio_episode',
-          badgeText: bite.badgeText?.trim() || 'AUDIO SOUNDBITE',
+          badgeText: bite.badgeText?.trim() || 'Short audio clip',
           showBadge: bite.showBadge !== false,
           isAudio: true,
           isPosterFit: true,
@@ -857,7 +859,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         });
       });
 
-      audioTalksPool.slice(0, 4).forEach((talk) => {
+      // Scheduled episodes come in step 5, so they are not listed twice.
+      audioTalksPool.filter((t) => t.status !== 'scheduled').slice(0, 4).forEach((talk) => {
         const key = `audio_talk_${talk.id}`;
         if (seenIds.has(key)) return;
         seenIds.add(key);
@@ -865,13 +868,14 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         slides.push({
           id: key,
           slideKind: 'audio_episode',
-          badgeText: `${getPodcastFormatLabel(inferTalkFormat(talk), true).toUpperCase()}`,
+          badgeText: talk.status === 'live' ? 'Live now' : getPodcastFormatLabel(inferTalkFormat(talk), true),
           showBadge: true,
+          isLive: talk.status === 'live',
           isAudio: true,
           isPosterFit: false,
           metaLine: [epTag, getTalkDomainFullLabel(talk.domain), talk.speakerName].filter(Boolean).join(' · '),
           title: talk.title,
-          subtitle: talk.topicTheme || talk.description || 'Stream full studio audio podcast.',
+          subtitle: talk.topicTheme || talk.description || '',
           showOverlayText: true,
           actionButtons: [],
           imageUrl: resolveTalkVisualImage(talk.thumbnailUrl, undefined, talk.domain),
@@ -892,7 +896,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         slides.push({
           id: key,
           slideKind: 'upcoming_poster',
-          badgeText: poster.badgeText?.trim() || 'UPCOMING EPISODE POSTER',
+          badgeText: poster.badgeText?.trim() || 'Upcoming episode',
           showBadge: poster.showBadge !== false,
           isPosterFit: true,
           metaLine: poster.eyebrowText?.trim() || parts.join(' · '),
@@ -916,7 +920,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
       slides.push({
         id: key,
         slideKind: 'scheduled_talk',
-        badgeText: isAudio ? 'UPCOMING AUDIO PREMIERE' : 'UPCOMING LIVE TALK',
+        badgeText: isAudio ? 'Upcoming audio episode' : 'Upcoming live session',
         showBadge: true,
         isAudio,
         isPosterFit: false,
@@ -924,7 +928,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           talk.scheduledStart ? ` · ${formatScheduledDateTime(talk.scheduledStart)}` : ''
         } · ${talk.speakerName}`,
         title: talk.title,
-        subtitle: talk.topicTheme || talk.description || 'Reserve your seat in the waiting stage.',
+        subtitle: talk.topicTheme || talk.description || 'Join us when it starts.',
         showOverlayText: true,
         actionButtons: [],
         imageUrl: resolveTalkVisualImage(talk.thumbnailUrl, talk.streamUrl, talk.domain),
@@ -938,21 +942,19 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
       slides.push({
         id: 'studio_default',
         slideKind: firstPlayable ? 'scheduled_talk' : 'studio_default',
-        badgeText: streamMode === 'audio' ? 'SPORTECH AUDIO STUDIO' : 'SPORTECH STUDIO STAGE',
+        badgeText: 'Sportech Podcast',
         showBadge: true,
         isAudio: streamMode === 'audio',
         isPosterFit: false,
         metaLine: firstPlayable
           ? `${getTalkDomainFullLabel(firstPlayable.domain)} · ${firstPlayable.speakerName}`
-          : 'Video Podcasts · Shorts & Reels · Audio Podcasts',
+          : '',
         title:
           firstPlayable?.title ||
-          (streamMode === 'audio'
-            ? 'Studio Audio Podcasts & Soundbites Across Sportech'
-            : 'Video Podcasts, 9:16 Shorts & Audio Briefings Across Sportech'),
+          'New episodes are coming soon',
         subtitle:
           firstPlayable?.topicTheme ||
-          'Choose Video Podcasts for visual broadcasts and reels, or Audio Podcasts for studio listening.',
+          'Conversations on sport, technology and youth from the Sportech studio in Kampala.',
         showOverlayText: true,
         actionButtons: [],
         imageUrl: firstPlayable
@@ -966,7 +968,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
       });
     }
 
-    return slides;
+    return orderFeaturedSlides(slides);
   }, [
     talks,
     streamMode,
@@ -986,41 +988,38 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
     }
   }, [heroSlideIndex, heroSlides.length]);
 
-  // Auto-advance highlight & poster slides every 3 seconds
+  // A new choice of video or audio starts from its first featured episode
   useEffect(() => {
-    if (
-      heroSlides.length <= 1 ||
-      Boolean(activeTalk) ||
-      Boolean(activeShowcase) ||
-      Boolean(editingOverlayItem) ||
-      Boolean(deleteShowcaseTarget)
-    ) {
-      return;
-    }
-    const timer = window.setInterval(() => {
-      setHeroSlideIndex((prev) => (prev + 1) % heroSlides.length);
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [
-    heroSlides.length,
-    activeTalk,
-    activeShowcase,
-    editingOverlayItem,
-    deleteShowcaseTarget,
-  ]);
+    setHeroSlideIndex(0);
+  }, [streamMode]);
 
   const safeSlideIndex = heroSlideIndex % Math.max(1, heroSlides.length);
   const currentHeroSlide = heroSlides[safeSlideIndex] || heroSlides[0];
+  const heroHasTarget = Boolean(currentHeroSlide?.talkRef || currentHeroSlide?.showcaseRef);
+  const heroIsUpcoming = Boolean(currentHeroSlide && isUpcomingSlide(currentHeroSlide));
+  const heroButtonLabel = !heroHasTarget
+    ? 'See all episodes'
+    : !hasPodcastAccess && user
+    ? requiresEmailVerification
+      ? 'Verify your email first'
+      : 'Add Podcast to your account'
+    : !hasPodcastAccess
+    ? currentHeroSlide.isAudio
+      ? 'Sign in to listen'
+      : 'Sign in to watch'
+    : heroIsUpcoming
+    ? 'See upcoming episode'
+    : currentHeroSlide.isAudio
+    ? 'Listen now'
+    : currentHeroSlide.isLive
+    ? 'Watch live'
+    : 'Watch now';
 
-  const liveCount = talks.filter((t) => t.publicationStatus === 'published' && t.status === 'live').length;
   const videoCount = talks.filter(
     (t) => t.publicationStatus === 'published' && inferTalkMediaKind(t) === 'video'
   ).length;
   const audioCount = talks.filter(
     (t) => t.publicationStatus === 'published' && inferTalkMediaKind(t) === 'audio'
-  ).length;
-  const recordedCount = talks.filter(
-    (t) => t.publicationStatus === 'published' && (t.status === 'recorded' || t.status === 'ended')
   ).length;
 
   const openGuardedTalk = (talk: SportechTalk) => {
@@ -1040,6 +1039,12 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
   };
 
   const handleOpenSlide = (slide?: HeroSlide) => {
+    if (!hasPodcastAccess && user) {
+      // Already signed in: go to the box above that adds the Podcast or checks the email.
+      gateRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      gateRef.current?.focus({ preventScroll: true });
+      return;
+    }
     if (!hasPodcastAccess) {
       onOpenAuthModal?.(user ? 'signin' : 'signup');
       return;
@@ -1059,13 +1064,11 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
     }
   };
 
-  const handlePrevHeroSlide = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handlePrevHeroSlide = () => {
     setHeroSlideIndex((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
   };
 
-  const handleNextHeroSlide = (e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleNextHeroSlide = () => {
     setHeroSlideIndex((prev) => (prev + 1) % heroSlides.length);
   };
 
@@ -2209,707 +2212,382 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         {!hasPodcastAccess && !user ? (
           <section
             aria-label="Sign in to listen"
-            className="rounded-2xl border border-black/10 bg-white p-4 sm:p-5 flex flex-col md:flex-row md:items-center gap-4 md:gap-6"
+            className="rounded-[20px] border border-[#E2E2DC] bg-white p-5 sm:p-6 flex flex-col md:flex-row md:items-center gap-4 md:gap-6"
           >
-            <div className="flex items-start gap-3 min-w-0 flex-1">
-              <span className="w-10 h-10 rounded-xl bg-[#245BFF]/10 text-[#245BFF] flex items-center justify-center shrink-0">
-                <Headphones className="w-5 h-5" aria-hidden="true" />
-              </span>
-              <div className="min-w-0">
-                <h2 className="text-base sm:text-lg font-bold text-black">
-                  {initialTalkId || initialShowcaseId
-                    ? 'Sign in to open the shared episode'
-                    : 'Listen free with a Sportech account'}
-                </h2>
-                <p className="text-sm text-black/60 leading-relaxed">
-                  Browse the episodes below. Create a free account or sign in to play episodes, watch live
-                  sessions and join the chat.
-                </p>
-              </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-[17px] sm:text-[19px] font-bold text-black">
+                {initialTalkId || initialShowcaseId
+                  ? 'Sign in to open the shared episode'
+                  : 'Listen free with a Sportech account'}
+              </h2>
+              <p className="mt-1 text-[14px] text-[#5E6168] leading-relaxed">
+                Play episodes, watch live sessions and join the chat.
+              </p>
             </div>
             <div className="flex flex-wrap gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => onOpenAuthModal?.('signup')}
-                className="min-h-[44px] px-5 rounded-xl bg-[#245BFF] hover:bg-[#1B47D6] text-white text-sm font-bold flex items-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
+                className="btn-primary min-h-[44px] px-5 text-[14px]"
               >
-                <UserPlus className="w-4 h-4" aria-hidden="true" />
-                <span>Create free account</span>
+                Create free account
               </button>
               <button
                 type="button"
                 onClick={() => onOpenAuthModal?.('signin')}
-                className="min-h-[44px] px-5 rounded-xl border border-black/15 bg-white hover:border-black/30 text-black text-sm font-bold cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/30"
+                className="btn-secondary min-h-[44px] px-5 text-[14px]"
               >
                 Sign in
               </button>
             </div>
           </section>
-        ) : !hasPodcastAccess ? (
-          <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-6 lg:gap-10 py-2 sm:py-6">
-            {/* Editorial Pitch */}
-            <div className="lg:col-span-6 flex flex-col justify-center space-y-5">
-              <div className="inline-flex items-center gap-2 text-xs font-bold text-[#1B47D6]">
-                <Mic className="w-3.5 h-3.5 shrink-0" />
-                <span>{content.eyebrow}</span>
-              </div>
-
-              <h2 className="text-[clamp(1.35rem,2.8vw,2.35rem)] font-extrabold tracking-[0.02em] leading-[1.16] line-clamp-2 text-slate-950">
-                {content.headline}
-              </h2>
-
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
-                {content.subtitle}
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                <div className="p-3.5 rounded-2xl bg-white border border-stone-200/90 shadow-2xs space-y-1">
-                  <Radio className="w-4 h-4 text-red-600" />
-                  <div className="text-xs font-bold text-slate-900">Live Broadcasts</div>
-                  <p className="text-[11px] text-slate-500 leading-snug">
-                    Watch YouTube Studio stages and ask speakers live questions.
-                  </p>
-                </div>
-                <div className="p-3.5 rounded-2xl bg-white border border-stone-200/90 shadow-2xs space-y-1">
-                  <Film className="w-4 h-4 text-[#245BFF]" />
-                  <div className="text-xs font-bold text-slate-900">Video Highlights</div>
-                  <p className="text-[11px] text-slate-500 leading-snug">
-                    Curated key clips across sports tech, coaching &amp; youth education.
-                  </p>
-                </div>
-                <div className="p-3.5 rounded-2xl bg-white border border-stone-200/90 shadow-2xs space-y-1">
-                  <Calendar className="w-4 h-4 text-[#245BFF]" />
-                  <div className="text-xs font-bold text-slate-900">Full Replays</div>
-                  <p className="text-[11px] text-slate-500 leading-snug">
-                    Explore upcoming episode posters and on-demand recordings.
-                  </p>
-                </div>
-              </div>
+        ) : user && !hasPodcastAccess ? (
+          <section
+            ref={gateRef}
+            tabIndex={-1}
+            aria-label={requiresEmailVerification ? 'Verify your email' : 'Start listening'}
+            className="rounded-[28px] overflow-hidden border border-[#E2E2DC] bg-white flex flex-col sm:flex-row focus:outline-none focus:ring-[3px] focus:ring-[#245BFF]/40"
+          >
+            <div className="relative shrink-0 h-32 sm:h-auto sm:w-56 lg:w-72 bg-[#F3F3EF] overflow-hidden flex items-center justify-center">
+              <MilkTexture idPrefix="st-podcast-gate" />
+              <BrandMedallion
+                src={podcastBrand.logo}
+                zoom={podcastBrand.zoom}
+                keepInside
+                className="relative w-20 h-20 sm:w-28 sm:h-28 shadow-[0_12px_32px_rgba(0,0,0,0.14)]"
+              />
             </div>
+            <div className="flex-1 min-w-0 p-5 sm:p-8 space-y-4">
+              <div className="space-y-2">
+                <h2 className="text-[24px] sm:text-[30px] font-extrabold text-black tracking-tight leading-[1.15]">
+                  {requiresEmailVerification ? 'Verify your email' : 'Start listening'}
+                </h2>
+                <p className="text-[15px] text-[#5E6168] leading-relaxed max-w-[60ch]">
+                  {requiresEmailVerification ? (
+                    <>
+                      Open the link we sent to{' '}
+                      <span className="font-semibold text-black [overflow-wrap:anywhere]">{user.email}</span>, then continue here to
+                      start listening.
+                    </>
+                  ) : (
+                    <>
+                      Add Sportech Podcast to your account,{' '}
+                      <span className="font-semibold text-black [overflow-wrap:anywhere]">{user.email}</span>. It&apos;s free.
+                    </>
+                  )}
+                </p>
+              </div>
 
-            {/* Branded Sign Up / Sign In / Activation Gate Card */}
-            <div className="lg:col-span-6 p-[3px] rounded-[26px] bg-linear-to-br from-[#245BFF] via-white to-[#245BFF] shadow-[0_20px_48px_-18px_rgba(36,91,255,0.32)]">
-              <div className="h-full rounded-[23px] bg-white p-6 sm:p-9 flex flex-col justify-center space-y-6">
-                {!user ? (
+              {gateFeedback && (
+                <div
+                  role="status"
+                  className={`p-3 rounded-[14px] text-[14px] font-medium border ${
+                    gateFeedback.type === 'success'
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                      : 'bg-red-50 border-red-200 text-red-800'
+                  }`}
+                >
+                  {gateFeedback.text}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                {requiresEmailVerification ? (
                   <>
-                    <div className="space-y-3">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#1B47D6]">
-                        {initialTalkId || initialShowcaseId
-                          ? 'Shared Broadcast Ready · Free Member Access'
-                          : 'Members-Only Content'}
-                      </div>
-                      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
-                        {initialTalkId || initialShowcaseId
-                          ? 'Sign In or Sign Up to Open This Shared Episode'
-                          : 'Get Started to Watch & Listen'}
-                      </h2>
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        {initialTalkId || initialShowcaseId
-                          ? 'You clicked a shared Sportech Podcast link. Sign up free or sign in below to jump straight into this video, reel, or audio episode.'
-                          : 'Sign up for a free Sportech Podcast account or sign in with your existing credentials to unlock all live episodes, highlight reels, upcoming posters, and the full podcast archive.'}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => onOpenAuthModal?.('signup')}
-                        className="flex-1 py-3.5 px-6 rounded-xl bg-slate-950 hover:bg-[#245BFF] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        <UserPlus className="w-4 h-4 shrink-0" />
-                        <span>Get started</span>
-                      </button>
-                    </div>
-
-                    <div className="pt-4 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
-                      <span className="flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span>Free access with Email or Google Sign-In</span>
-                      </span>
-                      {onBackToInnovations && (
-                        <button
-                          type="button"
-                          onClick={onBackToInnovations}
-                          className="text-slate-700 hover:text-[#245BFF] font-semibold cursor-pointer"
-                        >
-                          &larr; Back to Sportech Innovations
-                        </button>
-                      )}
-                    </div>
-                  </>
-                ) : requiresEmailVerification ? (
-                  <>
-                    <div className="space-y-3">
-                      <span className="w-12 h-12 rounded-full bg-[#245BFF] text-white flex items-center justify-center">
-                        <MailCheck className="w-6 h-6" aria-hidden="true" />
-                      </span>
-                      <h2 className="text-2xl sm:text-3xl font-bold text-black tracking-tight leading-tight">
-                        Verify your email
-                      </h2>
-                      <p className="text-[14px] text-[#5E6168] leading-relaxed">
-                        Open the link we sent to <span className="font-semibold text-black break-all">{user.email}</span>, then continue here to start listening.
-                      </p>
-                    </div>
-
-                    {gateFeedback && (
-                      <div
-                        className={`p-3 rounded-xl text-xs font-medium border ${
-                          gateFeedback.type === 'success'
-                            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                            : 'bg-amber-50 border-amber-200 text-amber-900'
-                        }`}
-                      >
-                        {gateFeedback.text}
-                      </div>
-                    )}
-
-                    <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
-                      <button
-                        type="button"
-                        disabled={checkingVerify}
-                        onClick={async () => {
-                          setGateFeedback(null);
-                          setCheckingVerify(true);
-                          try {
-                            const ok = await checkEmailVerification();
-                            if (ok) {
-                              setGateFeedback({
-                                type: 'success',
-                                text: 'Email confirmed. Opening Sportech Podcast…',
-                              });
-                            } else {
-                              setGateFeedback({
-                                type: 'error',
-                                text: "Your email isn't confirmed yet. Open the link we sent you (check spam), then try again.",
-                              });
-                            }
-                          } catch {
-                            setGateFeedback({
-                              type: 'error',
-                              text: 'Unable to check verification right now. Please try again.',
-                            });
-                          } finally {
-                            setCheckingVerify(false);
-                          }
-                        }}
-                        className="flex-1 whitespace-nowrap bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-[14px] rounded-[12px] min-h-[44px] px-5 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
-                      >
-                        {checkingVerify && <RefreshCw className="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />}
-                        <span>{checkingVerify ? 'Checking…' : "I've confirmed my email"}</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={resendingVerify}
-                        onClick={async () => {
-                          setGateFeedback(null);
-                          setResendingVerify(true);
-                          try {
-                            const already = await resendVerificationEmail();
+                    <button
+                      type="button"
+                      disabled={checkingVerify}
+                      onClick={async () => {
+                        setGateFeedback(null);
+                        setCheckingVerify(true);
+                        try {
+                          const ok = await checkEmailVerification();
+                          if (ok) {
                             setGateFeedback({
                               type: 'success',
-                              text: already
-                                ? 'Email already confirmed. Opening Sportech Podcast…'
-                                : `New link sent to ${user.email}.`,
+                              text: 'Email confirmed. Opening Sportech Podcast…',
                             });
-                          } catch {
+                          } else {
                             setGateFeedback({
                               type: 'error',
-                              text: 'Could not resend verification email right now. Please wait a moment and try again.',
+                              text: "Your email isn't confirmed yet. Open the link we sent you (check spam), then try again.",
                             });
-                          } finally {
-                            setResendingVerify(false);
                           }
-                        }}
-                        className="whitespace-nowrap bg-white hover:bg-[#F7F7F2] border border-[#C9CAC4] text-black font-semibold text-[14px] rounded-[12px] min-h-[44px] px-5 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
-                      >
-                        <span>{resendingVerify ? 'Sending…' : 'Resend email'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void logout()}
-                        className="whitespace-nowrap text-[14px] font-semibold text-[#245BFF] hover:underline cursor-pointer min-h-[44px] px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF] rounded"
-                      >
-                        <span>Sign out</span>
-                      </button>
-                    </div>
+                        } catch {
+                          setGateFeedback({
+                            type: 'error',
+                            text: 'Unable to check verification right now. Please try again.',
+                          });
+                        } finally {
+                          setCheckingVerify(false);
+                        }
+                      }}
+                      className="btn-primary min-h-[44px] px-5 text-[14px]"
+                    >
+                      {checkingVerify ? 'Checking…' : "I've confirmed my email"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={resendingVerify}
+                      onClick={async () => {
+                        setGateFeedback(null);
+                        setResendingVerify(true);
+                        try {
+                          const already = await resendVerificationEmail();
+                          setGateFeedback({
+                            type: 'success',
+                            text: already
+                              ? 'Email already confirmed. Opening Sportech Podcast…'
+                              : `New link sent to ${user.email}.`,
+                          });
+                        } catch {
+                          setGateFeedback({
+                            type: 'error',
+                            text: 'Could not resend verification email right now. Please wait a moment and try again.',
+                          });
+                        } finally {
+                          setResendingVerify(false);
+                        }
+                      }}
+                      className="btn-secondary min-h-[44px] px-5 text-[14px]"
+                    >
+                      {resendingVerify ? 'Sending…' : 'Resend email'}
+                    </button>
                   </>
                 ) : (
-                  <>
-                    <div className="space-y-3">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-blue-50 border border-blue-200 text-[#1A46D6] text-[11px] font-bold uppercase tracking-wider">
-                        <Sparkles className="w-3.5 h-3.5" />
-                        <span>1-Click Free Activation</span>
-                      </div>
-                      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
-                        Activate Sportech Podcast Access
-                      </h2>
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        You are signed in as <strong className="text-slate-900">{user.email}</strong>. Click below to unlock Sportech Podcast broadcasts, video highlights, and full episode replays on your account.
-                      </p>
-                    </div>
-
-                    {gateFeedback && (
-                      <div
-                        className={`p-3 rounded-xl text-xs font-medium border ${
-                          gateFeedback.type === 'success'
-                            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                            : 'bg-amber-50 border-amber-200 text-amber-900'
-                        }`}
-                      >
-                        {gateFeedback.text}
-                      </div>
-                    )}
-
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                      <button
-                        type="button"
-                        disabled={activatingPodcast}
-                        onClick={async () => {
-                          setGateFeedback(null);
-                          setActivatingPodcast(true);
-                          try {
-                            await registerForApp('code-academy', 'Sportech Podcast Member', 'sportech-podcast');
-                            setGateFeedback({
-                              type: 'success',
-                              text: 'Sportech Podcast unlocked on your account!',
-                            });
-                          } catch (err: any) {
-                            setGateFeedback({
-                              type: 'error',
-                              text: err?.message || 'Could not activate Sportech Podcast right now. Please try again.',
-                            });
-                          } finally {
-                            setActivatingPodcast(false);
-                          }
-                        }}
-                        className="flex-1 py-3.5 px-5 rounded-xl bg-[#245BFF] hover:bg-[#1B47D6] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                      >
-                        <ArrowRight className="w-4 h-4 shrink-0" />
-                        <span>
-                          {activatingPodcast ? 'Activating Access...' : 'Get Started — Unlock Sportech Podcast'}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void logout()}
-                        className="py-3.5 px-4 rounded-xl border border-stone-200 hover:bg-stone-100 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        <span>Sign Out</span>
-                      </button>
-                    </div>
-                  </>
+                  <button
+                    type="button"
+                    disabled={activatingPodcast}
+                    onClick={async () => {
+                      setGateFeedback(null);
+                      setActivatingPodcast(true);
+                      try {
+                        await registerForApp('code-academy', 'Sportech Podcast Member', 'sportech-podcast');
+                        setGateFeedback({
+                          type: 'success',
+                          text: 'Sportech Podcast is now on your account.',
+                        });
+                      } catch (err: any) {
+                        setGateFeedback({
+                          type: 'error',
+                          text: err?.message || 'Could not add Sportech Podcast right now. Please try again.',
+                        });
+                      } finally {
+                        setActivatingPodcast(false);
+                      }
+                    }}
+                    className="btn-primary min-h-[44px] px-5 text-[14px]"
+                  >
+                    {activatingPodcast ? 'Adding…' : 'Start listening'}
+                  </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  className="min-h-[44px] px-2 rounded-lg text-[14px] font-semibold text-[#245BFF] hover:underline cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
+                >
+                  Sign out
+                </button>
               </div>
             </div>
           </section>
         ) : null}
         <>
-        {/* ====================================================== */}
-        {/* 0. STREAM PICKER: ALL STUDIO | VIDEO PODCASTS | AUDIO   */}
-        {/* ====================================================== */}
-        <section
-          aria-label="Podcast Stream Picker"
-          className="p-2.5 sm:p-3 rounded-2xl bg-white border border-stone-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3"
-        >
-          <div className="flex items-center gap-2 overflow-x-auto pb-0.5 md:pb-0">
-            <button
-              type="button"
-              onClick={() => handleSelectStreamMode('all')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
-                streamMode === 'all'
-                  ? 'bg-slate-950 text-white shadow-xs'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>All Studio</span>
-              <span className="opacity-70 tabular-nums">({videoCount + audioCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectStreamMode('video')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
-                streamMode === 'video'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-blue-50/70 hover:bg-blue-100 text-blue-800 border border-blue-200/70'
-              }`}
-            >
-              <Film className="w-3.5 h-3.5" />
-              <span>Video Podcasts</span>
-              <span className="tabular-nums">
-                ({videoTalksPool.length + verticalShortsAndReels.length})
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectStreamMode('audio')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors ${
-                streamMode === 'audio'
-                  ? 'bg-[#245BFF] text-white shadow-xs'
-                  : 'bg-[#245BFF]/5 hover:bg-[#245BFF]/10 text-[#1B47D6] border border-[#245BFF]/20'
-              }`}
-            >
-              <Headphones className="w-3.5 h-3.5" />
-              <span>Audio Podcasts</span>
-              <span className="tabular-nums">
-                ({audioTalksPool.length + audioSoundbites.length})
-              </span>
-            </button>
+        {/* What to show: everything, video or audio */}
+        <section aria-label="Choose video or audio" className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            {([
+              ['all', 'All', null, videoCount + audioCount],
+              ['video', 'Video', Film, videoTalksPool.length + verticalShortsAndReels.length],
+              ['audio', 'Audio', Headphones, audioTalksPool.length + audioSoundbites.length],
+            ] as const).map(([mode, label, Icon, count]) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={streamMode === mode}
+                onClick={() => handleSelectStreamMode(mode)}
+                className={`min-h-[44px] px-4 rounded-full text-[14px] font-semibold inline-flex items-center gap-2 whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40 ${
+                  streamMode === mode
+                    ? 'bg-[#245BFF] text-white border border-[#245BFF]'
+                    : 'bg-white text-black border border-[#C9CAC2] hover:border-black'
+                }`}
+              >
+                {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
+                <span>{label}</span>
+                <span className="tabular-nums font-medium">({count})</span>
+              </button>
+            ))}
           </div>
-
-          <div className="flex items-center justify-between md:justify-end gap-3 text-[11px] text-slate-500 px-1">
-            <span className="truncate">
-              {streamMode === 'audio'
-                ? 'Focused studio audio episodes, soundbites & serialized briefings'
-                : streamMode === 'video'
-                ? 'Full 16:9 broadcasts, 9:16 Shorts, creator reels & interviews'
-                : 'Choose Video Podcasts, 9:16 Shorts & Reels, or Audio Podcasts'}
-            </span>
-            <button
-              type="button"
-              onClick={scrollToCatalogue}
-              className="min-h-6 inline-flex items-center text-blue-700 hover:text-blue-800 font-bold whitespace-nowrap cursor-pointer shrink-0"
-            >
-              All episodes &darr;
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={scrollToCatalogue}
+            className="self-start md:self-auto min-h-[44px] px-2 rounded-lg text-[14px] font-semibold text-[#245BFF] hover:underline cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
+          >
+            See all episodes
+          </button>
         </section>
 
-        {/* ====================================================== */}
-        {/* 1. ASYMMETRIC VISUAL HERO SPLIT                         */}
-        {/* ====================================================== */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 items-stretch gap-6 lg:gap-8">
-          {/* Editorial Left Column */}
-          <div className="lg:col-span-6 flex flex-col justify-center gap-6 py-2">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold text-[#245BFF]">
-                <Mic className="w-3.5 h-3.5 shrink-0" />
-                <span>Featured now</span>
-                {liveCount > 0 && (
-                  <span className="inline-flex items-center gap-1.5 text-red-600">
-                    <span className="w-2 h-2 rounded-full bg-red-600" />
-                    <span className="tabular-nums">{liveCount} Live Now</span>
-                  </span>
+        {/* Featured: one episode at a time, changed only by the visitor */}
+        {currentHeroSlide && (
+          <section
+            aria-label="Featured"
+            className={`${cardSurface} !rounded-[28px] overflow-hidden grid grid-cols-1 lg:grid-cols-2 ${heroHasTarget ? 'relative group' : ''}`}
+          >
+            <div className="relative h-56 sm:h-72 lg:h-auto lg:min-h-[400px] bg-[#F3F3EF] overflow-hidden">
+              {currentHeroSlide.inlineVideoSrc && hasPodcastAccess ? (
+                <video
+                  key={currentHeroSlide.id}
+                  src={currentHeroSlide.inlineVideoSrc}
+                  poster={currentHeroSlide.imageUrl || undefined}
+                  controls
+                  muted
+                  playsInline
+                  preload="metadata"
+                  aria-label={currentHeroSlide.title}
+                  className={`absolute inset-0 z-[2] w-full h-full ${currentHeroSlide.isPosterFit ? 'object-contain p-3' : 'object-cover'}`}
+                />
+              ) : currentHeroSlide.imageUrl ? (
+                <img
+                  key={currentHeroSlide.id}
+                  src={currentHeroSlide.imageUrl}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className={`absolute inset-0 w-full h-full ${currentHeroSlide.isPosterFit ? 'object-contain p-3' : 'object-cover'}`}
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                  <MilkTexture idPrefix="st-podcast-featured" />
+                  <BrandMedallion
+                    src={podcastBrand.logo}
+                    zoom={podcastBrand.zoom}
+                    keepInside
+                    className="relative w-28 h-28 sm:w-36 sm:h-36 shadow-[0_12px_32px_rgba(0,0,0,0.14)]"
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="min-w-0 p-5 sm:p-8 flex flex-col gap-5">
+              <div className="flex items-center justify-between gap-3 min-h-[44px]">
+                <div className="min-w-0 flex items-center gap-2 flex-wrap">
+                  {currentHeroSlide.showBadge && (
+                    <span
+                      className={`inline-flex items-center gap-1.5 max-w-full px-3 py-1 rounded-full text-[13px] font-semibold ${
+                        currentHeroSlide.isLive ? 'bg-[#D21F2B] text-white' : 'bg-[#EEF2FF] text-[#1A46D6]'
+                      }`}
+                    >
+                      {currentHeroSlide.isLive && <span className="w-2 h-2 rounded-full bg-white" aria-hidden="true" />}
+                      <span className="truncate">{currentHeroSlide.badgeText}</span>
+                    </span>
+                  )}
+                </div>
+                {heroSlides.length > 1 && (
+                  <div className={`${cardOverlayAbove} flex items-center gap-1 shrink-0`} role="group" aria-label="Change the featured episode">
+                    <button type="button" onClick={handlePrevHeroSlide} aria-label="Previous featured episode" className={featuredArrow}>
+                      <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                    <span role="status" className="min-w-[52px] text-center text-[13px] font-semibold text-[#5E6168] tabular-nums">
+                      {safeSlideIndex + 1} of {heroSlides.length}
+                    </span>
+                    <button type="button" onClick={handleNextHeroSlide} aria-label="Next featured episode" className={featuredArrow}>
+                      <ChevronRight className="w-5 h-5" aria-hidden="true" />
+                    </button>
+                  </div>
                 )}
               </div>
 
-              <h2 className="text-[clamp(1.4rem,2.9vw,2.4rem)] font-extrabold tracking-[0.02em] leading-[1.16] line-clamp-2 text-slate-950">
-                {currentHeroSlide?.title || 'Latest episodes'}
-              </h2>
+              <div className="space-y-2.5 lg:flex-1 lg:flex lg:flex-col lg:justify-center">
+                {currentHeroSlide.showOverlayText && currentHeroSlide.metaLine && (
+                  <p className="text-[13px] sm:text-[14px] text-[#5E6168] leading-snug">{currentHeroSlide.metaLine}</p>
+                )}
+                <h2 className="text-[26px] sm:text-[34px] font-extrabold tracking-tight leading-[1.12] text-black text-balance line-clamp-3">
+                  {heroHasTarget ? (
+                    <button type="button" data-card-target onClick={() => handleOpenSlide(currentHeroSlide)} className={cardStretchedButton}>
+                      {currentHeroSlide.title}
+                    </button>
+                  ) : (
+                    currentHeroSlide.title
+                  )}
+                </h2>
+                {currentHeroSlide.showOverlayText && (currentHeroSlide.talkRef?.description || currentHeroSlide.subtitle) && (
+                  <p className="text-[15px] text-[#5E6168] leading-relaxed line-clamp-3 max-w-[60ch]">
+                    {currentHeroSlide.talkRef?.description || currentHeroSlide.subtitle}
+                  </p>
+                )}
+              </div>
 
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
-                Conversations on sport, technology and youth from the Sportech studio in Kampala: full episodes,
-                short highlights and live sessions you can join.
-              </p>
-            </div>
-
-            <div className="space-y-5">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className={`${cardOverlayAbove} flex flex-wrap items-center gap-2.5`}>
                 <button
                   type="button"
-                  onClick={
-                    currentHeroSlide && (currentHeroSlide.talkRef || currentHeroSlide.showcaseRef)
-                      ? () => handleOpenSlide(currentHeroSlide)
-                      : scrollToCatalogue
-                  }
-                  className={`px-5 py-3 rounded-xl text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                    currentHeroSlide?.isAudio
-                      ? 'bg-[#245BFF] hover:bg-[#1B47D6]'
-                      : 'bg-slate-950 hover:bg-[#1B47D6]'
-                  }`}
+                  onClick={heroHasTarget ? () => handleOpenSlide(currentHeroSlide) : scrollToCatalogue}
+                  className="btn-primary min-h-[48px] px-5 gap-2 text-[15px]"
                 >
-                  {currentHeroSlide?.isAudio ? (
-                    <Headphones className="w-4 h-4" />
-                  ) : (
-                    <Play className="w-4 h-4 fill-current" />
-                  )}
-                  <span>
-                    {!hasPodcastAccess && currentHeroSlide && (currentHeroSlide.talkRef || currentHeroSlide.showcaseRef)
-                      ? currentHeroSlide.isAudio
-                        ? 'Sign in to listen'
-                        : 'Sign in to watch'
-                      : currentHeroSlide?.isLive
-                      ? 'Watch live'
-                      : currentHeroSlide?.isAudio
-                      ? 'Listen now'
-                      : currentHeroSlide?.slideKind === 'video_highlight'
-                      ? 'Play highlight'
-                      : currentHeroSlide?.slideKind === 'upcoming_poster'
-                      ? 'See upcoming episode'
-                      : 'Listen to the latest episode'}
-                  </span>
+                  {heroHasTarget &&
+                    (heroIsUpcoming ? (
+                      <Calendar className="w-4 h-4" aria-hidden="true" />
+                    ) : currentHeroSlide.isAudio ? (
+                      <Headphones className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                    ))}
+                  <span>{heroButtonLabel}</span>
                 </button>
-
-                {isStaff && onOpenTalkStudio && (
-                  <button
-                    type="button"
-                    onClick={onOpenTalkStudio}
-                    className="px-4 py-3 rounded-xl bg-[#245BFF]/5 hover:bg-[#245BFF]/10 text-[#1B47D6] border border-[#245BFF]/20 text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Manage Studio</span>
-                  </button>
-                )}
-
                 <ShareButton
                   variant="light"
                   size="md"
                   label="Share"
-                  title="Share featured podcast or portal"
+                  title={heroHasTarget ? `Share ${currentHeroSlide.title}` : 'Share Sportech Podcast'}
+                  className="!min-h-[48px] !px-4 !rounded-[14px] !text-[14px]"
                   payload={
-                    currentHeroSlide?.talkRef
+                    currentHeroSlide.talkRef
                       ? buildPodcastEpisodeSharePayload(currentHeroSlide.talkRef)
-                      : currentHeroSlide?.showcaseRef
+                      : currentHeroSlide.showcaseRef
                       ? buildShowcaseSharePayload(currentHeroSlide.showcaseRef)
                       : portalSharePayload
                   }
                 />
+                {currentHeroSlide.actionButtons.map((btn) =>
+                  renderShowcaseActionButton(btn, currentHeroSlide.showcaseRef)
+                )}
               </div>
 
-              {/* Below-Headline Metric Strip: only counts that are above zero (task 5.3) */}
-              {(() => {
-                const stats = [
-                  { label: 'Video episodes', value: videoCount },
-                  { label: 'Shorts, reels and clips', value: videoHighlights.length + verticalShortsAndReels.length },
-                  { label: 'Audio episodes', value: audioCount + audioSoundbites.length },
-                  liveCount > 0
-                    ? { label: 'Live now', value: liveCount }
-                    : { label: 'Recordings', value: recordedCount },
-                ].filter((st) => st.value > 0);
-                if (stats.length === 0) return null;
-                return (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-stone-200">
-                    {stats.map((st) => (
-                      <div key={st.label}>
-                        <div className="text-xl sm:text-2xl font-extrabold text-slate-950 tabular-nums">{st.value}</div>
-                        <div className="text-[11px] font-medium text-slate-500">{st.label}</div>
-                      </div>
-                    ))}
-                  </div>
-                );
-              })()}
-            </div>
-          </div>
-
-          {/* Right Fixed-Height 3s Auto-Sliding Highlights & Posters Stage (White Surface + Vivid Blue & White Gradient Border) */}
-          <div
-            onClick={() => handleOpenSlide(currentHeroSlide)}
-            className="lg:col-span-6 h-full p-[3px] rounded-[26px] bg-linear-to-br from-[#245BFF] via-white to-[#00A3FF] shadow-[0_20px_48px_-18px_rgba(36,91,255,0.38)] group cursor-pointer select-none"
-          >
-            <div className="relative h-full min-h-[360px] sm:min-h-[420px] lg:min-h-[455px] w-full rounded-[23px] overflow-hidden bg-white flex flex-col">
-              {/* Media Viewport (Fixed Flex-1 Area on White Canvas) */}
-              <div className="relative flex-1 min-h-0 w-full bg-white overflow-hidden">
-                {heroSlides.map((slide, idx) => {
-                  const isActive = idx === safeSlideIndex;
-                  return (
-                    <div
-                      key={slide.id}
-                      aria-hidden={!isActive}
-                      className={`absolute inset-0 bg-white transition-all duration-500 ease-out ${
-                        isActive
-                          ? 'opacity-100 translate-x-0 scale-100 z-[2]'
-                          : 'opacity-0 translate-x-4 scale-[0.985] pointer-events-none z-0'
-                      }`}
-                    >
-                      {slide.inlineVideoSrc && isActive && hasPodcastAccess ? (
-                        <video
-                          src={slide.inlineVideoSrc}
-                          poster={slide.imageUrl}
-                          autoPlay
-                          muted
-                          loop
-                          playsInline
-                          className={`w-full h-full ${
-                            slide.isPosterFit
-                              ? 'object-contain px-3 sm:px-5 pt-12 pb-2'
-                              : 'object-cover object-center'
-                          }`}
-                        />
-                      ) : slide.imageUrl ? (
-                        slide.isPosterFit ? (
-                          <img
-                            src={slide.imageUrl}
-                            alt={slide.title}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-contain px-3 sm:px-5 pt-12 pb-2 transition-transform duration-500 group-hover:scale-[1.02]"
-                          />
-                        ) : (
-                          <img
-                            src={slide.imageUrl}
-                            alt={slide.title}
-                            referrerPolicy="no-referrer"
-                            className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-                          />
-                        )
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 flex items-center justify-center">
-                          <Mic className="w-12 h-12 text-blue-300/60" />
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-
-                {/* Subtle Top Controls Bar */}
-                <div className="absolute top-3 left-3.5 right-3.5 z-[4] flex items-center justify-between gap-2 text-xs">
-                  <div className="min-w-0">
-                    {currentHeroSlide?.showBadge !== false &&
-                      (currentHeroSlide?.isLive ? (
-                        <span className="px-3 py-1 rounded-lg bg-red-600 text-white font-black uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm">
-                          <span className="w-2 h-2 rounded-full bg-white" />
-                          <span>{currentHeroSlide.badgeText}</span>
-                        </span>
-                      ) : currentHeroSlide?.isAutoLive ? (
-                        <span className="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm">
-                          <Youtube className="w-3.5 h-3.5 text-red-600" />
-                          <span>{currentHeroSlide.badgeText}</span>
-                        </span>
-                      ) : currentHeroSlide?.isAudio ? (
-                        <span className="px-3 py-1 rounded-lg bg-[#245BFF] text-white font-bold uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm">
-                          <Headphones className="w-3.5 h-3.5" />
-                          <span>{currentHeroSlide.badgeText}</span>
-                        </span>
-                      ) : currentHeroSlide?.slideKind === 'video_highlight' ? (
-                        <span className="px-3 py-1 rounded-lg bg-white/95 text-slate-900 font-bold uppercase tracking-wider inline-flex items-center gap-1.5 backdrop-blur-xs border border-blue-200/80 shadow-xs">
-                          <Film className="w-3.5 h-3.5 text-[#245BFF]" />
-                          <span>{currentHeroSlide.badgeText}</span>
-                        </span>
-                      ) : (
-                        <span className="px-3 py-1 rounded-lg bg-white/95 text-slate-900 font-bold uppercase tracking-wider inline-flex items-center gap-1.5 backdrop-blur-xs border border-blue-200/80 shadow-xs">
-                          <ImageIcon className="w-3.5 h-3.5 text-[#245BFF]" />
-                          <span>{currentHeroSlide?.badgeText || 'SPORTECH STUDIO STAGE'}</span>
-                        </span>
-                      ))}
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <ShareButton
-                      variant="icon"
-                      size="xs"
-                      title="Share this highlight"
-                      payload={
-                        currentHeroSlide?.talkRef
-                          ? buildPodcastEpisodeSharePayload(currentHeroSlide.talkRef)
-                          : currentHeroSlide?.showcaseRef
-                          ? buildShowcaseSharePayload(currentHeroSlide.showcaseRef)
-                          : portalSharePayload
-                      }
-                    />
-                    {canManagePodcast && currentHeroSlide?.showcaseRef && (
-                      <div
-                        onClick={(e) => e.stopPropagation()}
-                        className="flex items-center gap-1 bg-white/95 border border-blue-200/80 rounded-xl p-1 backdrop-blur-xs shadow-xs"
+              {((isStaff && onOpenTalkStudio) || (canManagePodcast && currentHeroSlide.showcaseRef)) && (
+                <div className={`${cardOverlayAbove} pt-4 border-t border-[#EDEDE7] flex flex-wrap items-center gap-2`}>
+                  {isStaff && onOpenTalkStudio && (
+                    <button type="button" onClick={onOpenTalkStudio} className="btn-secondary min-h-[40px] px-4 gap-1.5 text-[13px]">
+                      <Plus className="w-4 h-4" aria-hidden="true" />
+                      <span>Manage Studio</span>
+                    </button>
+                  )}
+                  {canManagePodcast && currentHeroSlide.showcaseRef && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setEditingOverlayItem(currentHeroSlide.showcaseRef!)}
+                        className="btn-secondary min-h-[40px] px-4 gap-1.5 text-[13px]"
                       >
-                        <button
-                          type="button"
-                          onClick={() => setEditingOverlayItem(currentHeroSlide.showcaseRef!)}
-                          title="Edit badge, text & buttons on this image"
-                          className="px-2 py-1 rounded-lg hover:bg-blue-50 text-slate-800 hover:text-[#245BFF] text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
-                        >
-                          <Edit3 className="w-3 h-3" />
-                          <span className="hidden sm:inline">Text &amp; Buttons</span>
-                        </button>
-                        {!currentHeroSlide.showcaseRef.id.startsWith('talk_hl_') &&
-                          !currentHeroSlide.showcaseRef.id.startsWith('talk_short_') && (
+                        <Edit3 className="w-4 h-4" aria-hidden="true" />
+                        <span>Text &amp; Buttons</span>
+                      </button>
+                      {!currentHeroSlide.showcaseRef.id.startsWith('talk_hl_') &&
+                        !currentHeroSlide.showcaseRef.id.startsWith('talk_short_') && (
                           <button
                             type="button"
                             onClick={() => setDeleteShowcaseTarget(currentHeroSlide.showcaseRef!)}
-                            title="Delete uploaded slide"
-                            aria-label="Delete uploaded slide"
-                            className="p-1 rounded-lg hover:bg-red-50 text-slate-600 hover:text-red-600 cursor-pointer transition-colors"
+                            aria-label={`Delete ${currentHeroSlide.title}`}
+                            className="min-h-[40px] px-3 rounded-[14px] text-[13px] font-semibold text-red-700 hover:bg-red-50 inline-flex items-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
+                            <span>Delete</span>
                           </button>
                         )}
-                      </div>
-                    )}
-
-                    {heroSlides.length > 1 && (
-                      <div
-                        onClick={(e) => e.stopPropagation()}
-                        className="flex items-center gap-1 bg-white/95 border border-blue-200/80 rounded-xl px-1.5 py-1 backdrop-blur-xs shadow-xs"
-                      >
-                        <button
-                          type="button"
-                          onClick={handlePrevHeroSlide}
-                          aria-label="Previous highlight"
-                          className="p-1.5 rounded-lg hover:bg-blue-50 text-slate-800 hover:text-[#245BFF] cursor-pointer transition-colors"
-                        >
-                          <ChevronLeft className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="text-[11px] font-bold text-slate-800 px-1 tabular-nums">
-                          {String(safeSlideIndex + 1).padStart(2, '0')}/
-                          {String(heroSlides.length).padStart(2, '0')}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={handleNextHeroSlide}
-                          aria-label="Next highlight"
-                          className="p-1.5 rounded-lg hover:bg-blue-50 text-slate-800 hover:text-[#245BFF] cursor-pointer transition-colors"
-                        >
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    )}
-
-                    {(currentHeroSlide?.slideKind === 'video_highlight' ||
-                      currentHeroSlide?.slideKind === 'live_talk' ||
-                      currentHeroSlide?.slideKind === 'audio_episode' ||
-                      currentHeroSlide?.talkRef) && (
-                      <span
-                        className={`w-9 h-9 rounded-full text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform ${
-                          currentHeroSlide?.isAudio ? 'bg-[#245BFF]' : 'bg-[#245BFF]'
-                        }`}
-                      >
-                        {currentHeroSlide?.isAudio ? (
-                          <Headphones className="w-4 h-4" />
-                        ) : (
-                          <Play className="w-4 h-4 fill-current ml-0.5" />
-                        )}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Clean White Footer Caption & Action Buttons Bar */}
-              {(currentHeroSlide?.showOverlayText !== false ||
-                (currentHeroSlide?.actionButtons && currentHeroSlide.actionButtons.length > 0)) && (
-                <div className="shrink-0 bg-white border-t border-blue-100 px-4 sm:px-5 py-3 space-y-2">
-                  {currentHeroSlide?.showOverlayText !== false && (
-                    <div className="space-y-0.5">
-                      {currentHeroSlide?.metaLine && (
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-[#245BFF] truncate tabular-nums">
-                          {currentHeroSlide.metaLine}
-                        </div>
-                      )}
-                      <h2 className="text-base sm:text-xl font-extrabold leading-snug line-clamp-1 text-slate-950">
-                        {currentHeroSlide?.title}
-                      </h2>
-                      {currentHeroSlide?.subtitle && (
-                        <p className="text-xs text-slate-600 line-clamp-1">
-                          {currentHeroSlide.subtitle}
-                        </p>
-                      )}
-                    </div>
-                  )}
-
-                  {currentHeroSlide?.actionButtons && currentHeroSlide.actionButtons.length > 0 && (
-                    <div
-                      onClick={(e) => e.stopPropagation()}
-                      className="flex flex-wrap items-center gap-2 pt-0.5"
-                    >
-                      {currentHeroSlide.actionButtons.map((btn) =>
-                        renderShowcaseActionButton(btn, currentHeroSlide.showcaseRef)
-                      )}
-                    </div>
+                    </>
                   )}
                 </div>
               )}
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ====================================================== */}
         {/* 2. VIDEO HIGHLIGHTS VISUAL BENTO SHOWREEL              */}
