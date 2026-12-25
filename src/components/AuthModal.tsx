@@ -615,7 +615,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         ) {
           setVerificationEmail(currentAuthUser.email || cleanInput);
           setMode('verify-email');
-          setSuccessMsg('Please verify your email address before entering your account.');
+          setSuccessMsg(null);
           return;
         }
 
@@ -1168,7 +1168,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     : mode === 'reset'
                     ? 'Password Reset Issue'
                     : mode === 'verify-email'
-                    ? 'Verification Notice'
+                    ? 'Email not confirmed'
                     : 'Sign-In Issue'
                 }
                 message={errorState}
@@ -1253,7 +1253,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         // Not signed in yet (account waiting for e-mail confirmation): sign in now.
                         setEmailOrUsername(verificationEmail || emailOrUsername);
                         switchMode('signin');
-                        setSuccessMsg('Once you have opened the confirmation link, sign in with your email and password.');
+                        setSuccessMsg('After opening the link, sign in with your email and password.');
                         return;
                       }
                       setCheckingVerify(true);
@@ -1266,7 +1266,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                             onClose();
                           }, 600);
                         } else {
-                          setError('Your email is not verified yet. Please click the verification link in your email inbox, then try again.');
+                          setError("Your email isn't confirmed yet. Open the link we sent you, then try again.");
                         }
                       } catch (err: any) {
                         reportCaughtAuthError(err, 'Unable to check verification status. Please try again.');
@@ -1290,14 +1290,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         try {
                           const alreadyVerified = await resendVerificationEmail(verificationEmail || emailOrUsername);
                           if (alreadyVerified) {
-                            setSuccessMsg(`Your email is already verified! Entering ${destinationDisplayName}...`);
+                            setSuccessMsg(`Email already confirmed. Opening ${destinationDisplayName}…`);
                             setTimeout(() => {
                               onAuthSuccess?.(selectedService, selectedRole, undefined, activeTargetPlatform);
                               onClose();
                             }, 600);
                           } else {
                             setResendCooldown(30);
-                            setSuccessMsg(`Fresh verification email sent to ${verificationEmail || user?.email || emailOrUsername}.`);
+                            setSuccessMsg(`New link sent to ${verificationEmail || user?.email || emailOrUsername}.`);
                           }
                         } catch (err: any) {
                           reportCaughtAuthError(err, 'Failed to resend verification email. Please wait a moment and try again.');

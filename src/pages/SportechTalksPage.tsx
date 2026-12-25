@@ -2336,15 +2336,14 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 ) : requiresEmailVerification ? (
                   <>
                     <div className="space-y-3">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold uppercase tracking-wider">
-                        <MailCheck className="w-3.5 h-3.5" />
-                        <span>Email Verification Required</span>
-                      </div>
-                      <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
-                        Verify Your Email to Unlock Content
+                      <span className="w-12 h-12 rounded-full bg-[#245BFF] text-white flex items-center justify-center">
+                        <MailCheck className="w-6 h-6" aria-hidden="true" />
+                      </span>
+                      <h2 className="text-2xl sm:text-3xl font-bold text-black tracking-tight leading-tight">
+                        Verify your email
                       </h2>
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                        A confirmation link was sent to <strong className="text-slate-900">{user.email}</strong>. Open your inbox, click the verification link, and then press continue below.
+                      <p className="text-[14px] text-[#5E6168] leading-relaxed">
+                        Open the link we sent to <span className="font-semibold text-black break-all">{user.email}</span>, then continue here to start listening.
                       </p>
                     </div>
 
@@ -2372,12 +2371,12 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             if (ok) {
                               setGateFeedback({
                                 type: 'success',
-                                text: 'Email verified! Unlocking Sportech Podcast...',
+                                text: 'Email confirmed. Opening Sportech Podcast…',
                               });
                             } else {
                               setGateFeedback({
                                 type: 'error',
-                                text: 'Your email is not verified yet. Please click the verification link in your inbox (or spam folder) and try again.',
+                                text: "Your email isn't confirmed yet. Open the link we sent you (check spam), then try again.",
                               });
                             }
                           } catch {
@@ -2389,10 +2388,10 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             setCheckingVerify(false);
                           }
                         }}
-                        className="flex-1 py-3 px-4 rounded-xl bg-[#245BFF] hover:bg-[#1B47D6] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        className="flex-1 whitespace-nowrap bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-[14px] rounded-[12px] min-h-[44px] px-5 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
                       >
-                        <RefreshCw className={`w-4 h-4 shrink-0 ${checkingVerify ? 'animate-spin' : ''}`} />
-                        <span>{checkingVerify ? 'Checking...' : "I've Verified — Unlock Content"}</span>
+                        {checkingVerify && <RefreshCw className="w-4 h-4 shrink-0 animate-spin" aria-hidden="true" />}
+                        <span>{checkingVerify ? 'Checking…' : "I've confirmed my email"}</span>
                       </button>
                       <button
                         type="button"
@@ -2405,8 +2404,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             setGateFeedback({
                               type: 'success',
                               text: already
-                                ? 'Email is already verified! Loading content...'
-                                : `Verification email sent to ${user.email}.`,
+                                ? 'Email already confirmed. Opening Sportech Podcast…'
+                                : `New link sent to ${user.email}.`,
                             });
                           } catch {
                             setGateFeedback({
@@ -2417,18 +2416,16 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                             setResendingVerify(false);
                           }
                         }}
-                        className="py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                        className="whitespace-nowrap bg-white hover:bg-[#F7F7F2] border border-[#C9CAC4] text-black font-semibold text-[14px] rounded-[12px] min-h-[44px] px-5 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
                       >
-                        <Mail className="w-3.5 h-3.5 text-[#245BFF]" />
-                        <span>{resendingVerify ? 'Sending...' : 'Resend Email'}</span>
+                        <span>{resendingVerify ? 'Sending…' : 'Resend email'}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => void logout()}
-                        className="py-3 px-4 rounded-xl border border-stone-200 hover:bg-stone-100 text-slate-600 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+                        className="whitespace-nowrap text-[14px] font-semibold text-[#245BFF] hover:underline cursor-pointer min-h-[44px] px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF] rounded"
                       >
-                        <LogOut className="w-3.5 h-3.5" />
-                        <span>Sign Out</span>
+                        <span>Sign out</span>
                       </button>
                     </div>
                   </>

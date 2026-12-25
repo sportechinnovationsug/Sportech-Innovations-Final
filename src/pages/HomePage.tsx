@@ -5,7 +5,6 @@ import {
   Trophy,
   ArrowRight,
   Sparkles,
-  Mail,
   Check,
   LogOut,
   UserPlus,
@@ -449,21 +448,18 @@ export const HomePage: React.FC<HomePageProps> = ({
               {/* Already Signed In Status */}
               {user ? (
                 requiresEmailVerification ? (
-                  <div className="p-5 rounded-xl bg-amber-50/70 border border-amber-200 text-center space-y-3">
-                    <div className="w-10 h-10 rounded-full bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center mx-auto">
-                      <MailCheck className="w-5 h-5" />
-                    </div>
+                  <div className="p-5 rounded-xl bg-white border border-[#E2E2DC] text-center space-y-3">
+                    <span className="w-12 h-12 rounded-full bg-[#245BFF] text-white flex items-center justify-center mx-auto"><MailCheck className="w-6 h-6" aria-hidden="true" /></span>
                     <div>
-                      <div className="text-[11px] font-bold text-amber-700">Email Verification Required</div>
-                      <div className="text-sm font-bold text-slate-900 mt-0.5">{user.email}</div>
-                      <p className="text-xs text-slate-600 mt-1 max-w-md mx-auto">
-                        Please click the verification link in your inbox before entering your dashboard.
+                      <div className="text-[18px] font-bold text-black">Verify your email</div>
+                      <p className="text-[14px] text-[#5E6168] mt-1 max-w-md mx-auto">
+                        Open the link we sent to <span className="font-semibold text-black break-all">{user.email}</span>, then continue here.
                       </p>
                     </div>
                     {authErrorMsg && (
                       <PopupMessageNotice
                         variant="error"
-                        title="Verification Issue"
+                        title="Email not confirmed"
                         message={authErrorMsg}
                         onDismiss={() => setAuthErrorMsg(null)}
                       />
@@ -486,11 +482,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                           try {
                             const ok = await checkEmailVerification();
                             if (ok) {
-                              setAuthSuccessMsg('Email verified! Entering your workspace...');
+                              setAuthSuccessMsg('Email confirmed. Opening your dashboard…');
                               onSelectPlatform(selectedService);
                               setCurrentView(isAdmin || isEducator ? 'admin' : 'learner-dashboard');
                             } else {
-                              setAuthError('Email not verified yet. Please click the verification link in your email inbox.');
+                              setAuthError("Your email isn't confirmed yet. Open the link we sent you, then try again.");
                             }
                           } catch (err: any) {
                             setAuthError(getReadableErrorMessage(err, 'Unable to verify email status right now.'));
@@ -498,10 +494,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                             setVerifyingStatus(false);
                           }
                         }}
-                        className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                        className="w-full sm:w-auto bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-[14px] rounded-[12px] min-h-[44px] px-5 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
                       >
-                        <RefreshCw className={`w-3.5 h-3.5 ${verifyingStatus ? 'animate-spin' : ''}`} />
-                        <span>{verifyingStatus ? 'Checking...' : "I've Verified — Continue"}</span>
+                        {verifyingStatus && <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />}
+                        <span>{verifyingStatus ? 'Checking…' : "I've confirmed my email"}</span>
                       </button>
                       <button
                         type="button"
@@ -516,7 +512,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                               onSelectPlatform(selectedService);
                               setCurrentView(isAdmin || isEducator ? 'admin' : 'learner-dashboard');
                             } else {
-                              setAuthSuccessMsg(`Verification email resent to ${user.email}.`);
+                              setAuthSuccessMsg(`New link sent to ${user.email}.`);
                             }
                           } catch (err: any) {
                             setAuthError(getReadableErrorMessage(err, 'Could not resend verification email yet.'));
@@ -524,18 +520,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                             setResendingStatus(false);
                           }
                         }}
-                        className="w-full sm:w-auto px-4 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                        className="w-full sm:w-auto bg-white hover:bg-[#F7F7F2] border border-[#C9CAC4] text-black font-semibold text-[14px] rounded-[12px] min-h-[44px] px-5 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
                       >
-                        <Mail className="w-3.5 h-3.5" />
-                        <span>{resendingStatus ? 'Sending...' : 'Resend Email'}</span>
+                        <span>{resendingStatus ? 'Sending…' : 'Resend email'}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => void logout()}
-                        className="w-full sm:w-auto px-4 py-2 rounded-xl border border-stone-300 hover:bg-stone-100 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                        className="text-[14px] font-semibold text-[#245BFF] hover:underline cursor-pointer min-h-[44px] px-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF] rounded"
                       >
-                        <LogOut className="w-3.5 h-3.5 text-slate-500" />
-                        <span>Sign Out</span>
+                        <span>Sign out</span>
                       </button>
                     </div>
                   </div>
