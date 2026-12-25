@@ -1,14 +1,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
-  Code2,
-  GraduationCap,
-  Trophy,
   ArrowRight,
-  Sparkles,
   Check,
   LogOut,
   UserPlus,
-  Scale,
   MailCheck,
   RefreshCw,
   Search,
@@ -35,6 +30,22 @@ import { getCachedSiteContent, resolveInnovationsImage, subscribeToSiteContentCh
 import { PopupMessageNotice } from '../components/PopupMessageNotice';
 import { SportechLogo } from '../components/SportechLogo';
 import { PageHeroBanner } from '../components/common/PageHeroBanner';
+import { BrandMedallion, MilkTexture, useServiceBrand } from '../components/common/BrandSurfaces';
+
+/** Academies offered in the "Start learning" panel, in the same order as the course rows. */
+const ACADEMY_CHOICES: Array<{ id: ServiceId; label: string }> = [
+  { id: 'code-academy', label: 'Code' },
+  { id: 'athlete-education', label: 'Athlete' },
+  { id: 'coach-education', label: 'Coaches' },
+  { id: 'referees-academy', label: 'Referees' },
+];
+const ACADEMY_NAMES: Record<string, string> = {
+  'code-academy': 'Sportech Code Academy',
+  'athlete-education': 'Sportech Athlete Academy',
+  'coach-education': 'Sportech Coaches Academy',
+  'referees-academy': 'Sportech Referees Academy',
+  'sportech-education': 'Sportech Education',
+};
 
 interface HomePageProps {
   services: Service[];
@@ -180,6 +191,19 @@ export const HomePage: React.FC<HomePageProps> = ({
     return distributeAppCoursesIntoThreeSections(learnerApp, learnerAppCourses);
   }, [learnerApp, learnerAppCourses]);
 
+  // Logos for the "Start learning" panel (follow "Logos & Slogans" changes).
+  const academyBrands: Record<string, { logo: string; zoom: number }> = {
+    'code-academy': useServiceBrand('code-academy'),
+    'athlete-education': useServiceBrand('athlete-education'),
+    'coach-education': useServiceBrand('coach-education'),
+    'referees-academy': useServiceBrand('referees-academy'),
+    'sportech-education': useServiceBrand('sportech-education'),
+  };
+  // Signed-in learners see their own academy; visitors see the academy they pick.
+  const panelService = isLearnerSignedIn ? learnerApp : selectedService;
+  const panelLogoKey = ACADEMY_NAMES[panelService] ? panelService : 'sportech-education';
+  const panelBrand = academyBrands[panelLogoKey] || academyBrands['sportech-education'];
+
   const handleCarouselSelect = (item: CarouselCourseItem) => {
     if (item.courseRef) {
       setSelectedCourse(item.courseRef);
@@ -195,7 +219,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#faf8f5] text-slate-900 font-sans selection:bg-blue-600 selection:text-white overflow-x-clip relative">
+    <div className="min-h-screen bg-[#F7F7F3] text-slate-900 font-sans selection:bg-blue-600 selection:text-white overflow-x-clip relative">
       {/* Opening Single-Image Centered Hero Banner (Admin Editable, Zero Buttons) */}
       <PageHeroBanner
         variant="section"
@@ -238,14 +262,14 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Subtle Warm Gradient Meshes */}
       <div className="relative">
       <div className="absolute top-0 left-0 right-0 h-[520px] sm:h-[640px] overflow-hidden pointer-events-none -z-0">
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[420px] sm:h-[500px] bg-linear-to-tr from-amber-100/50 via-blue-100/40 to-sky-100/30 rounded-full blur-[110px] pointer-events-none" />
-        <div className="absolute top-16 left-4 sm:left-12 w-48 sm:w-80 h-48 sm:h-80 bg-blue-100/40 rounded-full blur-[90px] pointer-events-none" />
-        <div className="absolute top-28 right-4 sm:right-12 w-48 sm:w-80 h-48 sm:h-80 bg-amber-100/40 rounded-full blur-[90px] pointer-events-none" />
+        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[420px] sm:h-[500px] bg-linear-to-tr from-white/70 via-blue-100/30 to-white/40 rounded-full blur-[110px] pointer-events-none" />
       </div>
 
-      <div className="relative z-10 max-w-[1680px] 3xl:max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 py-8 sm:py-12 lg:py-16 space-y-10 sm:space-y-16 lg:space-y-20">
+      <div className="relative z-10 max-w-[1680px] 3xl:max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 py-8 sm:py-12 lg:py-14 space-y-10 sm:space-y-14 lg:space-y-16">
 
-        {/* 1. COURSES, PROGRAMS & SERVICES ADVERTISEMENT BILLBOARD (Admin Editable) */}
+        {/* 1. COURSES, PROGRAMS & SERVICES ADVERTISEMENT BILLBOARD (Admin Editable); hidden when empty
+            so it leaves no blank gap under the hero. */}
+        {(homeContent.billboardSlides?.length ?? 0) > 0 && (
         <section className="w-full">
           <CourseAdvertisementBillboard
             slides={homeContent.billboardSlides}
@@ -262,27 +286,25 @@ export const HomePage: React.FC<HomePageProps> = ({
             openAuthModal={(mode, srv) => openAuthModal(mode, srv || 'code-academy', 'learner')}
           />
         </section>
+        )}
 
         {/* ================= 2. GROUPED HORIZONTAL SCROLLING COURSE CAROUSELS ================= */}
-        <section className="space-y-12">
+        <section className="space-y-5 sm:space-y-6">
           
           {isLearnerSignedIn ? (
             /* Signed-in Learner View: Only Real Courses for the Learner's App */
             <>
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-200 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 px-1">
                 <div>
                   {homeContent.learnerSectionKicker && (
-                    <div className="text-xs font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                      <span>{homeContent.learnerSectionKicker}</span>
-                    </div>
+                    <p className="text-[13px] font-semibold text-[#245BFF]">{homeContent.learnerSectionKicker}</p>
                   )}
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+                  <h2 className="text-[26px] sm:text-[32px] font-extrabold tracking-tight text-black leading-tight mt-0.5">
                     {getAppDisplayName(learnerApp)}
                   </h2>
                 </div>
                 {homeContent.learnerSectionDescription && (
-                  <p className="text-xs text-slate-500 max-w-md">
+                  <p className="text-[14px] text-[#5E6168] max-w-md">
                     {homeContent.learnerSectionDescription}
                   </p>
                 )}
@@ -323,20 +345,17 @@ export const HomePage: React.FC<HomePageProps> = ({
           ) : (
             /* Guest / Admin Overview View: All 4 Academies with Real Admin-Added Courses */
             <>
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-stone-200 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 sm:gap-4 px-1">
                 <div>
                   {homeContent.guestSectionKicker && (
-                    <div className="text-xs font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                      <span>{homeContent.guestSectionKicker}</span>
-                    </div>
+                    <p className="text-[13px] font-semibold text-[#245BFF]">{homeContent.guestSectionKicker}</p>
                   )}
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+                  <h2 className="text-[26px] sm:text-[32px] font-extrabold tracking-tight text-black leading-tight mt-0.5">
                     {homeContent.guestSectionTitle || 'Sportech Education Academies'}
                   </h2>
                 </div>
                 {homeContent.guestSectionDescription && (
-                  <p className="text-xs text-slate-500 max-w-md">
+                  <p className="text-[14px] text-[#5E6168] max-w-md">
                     {homeContent.guestSectionDescription}
                   </p>
                 )}
@@ -421,31 +440,43 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         </section>
 
-        {/* 3. SPORTECH EDUCATION GET STARTED PORTAL */}
-        <section id="signin-section" className="scroll-mt-20">
-          <div className="max-w-3xl mx-auto rounded-2xl bg-white border border-stone-200/90 shadow-lg">
-            <div className="h-1 bg-linear-to-r from-[#245BFF] via-indigo-600 to-sky-500 w-full rounded-t-2xl" />
+        {/* 3. START LEARNING PANEL: milky brand side with the chosen academy's logo,
+            then the academy choice and Get started (or, when signed in, the way back in). */}
+        <section id="signin-section" className="scroll-mt-20" aria-labelledby="start-learning-heading">
+          <div className="max-w-5xl mx-auto rounded-[28px] bg-white border border-[#E2E2DC] overflow-hidden grid grid-cols-1 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] shadow-[0_28px_60px_-36px_rgba(0,0,0,0.4)]">
+            <div className="relative overflow-hidden bg-[#F3F3EF] border-b md:border-b-0 md:border-r border-[#E2E2DC] px-6 py-7 sm:p-8 flex items-center gap-5 md:flex-col md:justify-center md:text-center">
+              <MilkTexture idPrefix="st-home-milk" />
+              <BrandMedallion
+                key={panelLogoKey}
+                src={panelBrand.logo}
+                zoom={panelBrand.zoom}
+                alt={`${ACADEMY_NAMES[panelLogoKey] || 'Sportech Education'} logo`}
+                className="relative w-20 h-20 md:w-28 md:h-28 ring-2 ring-[#245BFF] ring-offset-[3px] ring-offset-[#F3F3EF] shadow-[0_10px_28px_rgba(0,0,0,0.12)] animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none"
+              />
+              <div className="relative min-w-0">
+                <p className="font-scoreboard text-[20px] sm:text-[24px] leading-none text-black">
+                  {ACADEMY_NAMES[panelLogoKey] || 'Sportech Education'}
+                </p>
+                <p className="text-[13px] sm:text-[14px] text-[#3A3B40] mt-2 leading-snug max-w-[30ch] md:mx-auto">
+                  Courses, progress and certificates in one place.
+                </p>
+              </div>
+            </div>
 
-            <div className="p-4 sm:p-6 space-y-4">
-              {/* Compact Brand Lockup with Slogan Below Logo */}
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3 pb-3 border-b border-stone-100">
-                <SportechLogo
-                  format="circular-emblem"
-                  size="xs"
-                  activeService={selectedService}
-                  className="w-36 sm:w-44 shrink-0 self-start sm:self-center"
-                />
-                <div className="min-w-0">
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-tight">
-                    {homeContent.signInSectionTitle}
-                  </h2>
-                  <p className="text-xs text-slate-500 mt-0.5 leading-snug wrap-break-word">
-                    {homeContent.signInSectionSubtitle}
-                  </p>
-                </div>
+            <div className="p-5 sm:p-8 flex flex-col justify-center gap-5 min-w-0">
+              <div>
+                <h2 id="start-learning-heading" className="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-black leading-tight">
+                  {user && !requiresEmailVerification
+                    ? `Welcome back${profile?.displayName ? `, ${profile.displayName.split(' ')[0]}` : ''}`
+                    : homeContent.signInSectionTitle}
+                </h2>
+                <p className="text-[14px] sm:text-[15px] text-[#5E6168] mt-1.5 leading-snug">
+                  {user && !requiresEmailVerification
+                    ? `Signed in as ${profile?.displayName || user.email}.`
+                    : homeContent.signInSectionSubtitle}
+                </p>
               </div>
 
-              {/* Already Signed In Status */}
               {user ? (
                 requiresEmailVerification ? (
                   <div className="p-5 rounded-xl bg-white border border-[#E2E2DC] text-center space-y-3">
@@ -534,20 +565,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                     </div>
                   </div>
                 ) : (
-                <div className="p-5 rounded-xl bg-slate-50 border border-stone-200 text-center space-y-3">
-                  <div className="w-10 h-10 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-700 flex items-center justify-center mx-auto">
-                    <Check className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs text-slate-500">Signed in as</div>
-                    <div className="text-sm font-bold text-slate-900 mt-0.5">{profile?.displayName || user.email}</div>
-                    <div className="text-xs text-[#245BFF] font-semibold mt-0.5">
-                      {isEducator ? 'Certified Educator' : isAdmin ? 'Administrator' : 'Active Learner'}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                <div className="space-y-4">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#245BFF] text-[13px] font-semibold">
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    {isEducator ? 'Educator' : isAdmin ? 'Administrator' : 'Learner'}
+                  </span>
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                     <button
+                      type="button"
                       onClick={() => {
                         if (isAdmin || isEducator) {
                           setCurrentView('admin');
@@ -556,101 +581,63 @@ export const HomePage: React.FC<HomePageProps> = ({
                           setCurrentView('learner-dashboard');
                         }
                       }}
-                      className="w-full sm:w-auto px-5 py-2 rounded-xl bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      className="w-full sm:w-auto bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-[15px] rounded-[12px] min-h-[48px] px-6 flex items-center justify-center gap-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Enter Workspace</span>
+                      <span>{isAdmin || isEducator ? 'Open admin console' : 'Open my courses'}</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => void logout()}
-                      className="w-full sm:w-auto px-4 py-2 rounded-xl border border-stone-300 hover:bg-stone-100 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                      className="w-full sm:w-auto text-[14px] font-semibold text-[#245BFF] hover:underline cursor-pointer min-h-[44px] px-3 flex items-center justify-center gap-1.5 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
                     >
-                      <LogOut className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Sign Out</span>
+                      <LogOut className="w-4 h-4" aria-hidden="true" />
+                      <span>Sign out</span>
                     </button>
                   </div>
                 </div>
                 )
               ) : (
-                /* Unauthenticated Get Started Academy Selector (Auth happens inside Get Started dialog) */
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-[11px] font-semibold text-slate-600 mb-2">
-                      Choose Your Academy Track
-                    </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedService('coach-education')}
-                        className={`px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2 min-w-0 ${
-                          selectedService === 'coach-education'
-                            ? 'bg-blue-50 border-[#245BFF] text-blue-900 font-bold'
-                            : 'bg-stone-50 border-stone-200 text-slate-700 hover:bg-stone-100'
-                        }`}
-                      >
-                        <Trophy className="w-4 h-4 text-[#245BFF] shrink-0" />
-                        <span className="text-xs truncate">Coaches</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setSelectedService('code-academy')}
-                        className={`px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2 min-w-0 ${
-                          selectedService === 'code-academy'
-                            ? 'bg-blue-50 border-[#245BFF] text-blue-900 font-bold'
-                            : 'bg-stone-50 border-stone-200 text-slate-700 hover:bg-stone-100'
-                        }`}
-                      >
-                        <Code2 className="w-4 h-4 text-[#245BFF] shrink-0" />
-                        <span className="text-xs truncate">Code</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setSelectedService('athlete-education')}
-                        className={`px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2 min-w-0 ${
-                          selectedService === 'athlete-education'
-                            ? 'bg-blue-50 border-[#245BFF] text-blue-900 font-bold'
-                            : 'bg-stone-50 border-stone-200 text-slate-700 hover:bg-stone-100'
-                        }`}
-                      >
-                        <GraduationCap className="w-4 h-4 text-[#245BFF] shrink-0" />
-                        <span className="text-xs truncate">Athletes</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setSelectedService('referees-academy')}
-                        className={`px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2 min-w-0 ${
-                          selectedService === 'referees-academy'
-                            ? 'bg-blue-50 border-[#245BFF] text-blue-900 font-bold'
-                            : 'bg-stone-50 border-stone-200 text-slate-700 hover:bg-stone-100'
-                        }`}
-                      >
-                        <Scale className="w-4 h-4 text-[#245BFF] shrink-0" />
-                        <span className="text-xs truncate">Referees</span>
-                      </button>
+                /* Visitors: pick the academy, then Get started opens the sign-in window on that academy. */
+                <div className="space-y-5">
+                  <fieldset>
+                    <legend className="text-[13px] font-semibold text-[#4A4B50] mb-2">Academy</legend>
+                    <div className="grid grid-cols-2 gap-2">
+                      {ACADEMY_CHOICES.map((choice) => {
+                        const active = selectedService === choice.id;
+                        return (
+                          <button
+                            key={choice.id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => setSelectedService(choice.id)}
+                            className={`min-h-[52px] px-2.5 py-2 rounded-[14px] border text-left flex items-center gap-2.5 min-w-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF] ${
+                              active
+                                ? 'bg-[#245BFF] border-[#245BFF] text-white'
+                                : 'bg-white border-[#D9D9D2] text-black hover:border-[#245BFF]/60 hover:bg-[#F7F8FF]'
+                            }`}
+                          >
+                            <BrandMedallion src={academyBrands[choice.id].logo} zoom={academyBrands[choice.id].zoom} className="w-8 h-8" />
+                            <span className="text-[14px] font-semibold leading-tight truncate">{choice.label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
-                  </div>
+                  </fieldset>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                    <p className="text-xs text-slate-500">
-                      Click Get Started to register a new learner account or sign in to your existing workspace.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => openAuthModal('signup', selectedService, 'learner')}
-                      className="px-6 py-3 rounded-xl bg-slate-950 hover:bg-[#245BFF] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-                    >
-                      <UserPlus className="w-4 h-4 shrink-0" />
-                      <span>Get started</span>
-                      <ArrowRight className="w-4 h-4 shrink-0" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal('signup', selectedService, 'learner')}
+                    className="w-full bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-[15px] rounded-[12px] min-h-[52px] px-6 flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-[0_10px_24px_-12px_rgba(36,91,255,0.7)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
+                  >
+                    <UserPlus className="w-4 h-4" aria-hidden="true" />
+                    <span>Get started</span>
+                  </button>
+                  <p className="text-[13px] text-[#5E6168] text-center -mt-2">
+                    Already have an account? You can sign in from the same window.
+                  </p>
                 </div>
               )}
-
             </div>
           </div>
         </section>

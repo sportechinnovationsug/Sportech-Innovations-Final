@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { EmptyState } from '../common/EmptyState';
+import { BrandMedallion, useServiceBrand } from '../common/BrandSurfaces';
 import { BookOpen, ChevronLeft, ChevronRight, Plus, Star } from 'lucide-react';
 import { Course, ServiceId } from '../../types';
 import { useAuth } from '../../context/AuthContext';
@@ -13,7 +14,6 @@ import {
   cardInteractiveWithin,
   cardStretchedButton,
   cardMedia,
-  cardMediaFallback,
   cardMediaImage,
   cardPrice,
   cardPriceNote,
@@ -53,6 +53,7 @@ interface CourseHorizontalCarouselProps {
 
 export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> = ({
   title,
+  subtitle,
   serviceId,
   courses,
   onSelectCourse,
@@ -66,6 +67,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
   const { isAdmin: authIsAdmin, isEducator } = useAuth();
   const isStaffUser = isAdmin || authIsAdmin || isEducator;
   const { rateData } = useForexRate();
+  const { logo: academyLogo, zoom: academyZoom } = useServiceBrand(serviceId);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const firstCopyRef = useRef<HTMLDivElement | null>(null);
@@ -215,40 +217,42 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
 
   return (
     <div
-      className={`relative rounded-2xl sm:rounded-3xl ${containerBgClass} border border-[#E6E6E0] border-t-4 border-t-[#245BFF] p-4 sm:p-6 lg:p-8 text-black shadow-xs overflow-hidden transition-all duration-300`}
+      className={`relative rounded-[24px] ${containerBgClass} border border-[#E6E6E0] p-4 sm:p-6 lg:p-7 text-black overflow-hidden`}
     >
 
       {/* Header Container: App Title, Quick Slide Arrows, Add Course (Admin), and See All Button */}
       <div className="relative flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 mb-4 sm:mb-6 z-10 min-w-0">
-        <div className="min-w-0 flex-1 flex items-center gap-2.5 flex-wrap">
-          <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-black leading-tight">
-            {title}
-          </h2>
-          {!loading && (
-            <span className="px-2.5 py-0.5 rounded-full bg-[#245BFF]/10 text-[#245BFF] text-[11px] font-bold">
-              {courses.length} {courses.length === 1 ? 'Course' : 'Courses'}
-            </span>
-          )}
+        <div className="min-w-0 flex-1 flex items-center gap-3 sm:gap-4">
+          <BrandMedallion src={academyLogo} zoom={academyZoom} className="w-12 h-12 sm:w-14 sm:h-14 shadow-[0_6px_16px_-8px_rgba(0,0,0,0.35)]" />
+          <div className="min-w-0">
+            <h2 className="text-[20px] sm:text-[24px] lg:text-[28px] font-extrabold tracking-tight text-black leading-[1.15]">
+              {title}
+            </h2>
+            <p className="text-[13px] sm:text-[14px] text-[#5E6168] mt-0.5 leading-snug">
+              {loading ? 'Loading courses…' : `${courses.length} ${courses.length === 1 ? 'course' : 'courses'}`}
+              {subtitle ? <span className="hidden sm:inline">{`. ${subtitle}`}</span> : null}
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+        <div className="flex items-center gap-2 shrink-0 ml-auto">
           {isAdmin && onAddCourse && (
             <button
               type="button"
               onClick={onAddCourse}
-              className="min-h-[40px] px-3.5 py-2 rounded-full bg-white hover:bg-[#F5F5F0] text-black border border-[#C9CAC2] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+              className="min-h-[40px] px-3.5 py-2 rounded-full bg-white hover:bg-[#F5F5F0] text-black border border-[#C9CAC2] text-[13px] font-semibold transition-colors cursor-pointer flex items-center gap-1.5"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Course</span>
+              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Add course</span>
             </button>
           )}
 
           {unitSequence.length > 1 && (
-            <div className="flex items-center gap-1.5" role="group" aria-label={`Navigate ${title} courses`}>
+            <div className="hidden sm:flex items-center gap-1.5" role="group" aria-label={`Navigate ${title} courses`}>
               <button
                 type="button"
                 onClick={() => handleQuickNavigate('prev')}
-                className="w-10 h-10 rounded-full bg-white hover:bg-[#F5F5F0] text-black border border-[#C9CAC2] flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
+                className="w-10 h-10 rounded-full bg-white hover:bg-[#F5F5F0] text-black border border-[#D9D9D2] flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
                 aria-label={`Previous courses in ${title}`}
                 title="Previous courses"
               >
@@ -257,7 +261,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
               <button
                 type="button"
                 onClick={() => handleQuickNavigate('next')}
-                className="w-10 h-10 rounded-full bg-white hover:bg-[#F5F5F0] text-black border border-[#C9CAC2] flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-xs"
+                className="w-10 h-10 rounded-full bg-white hover:bg-[#F5F5F0] text-black border border-[#D9D9D2] flex items-center justify-center transition-colors active:scale-95 cursor-pointer"
                 aria-label={`Next courses in ${title}`}
                 title="Next courses"
               >
@@ -270,9 +274,9 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
             <button
               type="button"
               onClick={onSeeAll}
-              className="min-h-[40px] px-4 py-2 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] active:scale-95 text-white text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0"
+              className="min-h-[40px] px-4 py-2 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] active:scale-95 text-white text-[13px] sm:text-[14px] font-semibold transition-colors cursor-pointer shrink-0"
             >
-              See All
+              See all
             </button>
           )}
         </div>
@@ -381,8 +385,8 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
                                 }}
                               />
                             ) : (
-                              <div className={cardMediaFallback}>
-                                <BookOpen className="w-8 h-8" aria-hidden="true" />
+                              <div className="absolute inset-0 flex items-center justify-center bg-[radial-gradient(120%_90%_at_30%_20%,#FFFFFF_0%,#F1F1EC_55%,#E4E4DE_100%)]">
+                                <BrandMedallion src={academyLogo} zoom={academyZoom} className="w-[38%] max-w-[96px] aspect-square h-auto opacity-90" />
                               </div>
                             )}
 
