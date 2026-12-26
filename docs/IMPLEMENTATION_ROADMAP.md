@@ -1,6 +1,6 @@
 # Sportech Innovations Implementation Roadmap
 
-**Based on:** `docs/ECOSYSTEM_AUDIT.md` (17 Dec 2026), plus a follow-up check of incomplete features.
+**Based on:** the first audit (17 Dec 2026, now only in the Git history; current audit: `docs/PRODUCTION_READINESS_AUDIT.md`), plus a follow-up check of incomplete features.
 **Status:** 📋 PLAN ONLY. Nothing is implemented until you approve.
 
 **How to read this document**

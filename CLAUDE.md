@@ -46,7 +46,7 @@ Sportech Innovations is a sports-technology ecosystem: a parent site plus three 
 - `src/utils/`: shared helpers. `rbac.ts` = roles/permissions in the UI; `siteOrigin.ts` = public site address.
 - `supabase/migrations/`: the database (tables, access rules, functions). The source of truth for schema.
 - `tests/`: unit tests; `tests/integration/`: end-to-end tests against Supabase.
-- `docs/`: `ECOSYSTEM_AUDIT.md`, `IMPLEMENTATION_ROADMAP.md`, `SUPABASE_MIGRATION.md`.
+- `docs/`: `PRODUCTION_READINESS_AUDIT.md` (current audit), `IMPLEMENTATION_ROADMAP.md`, `SUPABASE_MIGRATION.md`.
 
 Large files that touch every service: `src/pages/AdminPage.tsx`, `src/context/AuthContext.tsx`, `src/App.tsx`. Change them carefully.
 
