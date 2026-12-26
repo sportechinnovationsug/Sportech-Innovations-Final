@@ -3,7 +3,7 @@
 // confirmed the payment with Pesapal.
 import React, { useState } from 'react';
 import { startOnlinePayment } from '../../services/paymentsService';
-import { PaymentTestNotice } from '../common/PaymentTestNotice';
+import { OnlinePaymentComingSoon, PaymentTestNotice, useOnlinePayment } from '../common/PaymentTestNotice';
 import { formatUGX } from '../../services/shop/shopFormat';
 
 interface ShopPayOnlineButtonProps {
@@ -13,6 +13,7 @@ interface ShopPayOnlineButtonProps {
 }
 
 export const ShopPayOnlineButton: React.FC<ShopPayOnlineButtonProps> = ({ orderId, amount, className = '' }) => {
+  const online = useOnlinePayment();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,12 +28,18 @@ export const ShopPayOnlineButton: React.FC<ShopPayOnlineButtonProps> = ({ orderI
     }
   };
 
+  if (online === 'loading') return null;
+  if (online === 'coming_soon') {
+    return <OnlinePaymentComingSoon className={className}>For now, you pay when you receive your order.</OnlinePaymentComingSoon>;
+  }
+
   return (
     <div className={className}>
       <PaymentTestNotice className="mb-2" />
       <button type="button" onClick={pay} disabled={busy} className="btn-primary min-h-[40px] w-full px-4 text-sm">
         {busy ? 'Opening Pesapal…' : `Pay now online · ${formatUGX(amount)}`}
       </button>
+      <p className="mt-1.5 text-[11px] text-slate-500">Use mobile money or card through Pesapal.</p>
       {error && (
         <p className="mt-1.5 text-[12px] text-red-700" role="alert">
           {error}

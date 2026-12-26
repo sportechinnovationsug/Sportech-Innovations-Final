@@ -22,7 +22,7 @@ import {
 import { placeShopOrder } from '../../services/shop/shopProductsService';
 import { SportechShopLogo } from '../SportechShopLogo';
 import { pickupLocationsService } from '../../services/shop/shopPickupLocations';
-import { PaymentTestNotice } from '../common/PaymentTestNotice';
+import { PaymentTestNotice, useOnlinePayment } from '../common/PaymentTestNotice';
 
 interface ShopCheckoutModalProps {
   isOpen: boolean;
@@ -40,6 +40,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
   const { items, subtotal, clearCart } = useCart();
   const { user, profile, updateUserProfile } = useAuth();
 
+  const online = useOnlinePayment();
   const [fulfillmentType, setFulfillmentType] = useState<FulfillmentType>('delivery');
   const [pickupLocations, setPickupLocations] = useState<PickupLocation[]>(() =>
     pickupLocationsService.getLocalPickupLocations().filter((l) => l.isActive)
@@ -258,10 +259,14 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
                 {shopPaymentInstruction(fulfillmentType)} Nothing is charged online, and you pay{' '}
                 <span className="font-bold tabular-nums">{formatUGX(totalAmount)}</span> only when you receive your order.
               </p>
-              <p className="text-xs text-slate-700 leading-relaxed">
-                Prefer to pay now? After placing the order you can pay online with mobile money or card through Pesapal.
-              </p>
-              <PaymentTestNotice className="!mt-2" />
+              {online === 'open' && (
+                <>
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    Prefer to pay now? After placing the order you can pay online with mobile money or card through Pesapal.
+                  </p>
+                  <PaymentTestNotice className="!mt-2" />
+                </>
+              )}
             </div>
 
             <div className="space-y-3">

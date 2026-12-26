@@ -13,6 +13,8 @@
  *     currency match.
  */
 
+import { SUPER_ADMIN_EMAIL } from './rbac';
+
 export type PaymentMode = 'sandbox' | 'live';
 export type PaymentPurpose = 'course_enrolment' | 'shop_order';
 
@@ -29,6 +31,8 @@ export interface PaymentsConfig {
   supabaseSecretKey: string;
   /** Public address of the site, e.g. https://example.workers.dev */
   siteOrigin: string;
+  /** Who may pay while payments are in test mode. Default: the super admin only. */
+  testPayers?: string[];
   /** Overrides the Pesapal address (tests). */
   pesapalBaseUrl?: string;
   fetcher?: typeof fetch;
@@ -56,6 +60,18 @@ export function resolvePaymentsConfig(
   // Live payments need an explicit setting; anything else stays in the sandbox.
   const mode: PaymentMode = (env.PESAPAL_MODE || '').trim().toLowerCase() === 'live' ? 'live' : 'sandbox';
   return { mode, consumerKey, consumerSecret, supabaseUrl, supabaseSecretKey, siteOrigin };
+}
+
+export const TEST_MODE_REFUSAL = 'Online payment is coming soon. Please choose another way to pay for now.';
+
+/**
+ * In test mode Pesapal accepts pretend money, so a test payment must never open a course or
+ * mark an order as paid for ordinary visitors (task 10.1x). Live payments are open to everyone.
+ */
+export function mayPayOnline(cfg: Pick<PaymentsConfig, 'mode' | 'testPayers'>, verifiedEmail: string | null | undefined): boolean {
+  if (cfg.mode === 'live') return true;
+  const email = String(verifiedEmail || '').trim().toLowerCase();
+  return email !== '' && (cfg.testPayers || [SUPER_ADMIN_EMAIL]).some((e) => e.toLowerCase() === email);
 }
 
 /** Pesapal status_code → what Sportech records. */
@@ -209,6 +225,24 @@ async function loadPayment(cfg: PaymentsConfig, paymentId: string): Promise<Paym
   return rows?.[0] ?? null;
 }
 
+/**
+ * The confirmed sign-in email of a payment's owner, read from Supabase Auth. The email in
+ * `profiles` is only a copy for display, so it is not used for this decision.
+ */
+async function confirmedEmailOf(cfg: PaymentsConfig, appUid: string): Promise<string | null> {
+  const rows = await supabaseRest<Array<{ id: string }>>(cfg, `profiles?app_uid=eq.${encodeURIComponent(appUid)}&select=id`, {
+    method: 'GET',
+  });
+  const authId = rows?.[0]?.id;
+  if (!authId) return null;
+  const res = await (cfg.fetcher || fetch)(`${cfg.supabaseUrl}/auth/v1/admin/users/${encodeURIComponent(authId)}`, {
+    headers: { apikey: cfg.supabaseSecretKey, Authorization: `Bearer ${cfg.supabaseSecretKey}` },
+  });
+  if (!res.ok) return null;
+  const user = (await res.json()) as { email?: string; email_confirmed_at?: string | null };
+  return user.email_confirmed_at && user.email ? user.email : null;
+}
+
 const SECTION_FOR_SERVICE: Record<string, string> = {
   shop: 'sportech-shop',
   education: 'sportech-education',
@@ -217,12 +251,13 @@ const SECTION_FOR_SERVICE: Record<string, string> = {
 /** Starts a Pesapal payment for something the signed-in person owns. */
 export async function startPayment(
   cfg: PaymentsConfig,
-  input: { uid: string; purpose: PaymentPurpose; targetId: string }
+  input: { uid: string; verifiedEmail?: string | null; purpose: PaymentPurpose; targetId: string }
 ): Promise<{ paymentId: string; redirectUrl: string }> {
   if (input.purpose !== 'shop_order' && input.purpose !== 'course_enrolment') {
     throw new PaymentError('Unknown payment purpose.', 400);
   }
   if (!isSafePaymentId(input.targetId)) throw new PaymentError('Invalid item.', 400);
+  if (!mayPayOnline(cfg, input.verifiedEmail)) throw new PaymentError(TEST_MODE_REFUSAL, 403);
 
   const started = await supabaseRest<
     Array<{
@@ -315,6 +350,10 @@ export async function confirmPayment(
   if (pesapalResult(tx.status_code) === 'pending') return { status: payment.status };
   if (tx.merchant_reference && tx.merchant_reference !== payment.id) {
     throw new PaymentError('Payment reference does not match.', 409);
+  }
+  // A test payment started before the block (or by any other route) must not count as paid either.
+  if (cfg.mode !== 'live' && pesapalResult(tx.status_code) === 'paid') {
+    if (!mayPayOnline(cfg, await confirmedEmailOf(cfg, payment.user_id))) return { status: payment.status };
   }
   const status = await supabaseRest<string>(cfg, 'rpc/payment_record_result', {
     method: 'POST',

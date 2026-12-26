@@ -138,6 +138,8 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
   const cfg = {
     mode: 'sandbox' as const, consumerKey: 'sandbox-key', consumerSecret: 'sandbox-secret',
     supabaseUrl: k.url, supabaseSecretKey: k.secret, siteOrigin: site, pesapalBaseUrl: PESAPAL, fetcher: fakeFetch,
+    // In test mode only the super admin may pay (task 10.1x); these test customers stand in for them.
+    testPayers: [customer.email, other.email],
   };
   const call = (path: string, opts: { uid?: string | null; body?: unknown; method?: string; config?: typeof cfg | null } = {}) =>
     handleWorkerRequest(
@@ -152,7 +154,7 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
         paymentsConfig: opts.config === undefined ? cfg : opts.config,
         tokenVerifier: async () =>
           opts.uid
-            ? { valid: true, uid: opts.uid, emailVerified: true, claims: {} }
+            ? { valid: true, uid: opts.uid, email: [customer, other].find((u) => u.id === opts.uid)?.email, emailVerified: true, claims: {} }
             : ({ valid: false, status: 401, code: 'no', error: 'Authentication required.' } as never),
       }
     );
