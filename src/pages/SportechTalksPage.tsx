@@ -1259,7 +1259,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
     </span>
   );
 
-  const renderStaffTools = (item: SportechTalkShowcaseItem, noun: string) => (
+  const renderStaffTools = (item: SportechTalkShowcaseItem, noun: string, canDelete = true) => (
     <span className={`${cardOverlayAbove} inline-flex items-center gap-1.5`}>
       <button
         type="button"
@@ -1270,6 +1270,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
       >
         <Edit3 className="w-4 h-4" aria-hidden="true" />
       </button>
+      {canDelete && (
       <button
         type="button"
         onClick={() => setDeleteShowcaseTarget(item)}
@@ -1279,6 +1280,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
       >
         <Trash2 className="w-4 h-4" aria-hidden="true" />
       </button>
+      )}
     </span>
   );
 
@@ -1346,6 +1348,92 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </span>
           </div>
+        </div>
+      </article>
+    );
+  };
+
+  const playMark = (
+    <span className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
+      <span className="w-12 h-12 rounded-full bg-white text-[#245BFF] shadow-[0_8px_24px_rgba(0,0,0,0.22)] flex items-center justify-center">
+        <Play className="w-5 h-5 fill-current ml-0.5" />
+      </span>
+    </span>
+  );
+
+  const renderHighlightCard = (item: SportechTalkShowcaseItem) => {
+    const picture = resolveTalkVisualImage(item.imageUrl, item.videoUrl, item.domain);
+    const showText = item.showOverlayText !== false;
+    const buttons = Array.isArray(item.actionButtons) ? item.actionButtons : [];
+    const facts =
+      item.eyebrowText?.trim() ||
+      [getShowcaseContentFormatLabel(inferShowcaseContentFormat(item)), item.durationLabel].filter(Boolean).join(' · ');
+    return (
+      <article key={item.id} className={`overflow-hidden flex flex-col ${cardSurface} !rounded-[20px] ${cardInteractiveWithin()}`}>
+        <div className="relative w-full aspect-video bg-[#F3F3EF] overflow-hidden">
+          {renderCover(picture, 'w-24 h-24')}
+          {picture && playMark}
+          {item.showBadge !== false && item.badgeText?.trim() && (
+            <span className={`${cardChipLight} !bg-white absolute top-3 left-3 max-w-[calc(100%-76px)]`}>
+              <span className="truncate">{item.badgeText.trim()}</span>
+            </span>
+          )}
+          {renderCardShare(item.title, buildShowcaseSharePayload(item), 'absolute top-3 right-3')}
+        </div>
+        <div className="p-5 flex-1 flex flex-col gap-3">
+          <div className="flex-1 space-y-1.5">
+            {showText && facts && <p className={cardMeta}>{facts}</p>}
+            {renderCardTitle(item.title, () => openGuardedShowcase(item), !showText)}
+            {showText && item.speakerName && <p className={cardMeta}>{item.speakerName}</p>}
+            {showText && item.caption && <p className={`${cardText} line-clamp-2`}>{item.caption}</p>}
+          </div>
+          {buttons.length > 0 && (
+            <div className={`${cardOverlayAbove} flex flex-wrap items-center gap-2`}>
+              {buttons.map((btn) => renderShowcaseActionButton(btn, item))}
+            </div>
+          )}
+          <div className={`pt-3 flex flex-wrap items-center justify-between gap-2 ${cardDivider}`}>
+            <span className={cardAction}>
+              <span>{accessLabel('Watch', 'watch')}</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </span>
+            {canManagePodcast && renderStaffTools(item, 'highlight', !item.id.startsWith('talk_hl_'))}
+          </div>
+        </div>
+      </article>
+    );
+  };
+
+  /** Portrait clip: the picture on top, its words underneath. */
+  const renderShortCard = (item: SportechTalkShowcaseItem) => {
+    const picture = resolveTalkVisualImage(item.imageUrl, item.videoUrl, item.domain);
+    const isTalkShort = item.id.startsWith('talk_short_');
+    const linkedTalk = isTalkShort && item.linkedTalkId ? talks.find((t) => t.id === item.linkedTalkId) : undefined;
+    return (
+      <article key={item.id} className={`overflow-hidden flex flex-col ${cardSurface} !rounded-[20px] ${cardInteractiveWithin()}`}>
+        <div className="relative w-full aspect-[9/16] bg-[#F3F3EF] overflow-hidden">
+          {renderCover(picture, 'w-20 h-20')}
+          {picture && playMark}
+          {renderCardShare(
+            item.title,
+            linkedTalk ? buildPodcastEpisodeSharePayload(linkedTalk) : buildShowcaseSharePayload(item),
+            'absolute top-2.5 right-2.5'
+          )}
+        </div>
+        <div className="p-3.5 sm:p-4 flex-1 flex flex-col gap-2">
+          <div className="flex-1 space-y-1">
+            <p className={cardMeta}>
+              {[getShowcaseContentFormatLabel(inferShowcaseContentFormat(item)), item.durationLabel].filter(Boolean).join(' · ')}
+            </p>
+            {renderCardTitle(item.title, () => (linkedTalk ? openGuardedTalk(linkedTalk) : openGuardedShowcase(item)))}
+            {item.speakerName && <p className={cardMeta}>{item.speakerName}</p>}
+          </div>
+          {!hasPodcastAccess && (
+            <span className={`${cardAction} !whitespace-normal`}>
+              <span>{accessLabel('Watch', 'watch')}</span>
+            </span>
+          )}
+          {isStaff && !isTalkShort && !item.id.startsWith('talk_hl_') && renderStaffTools(item, 'clip')}
         </div>
       </article>
     );
@@ -2630,7 +2718,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               >
                 {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
                 <span>{label}</span>
-                <span className="tabular-nums font-medium">({count})</span>
+                {!loading && <span className="tabular-nums font-medium">({count})</span>}
               </button>
             ))}
           </div>
@@ -2644,7 +2732,15 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         </section>
 
         {/* Featured: one episode at a time, changed only by the visitor */}
-        {currentHeroSlide && (
+        {loading && (
+          <div
+            role="status"
+            className="rounded-[28px] border border-[#E6E6E0] bg-white min-h-[320px] lg:min-h-[400px] flex items-center justify-center text-[15px] text-[#5E6168]"
+          >
+            Loading episodes…
+          </div>
+        )}
+        {!loading && currentHeroSlide && (
           <section
             aria-label="Featured"
             className={`${cardSurface} !rounded-[28px] overflow-hidden grid grid-cols-1 lg:grid-cols-2 ${heroHasTarget ? 'relative group' : ''}`}
@@ -2806,542 +2902,50 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         )}
 
         {/* ====================================================== */}
-        {/* 2. VIDEO HIGHLIGHTS VISUAL BENTO SHOWREEL              */}
+        {/* 2. VIDEO HIGHLIGHTS                                     */}
         {/* ====================================================== */}
-        {streamMode !== 'audio' && (videoHighlights.length > 0 || fallbackPlayableTalks.length > 0 || (canManagePodcast && verticalShortsAndReels.length === 0)) && (
-          <section className="space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#1B47D6]">
-                  <Film className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    {videoHighlights.length > 0 ? content.highlightsBadge : 'Featured Video Previews'}
-                  </span>
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                  {content.highlightsTitle}
-                </h2>
+        {streamMode !== 'audio' && (videoHighlights.length > 0 || fallbackPlayableTalks.length > 0 || (canManagePodcast && !loading && verticalShortsAndReels.length === 0)) && (
+          <section className="space-y-5" aria-label={content.highlightsTitle}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                {videoHighlights.length > 0 && content.highlightsBadge?.trim() &&
+                  !(content.highlightsTitle || '').toLowerCase().includes(content.highlightsBadge.trim().toLowerCase()) && (
+                    <p className="text-[14px] text-[#5E6168]">{content.highlightsBadge}</p>
+                  )}
+                <h2 className={sectionTitle}>{content.highlightsTitle}</h2>
               </div>
-
               {isStaff && onOpenTalkStudio && (
-                <button
-                  type="button"
-                  onClick={onOpenTalkStudio}
-                  className="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-stone-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  <Plus className="w-3.5 h-3.5" />
+                <button type="button" onClick={onOpenTalkStudio} className={sectionButton}>
+                  <Plus className="w-4 h-4" aria-hidden="true" />
                   <span>Add Video Highlight</span>
                 </button>
               )}
             </div>
 
             {videoHighlights.length > 0 ? (
-              <div className="space-y-5">
-                {/* Lead Asymmetric Bento Grid (1 Large Left + up to 2 Right) */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                  {(() => {
-                    const lead = videoHighlights[0];
-                    const leadThumb = resolveTalkVisualImage(lead.imageUrl, lead.videoUrl, lead.domain);
-                    const sideItems = videoHighlights.slice(1, 3);
-                    return (
-                      <>
-                        <article
-                          onClick={() => openGuardedShowcase(lead)}
-                          className={`${
-                            sideItems.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'
-                          } relative min-h-[260px] sm:min-h-[340px] lg:min-h-[400px] rounded-3xl overflow-hidden bg-slate-900 group cursor-pointer shadow-sm`}
-                        >
-                          {leadThumb ? (
-                            <img
-                              src={leadThumb}
-                              alt={lead.title}
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
-                          )}
-                          <div className="absolute inset-0 bg-linear-to-t from-slate-950/92 via-slate-950/35 to-transparent" />
-                          <div className="absolute top-4 left-4 right-4 z-[3] flex items-center justify-between gap-2">
-                            <div>
-                              {lead.showBadge !== false && lead.badgeText?.trim() && (
-                                <span className="px-2.5 py-1 rounded-lg bg-white/95 text-slate-900 text-[10px] font-bold uppercase tracking-wider">
-                                  {lead.badgeText.trim()}
-                                </span>
-                              )}
-                            </div>
-                            <div
-                              onClick={(e) => e.stopPropagation()}
-                              className="flex items-center gap-1.5"
-                            >
-                              <ShareButton
-                                variant="icon"
-                                size="xs"
-                                title={`Share ${lead.title}`}
-                                payload={buildShowcaseSharePayload(lead)}
-                              />
-                              {canManagePodcast && (
-                                <div className="flex items-center gap-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => setEditingOverlayItem(lead)}
-                                    className="px-2.5 py-1 rounded-lg bg-white/95 hover:bg-blue-600 text-slate-900 hover:text-white text-[11px] font-bold inline-flex items-center gap-1 shadow-xs cursor-pointer transition-colors"
-                                  >
-                                    <Edit3 className="w-3 h-3" />
-                                    <span>Edit Text &amp; Buttons</span>
-                                  </button>
-                                  {!lead.id.startsWith('talk_hl_') && (
-                                    <button
-                                      type="button"
-                                      onClick={() => setDeleteShowcaseTarget(lead)}
-                                      aria-label="Delete highlight"
-                                      className="p-1.5 rounded-lg bg-white/95 hover:bg-red-600 text-slate-700 hover:text-white shadow-xs cursor-pointer transition-colors"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                          <div className="absolute inset-0 flex items-center justify-center">
-                            <span className="w-14 h-14 rounded-full bg-white/95 text-slate-950 flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
-                              <Play className="w-6 h-6 fill-current ml-0.5" />
-                            </span>
-                          </div>
-                          {(lead.showOverlayText !== false || (lead.actionButtons && lead.actionButtons.length > 0)) && (
-                            <div className="absolute bottom-5 left-5 right-5 text-white space-y-2 z-[3]">
-                              {lead.showOverlayText !== false && (
-                                <div className="space-y-1.5">
-                                  <div className="text-[11px] font-semibold text-blue-300 uppercase tracking-wider flex flex-wrap items-center gap-2 tabular-nums">
-                                    {lead.eyebrowText?.trim() ? (
-                                      <span>{lead.eyebrowText.trim()}</span>
-                                    ) : (
-                                      <>
-                                        <span>{getTalkDomainLabel(lead.domain)}</span>
-                                        {lead.durationLabel && (
-                                          <>
-                                            <span className="opacity-50">·</span>
-                                            <span>{lead.durationLabel}</span>
-                                          </>
-                                        )}
-                                        {lead.speakerName && (
-                                          <>
-                                            <span className="opacity-50">·</span>
-                                            <span>{lead.speakerName}</span>
-                                          </>
-                                        )}
-                                      </>
-                                    )}
-                                  </div>
-                                  <h3 className="text-xl sm:text-2xl font-extrabold leading-tight line-clamp-2 text-white">
-                                    {lead.title}
-                                  </h3>
-                                  {lead.caption && (
-                                    <p className="text-xs text-slate-300 line-clamp-2 max-w-2xl">
-                                      {lead.caption}
-                                    </p>
-                                  )}
-                                </div>
-                              )}
-                              {lead.actionButtons && lead.actionButtons.length > 0 && (
-                                <div
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="flex flex-wrap items-center gap-2 pt-0.5"
-                                >
-                                  {lead.actionButtons.map((btn) => renderShowcaseActionButton(btn, lead))}
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </article>
-
-                        {sideItems.length > 0 && (
-                          <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
-                            {sideItems.map((item) => {
-                              const thumb = resolveTalkVisualImage(
-                                item.imageUrl,
-                                item.videoUrl,
-                                item.domain
-                              );
-                              return (
-                                <article
-                                  key={item.id}
-                                  onClick={() => openGuardedShowcase(item)}
-                                  className="relative min-h-[190px] rounded-2xl overflow-hidden bg-slate-900 group cursor-pointer shadow-sm"
-                                >
-                                  {thumb ? (
-                                    <img
-                                      src={thumb}
-                                      alt={item.title}
-                                      referrerPolicy="no-referrer"
-                                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                    />
-                                  ) : (
-                                    <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
-                                  )}
-                                  <div className="absolute inset-0 bg-linear-to-t from-slate-950/92 via-slate-950/35 to-transparent" />
-                                  <div className="absolute top-3.5 left-3.5 right-3.5 z-[3] flex items-center justify-between gap-2">
-                                    <div>
-                                      {item.showBadge !== false && item.badgeText?.trim() && (
-                                        <span className="px-2 py-0.5 rounded-lg bg-white/95 text-slate-900 text-[10px] font-bold uppercase tracking-wider">
-                                          {item.badgeText.trim()}
-                                        </span>
-                                      )}
-                                    </div>
-                                    <div className="flex items-center gap-1.5">
-                                      <ShareButton
-                                        variant="icon"
-                                        size="xs"
-                                        title={`Share ${item.title}`}
-                                        payload={buildShowcaseSharePayload(item)}
-                                      />
-                                      {canManagePodcast && (
-                                        <div
-                                          onClick={(e) => e.stopPropagation()}
-                                          className="flex items-center gap-1"
-                                        >
-                                          <button
-                                            type="button"
-                                            onClick={() => setEditingOverlayItem(item)}
-                                            title="Edit text & buttons"
-                                            className="p-1.5 rounded-lg bg-white/95 hover:bg-blue-600 text-slate-900 hover:text-white shadow-xs cursor-pointer transition-colors"
-                                          >
-                                            <Edit3 className="w-3.5 h-3.5" />
-                                          </button>
-                                          {!item.id.startsWith('talk_hl_') && (
-                                            <button
-                                              type="button"
-                                              onClick={() => setDeleteShowcaseTarget(item)}
-                                              title="Delete highlight"
-                                              className="p-1.5 rounded-lg bg-white/95 hover:bg-red-600 text-slate-700 hover:text-white shadow-xs cursor-pointer transition-colors"
-                                            >
-                                              <Trash2 className="w-3.5 h-3.5" />
-                                            </button>
-                                          )}
-                                        </div>
-                                      )}
-                                      <span className="w-10 h-10 rounded-full bg-white/95 text-slate-950 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-                                        <Play className="w-4 h-4 fill-current ml-0.5" />
-                                      </span>
-                                    </div>
-                                  </div>
-                                  {(item.showOverlayText !== false || (item.actionButtons && item.actionButtons.length > 0)) && (
-                                    <div className="absolute bottom-4 left-4 right-4 text-white space-y-1.5 z-[3]">
-                                      {item.showOverlayText !== false && (
-                                        <div className="space-y-1">
-                                          <div className="text-[11px] font-semibold text-blue-300 truncate tabular-nums">
-                                            {item.eyebrowText?.trim() ||
-                                              `${getTalkDomainLabel(item.domain)}${
-                                                item.durationLabel ? ` · ${item.durationLabel}` : ''
-                                              }${item.speakerName ? ` · ${item.speakerName}` : ''}`}
-                                          </div>
-                                          <h3 className="text-base sm:text-lg font-bold line-clamp-2 leading-snug text-white">
-                                            {item.title}
-                                          </h3>
-                                        </div>
-                                      )}
-                                      {item.actionButtons && item.actionButtons.length > 0 && (
-                                        <div
-                                          onClick={(e) => e.stopPropagation()}
-                                          className="flex flex-wrap items-center gap-1.5"
-                                        >
-                                          {item.actionButtons.map((btn) => renderShowcaseActionButton(btn, item))}
-                                        </div>
-                                      )}
-                                    </div>
-                                  )}
-                                </article>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
-
-                {/* Additional Highlights Grid (Item 4+) */}
-                {videoHighlights.length > 3 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                    {videoHighlights.slice(3).map((item) => {
-                      const thumb = resolveTalkVisualImage(item.imageUrl, item.videoUrl, item.domain);
-                      return (
-                        <article
-                          key={item.id}
-                          onClick={() => openGuardedShowcase(item)}
-                          className="relative aspect-video rounded-2xl overflow-hidden bg-slate-900 group cursor-pointer shadow-xs"
-                        >
-                          {thumb ? (
-                            <img
-                              src={thumb}
-                              alt={item.title}
-                              referrerPolicy="no-referrer"
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
-                          )}
-                          <div className="absolute inset-0 bg-linear-to-t from-slate-950/90 via-slate-950/30 to-transparent" />
-                          <div className="absolute top-3 left-3 right-3 z-[3] flex items-center justify-between gap-2">
-                            <div>
-                              {item.showBadge !== false && item.badgeText?.trim() && (
-                                <span className="px-2 py-0.5 rounded-lg bg-white/95 text-slate-900 text-[10px] font-bold uppercase tracking-wider">
-                                  {item.badgeText.trim()}
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                              <ShareButton
-                                variant="icon"
-                                size="xs"
-                                title={`Share ${item.title}`}
-                                payload={buildShowcaseSharePayload(item)}
-                              />
-                              {canManagePodcast && (
-                                <div
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="flex items-center gap-1"
-                                >
-                                  <button
-                                    type="button"
-                                    onClick={() => setEditingOverlayItem(item)}
-                                    title="Edit text & buttons"
-                                    className="p-1.5 rounded-lg bg-white/95 hover:bg-blue-600 text-slate-900 hover:text-white shadow-xs cursor-pointer transition-colors"
-                                  >
-                                    <Edit3 className="w-3.5 h-3.5" />
-                                  </button>
-                                  {!item.id.startsWith('talk_hl_') && (
-                                    <button
-                                      type="button"
-                                      onClick={() => setDeleteShowcaseTarget(item)}
-                                      title="Delete highlight"
-                                      className="p-1.5 rounded-lg bg-white/95 hover:bg-red-600 text-slate-700 hover:text-white shadow-xs cursor-pointer transition-colors"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
-                                  )}
-                                </div>
-                              )}
-                              <span className="w-9 h-9 rounded-full bg-white/95 text-slate-950 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-                                <Play className="w-4 h-4 fill-current ml-0.5" />
-                              </span>
-                            </div>
-                          </div>
-                          {(item.showOverlayText !== false || (item.actionButtons && item.actionButtons.length > 0)) && (
-                            <div className="absolute bottom-3.5 left-4 right-4 text-white space-y-1.5 z-[3]">
-                              {item.showOverlayText !== false && (
-                                <div className="space-y-1">
-                                  <div className="text-[11px] font-medium text-blue-200 truncate tabular-nums">
-                                    {item.eyebrowText?.trim() ||
-                                      `${getTalkDomainLabel(item.domain)}${
-                                        item.durationLabel ? ` · ${item.durationLabel}` : ''
-                                      }${item.speakerName ? ` · ${item.speakerName}` : ''}`}
-                                  </div>
-                                  <h3 className="text-sm sm:text-base font-bold line-clamp-2 text-white">
-                                    {item.title}
-                                  </h3>
-                                </div>
-                              )}
-                              {item.actionButtons && item.actionButtons.length > 0 && (
-                                <div
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="flex flex-wrap items-center gap-1.5"
-                                >
-                                  {item.actionButtons.map((btn) => renderShowcaseActionButton(btn, item))}
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </article>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+              <div className={episodeGrid}>{videoHighlights.map(renderHighlightCard)}</div>
             ) : fallbackPlayableTalks.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                {fallbackPlayableTalks.map((talk) => {
-                  const thumb = resolveTalkVisualImage(
-                    talk.thumbnailUrl,
-                    talk.recordingUrl || talk.streamUrl,
-                    talk.domain
-                  );
-                  return (
-                    <article
-                      key={talk.id}
-                      onClick={() => openGuardedTalk(talk)}
-                      className="relative aspect-video rounded-2xl overflow-hidden bg-slate-900 group cursor-pointer shadow-sm"
-                    >
-                      {thumb ? (
-                        <img
-                          src={thumb}
-                          alt={talk.title}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
-                      )}
-                      <div className="absolute inset-0 bg-linear-to-t from-slate-950/92 via-slate-950/35 to-transparent" />
-                      <div className="absolute top-3 right-3 flex items-center gap-1.5 z-[3]">
-                        <ShareButton
-                          variant="icon"
-                          size="xs"
-                          title={`Share ${talk.title}`}
-                          payload={buildPodcastEpisodeSharePayload(talk)}
-                        />
-                        <span className="w-10 h-10 rounded-full bg-white/95 text-slate-950 flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-                          <Play className="w-4 h-4 fill-current ml-0.5" />
-                        </span>
-                      </div>
-                      <div className="absolute bottom-4 left-4 right-4 text-white space-y-1">
-                        <div className="text-[11px] font-semibold text-blue-200 truncate">
-                          {getTalkDomainLabel(talk.domain)} · {talk.speakerName}
-                        </div>
-                        <h3 className="text-base font-bold line-clamp-2 text-white">
-                          {talk.title}
-                        </h3>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+              <div className={episodeGrid}>{fallbackPlayableTalks.map((talk) => renderEpisodeCard(talk))}</div>
             ) : (
-              isStaff &&
-              onOpenTalkStudio && (
-                <div className="p-6 sm:p-8 rounded-2xl bg-white border border-dashed border-stone-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <h3 className="text-base font-bold text-slate-900">
-                      Upload Video Highlights for Visitors
-                    </h3>
-                    <p className="text-xs text-slate-600 max-w-xl">
-                      Use the Video Highlights Uploader inside Sportech Podcast Studio to add YouTube/Shorts clips, Vimeo/Drive highlights, or short MP4 reels here.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onOpenTalkStudio}
-                    className="px-4 py-2.5 rounded-xl bg-slate-950 hover:bg-[#1B47D6] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Upload Highlight Now</span>
-                  </button>
-                </div>
-              )
+              <EmptyState
+                icon={Film}
+                title="No video highlights yet"
+                message="Add a YouTube, Vimeo or Google Drive link, or upload a short MP4, in Podcast Studio."
+                actionLabel={onOpenTalkStudio ? 'Open Podcast Studio' : undefined}
+                onAction={onOpenTalkStudio}
+              />
             )}
           </section>
         )}
 
         {/* ====================================================== */}
-        {/* 2B. SHORTS & REELS (9:16 VERTICAL CREATOR SHELF)       */}
+        {/* 2B. SHORTS AND REELS (portrait clips)                   */}
         {/* ====================================================== */}
         {streamMode !== 'audio' && verticalShortsAndReels.length > 0 && (
-          <section className="space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 text-xs font-bold text-blue-700">
-                  <Smartphone className="w-3.5 h-3.5 shrink-0" />
-                  <span>Vertical Studio Feed · 9:16 Portrait</span>
-                </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                  Shorts &amp; Creator Reels
-                </h2>
-              </div>
-              <div className="text-xs font-medium text-slate-500 tabular-nums">
-                {verticalShortsAndReels.length} vertical {verticalShortsAndReels.length === 1 ? 'clip' : 'clips'}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
-              {verticalShortsAndReels.map((item) => {
-                const thumb = resolveTalkVisualImage(item.imageUrl, item.videoUrl, item.domain);
-                const fmt = inferShowcaseContentFormat(item);
-                const isTalkShort = item.id.startsWith('talk_short_');
-                const linkedTalk = isTalkShort && item.linkedTalkId ? talks.find((t) => t.id === item.linkedTalkId) : undefined;
-                return (
-                  <article
-                    key={item.id}
-                    onClick={() => {
-                      if (linkedTalk) {
-                        openGuardedTalk(linkedTalk);
-                      } else {
-                        openGuardedShowcase(item);
-                      }
-                    }}
-                    className="relative aspect-[9/16] rounded-2xl overflow-hidden bg-slate-950 group cursor-pointer shadow-xs hover:shadow-xl transition-all border border-stone-200"
-                  >
-                    {thumb ? (
-                      <img
-                        src={thumb}
-                        alt={item.title}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950" />
-                    )}
-                    <div className="absolute inset-0 bg-linear-to-t from-slate-950/95 via-slate-950/25 to-slate-950/15" />
-
-                    <div className="absolute top-2.5 left-2.5 right-2.5 z-[3] flex items-center justify-between gap-1.5">
-                      <span className="px-2 py-0.5 rounded-lg bg-slate-950/85 text-white text-[10px] font-bold uppercase tracking-wider backdrop-blur-xs">
-                        {getShowcaseContentFormatLabel(fmt)}
-                      </span>
-                      <div className="flex items-center gap-1">
-                        <ShareButton
-                          variant="icon"
-                          size="xs"
-                          title={`Share ${item.title}`}
-                          payload={
-                            linkedTalk
-                              ? buildPodcastEpisodeSharePayload(linkedTalk)
-                              : buildShowcaseSharePayload(item)
-                          }
-                        />
-                        {isStaff && !isTalkShort && !item.id.startsWith('talk_hl_') && (
-                          <div onClick={(e) => e.stopPropagation()} className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => setEditingOverlayItem(item)}
-                              title="Edit overlay"
-                              className="p-1.5 rounded-lg bg-white/90 hover:bg-blue-600 text-slate-900 hover:text-white cursor-pointer"
-                            >
-                              <Edit3 className="w-3 h-3" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeleteShowcaseTarget(item)}
-                              title="Delete clip"
-                              className="p-1.5 rounded-lg bg-white/90 hover:bg-red-600 text-slate-700 hover:text-white cursor-pointer"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <span className="w-12 h-12 rounded-full bg-white/95 text-slate-950 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                        <Play className="w-5 h-5 fill-current ml-0.5" />
-                      </span>
-                    </div>
-
-                    <div className="absolute bottom-3 left-3 right-3 z-[3] text-white space-y-1">
-                      <div className="text-[10px] font-semibold text-blue-200 truncate tabular-nums">
-                        {getTalkDomainLabel(item.domain)}
-                        {item.durationLabel ? ` · ${item.durationLabel}` : ''}
-                      </div>
-                      <h3 className="text-xs sm:text-sm font-bold line-clamp-2 leading-snug">
-                        {item.title}
-                      </h3>
-                      {item.speakerName && (
-                        <div className="text-[10px] text-slate-300 truncate">{item.speakerName}</div>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
+          <section className="space-y-5" aria-label="Shorts and reels">
+            <h2 className={sectionTitle}>Shorts &amp; Reels</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
+              {verticalShortsAndReels.map(renderShortCard)}
             </div>
           </section>
         )}

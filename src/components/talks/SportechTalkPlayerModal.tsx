@@ -5,9 +5,6 @@ import {
   ExternalLink,
   RotateCw,
   Clock,
-  UserCheck,
-  Building2,
-  MessageSquare,
   HelpCircle,
   Send,
   Pin,
@@ -17,7 +14,6 @@ import {
   Youtube,
   Satellite,
   Headphones,
-  Smartphone,
 } from 'lucide-react';
 import { SportechTalk, SportechTalkMessage } from '../../types';
 import { sportechTalksService } from '../../services/sportechTalksService';
@@ -37,7 +33,6 @@ import {
   getPodcastFormatLabel,
   getTalkDomainFullLabel,
   getTalkPlayableUrl,
-  getTalkTargetAppLabel,
   inferTalkFormat,
   inferTalkMediaKind,
   isVerticalPodcastFormat,
@@ -223,56 +218,53 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
 
   return (
     <div
-      className="fixed inset-0 z-[95] flex items-center justify-center p-2 sm:p-4 bg-slate-950/80 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-[95] flex items-center justify-center p-2 sm:p-4 bg-black/70 overflow-y-auto"
       ref={dialogRef}
-        role="dialog"
+      role="dialog"
       aria-modal="true"
       aria-label={talk.title}
     >
-      <div className="relative w-full max-w-6xl bg-white border border-slate-200 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[94dvh]">
+      <div className="relative w-full max-w-6xl bg-white rounded-[20px] sm:rounded-[28px] shadow-2xl overflow-hidden flex flex-col max-h-[94dvh]">
         {/* Top Stage Bar */}
-        <div className="px-4 sm:px-6 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="px-4 sm:px-6 py-3 bg-white border-b border-[#E6E6E0] flex items-center justify-between gap-3 shrink-0">
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-semibold min-w-0 ${
+              talk.status === 'live' ? 'bg-[#D21F2B] text-white' : 'bg-[#EEF2FF] text-[#1A46D6]'
+            }`}
+          >
             {talk.status === 'live' ? (
-              <span className="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shrink-0">
-                <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-                <span>{mediaKind === 'audio' ? 'LIVE AUDIO' : 'LIVE VIDEO'}</span>
-              </span>
+              <span className="w-2 h-2 rounded-full bg-white" aria-hidden="true" />
             ) : talk.status === 'scheduled' ? (
-              <span className="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shrink-0">
-                <Clock className="w-3 h-3" />
-                <span>{talk.autoStartOnYouTubeLive ? 'AUTO-LIVE ARMED' : 'UPCOMING'}</span>
-              </span>
-            ) : talk.status === 'pending_upload' ? (
-              <span className="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-100 text-[10px] font-bold uppercase tracking-wider shrink-0">
-                {mediaKind === 'audio' ? 'Pending Audio Upload' : 'Pending Video Upload'}
-              </span>
+              <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             ) : mediaKind === 'audio' ? (
-              <span className="px-2.5 py-1 rounded-lg bg-[#245BFF] text-white text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 shrink-0">
-                <Headphones className="w-3 h-3" />
-                <span>{formatLabel}</span>
-              </span>
+              <Headphones className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             ) : (
-              <span className="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 shrink-0">
-                {isVerticalVideo ? <Smartphone className="w-3 h-3" /> : <Film className="w-3 h-3" />}
-                <span>{formatLabel}</span>
-              </span>
+              <Film className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             )}
-
-          </div>
+            <span className="truncate">
+              {talk.status === 'live'
+                ? 'Live now'
+                : talk.status === 'scheduled'
+                ? 'Upcoming'
+                : talk.status === 'pending_upload'
+                ? 'Recording coming soon'
+                : formatLabel}
+            </span>
+          </span>
 
           <div className="flex items-center gap-2 shrink-0">
             <ShareButton
               payload={buildPodcastEpisodeSharePayload(talk)}
               label="Share"
-              variant="glass"
+              variant="light"
               size="sm"
+              className="!min-h-[44px] !px-4 !rounded-[14px] !text-[14px]"
               title="Share this podcast episode"
             />
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+              className="w-11 h-11 rounded-full text-black hover:bg-[#F0F0EA] flex items-center justify-center transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
               aria-label="Close podcast player"
             >
               <X className="w-5 h-5" />
@@ -283,10 +275,10 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
         {/* Main Split Layout: Stage + Metadata Left, Audience Q&A Right */}
         <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-y-auto lg:overflow-hidden">
           {/* Left Stage & Speaker Details */}
-          <div className="lg:col-span-8 flex flex-col lg:overflow-y-auto bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200">
+          <div className="lg:col-span-8 flex flex-col lg:overflow-y-auto bg-white border-b lg:border-b-0 lg:border-r border-[#E6E6E0]">
             {/* Media Player Stage (Audio Deck vs Vertical 9:16 Stage vs Widescreen Video Stage) */}
             {mediaKind === 'audio' ? (
-              <div className="bg-slate-950 w-full">
+              <div className="bg-[#F7F7F2] w-full">
                 {resolvedSource.kind !== 'none' || localBlobUrl ? (
                   <div className="relative">
                     <PodcastAudioPlayer
@@ -299,28 +291,27 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                       autoPlay={talk.status === 'live'}
                     />
                     {!playableUrl && localBlobUrl && (
-                      <div className="px-5 pb-3 text-[11px] font-semibold text-amber-300 bg-slate-950">
-                        Local Studio Audio Preview — upload or attach an audio link in Podcast Studio for all members.
+                      <div className="px-5 pb-4 text-[13px] font-semibold text-[#8A4B00]">
+                        Only you can hear this preview. Add the audio in Podcast Studio so everyone can listen.
                       </div>
                     )}
                   </div>
                 ) : (
-                  <div className="p-8 text-center text-white space-y-3 max-w-md mx-auto">
-                    <Headphones className="w-10 h-10 text-blue-300 mx-auto" />
-                    <h3 className="text-base font-bold">
+                  <div className="p-8 text-center text-black space-y-3 max-w-md mx-auto">
+                    <Headphones className="w-10 h-10 text-[#245BFF] mx-auto" aria-hidden="true" />
+                    <h3 className="text-[19px] font-bold">
                       {talk.status === 'pending_upload'
-                        ? 'Audio Episode Scheduled for Upload'
-                        : resolvedSource.warning || 'Audio Stream Not Linked Yet'}
+                        ? 'This episode is coming soon'
+                        : resolvedSource.warning || (talk.status === 'scheduled' ? 'This episode is not out yet' : 'The audio is not ready yet')}
                     </h3>
-                    <p className="text-xs text-slate-300 leading-relaxed">
+                    <p className="text-[14px] text-[#5E6168] leading-relaxed">
                       {talk.status === 'pending_upload'
-                        ? 'This audio podcast is staged and awaiting its MP3, Spotify, SoundCloud, or Google Drive audio file.'
-                        : resolvedSource.warning ||
-                          'Once the host attaches the audio track or podcast feed link, playback starts right here.'}
+                        ? 'The recording will play here as soon as it is added.'
+                        : 'It will play here as soon as it is ready.'}
                     </p>
                     {talk.scheduledStart && (
-                      <div className="text-xs font-semibold text-blue-300 tabular-nums">
-                        Scheduled: {formatScheduledDateTime(talk.scheduledStart)}
+                      <div className="text-[14px] font-semibold text-[#1A46D6] tabular-nums">
+                        Starts {formatScheduledDateTime(talk.scheduledStart)}
                       </div>
                     )}
                   </div>
@@ -328,7 +319,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
               </div>
             ) : (
               <div
-                className={`bg-slate-950 relative w-full flex items-center justify-center ${
+                className={`bg-black relative w-full flex items-center justify-center ${
                   isVerticalVideo ? 'py-4 px-4' : 'aspect-video'
                 }`}
               >
@@ -338,15 +329,15 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                       <Satellite className="w-6 h-6 animate-pulse" />
                     </div>
                     <div className="space-y-1.5">
-                      <h3 className="text-lg font-bold">
-                        Listening for YouTube Studio Live Stream
+                      <h3 className="text-[19px] font-bold text-white">
+                        Waiting for the live show to start
                       </h3>
-                      <p className="text-xs text-slate-300 leading-relaxed">
-                        As soon as the host clicks Go Live inside YouTube Studio, this stage automatically transitions to the live broadcast.
+                      <p className="text-[14px] text-[#D6D7DB] leading-relaxed">
+                        Keep this window open. The show will start here by itself when the host goes live.
                       </p>
                     </div>
-                    {probe && (
-                      <p className="text-[11px] text-amber-200 bg-white/10 px-3 py-1.5 rounded-lg inline-block">
+                    {isStaff && probe && (
+                      <p className="text-[13px] text-amber-200 bg-white/10 px-3 py-1.5 rounded-lg inline-block">
                         {probe.status === 'live'
                           ? `Live YouTube stream detected${probe.title ? `: ${probe.title}` : ''}`
                           : probe.status === 'upcoming'
@@ -361,10 +352,10 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                         type="button"
                         onClick={handleCheckYouTubeNow}
                         disabled={checkingYouTube}
-                        className="px-4 py-2 rounded-xl bg-white text-slate-900 font-bold text-xs flex items-center gap-1.5 hover:bg-slate-100 cursor-pointer whitespace-nowrap"
+                        className="min-h-[44px] px-4 rounded-[14px] bg-white text-black font-semibold text-[14px] flex items-center gap-1.5 hover:bg-slate-100 cursor-pointer whitespace-nowrap"
                       >
                         <RotateCw className={`w-3.5 h-3.5 ${checkingYouTube ? 'animate-spin' : ''}`} />
-                        <span>{checkingYouTube ? 'Checking YouTube...' : 'Check Live Status Now'}</span>
+                        <span>{checkingYouTube ? 'Checking…' : 'Check again now'}</span>
                       </button>
                       {isStaff && (
                         <>
@@ -372,7 +363,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                             href={studioUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs flex items-center gap-1.5 whitespace-nowrap"
+                            className="min-h-[44px] px-4 rounded-[14px] bg-[#D21F2B] hover:bg-[#B01823] text-white font-semibold text-[14px] flex items-center gap-1.5 whitespace-nowrap"
                           >
                             <Youtube className="w-3.5 h-3.5" />
                             <span>Open YouTube Studio</span>
@@ -381,7 +372,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                           <button
                             type="button"
                             onClick={handleManualGoLive}
-                            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer whitespace-nowrap"
+                            className="min-h-[44px] px-4 rounded-[14px] bg-[#10803F] hover:bg-[#0C6532] text-white font-semibold text-[14px] cursor-pointer whitespace-nowrap"
                           >
                             Force Live in App
                           </button>
@@ -439,20 +430,19 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                 ) : (
                   <div className="p-6 text-center text-white space-y-3 max-w-md aspect-video flex flex-col items-center justify-center">
                     <Film className="w-10 h-10 text-slate-400 mx-auto" />
-                    <h3 className="text-base font-bold">
+                    <h3 className="text-[19px] font-bold text-white">
                       {talk.status === 'pending_upload'
-                        ? 'Recording Scheduled for Upload'
-                        : resolvedSource.warning || 'Stream Video Not Linked Yet'}
+                        ? 'This episode is coming soon'
+                        : resolvedSource.warning || (talk.status === 'scheduled' ? 'This session has not started yet' : 'The video is not ready yet')}
                     </h3>
-                    <p className="text-xs text-slate-300 leading-relaxed">
+                    <p className="text-[14px] text-[#D6D7DB] leading-relaxed">
                       {talk.status === 'pending_upload'
-                        ? 'This episode is prepared and awaiting the recorded video upload from the speaker or host.'
-                        : resolvedSource.warning ||
-                          'Once the speaker’s YouTube broadcast or recorded video link is attached, playback starts right here.'}
+                        ? 'The recording will play here as soon as it is added.'
+                        : 'It will play here as soon as it is ready.'}
                     </p>
                     {talk.scheduledStart && (
-                      <div className="text-xs font-semibold text-blue-300 tabular-nums">
-                        Scheduled: {formatScheduledDateTime(talk.scheduledStart)}
+                      <div className="text-[14px] font-semibold text-white tabular-nums">
+                        Starts {formatScheduledDateTime(talk.scheduledStart)}
                       </div>
                     )}
                   </div>
@@ -461,40 +451,24 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
             )}
 
             {/* Player Action Strip */}
-            <div className="px-4 sm:px-6 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex flex-wrap items-center gap-2 text-slate-600 tabular-nums">
-                <span className="font-semibold text-slate-900">
-                  {mediaKind === 'audio' ? 'Audio' : 'Video'} · {formatLabel}
-                </span>
-                {resolvedSource.kind !== 'none' && (
-                  <>
-                    <span className="text-slate-300">·</span>
-                    <span>{resolvedSource.providerLabel}</span>
-                  </>
-                )}
-                {talk.durationMinutes && (
-                  <>
-                    <span className="text-slate-300">·</span>
-                    <span>{talk.durationMinutes} mins</span>
-                  </>
-                )}
-                {talk.scheduledStart && (
-                  <>
-                    <span className="text-slate-300">·</span>
-                    <span>{formatScheduledDateTime(talk.scheduledStart)}</span>
-                  </>
-                )}
-              </div>
+            <div className="px-4 sm:px-6 py-2 bg-white border-b border-[#E6E6E0] flex flex-wrap items-center justify-between gap-2 text-[13px]">
+              <p className="text-[#5E6168] tabular-nums">
+                {[
+                  formatLabel,
+                  talk.durationMinutes ? `${talk.durationMinutes} min` : '',
+                  talk.scheduledStart ? formatScheduledDateTime(talk.scheduledStart) : '',
+                ].filter(Boolean).join(' · ')}
+              </p>
 
               <div className="flex items-center gap-2 flex-wrap">
                 {resolvedSource.kind === 'iframe' && (
                   <button
                     type="button"
                     onClick={() => setEmbedNonce((n) => n + 1)}
-                    className="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                    className="min-h-[40px] px-3 rounded-[12px] text-black hover:bg-[#F0F0EA] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
                   >
                     <RotateCw className="w-3 h-3" />
-                    <span>Reload Player</span>
+                    <span>Reload player</span>
                   </button>
                 )}
                 {(resolvedSource.watchUrl || (playableUrl && !playableUrl.startsWith('data:'))) && (
@@ -502,7 +476,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                     href={resolvedSource.watchUrl || playableUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-2 py-1 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 font-medium flex items-center gap-1.5 whitespace-nowrap"
+                    className="min-h-[40px] px-3 rounded-[12px] text-black hover:bg-[#F0F0EA] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
                   >
                     <ExternalLink className="w-3 h-3" aria-hidden="true" />
                     <span>Open original</span>
@@ -514,29 +488,17 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
             {/* Speaker & Topic Details */}
             <div className="p-4 sm:p-6 space-y-5 bg-white">
               <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold text-blue-700 tabular-nums">
-                  {episodeTag && (
-                    <>
-                      <span className="text-[#1B47D6] font-bold">{episodeTag}</span>
-                      <span className="text-slate-300">·</span>
-                    </>
-                  )}
-                  <span>{getTalkDomainFullLabel(talk.domain)}</span>
-                  <span className="text-slate-300">·</span>
-                  <span>{talk.topicTheme}</span>
-                  <span className="text-slate-300">·</span>
-                  <span className="text-slate-600">
-                    Apps: {(talk.targetApps || ['all']).map(getTalkTargetAppLabel).join(', ')}
-                  </span>
-                </div>
+                <p className="text-[13px] text-[#5E6168] tabular-nums">
+                  {[mediaKind === 'audio' ? '' : episodeTag, talk.topicTheme || getTalkDomainFullLabel(talk.domain)].filter(Boolean).join(' · ')}
+                </p>
                 {/* The audio player already shows the title (task 5.3: title shown once). */}
                 {mediaKind !== 'audio' && (
-                  <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                  <h2 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight leading-[1.15] text-black">
                     {talk.title}
-                  </h3>
+                  </h2>
                 )}
                 {talk.description && (
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                  <p className="text-[15px] text-[#3A3C41] leading-relaxed whitespace-pre-line max-w-[65ch]">
                     {talk.description}
                   </p>
                 )}
@@ -546,26 +508,17 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
               <PodcastSponsorSpot episode={talk} />
 
               {/* Speaker Card */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3.5">
-                <div className="w-11 h-11 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+              <div className="p-4 rounded-[16px] bg-[#F7F7F2] flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-full bg-[#245BFF] text-white font-extrabold text-[16px] flex items-center justify-center shrink-0" aria-hidden="true">
                   {talk.speakerName.charAt(0).toUpperCase()}
                 </div>
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-bold text-slate-900">{talk.speakerName}</span>
-                    <span className="text-xs font-semibold text-blue-700 flex items-center gap-1">
-                      <UserCheck className="w-3.5 h-3.5" />
-                      {talk.speakerRole}
-                    </span>
-                  </div>
-                  {talk.speakerOrganization && (
-                    <div className="text-xs text-slate-600 flex items-center gap-1.5">
-                      <Building2 className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{talk.speakerOrganization}</span>
-                    </div>
-                  )}
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="text-[15px] font-bold text-black">{talk.speakerName}</p>
+                  <p className="text-[14px] text-[#5E6168]">
+                    {[talk.speakerRole, talk.speakerOrganization].filter(Boolean).join(', ')}
+                  </p>
                   {talk.speakerBio && (
-                    <p className="text-xs text-slate-600 leading-relaxed pt-1">{talk.speakerBio}</p>
+                    <p className="text-[14px] text-[#3A3C41] leading-relaxed pt-1">{talk.speakerBio}</p>
                   )}
                 </div>
               </div>
@@ -574,33 +527,27 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
 
           {/* Right Column: Audience Q&A & Discussion */}
           <div className="lg:col-span-4 flex flex-col bg-white min-h-[340px] lg:min-h-0">
-            <div className="p-4 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
-              <div className="flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-blue-600" />
-                <span className="text-xs font-bold text-slate-900">
-                  Talk Q&amp;A &amp; Discussion ({messages.length})
-                </span>
-              </div>
-              <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => setMsgFilter('all')}
-                  className={`px-2 py-1 rounded-md font-semibold cursor-pointer ${
-                    msgFilter === 'all' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
-                  }`}
-                >
-                  All
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMsgFilter('questions')}
-                  className={`px-2 py-1 rounded-md font-semibold cursor-pointer ${
-                    msgFilter === 'questions' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
-                  }`}
-                >
-                  Questions
-                </button>
-              </div>
+            <div className="px-4 py-3 border-b border-[#E6E6E0] flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <h3 className="text-[16px] font-bold text-black">
+                Questions and comments{messages.length > 0 ? ` (${messages.length})` : ''}
+              </h3>
+              {messages.length > 0 && (
+                <div className="flex items-center gap-1" role="group" aria-label="Which messages to show">
+                  {(['all', 'questions'] as const).map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={msgFilter === value}
+                      onClick={() => setMsgFilter(value)}
+                      className={`min-h-[40px] px-3 rounded-full text-[13px] font-semibold cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40 ${
+                        msgFilter === value ? 'bg-[#EEF2FF] text-[#1A46D6]' : 'text-black hover:bg-[#F0F0EA]'
+                      }`}
+                    >
+                      {value === 'all' ? 'All' : 'Questions'}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {msgError && (
@@ -611,15 +558,15 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
 
             <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
               {visibleMessages.length === 0 ? (
-                <div className="py-10 text-center text-xs text-slate-400 space-y-2">
-                  <HelpCircle className="w-8 h-8 text-slate-300 mx-auto" />
-                  <p>Ask the speaker a question or share a key takeaway from this talk.</p>
+                <div className="py-10 text-center text-[14px] text-[#5E6168] space-y-2">
+                  <HelpCircle className="w-8 h-8 text-[#245BFF] mx-auto" aria-hidden="true" />
+                  <p>Be the first to ask the speaker a question.</p>
                 </div>
               ) : (
                 visibleMessages.map((msg) => (
                   <div
                     key={msg.id}
-                    className={`p-3 rounded-xl border text-xs space-y-1.5 ${
+                    className={`p-3 rounded-[14px] border text-[14px] space-y-1.5 ${
                       msg.isPinned
                         ? 'bg-amber-50/70 border-amber-200'
                         : msg.type === 'highlight'
@@ -631,12 +578,12 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span className="font-bold text-slate-900 truncate">{msg.senderName}</span>
                         {msg.senderRole !== 'learner' && (
-                          <span className="text-[10px] font-bold uppercase text-blue-700">
+                          <span className="text-[12px] font-semibold text-blue-700">
                             {msg.senderRole === 'educator' ? 'Host' : msg.senderRole}
                           </span>
                         )}
                         {msg.type === 'question' && (
-                          <span className="text-[10px] font-bold uppercase text-indigo-700">· Question</span>
+                          <span className="text-[12px] font-semibold text-indigo-700">· Question</span>
                         )}
                         {msg.isPinned && <Pin className="w-3 h-3 text-amber-600 shrink-0" />}
                         {msg.isAnswered && <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />}
@@ -654,7 +601,8 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                                   })
                                 }
                                 title="Pin message"
-                                className="p-1 rounded hover:bg-white text-slate-400 hover:text-amber-600 cursor-pointer"
+                              aria-label="Pin message"
+                                className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white text-[#5E6168] hover:text-amber-600 cursor-pointer"
                               >
                                 <Pin className="w-3 h-3" />
                               </button>
@@ -667,7 +615,8 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                                     })
                                   }
                                   title="Mark answered"
-                                  className="p-1 rounded hover:bg-white text-slate-400 hover:text-emerald-600 cursor-pointer"
+                              aria-label="Mark answered"
+                                  className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white text-[#5E6168] hover:text-emerald-600 cursor-pointer"
                                 >
                                   <CheckCircle2 className="w-3 h-3" />
                                 </button>
@@ -678,7 +627,8 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                             type="button"
                             onClick={() => void sportechTalksService.deleteTalkMessage(talk.id, msg.id)}
                             title="Delete message"
-                            className="p-1 rounded hover:bg-white text-slate-400 hover:text-red-600 cursor-pointer"
+                              aria-label="Delete message"
+                            className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white text-[#5E6168] hover:text-red-600 cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
@@ -692,43 +642,46 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
             </div>
 
             {/* Composer */}
-            <div className="p-3.5 border-t border-slate-200 bg-slate-50 shrink-0">
+            <div className="p-4 border-t border-[#E6E6E0] bg-[#F7F7F2] shrink-0">
               {currentUser ? (
                 <form onSubmit={handleSendMessage} className="space-y-2">
-                  <div className="flex items-center gap-1.5 text-[11px]">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
                     <button
                       type="button"
+                      aria-pressed={msgType === 'comment'}
                       onClick={() => setMsgType('comment')}
-                      className={`px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${
+                      className={`min-h-[40px] px-3.5 rounded-full font-semibold cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40 ${
                         msgType === 'comment'
-                          ? 'bg-slate-900 text-white'
-                          : 'bg-white border border-slate-200 text-slate-600'
+                          ? 'bg-[#245BFF] text-white border border-[#245BFF]'
+                          : 'bg-white border border-[#C9CAC2] text-black'
                       }`}
                     >
                       Comment
                     </button>
                     <button
                       type="button"
+                      aria-pressed={msgType === 'question'}
                       onClick={() => setMsgType('question')}
-                      className={`px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${
+                      className={`min-h-[40px] px-3.5 rounded-full font-semibold cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40 ${
                         msgType === 'question'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white border border-slate-200 text-slate-600'
+                          ? 'bg-[#245BFF] text-white border border-[#245BFF]'
+                          : 'bg-white border border-[#C9CAC2] text-black'
                       }`}
                     >
-                      Ask Speaker
+                      Question
                     </button>
                     {isStaff && (
                       <button
                         type="button"
-                        onClick={() => setMsgType('highlight')}
-                        className={`px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${
+                        aria-pressed={msgType === 'highlight'}
+                      onClick={() => setMsgType('highlight')}
+                        className={`min-h-[40px] px-3.5 rounded-full font-semibold cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40 ${
                           msgType === 'highlight'
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-white border border-slate-200 text-slate-600'
+                            ? 'bg-[#245BFF] text-white border border-[#245BFF]'
+                            : 'bg-white border border-[#C9CAC2] text-black'
                         }`}
                       >
-                        Host Note
+                        Host note
                       </button>
                     )}
                   </div>
@@ -738,17 +691,18 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                       value={msgText}
                       onChange={(e) => setMsgText(e.target.value)}
                       maxLength={1500}
+                      aria-label={msgType === 'question' ? 'Your question' : 'Your comment'}
                       placeholder={
                         msgType === 'question'
-                          ? 'Type a question for the speaker...'
-                          : 'Share a thought on this talk...'
+                          ? 'Ask the speaker'
+                          : 'Write a comment'
                       }
-                      className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-blue-600"
+                      className="flex-1 min-w-0 min-h-[44px] px-3.5 rounded-[14px] bg-white border border-[#C9CAC2] text-[16px] text-black placeholder:text-[#5E6168] focus:outline-none focus-visible:border-[#245BFF] focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/30"
                     />
                     <button
                       type="submit"
                       disabled={sendingMsg || !msgText.trim()}
-                      className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-1 disabled:opacity-50 cursor-pointer shrink-0"
+                      className="btn-primary min-h-[44px] px-4 gap-1.5 text-[14px] shrink-0"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Send</span>
@@ -756,15 +710,15 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                   </div>
                 </form>
               ) : (
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-slate-600">Sign in to join the talk discussion.</span>
+                <div className="flex items-center justify-between gap-2 text-[14px]">
+                  <span className="text-slate-600">Sign in to join the conversation.</span>
                   {onOpenAuthModal && (
                     <button
                       type="button"
                       onClick={onOpenAuthModal}
-                      className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer whitespace-nowrap"
+                      className="btn-primary min-h-[44px] px-4 text-[14px]"
                     >
-                      Sign In
+                      Sign in
                     </button>
                   )}
                 </div>

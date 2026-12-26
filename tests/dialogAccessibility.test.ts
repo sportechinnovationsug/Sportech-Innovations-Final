@@ -24,6 +24,7 @@ const WINDOWS = [
   'src/components/education/TranscriptModal.tsx',
   'src/components/education/CertificateAwardModal.tsx',
   'src/components/talks/SportechTalkPlayerModal.tsx',
+  'src/components/talks/TalkShowcaseLightboxModal.tsx',
 ];
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
