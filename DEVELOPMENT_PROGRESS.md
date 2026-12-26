@@ -5,7 +5,7 @@ Updated after every completed task. Status: ✅ done · 🔄 in progress · ⏳ 
 ## Current position
 
 - **Current phase:** 10. Launch (phases 1 to 9 complete)
-- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Interface polish continues on request (10.1b–10.1q done; Podcast page 10d awaiting approval, then 10e).
+- **Current task:** 10.2 Backups: waiting for the owner to upgrade Supabase. Interface polish continues on request (10.1b–10.1r done; Podcast page 10e next).
 - **Next recommended task:** 10.2 Backups (Supabase Pro plan). The switch to live payments (checklist D) waits for the owner's Pesapal live account.
 
 ## Phases and tasks
@@ -153,7 +153,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 10.1o | Interface polish 10a: round logos on the course catalogue are no longer cut off by the circle (4 of 5 were); the frame measures the logo and lowers the zoom only when needed. The "Logos & Slogans" settings are unchanged | ✅ approved 25 Dec 2026 |
 | 10.1p | Interface polish 10b: top of the Podcast page. Shorter banner; tidier sign-in, verify-email and add-Podcast boxes; simple All / Video / Audio buttons; one featured episode that only the visitor changes (no automatic sliding), opened by mouse or keyboard, ordered live, featured, playable, upcoming; branded cover when there is no picture; repeated title, counts strip and technical wording removed. Access rules, player and staff tools unchanged | ✅ approved 25 Dec 2026 |
 | 10.1q | Interface polish 10c: Podcast audio and upcoming episodes. Full titles, branded covers, 40 px share and staff buttons; every card opens by keyboard from its title; upcoming audio is listed once (under upcoming, soonest first) with a plain countdown and correct wording; poster text sits under the poster; signed-in members without the Podcast are taken to the box that adds it. Access rules and player unchanged | ✅ approved 25 Dec 2026 |
-| 10.1r | Interface polish 10d: Podcast episode list. One filter panel (Format, Category, Topic, Language, Show) offering only choices that episodes have, with removable tags and a count; repeated All / Video / Audio buttons and format buttons removed; one shared episode card (branded cover, date or length, full title, speaker) used here and for upcoming sessions; up to 9 episodes open all together, longer lists by category | ⏳ awaiting approval |
+| 10.1r | Interface polish 10d: Podcast episode list. One filter panel (Format, Category, Topic, Language, Show) offering only choices that episodes have, with removable tags and a count; repeated All / Video / Audio buttons and format buttons removed; one shared episode card (branded cover, date or length, full title, speaker) used here and for upcoming sessions; up to 9 episodes open all together, longer lists by category | ✅ approved 26 Dec 2026 |
 | 10.2 | Backups: Supabase Pro plan and leaked-password protection | ⬜ |
 | 10.3 | Own domain, DNS, HTTPS; update the site address, Supabase sign-in addresses and Pesapal addresses | ⬜ |
 | 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |
