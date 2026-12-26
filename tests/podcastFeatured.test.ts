@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { bySoonest, orderFeaturedSlides, startsInLabel } from '../src/utils/podcastFeatured';
+import { bySoonest, defaultEpisodeGrouping, orderFeaturedSlides, startsInLabel, usedValues } from '../src/utils/podcastFeatured';
 
 const slide = (id: string, slideKind: string, status?: string, featured = false) => ({
   id,
@@ -50,5 +50,22 @@ describe('Podcast audio and upcoming cards (polish 10c)', () => {
     assert.doesNotMatch(part, /<article[^>]*onClick/);
     assert.match(part, /renderAudioCard/);
     assert.match(page, /const renderCardTitle[\s\S]{0,500}data-card-target/);
+  });
+});
+
+describe('Podcast episode list (polish 10d)', () => {
+  it('offers only filter choices that some episode has', () => {
+    assert.deepEqual(usedValues(['Luganda', 'English', 'english ', undefined, '']), ['English', 'Luganda']);
+    assert.deepEqual(usedValues([]), []);
+  });
+
+  it('keeps a value picked in the Explore menu, even when no episode has it yet', () => {
+    assert.deepEqual(usedValues(['Rugby'], 'Football'), ['Football', 'Rugby']);
+    assert.deepEqual(usedValues(['Rugby'], 'rugby'), ['Rugby']);
+  });
+
+  it('groups by category only when the list is long', () => {
+    assert.equal(defaultEpisodeGrouping(6), 'none');
+    assert.equal(defaultEpisodeGrouping(10), 'category');
   });
 });
