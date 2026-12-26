@@ -58,7 +58,7 @@ npm run dev                 # local app + API on http://localhost:3000
 npm run build               # production build into dist/ (uses .env.production → Supabase)
 npm run lint                # TypeScript type check (tsc --noEmit)
 npx eslint .                # lint
-npx tsx --test tests/*.test.ts          # unit tests
+npm test                    # unit tests
 npm run supabase:start                  # local Supabase (needs Docker)
 npm run test:supabase-it                # integration tests against local Supabase
 ```
@@ -82,7 +82,8 @@ and `SUPABASE_IT_SECRET_KEY`; they create and delete their own test users. Don't
 
 - Work on a `claude/...` branch, open a pull request into `main`, merge when the owner approves.
 - Commit at sensible milestones with clear messages.
-- Deploy: every push to `main` runs `.github/workflows/deploy.yml`, which calls a Cloudflare deploy hook
+- Checks: `.github/workflows/checks.yml` (type check, unit tests, build) runs on every pull request. Merge only when it is green.
+- Deploy: every push to `main` runs `.github/workflows/deploy.yml`, which repeats those checks and, only if they pass, calls a Cloudflare deploy hook
   (repository secret `CLOUDFLARE_DEPLOY_HOOK`); Cloudflare then builds (`bun run build`) and deploys
   (`npx wrangler deploy`). After merging, check the Cloudflare build result and the live site.
   Cloudflare's own GitHub app does not receive push notifications for this repository, so its preview
