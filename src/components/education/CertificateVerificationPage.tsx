@@ -64,7 +64,7 @@ function buildSyntheticCourseFromCertificate(cert: IssuedCertificate): Course {
     description: 'Verified credential record retrieved from the official Sportech Education registry.',
     learningObjectives: [],
     level: normalizeCourseLevel(cert.level),
-    duration: cert.duration || 'Certified Track',
+    duration: cert.duration || 'Sportech course',
     prerequisites: 'Completed Course Pathway',
     deliveryMode: 'Online & Practical Assessment',
     thumbnail: '',

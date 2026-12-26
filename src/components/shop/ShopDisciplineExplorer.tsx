@@ -17,10 +17,10 @@ export const ShopDisciplineExplorer: React.FC<ShopDisciplineExplorerProps> = ({
     <div className="p-4 sm:p-8 space-y-8 max-w-[1600px] mx-auto">
       <div className="pb-4 border-b border-stone-200 text-left">
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-          Athletic Disciplines &amp; Equipment Standards
+          Sports &amp; Equipment
         </h1>
         <p className="text-xs text-slate-500 mt-1 font-medium">
-          Official competition equipment specifications, training gear requirements, and club standards verified for Uganda.
+          Find match equipment, training gear and club kit for each sport.
         </p>
       </div>
 

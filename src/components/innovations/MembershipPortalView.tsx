@@ -148,7 +148,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
     icon: Scale,
     requiredInfo: [
       'Full Name (officiating registry & QR certificate verification)',
-      'Learner Focus: Certified Match Official',
+      'Learner Focus: Match Official',
       'Email Address + Password (minimum 6 chars + confirm password) or Google Sign-In',
       'Email Verification required unless signing in with Google OAuth',
     ],
@@ -193,7 +193,7 @@ const SHOP_APP_SPEC: UserAppSpec = {
   serviceId: 'code-academy',
   targetPlatform: 'sportech-shop',
   learnerFocus: 'Sportech Shop Athlete & Club Customer',
-  eyebrow: 'Sportech Shop · Official Storefront',
+  eyebrow: 'Sportech Shop · Online Store',
   title: 'Sportech Shop',
   audience: 'Athletes, Coaches, Teams & Sports Institutions Across East Africa',
   summary:
@@ -677,7 +677,7 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
                   Sportech Shop
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600">
-                  Order official sports equipment, athlete tech, and institutional team kits for athletes, clubs, and schools.
+                  Order sports equipment, athlete tech, and institutional team kits for athletes, clubs, and schools.
                 </p>
               </div>
               {onEnterShop && (

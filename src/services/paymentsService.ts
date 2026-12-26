@@ -167,6 +167,19 @@ export function adminPaymentsToCsv(rows: AdminPayment[]): string {
 
 export type PaymentsModeInfo = { configured: boolean; mode: 'sandbox' | 'live' | null };
 
+let paymentsModeOnce: Promise<PaymentsModeInfo | null> | null = null;
+
+/** The payment mode, asked for once per visit. A failed answer is asked for again next time. */
+export function getPaymentsModeOnce(): Promise<PaymentsModeInfo | null> {
+  if (!paymentsModeOnce) {
+    paymentsModeOnce = getPaymentsMode().then((info) => {
+      if (!info) paymentsModeOnce = null;
+      return info;
+    });
+  }
+  return paymentsModeOnce;
+}
+
 /** Which Pesapal mode the server is in (task 8.8). Never throws: unknown on failure. */
 export async function getPaymentsMode(): Promise<PaymentsModeInfo | null> {
   try {

@@ -145,7 +145,7 @@ export const RefereesAcademyPage: React.FC<RefereesAcademyPageProps> = ({
                 onOpen={setSelectedCourse}
                 actionLabel="View course"
                 categoryFallback="Match Officiating"
-                descriptionFallback="Certified referee pedagogy and practical incident analysis."
+                descriptionFallback="Referee training with practical match incident analysis."
                 showInstructor={false}
               />
             ))}

@@ -118,7 +118,7 @@ export const CAREER_TRACK_SECTIONS: {
     label: 'Jobs',
     eyebrow: 'Full-Time, Part-Time & Faculty Roles',
     description:
-      'Core engineering, accredited coaching faculty, broadcast production, and operational positions.',
+      'Core engineering, coaching faculty, broadcast production, and operational positions.',
   },
   {
     id: 'internship',
@@ -175,7 +175,7 @@ export const LEADERSHIP_GROUP_SECTIONS: {
     label: 'Directors',
     eyebrow: 'Division & Functional Directors',
     description:
-      'Department and academy directors overseeing coaching standards, curriculum accreditation, and broadcast studio media.',
+      'Department and academy directors overseeing coaching standards, curriculum quality, and broadcast studio media.',
   },
   {
     id: 'institutions-managers',

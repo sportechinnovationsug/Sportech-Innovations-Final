@@ -458,7 +458,7 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
                     )}
                   </h1>
                   <p className="text-xs text-slate-500 mt-1 font-medium">
-                    Authentic High-Performance Gear · Live UGX pricing · Nationwide fulfillment
+                    Sports gear · Prices in UGX · Nationwide fulfillment
                   </p>
                 </div>
 
@@ -499,7 +499,7 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
                         Equipment Catalog Ready for Stocking
                       </p>
                       <p className="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
-                        Verified sports gear added through the Sportech Shop Admin Console will appear here for athletes and institutions.
+                        Sports gear added through the Sportech Shop Admin Console will appear here for athletes and institutions.
                       </p>
                     </div>
                     {hasShopAdmin ? (

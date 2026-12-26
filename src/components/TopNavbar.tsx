@@ -552,7 +552,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     {
       id: 'referees-academy',
       title: 'Sportech Referees Academy',
-      desc: 'FIFA/IFAB Laws of the Game, VAR labs & conditioning',
+      desc: 'Laws of the Game, match decisions & conditioning',
       icon: Scale,
       accent: 'text-amber-700 bg-amber-50',
     },
@@ -1294,7 +1294,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     <BookOpen className={`w-4 h-4 mt-0.5 shrink-0 ${isCoursesActive ? 'text-[#245BFF]' : 'text-slate-500'}`} />
                     <div className="min-w-0">
                       <div className="text-xs font-bold leading-snug">Courses Catalogue</div>
-                      <div className="text-[11px] text-slate-500 truncate">Browse certified courses &amp; units</div>
+                      <div className="text-[11px] text-slate-500 truncate">Browse courses &amp; units</div>
                     </div>
                   </button>
 
@@ -1412,7 +1412,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     <ShoppingBag className="w-4 h-4 mt-0.5 shrink-0 text-[#245BFF]" />
                     <div className="min-w-0">
                       <div className="text-xs font-bold leading-snug">Sportech Shop</div>
-                      <div className="text-[11px] text-slate-500 truncate">Official sports gear, kits &amp; equipment</div>
+                      <div className="text-[11px] text-slate-500 truncate">Sports gear, kits &amp; equipment</div>
                     </div>
                   </button>
                 </div>

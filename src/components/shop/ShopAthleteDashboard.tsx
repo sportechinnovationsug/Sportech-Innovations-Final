@@ -71,7 +71,7 @@ export const ShopAthleteDashboard: React.FC<ShopAthleteDashboardProps> = ({
                   Hi, {athleteName}!
                 </h1>
                 <p className="text-blue-100 text-xs sm:text-sm font-medium leading-relaxed max-w-md">
-                  Welcome to your Sportech Shop Athlete Hub. Browse official equipment, apparel, and scheduled courier dispatches configured in the Shop Admin.
+                  Welcome to your Sportech Shop Athlete Hub. Browse equipment, apparel, and scheduled courier dispatches configured in the Shop Admin.
                 </p>
 
                 <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -186,7 +186,7 @@ export const ShopAthleteDashboard: React.FC<ShopAthleteDashboardProps> = ({
                 <p className="text-xs text-slate-500 mt-1 max-w-[190px]">
                   {isAdmin
                     ? 'Create new product entry, set SKU, stock & pricing'
-                    : 'Explore certified athletic gear across all sporting disciplines'}
+                    : 'Explore athletic gear across all sporting disciplines'}
                 </p>
               </div>
             </div>

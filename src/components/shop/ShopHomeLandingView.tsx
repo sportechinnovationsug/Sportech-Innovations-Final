@@ -195,10 +195,10 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="text-left space-y-0.5">
             <div className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#245BFF]">
-              {homeContent?.hero?.kickerLocation?.trim() || 'Official Equipment Storefront'}
+              {homeContent?.hero?.kickerLocation?.trim() || 'Sports Equipment Store'}
             </div>
             <p className="text-xs sm:text-sm text-slate-600 font-medium">
-              Verified Athletic Gear · Live UGX Pricing · Courier Delivery &amp; Station Pickup
+              Athletic Gear · Prices in UGX · Courier Delivery &amp; Station Pickup
             </p>
           </div>
 
@@ -381,7 +381,7 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
                                   ·
                                 </span>
                                 <span className="tabular-nums">
-                                  {matchingCount > 0 ? `${matchingCount} items` : 'Official Range'}
+                                  {matchingCount > 0 ? `${matchingCount} items` : 'Full range'}
                                 </span>
                               </div>
 
@@ -466,7 +466,7 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
                                     ·
                                   </span>
                                   <span className="tabular-nums">
-                                    {segCount > 0 ? `${segCount} items` : 'Official Range'}
+                                    {segCount > 0 ? `${segCount} items` : 'Full range'}
                                   </span>
                                 </div>
                                 <h3 className="font-['Plus_Jakarta_Sans'] text-xl font-extrabold text-white tracking-tight leading-snug mt-1">
