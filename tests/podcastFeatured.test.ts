@@ -69,3 +69,16 @@ describe('Podcast episode list (polish 10d)', () => {
     assert.equal(defaultEpisodeGrouping(10), 'category');
   });
 });
+
+describe('Podcast videos, shorts and loading (polish 10e)', () => {
+  const page = fs.readFileSync('src/pages/SportechTalksPage.tsx', 'utf8');
+
+  it('has no card that opens only by mouse', () => {
+    assert.doesNotMatch(page, /<article[^>]*onClick/);
+  });
+
+  it('says episodes are loading instead of showing none', () => {
+    assert.match(page, /\{!loading && currentHeroSlide && \(/);
+    assert.match(page, /\{!loading && <span[^>]*>\(\{count\}\)/);
+  });
+});

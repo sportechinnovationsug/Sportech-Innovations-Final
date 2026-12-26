@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Headphones,
   Pause,
   Play,
   RotateCcw,
@@ -10,6 +9,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { ResolvedStreamSource } from '../../utils/streamEmbed';
+import { BrandMedallion, useServiceBrand } from '../common/BrandSurfaces';
 
 interface PodcastAudioPlayerProps {
   title: string;
@@ -47,6 +47,7 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
   compact = false,
 }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const brand = useServiceBrand('sportech-podcast');
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -110,46 +111,39 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
   // Embedded Audio Provider (Spotify, SoundCloud, Apple Podcasts, Google Drive)
   if (!directSrc && resolvedSource.kind === 'iframe' && resolvedSource.src) {
     return (
-      <div className="w-full bg-slate-950 text-white p-4 sm:p-6 space-y-4">
+      <div className="w-full bg-[#F7F7F2] text-black p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
           {coverImage && (
             <img
               src={coverImage}
               alt={title}
               referrerPolicy="no-referrer"
-              className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border border-white/10 shrink-0"
+              className="w-20 h-20 sm:w-24 sm:h-24 rounded-[16px] object-cover border border-[#E2E2DC] shrink-0"
             />
           )}
           <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-blue-300">
-              <Headphones className="w-3.5 h-3.5 shrink-0" />
-              <span>{resolvedSource.providerLabel}</span>
-              {episodeTag && (
-                <>
-                  <span className="text-slate-600">·</span>
-                  <span className="tabular-nums text-blue-300">{episodeTag}</span>
-                </>
-              )}
-            </div>
-            <h3 className="text-base sm:text-xl font-extrabold text-white line-clamp-2">
+            <p className="text-[13px] text-[#5E6168] tabular-nums">
+              {[resolvedSource.providerLabel, episodeTag].filter(Boolean).join(' · ')}
+            </p>
+            <h3 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-black leading-[1.15]">
               {title}
             </h3>
-            {speakerLine && <p className="text-xs text-slate-300 truncate">{speakerLine}</p>}
+            {speakerLine && <p className="text-[14px] text-[#5E6168]">{speakerLine}</p>}
           </div>
           {resolvedSource.watchUrl && (
             <a
               href={resolvedSource.watchUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
+              className="btn-secondary min-h-[44px] px-4 gap-1.5 text-[14px] shrink-0"
             >
-              <span>Open in Provider</span>
+              <span>Open original</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           )}
         </div>
 
-        <div className="rounded-2xl overflow-hidden bg-slate-900 border border-white/10">
+        <div className="rounded-[16px] overflow-hidden bg-white border border-[#E2E2DC]">
           <iframe
             src={resolvedSource.src}
             title={title}
@@ -167,10 +161,9 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
   }
 
   // Custom HTML5 Audio Studio Deck
-  const progressPct = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
 
   return (
-    <div className={`w-full bg-linear-to-br from-slate-950 via-[#13172e] to-slate-950 text-white ${compact ? 'p-4' : 'p-5 sm:p-7'} space-y-5`}>
+    <div className={`w-full bg-[#F7F7F2] text-black ${compact ? 'p-4' : 'p-4 sm:p-7'} space-y-5`}>
       <audio
         ref={audioRef}
         src={directSrc || undefined}
@@ -191,55 +184,27 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
       />
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
-        <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-slate-900 border border-white/15 shrink-0 shadow-lg">
+        <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-[16px] overflow-hidden shrink-0 bg-[radial-gradient(120%_90%_at_30%_20%,#FFFFFF_0%,#F1F1EC_55%,#E4E4DE_100%)] border border-[#E2E2DC] flex items-center justify-center">
           {coverImage ? (
-            <img
-              src={coverImage}
-              alt={title}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-            />
+            <img src={coverImage} alt="" referrerPolicy="no-referrer" className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-slate-950">
-              <Headphones className="w-10 h-10 text-blue-300" />
-            </div>
+            <BrandMedallion src={brand.logo} zoom={brand.zoom} keepInside className="w-20 h-20" />
           )}
-          <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded-md bg-slate-950/85 border border-white/15 flex items-end gap-0.5 h-5">
-            {[0.45, 0.9, 0.65, 1, 0.55].map((heightRatio, idx) => (
-              <span
-                key={idx}
-                className={`w-0.5 rounded-full bg-[#245BFF] transition-all ${
-                  isPlaying ? 'animate-pulse' : 'opacity-60'
-                }`}
-                style={{
-                  height: `${Math.round((isPlaying ? heightRatio : 0.35) * 12)}px`,
-                  animationDelay: `${idx * 120}ms`,
-                }}
-              />
-            ))}
-          </div>
         </div>
 
         <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-blue-300">
-            <Headphones className="w-3.5 h-3.5 shrink-0" />
-            <span>{directSrc ? resolvedSource.providerLabel || 'Audio Studio Player' : 'Audio Pending'}</span>
-            {episodeTag && (
-              <>
-                <span className="text-slate-600">·</span>
-                <span className="tabular-nums text-blue-300">{episodeTag}</span>
-              </>
-            )}
-          </div>
-          <h3 className="text-lg sm:text-2xl font-extrabold text-white leading-tight line-clamp-2">
+          <p className="text-[13px] text-[#5E6168] tabular-nums">
+            {directSrc ? episodeTag || 'Audio' : 'The audio is not ready yet'}
+          </p>
+          <h3 className="text-[22px] sm:text-[26px] font-extrabold tracking-tight text-black leading-[1.15]">
             {title}
           </h3>
-          {speakerLine && <p className="text-xs sm:text-sm text-slate-300 truncate">{speakerLine}</p>}
+          {speakerLine && <p className="text-[14px] text-[#5E6168]">{speakerLine}</p>}
         </div>
       </div>
 
       {/* Transport Scrubber & Controls */}
-      <div className="p-4 rounded-2xl bg-white/[0.06] border border-white/10 space-y-3">
+      <div className="p-3 sm:p-4 rounded-[16px] bg-white border border-[#E2E2DC] space-y-3">
         <div className="space-y-1.5">
           <input
             type="range"
@@ -250,28 +215,24 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
             disabled={!directSrc || duration <= 0}
             onChange={(e) => handleSeek(Number(e.target.value))}
             aria-label="Audio playback progress"
-            className="w-full accent-[#245BFF] cursor-pointer h-1.5 rounded-lg bg-slate-800"
+            aria-valuetext={`${formatAudioTime(currentTime)} of ${duration > 0 ? formatAudioTime(duration) : 'unknown length'}`}
+            className="block w-full h-6 accent-[#245BFF] cursor-pointer disabled:cursor-default"
           />
-          <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 tabular-nums">
+          <div className="flex items-center justify-between text-[13px] text-[#5E6168] tabular-nums">
             <span>{formatAudioTime(currentTime)}</span>
-            <div className="flex-1 mx-3 h-1 rounded-full bg-white/10 overflow-hidden hidden sm:block">
-              <div
-                className="h-full bg-linear-to-r from-[#245BFF] to-[#245BFF] transition-all duration-150"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
             <span>{duration > 0 ? formatAudioTime(duration) : '--:--'}</span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               disabled={!directSrc}
               onClick={() => skipBy(-15)}
-              title="Rewind 15 seconds"
-              className="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
+              title="Back 15 seconds"
+              aria-label="Back 15 seconds"
+              className="min-h-[44px] min-w-[44px] justify-center px-2.5 sm:px-3.5 rounded-full bg-white hover:bg-[#F7F7F2] border border-[#C9CAC2] text-black text-[14px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span className="tabular-nums">15s</span>
@@ -282,7 +243,7 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
               disabled={!directSrc}
               onClick={togglePlay}
               aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
-              className="w-11 h-11 rounded-full bg-[#245BFF] hover:bg-[#245BFF] text-white flex items-center justify-center shadow-lg cursor-pointer transition-colors disabled:opacity-40"
+              className="w-14 h-14 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] text-white flex items-center justify-center cursor-pointer transition-colors disabled:opacity-40 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
             >
               {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
             </button>
@@ -291,20 +252,22 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
               type="button"
               disabled={!directSrc}
               onClick={() => skipBy(15)}
-              title="Skip forward 15 seconds"
-              className="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer disabled:opacity-40"
+              title="Forward 15 seconds"
+              aria-label="Forward 15 seconds"
+              className="min-h-[44px] min-w-[44px] justify-center px-2.5 sm:px-3.5 rounded-full bg-white hover:bg-[#F7F7F2] border border-[#C9CAC2] text-black text-[14px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
             >
               <span className="tabular-nums">15s</span>
               <RotateCw className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={cycleRate}
               title="Change playback speed"
-              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-mono font-bold tabular-nums cursor-pointer"
+              aria-label={`Playback speed ${playbackRate} times`}
+              className="min-h-[44px] min-w-[44px] justify-center px-2.5 sm:px-3.5 rounded-full bg-white hover:bg-[#F7F7F2] border border-[#C9CAC2] text-black text-[14px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40 tabular-nums"
             >
               {playbackRate}x
             </button>
@@ -313,9 +276,9 @@ export const PodcastAudioPlayer: React.FC<PodcastAudioPlayerProps> = ({
               onClick={toggleMute}
               title={muted ? 'Unmute' : 'Mute'}
               aria-label={muted ? 'Unmute audio' : 'Mute audio'}
-              className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              className="min-h-[44px] min-w-[44px] justify-center px-2.5 sm:px-3.5 rounded-full bg-white hover:bg-[#F7F7F2] border border-[#C9CAC2] text-black text-[14px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-40 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
             >
-              {muted ? <VolumeX className="w-4 h-4 text-red-400" /> : <Volume2 className="w-4 h-4" />}
+              {muted ? <VolumeX className="w-4 h-4 text-[#D21F2B]" /> : <Volume2 className="w-4 h-4" />}
             </button>
           </div>
         </div>
