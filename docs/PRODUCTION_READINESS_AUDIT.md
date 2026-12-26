@@ -10,7 +10,7 @@
 
 ## 1. The result
 
-**Overall rating: 59%**
+**Overall rating: 57%**
 
 **Verdict: not ready for a public launch yet. Ready for a small test with invited people, with no real payments.**
 
@@ -20,8 +20,8 @@ The app itself is well built and well protected. What pulls the score down is wh
 
 | Area | Weight | Score | Main reason |
 |---|---|---|---|
-| Security | 20% | 80 | Private data is locked; some sign-in protections are off |
-| Main functions | 15% | 76 | All services work; no signed-in run on the live site today |
+| Security | 20% | 78 | Private data is locked; some protections still missing |
+| Main functions | 15% | 70 | All services work; small uploads only, live video may fail on mobile data |
 | Payments and data accuracy | 10% | 72 | Server sets prices and checks payments; still test mode |
 | Backups and recovery | 10% | 15 | No backups that can be restored |
 | Monitoring and support | 10% | 40 | Errors are recorded, but nobody is alerted |
@@ -30,9 +30,9 @@ The app itself is well built and well protected. What pulls the score down is wh
 | Speed | 7% | 62 | Slow first load on a slow phone connection |
 | Accessibility and design | 5% | 84 | Clean automatic scan; no real screen-reader test |
 | Code quality and releases | 5% | 62 | Tests pass, but are not run before each release |
-| **Weighted total** | **100%** | **59** | |
+| **Weighted total** | **100%** | **57** | |
 
-**Why this is lower than the 63 of 24 December:** the app did not get worse. That score was a plain average. This one gives more weight to what hurts most in real use, and this audit found new problems. The scores are my judgement from the evidence below, not a certificate.
+**Why this is lower than the 63 of 24 December:** the app did not get worse. The 63 was a plain average. This score gives more weight to what hurts most in real use, and this audit found new problems. My first version today said 59. It became 57 after I re-checked every item in the earlier audits and added the unfinished ones (section 9). The scores are my judgement from the evidence below, not a certificate.
 
 ## 2. Must be fixed before the public launch
 
@@ -62,15 +62,36 @@ The app itself is well built and well protected. What pulls the score down is wh
 | 17 | Course and coursework storage accepts any file type | Limit the types |
 | 18 | Old sign-in return addresses (`localhost`, the old domain) were still allowed on 24 December; not re-checked | Remove at the domain step |
 
+**Added after checking the earlier audits:**
+
+| # | Problem | Fix |
+|---|---|---|
+| 19 | Every uploaded file is still saved inside database records, not in the file storage that was set up for it. This limits course files and coursework to 750 KB and podcast clips to 390 KB, and will slow the database as it grows. | Move uploads to file storage |
+| 20 | Live video classes connect people directly, with no relay service. They will fail for some learners on mobile networks. | Add a relay service, or teach live classes on YouTube Live |
+| 21 | No emails are sent for orders, course enrolments, certificates or enquiry replies. People only see the bell inside the app. | Add an email service |
+| 22 | One shared profile holds data for every service, so an Education admin can see a Shop customer's delivery address | Separate each service's data |
+| 23 | Live class access is not yet limited to the learners of that class | Limit live classes to their own learners |
+| 24 | No record of what admins do, such as changing prices or roles | Add an admin activity log |
+| 25 | An order that is never paid keeps its stock reserved until someone cancels it | Cancel unpaid orders after a set time |
+| 26 | No separate test copy of the site and database (you chose to postpone this) | Create one before bigger changes |
+
 ## 4. Can wait until after launch
 
-- Podcast uploads are limited to 390 KB. Longer episodes must be links to outside hosting.
 - Pages have no real addresses of their own, and a wrong address shows the home page instead of "page not found".
 - The admin page is very heavy (1.24 MB of code) and several files are very large (up to 8,001 lines).
 - The automatic code checker does not cover the app's own code.
 - Two copies of the server code must be kept in step.
 - Newsletter sign-ups are not confirmed by email.
 - No test with a real screen reader.
+- The super admin is one fixed email address written into the code and database, with no second owner or written recovery steps.
+- The Shop's bag code wraps the whole app, so a fault in it could affect Education and Podcast.
+- Shop sports and product groups are fixed in the database; a new one needs a developer.
+- Links shared on WhatsApp or Facebook have no picture.
+- No automatic test clicks through whole journeys in a browser, and many tests only check the wording of the code.
+- Old names remain inside the project ("react-example", "Sportech Education", Firebase and "Talks"), and podcast sign-ups are recorded under Code Academy.
+- The four academy pages are separate copies, and about 2,900 colours are typed in by hand instead of using the shared palette.
+- Time spent, readings and videos watched are reported by the learner's own browser. Marks and unit completion for submitted work are checked by the server.
+- The Shop footer has no admin sign-in; other footers do (your decision).
 
 ## 5. What is already strong
 
@@ -118,13 +139,57 @@ A good target for main content is 2.5 seconds or less.
 3. Add release checks and the alarm, and look into the crashes (items 7, 10, 11, 12).
 4. Buy and connect the domain (item 8).
 5. Finish the legal work, including parent consent (items 3 and 4).
-6. Replace sample content with real content (item 5).
-7. Switch payments to live, then test one small real payment and refund.
-8. Repeat this audit on the real domain, then launch.
+6. Improve uploads, live classes and emails (items 19 to 21, and 23) before running paid or live classes.
+7. Replace sample content with real content (item 5).
+8. Switch payments to live, then test one small real payment and refund.
+9. Repeat this audit on the real domain, then launch.
 
-Steps 1 to 3 can start now. Steps 4 to 7 depend on purchases, the lawyer, Pesapal and your content, so I can't give a launch date.
+Steps 1 to 3 can start now. Steps 4 to 8 depend on purchases, the lawyer, Pesapal and your content, so I can't give a launch date.
 
-## 9. Sources for outside facts
+## 9. Follow-up on the earlier audits
+
+Every finding in the five earlier audits was compared with today's code, database rules and tracker. Codes in brackets are the old audit numbers.
+
+**Finished:**
+
+- **Education:** paid courses can't be opened for free (E1); learners can't issue their own certificates (E2); educators see only their own learners (E3).
+- **Podcast:** drafts are hidden (P1); the Podcast has its own team and review step (P2, X5); chat moderation is checked (P3).
+- **Shop:** payment step (S1), server prices (S2), protected stock (S3), restock on cancelling (S4), orders kept on the server (S5), paid orders can't be cancelled by the customer (N1).
+- **Shared:** admins limited to their own service (X2, X3); moved off the trial Firebase project (C3); install problem fixed (C6); upload rules corrected (X6).
+- **Security review:** course files protected, educator emails hidden, request limits, Firebase leftovers removed, media listing stopped, speed warnings fixed (items 1, 2, 5, 6, 7, 10, 11).
+- **Accessibility:** all 9 findings, plus the footer logo label (N10).
+- **Launch checks:** update error screen, admin crash and old wording (B1, B2, B3); sign-in limit (N4); sitemap (N13); old comment (N15). The new crashes in item 10 are a separate, unsolved matter.
+
+**Not finished, and where each one is in this audit:**
+
+| Earlier finding | Now in |
+|---|---|
+| No backups (N2) | Item 1 |
+| Payments in test mode (N5) | Item 2 |
+| Legal steps (N8) | Items 3 and 4 |
+| Sample content and empty sports list (N9) | Items 5 and 16 |
+| No alerts or uptime check, open error reports (N7) | Items 7 and 13 |
+| Own domain (N6) | Item 8 |
+| Leaked-password check, robot check (N3) | Item 9 |
+| No checks before release (I-17) | Item 11 |
+| Undo steps not written | Item 12 |
+| Right to use brand logos | Item 14 |
+| Old sign-in return addresses | Item 18 |
+| Files stored in records (E5, S6, N11) | Item 19 |
+| Live video relay (I-26) | Item 20 |
+| Order and course emails (I-27) | Item 21 |
+| One shared profile (X4) | Item 22 |
+| Admin activity log (S2-15) | Item 24 |
+| No test copy | Item 26 |
+| Heavy pages (N16) | Section 6 |
+| Audio skipping (N14) | See below |
+| Page addresses (C1), two servers (C4), large files (C5, X8), Shop bag (C7), super admin email (X7), names (C2, P4, P5), academy pages (E6), Shop groups (S7), self-reported progress (E4), code checker (N12), newsletter confirmation, share pictures, screen reader, Shop footer sign-in (B4) | Section 4 |
+
+**Audio skipping (N14):** the server sends a whole audio file instead of only the part asked for, so skipping ahead may fail on some browsers. This was found on 24 December and not re-checked. Fix it together with item 19.
+
+Item 23 is new and item 25 comes from the roadmap; neither was a finding in the earlier audits. Wished-for new features, such as scheduled episodes, a podcast feed for Spotify and play counts, stay in `docs/IMPLEMENTATION_ROADMAP.md`.
+
+## 10. Sources for outside facts
 
 - Supabase plans: https://supabase.com/pricing
 - Data Protection and Privacy Act 2019, sections 8 and 29: https://ulii.org/en/akn/ug/act/2019/9/eng@2019-05-03

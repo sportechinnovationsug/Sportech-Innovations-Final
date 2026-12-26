@@ -297,7 +297,7 @@ export function buildSecurityAndReadinessReportPdf(snapshot?: LivePlatformSnapsh
   doc.setFontSize(10);
   doc.setTextColor(203, 213, 225);
   doc.text(
-    'ARCHIVED: audit of the original Firebase prototype. Current status: docs/PRODUCTION_READINESS_AUDIT.md',
+    'ARCHIVED: audit of the original Firebase prototype. Current status: docs/LAUNCH_READINESS.md',
     MARGIN_X,
     40
   );
