@@ -31,7 +31,7 @@ import {
 import { Course, Lesson, Enrolment, LearningMaterial, Progress, LiveLectureSession } from '../types';
 import type { AdminTab } from './AdminPage';
 import { educationService } from '../services/educationService';
-import { PaymentTestNotice } from '../components/common/PaymentTestNotice';
+import { OnlinePaymentComingSoon, PaymentTestNotice, useOnlinePayment } from '../components/common/PaymentTestNotice';
 import { startOnlinePayment } from '../services/paymentsService';
 import { getReadableErrorMessage } from '../firebase/errors';
 import { dispatchRuntimeNotice, safeParseJson, safeStorageGet, safeStorageSet } from '../utils/safeHelpers';
@@ -284,6 +284,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
   // Task 8.3: pay for the whole course online with Pesapal. The price comes from the
   // database; the course unlocks only after the server confirms the payment.
   const [payingOnline, setPayingOnline] = useState(false);
+  const onlinePayment = useOnlinePayment();
   const handlePayOnline = async () => {
     if (!user) {
       openAuthModal();
@@ -578,7 +579,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                     {isTrialEnrolment(activeEnrolment)
                       ? `You're studying this course on your free trial (${freeTrialDaysLeft(freeTrial)} ${freeTrialDaysLeft(freeTrial) === 1 ? 'day' : 'days'} left). It stays open after the trial once Sportech Education confirms your payment.`
                       : 'Your enrolment request has been sent. The course unlocks as soon as Sportech Education confirms your payment.'}
-                    <span className="block mt-2">
+                    {onlinePayment === 'open' && <span className="block mt-2">
                       <PaymentTestNotice className="mb-2" />
                       <button
                         type="button"
@@ -589,7 +590,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         {payingOnline ? 'Opening Pesapal…' : payOnlineLabel}
                       </button>
                       <span className="block mt-1 text-[12px] text-[#6B6B66]">Mobile money or card through Pesapal. The course opens as soon as the payment is confirmed.</span>
-                    </span>
+                    </span>}
                   </span>
                 </div>
               )}
@@ -770,10 +771,18 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                   const isFreeCourse = resolveCoursePricing(course, rateData.ugxPerUsd).isFree;
                   const offerUnits = !isFreeCourse && lessons.length > 0;
                   const offersTrial = !isFreeCourse && isTrialCourse(freeTrial, course.id) && !pendingPaymentRequest;
-                  const offerPayOnline = !isFreeCourse && !pendingPaymentRequest;
+                  const paidOffer = !isFreeCourse && !pendingPaymentRequest;
+                  const offerPayOnline = paidOffer && onlinePayment === 'open';
                   return (
                     <div className="space-y-2.5">
                       {offerPayOnline && <PaymentTestNotice />}
+                      {paidOffer && onlinePayment === 'coming_soon' && (
+                        <OnlinePaymentComingSoon>
+                          {offersTrial
+                            ? 'You can start your free trial now. The course stays open after the trial once Sportech Education confirms your payment.'
+                            : 'For now, choose “Pay another way” to send a request. The course opens once Sportech Education confirms your payment.'}
+                        </OnlinePaymentComingSoon>
+                      )}
                       {offerPayOnline && !offersTrial && (
                         <button
                           type="button"

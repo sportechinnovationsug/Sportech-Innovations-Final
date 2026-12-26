@@ -136,10 +136,7 @@ export const ShopOrderConfirmationModal: React.FC<ShopOrderConfirmationModalProp
             </p>
 
             {order.id && (order.paymentStatus || 'unpaid') === 'unpaid' && order.orderStatus !== 'cancelled' && (
-              <div className="space-y-1">
-                <ShopPayOnlineButton orderId={order.id} amount={order.totalAmount} />
-                <p className="text-[11px] text-slate-500">Prefer to pay now? Use mobile money or card through Pesapal. You can also do this later from your orders.</p>
-              </div>
+              <ShopPayOnlineButton orderId={order.id} amount={order.totalAmount} />
             )}
 
             <div className="pt-2 flex items-center gap-3">

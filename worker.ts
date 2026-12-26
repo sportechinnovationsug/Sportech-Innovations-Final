@@ -958,6 +958,7 @@ export async function handleWorkerRequest(
         if (url.pathname === '/api/payments/start') {
           const result = await startPayment(payCfg, {
             uid: tokenRes.uid,
+            verifiedEmail: tokenRes.emailVerified ? tokenRes.email : null,
             purpose: body.purpose as 'shop_order' | 'course_enrolment',
             targetId: String(body.targetId || ''),
           });
