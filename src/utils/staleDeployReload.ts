@@ -18,6 +18,7 @@ const STALE_CHUNK_PATTERNS: RegExp[] = [
   /error loading dynamically imported module/i,
   /Importing a module script failed/i,
   /Unable to preload CSS/i,
+  /is not a valid JavaScript MIME type/i,
   /ChunkLoadError/i,
   /Loading chunk [\w-]+ failed/i,
 ];
@@ -30,6 +31,16 @@ export function isStaleDeployError(error: unknown): boolean {
       ? error
       : `${(error as { name?: string }).name || ''}: ${(error as { message?: string }).message || ''}`;
   return STALE_CHUNK_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+// A reload takes a moment on a slow connection, and the app keeps running until then. While one
+// is under way, every further "file is missing" error is answered with "already reloading".
+const RELOAD_UNDER_WAY_MS = 15_000;
+let reloadStartedAt = 0;
+
+/** True while the page is being reloaded to fetch the new version. */
+export function isReloadUnderWay(now: number = Date.now()): boolean {
+  return reloadStartedAt > 0 && now - reloadStartedAt < RELOAD_UNDER_WAY_MS;
 }
 
 interface ReloadDeps {
@@ -48,10 +59,11 @@ function defaultStorage(): Pick<Storage, 'getItem' | 'setItem'> | null {
 
 /**
  * Reload the page to pick up the new version, unless we already did so in the last 30 seconds.
- * Returns true when a reload was started.
+ * Returns true when a reload was started or is already under way.
  */
 export function reloadOnceForNewVersion(deps: ReloadDeps = {}): boolean {
   const now = (deps.now || Date.now)();
+  if (!deps.reload && isReloadUnderWay(now)) return true;
   const storage = deps.storage === undefined ? defaultStorage() : deps.storage;
   const reload =
     deps.reload || (() => (typeof window !== 'undefined' ? window.location.reload() : undefined));
@@ -63,17 +75,24 @@ export function reloadOnceForNewVersion(deps: ReloadDeps = {}): boolean {
     // Storage unavailable (private mode): still reload once; the browser keeps us from looping
     // because the fresh page load starts with the new file names.
   }
+  if (!deps.reload) reloadStartedAt = now;
   reload();
   return true;
 }
 
 let installed = false;
 
-/** Listen for Vite's "a file of this page failed to load" event and reload once. */
+/**
+ * Listen for Vite's "a file of this page failed to load" event and reload once.
+ *
+ * The event must not be cancelled: cancelling it makes the import finish with nothing in it, and
+ * the page then crashed ("reading 'default'") while it waited for the reload. Left alone, the
+ * original error reaches ErrorBoundary, which shows "Loading the latest version" instead.
+ */
 export function installStaleDeployHandler(): void {
   if (installed || typeof window === 'undefined') return;
   installed = true;
-  window.addEventListener('vite:preloadError', (event) => {
-    if (reloadOnceForNewVersion()) event.preventDefault();
+  window.addEventListener('vite:preloadError', () => {
+    reloadOnceForNewVersion();
   });
 }

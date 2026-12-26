@@ -987,6 +987,18 @@ export async function handleWorkerRequest(
     if (env?.ASSETS) {
       const assetResponse = await env.ASSETS.fetch(request);
       const contentType = assetResponse.headers.get('content-type') || '';
+      // A code file that is not there (for example during a release) must be a clear "not found",
+      // never the home page sent under the file's name.
+      if (url.pathname.startsWith('/assets/') && contentType.includes('text/html')) {
+        return new Response('Not found', {
+          status: 404,
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-Content-Type-Options': 'nosniff',
+          },
+        });
+      }
       if (contentType.includes('text/html')) {
         const headers = new Headers(assetResponse.headers);
         headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');

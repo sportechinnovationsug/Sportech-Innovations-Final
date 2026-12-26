@@ -1,4 +1,4 @@
-import { isStaleDeployError, reloadOnceForNewVersion } from './staleDeployReload';
+import { isReloadUnderWay, isStaleDeployError, reloadOnceForNewVersion } from './staleDeployReload';
 import {
   ActionableErrorDetails,
   RuntimeActionType,
@@ -566,6 +566,8 @@ export function initRuntimeMonitoring(): () => void {
     const firstErr = args.find((a) => a instanceof Error);
     const joined = args.map(safeFormatConsoleArg).filter(Boolean).join(' ');
     if (!joined || isGenuineBrowserNoise(joined)) return;
+    // The page is already reloading to fetch the new version: not an error worth reporting.
+    if (isReloadUnderWay() && isStaleDeployError(joined)) return;
 
     // Log neutrally via console.info so caught/handled exceptions do not pop up in the Error Log
     origConsoleInfo('[Sportech Notice]', joined.slice(0, 220));
