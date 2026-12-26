@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
     "docs:sync": "node scripts/generate-manual.mjs",
     "supabase:start": "supabase start",
     "supabase:reset": "supabase db reset",

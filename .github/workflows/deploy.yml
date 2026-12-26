@@ -1,4 +1,5 @@
-# Deploys the live site after every change to main.
+# Deploys the live site after every change to main, but only when checks.yml passes.
+# If a check fails, Cloudflare is not contacted and the version already live stays as it is.
 #
 # Cloudflare's GitHub app is not receiving push notifications for this repository,
 # so this workflow asks Cloudflare to build instead, through a deploy hook.
@@ -19,14 +20,26 @@ permissions:
   contents: read
 
 jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
   deploy:
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Ask Cloudflare to build and deploy main
         env:
           DEPLOY_HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # Cloudflare always builds the newest main. If another change was merged while the
+          # checks ran, stop here: that change has its own run, with its own checks.
+          newest="$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          if [ "$newest" != "$GITHUB_SHA" ]; then
+            echo "::notice::A newer change is on main ($newest). Its own run will deploy it."
+            exit 0
+          fi
           if [ -z "$DEPLOY_HOOK" ]; then
             echo "::error::The CLOUDFLARE_DEPLOY_HOOK secret is not set, so no build was started."
             exit 1
