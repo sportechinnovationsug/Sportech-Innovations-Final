@@ -97,7 +97,7 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
                   <ShieldCheck className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h2 className="text-xs sm:text-sm font-bold text-white">Verified Equipment</h2>
+                  <h2 className="text-xs sm:text-sm font-bold text-white">Sports Equipment</h2>
                   <p className="text-xs text-[#9A9DA4] mt-0.5 leading-relaxed">
                     Athletic, training, and matchday equipment catalog.
                   </p>

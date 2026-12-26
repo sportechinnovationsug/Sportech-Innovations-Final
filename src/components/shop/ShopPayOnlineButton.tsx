@@ -3,6 +3,7 @@
 // confirmed the payment with Pesapal.
 import React, { useState } from 'react';
 import { startOnlinePayment } from '../../services/paymentsService';
+import { PaymentTestNotice } from '../common/PaymentTestNotice';
 import { formatUGX } from '../../services/shop/shopFormat';
 
 interface ShopPayOnlineButtonProps {
@@ -28,6 +29,7 @@ export const ShopPayOnlineButton: React.FC<ShopPayOnlineButtonProps> = ({ orderI
 
   return (
     <div className={className}>
+      <PaymentTestNotice className="mb-2" />
       <button type="button" onClick={pay} disabled={busy} className="btn-primary min-h-[40px] w-full px-4 text-sm">
         {busy ? 'Opening Pesapal…' : `Pay now online · ${formatUGX(amount)}`}
       </button>

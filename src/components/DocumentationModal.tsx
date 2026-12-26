@@ -258,7 +258,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <h5 className="font-bold text-slate-900 text-xs">Core Objectives</h5>
                   <ul className="list-disc pl-4 space-y-1 text-slate-600 text-xs">
-                    <li>Provide certified digital skill tracks tailored for the sports industry.</li>
+                    <li>Provide digital skill tracks tailored for the sports industry.</li>
                     <li>Equip athletes with financial literacy, media readiness, and second-career degrees.</li>
                     <li>Standardize coaching pedagogy across 10 core sports in Uganda and the region.</li>
                     <li>Run on a scalable managed backend (Supabase) with Cloudflare hosting.</li>

@@ -5,6 +5,7 @@ import { CheckCircle2, Clock, X, XCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { checkOnlinePayment, readPaymentReturnId, type OnlinePaymentStatus } from '../../services/paymentsService';
 import { NOTIFICATION_NAVIGATE_EVENT } from './NotificationBell';
+import { usePaymentTestMode } from './PaymentTestNotice';
 
 type ViewState = 'checking' | OnlinePaymentStatus | 'error';
 
@@ -27,6 +28,7 @@ export const PaymentReturnNotice: React.FC = () => {
   const [message, setMessage] = useState('');
   const [open, setOpen] = useState(Boolean(paymentId));
   const started = useRef(false);
+  const testMode = usePaymentTestMode();
   const section = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('section') : null;
   const isCourse = section === 'sportech-education';
   const isShop = section === 'sportech-shop';
@@ -80,8 +82,10 @@ export const PaymentReturnNotice: React.FC = () => {
     },
     paid: {
       icon: <CheckCircle2 className="w-5 h-5 text-emerald-600" aria-hidden="true" />,
-      title: 'Payment received',
-      text: isCourse ? 'Thank you. Your course is now open.' : isShop ? 'Thank you. Your order is marked as paid.' : 'Thank you. Your payment is confirmed.',
+      title: testMode ? 'Test payment received' : 'Payment received',
+      text: testMode
+        ? 'This was a test. No real money was taken.'
+        : isCourse ? 'Thank you. Your course is now open.' : isShop ? 'Thank you. Your order is marked as paid.' : 'Thank you. Your payment is confirmed.',
     },
     pending: {
       icon: <Clock className="w-5 h-5 text-[#245BFF]" aria-hidden="true" />,

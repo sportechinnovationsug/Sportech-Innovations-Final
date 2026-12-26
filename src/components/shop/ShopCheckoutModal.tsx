@@ -22,6 +22,7 @@ import {
 import { placeShopOrder } from '../../services/shop/shopProductsService';
 import { SportechShopLogo } from '../SportechShopLogo';
 import { pickupLocationsService } from '../../services/shop/shopPickupLocations';
+import { PaymentTestNotice } from '../common/PaymentTestNotice';
 
 interface ShopCheckoutModalProps {
   isOpen: boolean;
@@ -260,6 +261,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
               <p className="text-xs text-slate-700 leading-relaxed">
                 Prefer to pay now? After placing the order you can pay online with mobile money or card through Pesapal.
               </p>
+              <PaymentTestNotice className="!mt-2" />
             </div>
 
             <div className="space-y-3">

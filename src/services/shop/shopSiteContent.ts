@@ -211,7 +211,7 @@ export const DEFAULT_HOME_CONTENT: HomePageContent = {
   heroAdverts: DEFAULT_HERO_ADVERTS,
   hero: {
     kicker: 'SPORTECH SHOP',
-    kickerLocation: 'Official Equipment Storefront',
+    kickerLocation: 'Sports Equipment Store',
     title: 'Sportech Shop',
     titleGradient: '',
     subtitle:
@@ -332,15 +332,15 @@ export const DEFAULT_HOME_CONTENT: HomePageContent = {
     exploreButtonText: 'View All Products',
   },
   whyChooseSection: {
-    kicker: 'Store Standards',
+    kicker: 'Why Shop With Us',
     title: 'Built for Athletes, Coaches & Academies',
     subtitle:
-      'Every product listed in Sportech Shop meets practical durability, sizing, and fulfillment standards.',
+      'Sports gear for training and matchdays, with help on sizing, delivery and pickup.',
     pillars: [
       {
-        title: 'Verified Competition Quality',
+        title: 'Gear for Training & Matchday',
         description:
-          'Footwear, match balls, strength hardware, and technical apparel curated for matchday and daily training.',
+          'Footwear, match balls, strength equipment and sportswear in one place.',
       },
       {
         title: 'Direct Courier & Pickup',

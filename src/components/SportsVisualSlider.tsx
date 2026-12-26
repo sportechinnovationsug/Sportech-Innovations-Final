@@ -259,7 +259,7 @@ export const SportsVisualSlider: React.FC<SportsVisualSliderProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-stone-200 text-xs text-slate-500">
               <div className="flex items-center gap-1.5 font-medium">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#245BFF] shrink-0" />
-                <span>National &amp; Continental Accreditation</span>
+                <span>Coaching courses by sport</span>
               </div>
 
               <div className="flex items-center gap-1.5">

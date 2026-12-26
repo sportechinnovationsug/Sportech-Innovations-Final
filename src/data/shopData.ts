@@ -20,7 +20,7 @@ export const SPORTS_LIST: SportDefinition[] = [
     name: 'Basketball & Court',
     icon: 'basketball',
     description:
-      'Official composite match basketballs, high-grip court sneakers, shooter sleeves, and warmup gear.',
+      'Composite match basketballs, high-grip court sneakers, shooter sleeves, and warmup gear.',
   },
   {
     id: 'gym',

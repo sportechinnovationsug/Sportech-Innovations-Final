@@ -6,7 +6,6 @@ import {
   Minus,
   ShoppingBag,
   Check,
-  Shield,
   Truck,
 } from 'lucide-react';
 import { ShopProduct } from '../../types';
@@ -242,10 +241,6 @@ export const ShopProductDetailModal: React.FC<ShopProductDetailModalProps> = ({
                   <div className="flex items-center gap-1.5">
                     <Truck className="w-3.5 h-3.5 text-[#245BFF]" />
                     <span>Kampala Express Dispatch</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Shield className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>100% Authentic Guaranteed</span>
                   </div>
                 </div>
               </div>

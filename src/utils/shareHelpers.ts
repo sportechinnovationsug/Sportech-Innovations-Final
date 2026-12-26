@@ -162,7 +162,7 @@ export function getShareBrandTheme(payload: SharePayload): ShareBrandTheme {
   return {
     section: 'sportech-education',
     brandName: getAcademyDisplayName(payload.serviceId),
-    shortLabel: 'Accredited Academy',
+    shortLabel: 'Sportech Academy',
     displayUrlLabel: getSiteHostLabel(),
     accentHex: academyAccent.hex,
     secondaryHex: '#0F172A',
@@ -224,7 +224,7 @@ export function buildCourseSharePayload(opts: {
     url,
     imageUrl: opts.imageUrl,
     badgeText: academyName,
-    hashtags: ['SportechEducation', 'SportsTech', 'AccreditedLearning'],
+    hashtags: ['SportechEducation', 'SportsTech', 'LearnWithSportech'],
     defaultCaption: `Level up with "${opts.title}" inside ${academyName}. Full syllabus, hands-on modules & verifiable credential inside:`,
     hookVariants: [
       {
@@ -262,7 +262,7 @@ export function buildInnovationsSharePayload(opts: {
     : hasDiv
     ? `${opts.divisionLabel} — Sportech Innovations`
     : 'Sportech Innovations · Sports Tech, Education & Podcast';
-  const desc = opts.summary || opts.headline || 'Uniting sports technology, accredited academy training, and studio broadcasting.';
+  const desc = opts.summary || opts.headline || 'Uniting sports technology, academy training, and studio broadcasting.';
 
   return {
     kind: 'innovations',
@@ -278,14 +278,14 @@ export function buildInnovationsSharePayload(opts: {
     hashtags: ['SportechInnovations', 'SportsTech', 'SportechEducation'],
     defaultCaption: hasDiv
       ? `Inside ${opts.divisionLabel} at Sportech Innovations — see how we are shaping sports tech, education & media:`
-      : 'See what Sportech Innovations is building across Sports Technology, Accredited Academies & Sportech Podcast:',
+      : 'See what Sportech Innovations is building across Sports Technology, Sportech Academies & Sportech Podcast:',
     hookVariants: [
       {
         id: 'curiosity',
         label: 'Ecosystem Hook',
         caption: hasDiv
           ? `Inside ${opts.divisionLabel} at Sportech Innovations — see how we are shaping sports tech, education & media:`
-          : 'See what Sportech Innovations is building across Sports Technology, Accredited Academies & Sportech Podcast:',
+          : 'See what Sportech Innovations is building across Sports Technology, Sportech Academies & Sportech Podcast:',
       },
       {
         id: 'impact',

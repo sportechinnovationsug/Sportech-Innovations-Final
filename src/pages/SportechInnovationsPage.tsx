@@ -741,7 +741,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
         (Array.isArray(course.learningObjectives)
           ? course.learningObjectives.join(' · ')
           : '') ||
-        'Certified programme in Sportech Education.',
+        'A course from Sportech Education.',
       imageUrl: resolveInnovationsImage(course.thumbnail),
       ctaLabel: 'Open Course',
       actionType: 'enter_education',
@@ -2199,7 +2199,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                       {
                         id: 'shop',
                         name: 'Sportech Shop',
-                        text: 'Official sports gear, kits and club equipment, delivered or ready for pickup.',
+                        text: 'Sports gear, kits and club equipment, delivered or ready for pickup.',
                         cta: 'Open Shop',
                         Icon: ShoppingBag,
                         onOpen: handleEnterShopClean,
@@ -2676,7 +2676,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   <ArrowRight className="w-3.5 h-3.5 text-[#245BFF]" />
                 </div>
                 <p className="text-[11px] text-[#9A9DA4]">
-                  Official Sports Gear, Kits &amp; Club Equipment
+                  Sports Gear, Kits &amp; Club Equipment
                 </p>
               </button>
             )}

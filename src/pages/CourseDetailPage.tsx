@@ -31,6 +31,7 @@ import {
 import { Course, Lesson, Enrolment, LearningMaterial, Progress, LiveLectureSession } from '../types';
 import type { AdminTab } from './AdminPage';
 import { educationService } from '../services/educationService';
+import { PaymentTestNotice } from '../components/common/PaymentTestNotice';
 import { startOnlinePayment } from '../services/paymentsService';
 import { getReadableErrorMessage } from '../firebase/errors';
 import { dispatchRuntimeNotice, safeParseJson, safeStorageGet, safeStorageSet } from '../utils/safeHelpers';
@@ -578,6 +579,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                       ? `You're studying this course on your free trial (${freeTrialDaysLeft(freeTrial)} ${freeTrialDaysLeft(freeTrial) === 1 ? 'day' : 'days'} left). It stays open after the trial once Sportech Education confirms your payment.`
                       : 'Your enrolment request has been sent. The course unlocks as soon as Sportech Education confirms your payment.'}
                     <span className="block mt-2">
+                      <PaymentTestNotice className="mb-2" />
                       <button
                         type="button"
                         onClick={handlePayOnline}
@@ -771,6 +773,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                   const offerPayOnline = !isFreeCourse && !pendingPaymentRequest;
                   return (
                     <div className="space-y-2.5">
+                      {offerPayOnline && <PaymentTestNotice />}
                       {offerPayOnline && !offersTrial && (
                         <button
                           type="button"

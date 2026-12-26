@@ -1004,14 +1004,14 @@ function AppContent() {
     if (typeof document === 'undefined') return;
     let nextTitle = 'Sportech Innovations | Sports Tech, Education & Podcast';
     let nextDesc =
-      'Uniting sports technology, accredited Sportech Education academies, and Sportech Podcast broadcasts.';
+      'Uniting sports technology, Sportech Education academies, and Sportech Podcast broadcasts.';
 
     if (currentView === 'sportech-podcast' || currentView === 'sportech-talks') {
       nextTitle = 'Sportech Podcast | Video Episodes, Reels & Studio Audio';
       nextDesc =
         'Stream live YouTube broadcasts, 9:16 creator shorts, and audio episodes with Hosts, athletes, coaches, and sports engineers.';
     } else if (currentView === 'sportech-shop') {
-      nextTitle = 'Sportech Shop | Official Sports Gear, Kits & Club Equipment';
+      nextTitle = 'Sportech Shop | Sports Gear, Kits & Club Equipment';
       nextDesc =
         'Shop elite sports footwear, match balls, wearable tech, recovery tools, and custom club kits across Uganda & East Africa.';
     } else if (currentView === 'course-detail' && selectedCourse) {

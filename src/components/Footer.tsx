@@ -117,7 +117,7 @@ export const Footer: React.FC<FooterProps> = ({
               <FooterNewsletterSignup
                 sourceLabel="Sportech Education"
                 title="Admissions & Cohort Updates"
-                description="Receive verified updates on East Africa intakes, sports tech labs, and coaching cohorts."
+                description="Receive updates on East Africa intakes, sports tech labs, and coaching cohorts."
               />
             </div>
           </div>
@@ -158,7 +158,7 @@ export const Footer: React.FC<FooterProps> = ({
               <p className="text-xs sm:text-sm leading-relaxed text-[#9A9DA4] max-w-md">
                 Sportech Education operates under{' '}
                 <strong className="text-white font-semibold">Sportech Innovations</strong> in
-                Kampala, Uganda—delivering accredited digital engineering, athlete transition,
+                Kampala, Uganda—delivering digital engineering, athlete transition,
                 coaching science, and match officiating education across East Africa.
               </p>
 
@@ -316,10 +316,6 @@ export const Footer: React.FC<FooterProps> = ({
                     <span>Architecture &amp; PRD</span>
                   </button>
                 </li>
-                <li className="pt-1 flex items-center gap-2 text-xs text-[#9A9DA4]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#245BFF] shrink-0" />
-                  <span>Google Cloud Infrastructure</span>
-                </li>
               </ul>
             </div>
           </div>
@@ -328,7 +324,7 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Tier 3: Unified Production Legal Bottom Bar */}
         <FooterLegalBar
           copyrightPrefix={`© ${new Date().getFullYear()} Sportech Innovations`}
-          copyrightSuffix=". All rights reserved. Sportech Education is a registered division."
+          copyrightSuffix=". All rights reserved. Sportech Education is part of Sportech Innovations."
           onCopyrightBrandClick={onOpenAdminAuth}
           onOpenPolicy={openPolicy}
           extraAction={{ label: 'System Documentation', onClick: openDocsModal }}
