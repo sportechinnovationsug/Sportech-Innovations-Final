@@ -86,6 +86,11 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   private handleRetryView = () => {
+    // A missing code file stays missing until the page itself is loaded again.
+    if (isStaleDeployError(this.state.error)) {
+      this.handleReload();
+      return;
+    }
     this.setState({ hasError: false, error: null, cacheClearedCount: null });
   };
 
