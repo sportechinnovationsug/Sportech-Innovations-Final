@@ -111,7 +111,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 ### Phase 9: Security, quality, performance
 | # | Task | Status |
 |---|---|---|
-| 9.1 | Security and quality review (read-only), report in `docs/SECURITY_REVIEW.md` | ✅ approved 20 Dec 2026 |
+| 9.1 | Security and quality review (read-only), report now in the Git history | ✅ approved 20 Dec 2026 |
 | 9.2 | Course files readable only by staff and learners with access | ✅ approved 20 Dec 2026 (live database updated) |
 | 9.3 | Stop the educator username lookup revealing emails | ✅ approved 20 Dec 2026 (live database updated) |
 | 9.4 | Stronger request limits on the server addresses | ✅ approved 20 Dec 2026 |
@@ -119,12 +119,12 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 9.6a | Compress site images (38 MB → 10 MB; Shop page 8.2 MB → 4.6 MB) | ✅ approved 20 Dec 2026 |
 | 9.6b | Remove the Firebase code and `firebase-applet-config.json`; PDF tool loads only when downloading (code per page 3.1 MB → 1.7 MB) | ✅ approved 20 Dec 2026 |
 | 9.7 | Database speed fixes (17 tables' write rules split so reads check one rule, course-activity email read once per query, podcast topic index); admin sign-in no longer sends a profile write the database refuses | ✅ approved 20 Dec 2026 |
-| 9.8 | Accessibility check (report: `docs/ACCESSIBILITY_REVIEW.md`; 1 critical, 4 major, 4 minor) | ✅ approved 20 Dec 2026 |
+| 9.8 | Accessibility check (report now in the Git history; 1 critical, 4 major, 4 minor) | ✅ approved 20 Dec 2026 |
 | 9.8a | Sign-in and 16 other customer pop-up windows usable by keyboard: focus moves in, Tab stays inside, Escape closes, focus returns (`src/hooks/useDialogA11y.ts`) | ✅ approved 20 Dec 2026 |
 | 9.8b | Colour contrast: grey text one shade darker site-wide, red-600 = Sportech red, and 8 faint items fixed; scanner finds 0 contrast failures on 20 page views | ✅ approved 20 Dec 2026 |
 | 9.8c | Page structure: "Skip to main content" link on every page (goes to the page's main heading), one main region per page, footer and dashboard headings in order, logo and account-menu spoken names include the visible words; card and slide names move to 9.8d with the card rebuild | ✅ approved 20 Dec 2026 |
 | 9.8d | Cards, carousels and tap targets: 8 course, product, episode and slide cards open through a real button on their title (whole card still clickable, small "+" buttons stay separate), carousel dots and footer legal links get 24px tap areas; scanner finds 0 problems on all pages | ✅ approved 21 Dec 2026 |
-| 9.9 | Full test pass on desktop, tablet and phone: all automatic checks pass, all main journeys pass on 3 screen sizes; 2 bugs and 2 small items found (`docs/LAUNCH_READINESS.md`) | ✅ approved 21 Dec 2026 |
+| 9.9 | Full test pass on desktop, tablet and phone: all automatic checks pass, all main journeys pass on 3 screen sizes; 2 bugs and 2 small items found (report now in the Git history) | ✅ approved 21 Dec 2026 |
 | 9.10 | Fix: when a new version went live while the site was open, the page reloads once to fetch it instead of showing "Something went wrong" (B1); the admin timeout message no longer says "Cloud Firestore" (B3) | ✅ approved 21 Dec 2026 |
 | 9.12 | Wording clean-up: about 150 messages (mostly admin-only) no longer mention Firebase or Firestore, and, at the owner's request, visible text no longer uses the word "database" (plain words such as "Saved." instead); admin help links now open the Supabase dashboard; the old prototype audit PDF is labelled "archived"; new test `tests/noFirebaseWording.test.ts` guards it | ✅ approved 24 Dec 2026 |
 | 9.11 | Fix: rare crash, React error #300 (B2). Cause: the admin console declared one piece of state (payment confirmation, task 4.1) after its early exits, so it crashed when an admin was signed out while the console was open (for example from another tab). Moved it before the early exits; new test checks every component for this mistake | ✅ approved 21 Dec 2026 |
@@ -133,7 +133,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | # | Task | Status |
 |---|---|---|
 | 10.1 | Launch plan (`docs/LAUNCH_PLAN.md`) | ✅ approved 24 Dec 2026 |
-| 10.0 | Final verification audit (`docs/FINAL_VERIFICATION_REPORT.md`): verdict conditionally ready | ✅ 24 Dec 2026 |
+| 10.0 | Final verification audit (report now in the Git history): verdict conditionally ready | ✅ 24 Dec 2026 |
 | 10.0a | Fix N1: paid orders can't be cancelled by the customer; late payments on cancelled orders flagged for refund | ✅ approved 24 Dec 2026 |
 | 10.0b | Fix N10: footer logo's spoken name includes its visible slogan | ✅ approved 24 Dec 2026 |
 | 10.0c | Small audit items: N4 sign-in limit proven live (10 tries, then blocked); N13 real sitemap; N15 stale Firebase comment removed | ✅ approved 24 Dec 2026 |
@@ -155,6 +155,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 10.1q | Interface polish 10c: Podcast audio and upcoming episodes. Full titles, branded covers, 40 px share and staff buttons; every card opens by keyboard from its title; upcoming audio is listed once (under upcoming, soonest first) with a plain countdown and correct wording; poster text sits under the poster; signed-in members without the Podcast are taken to the box that adds it. Access rules and player unchanged | ✅ approved 25 Dec 2026 |
 | 10.1r | Interface polish 10d: Podcast episode list. One filter panel (Format, Category, Topic, Language, Show) offering only choices that episodes have, with removable tags and a count; repeated All / Video / Audio buttons and format buttons removed; one shared episode card (branded cover, date or length, full title, speaker) used here and for upcoming sessions; up to 9 episodes open all together, longer lists by category | ✅ approved 26 Dec 2026 |
 | 10.1s | Interface polish 10e: Podcast loading, videos, shorts and player. "Loading episodes…" instead of "coming soon" while loading; highlights and shorts use the shared card style and open by keyboard; the clip viewer keeps the keyboard inside its window; the episode player, audio controls and clip viewer restyled in white with larger buttons and plainer wording. Playback, live detection, access and comments logic unchanged | ✅ approved 26 Dec 2026 |
+| 10.1t | New production readiness audit (`docs/PRODUCTION_READINESS_AUDIT.md`), replacing the five earlier audits; every earlier finding re-checked and unfinished ones carried over. Rating 57%: not ready for a public launch, ready for a small invited test without real payments | ✅ approved 26 Dec 2026 |
 | 10.2 | Backups: Supabase Pro plan and leaked-password protection | ⬜ |
 | 10.3 | Own domain, DNS, HTTPS; update the site address, Supabase sign-in addresses and Pesapal addresses | ⬜ |
 | 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |
@@ -167,7 +168,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 
 ## Outstanding bugs
 
-From the final verification audit (24 Dec 2026), see `docs/FINAL_VERIFICATION_REPORT.md` section H: N1 fixed (10.0a); N10 footer logo label being fixed (10.0b); others are launch tasks 10.2–10.10.
+From the final verification audit (24 Dec 2026), report now in the Git history: N1 fixed (10.0a); N10 fixed (10.0b); others are launch tasks 10.2–10.10.
 
 ## Open security gaps (copied from Firebase on purpose; no real users or payments yet)
 
