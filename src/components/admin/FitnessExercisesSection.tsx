@@ -138,7 +138,7 @@ export const FitnessExercisesSection: React.FC = () => {
             return (
               <li key={e.id} className="flex flex-col overflow-hidden rounded-2xl border border-[#E2E2DC] bg-white">
                 <div className="relative aspect-video bg-[#EEF2FF]">
-                  {picture ? <img src={picture} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center gap-2 text-[14px] text-[#5E6168]"><Dumbbell className="h-5 w-5" aria-hidden="true" />No video yet</span>}
+                  {picture ? <img src={picture} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center gap-2 text-[14px] text-[#5E6168]"><Dumbbell className="h-5 w-5" aria-hidden="true" />No video yet</span>}
                   <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[12px] font-bold ${e.isShown ? 'bg-[#0B7A3B] text-white' : 'bg-black text-white'}`}>{e.isShown ? 'Shown' : 'Hidden'}</span>
                 </div>
                 <div className="flex flex-1 flex-col gap-3 p-4">

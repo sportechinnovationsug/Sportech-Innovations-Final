@@ -120,7 +120,7 @@ export const FitnessProgrammesSection: React.FC = () => {
             return (
               <li key={p.id} className="flex flex-col overflow-hidden rounded-2xl border border-[#E2E2DC] bg-white">
                 <div className="relative aspect-video bg-[#EEF2FF]">
-                  {p.picture ? <img src={p.picture} alt="" loading="lazy" className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-[#245BFF]"><ClipboardList className="h-10 w-10" aria-hidden="true" /></span>}
+                  {p.picture ? <img src={p.picture} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-[#245BFF]"><ClipboardList className="h-10 w-10" aria-hidden="true" /></span>}
                   <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[12px] font-bold text-white ${p.isShown ? 'bg-[#0B7A3B]' : STATUS_COLOUR[p.status]}`}>{p.isShown ? 'Approved and shown' : p.status === 'approved' ? 'Approved, hidden' : PROGRAMME_STATUS[p.status]}</span>
                 </div>
                 <div className="flex flex-1 flex-col gap-3 p-4">
