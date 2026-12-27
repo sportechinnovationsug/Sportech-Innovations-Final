@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Save, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, Save, Send, Trash2, Upload } from 'lucide-react';
 import { EXERCISE_LEVELS, EXERCISE_LIMITS, fitnessExercisesService, type FitnessExercise } from '../../services/fitness/fitnessExercisesService';
 import {
   PROGRAMME_AUDIENCES, PROGRAMME_GOALS, PROGRAMME_LIMITS, fitnessProgrammesService, newProgramme, programmeProblem,
@@ -13,7 +13,7 @@ const box = 'space-y-4 rounded-2xl border border-[#E2E2DC] bg-white p-5 sm:p-6';
 const line = 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border px-4 text-[14px] font-semibold';
 
 /** Add or change one programme. */
-export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null; onClose: (saved: boolean) => void }> = ({ programme, onClose }) => {
+export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null; onClose: (saved: '' | 'saved' | 'sent') => void }> = ({ programme, onClose }) => {
   const [form, setForm] = useState<ProgrammeInput>(() => programme ?? newProgramme());
   const [library, setLibrary] = useState<FitnessExercise[] | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -22,6 +22,8 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
   const [error, setError] = useState('');
   const [changed, setChanged] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  // Set when a new programme was saved but sending it for checking failed: the next try changes that one.
+  const [savedId, setSavedId] = useState<string | null>(null);
   const byId = useMemo(() => new Map((library ?? []).map((e) => [e.id, e])), [library]);
 
   useEffect(() => {
@@ -54,15 +56,18 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
     }
   };
 
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const problem = programmeProblem(form, byId);
+  const save = async (send: boolean) => {
+    // Nothing changed on a programme that already waits or is approved: nothing to send again.
+    if (!changed && (programme?.status === 'waiting' || programme?.status === 'approved')) return onClose('');
+    const problem = programmeProblem(form, byId, send);
     if (problem) return setError(problem);
     setBusy('save');
     try {
-      if (programme) await fitnessProgrammesService.update(programme.id, form);
-      else await fitnessProgrammesService.create(form);
-      onClose(true);
+      const id = programme?.id ?? savedId ?? (await fitnessProgrammesService.create(form));
+      setSavedId(id);
+      if (programme || savedId) await fitnessProgrammesService.update(id, form);
+      if (send) await fitnessProgrammesService.sendForCheck(id);
+      onClose(send ? 'sent' : 'saved');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The programme was not saved. Please try again.');
       setBusy('');
@@ -77,12 +82,15 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
   );
 
   return (
-    <form onSubmit={(e) => void save(e)} noValidate className="space-y-5">
+    <form onSubmit={(e) => { e.preventDefault(); void save(false); }} noValidate className="space-y-5">
       <div className="flex items-center gap-3">
-        <button type="button" onClick={() => (changed && !leaving ? setLeaving(true) : onClose(false))} aria-label="Back to all programmes" className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#C9CAC4] bg-white hover:bg-[#F7F7F2]"><ArrowLeft className="h-5 w-5" aria-hidden="true" /></button>
+        <button type="button" onClick={() => (changed && !leaving ? setLeaving(true) : onClose(''))} aria-label="Back to all programmes" className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#C9CAC4] bg-white hover:bg-[#F7F7F2]"><ArrowLeft className="h-5 w-5" aria-hidden="true" /></button>
         <h3 className="min-w-0 break-words text-[18px] font-bold text-black">{programme ? programme.name : 'New programme'}</h3>
       </div>
       {leaving && <p role="alert" className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] font-medium text-[#6B4500]">Your changes are not saved. Press the arrow again to leave without saving.</p>}
+
+      {programme?.status === 'returned' && <p className="whitespace-pre-line rounded-[12px] bg-[#FBE9EA] p-3 text-[14px] text-[#A5131D]"><strong>Sent back by {programme.checkedByName || 'the checker'}:</strong> {programme.note}</p>}
+      {programme?.status === 'approved' && <p className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] text-[#6B4500]">This programme is approved. If you change it, it is hidden until it is checked again.</p>}
 
       <section className={box}>
         <div><label htmlFor="pr-name" className={fieldLabel}>Name</label><input id="pr-name" value={form.name} maxLength={PROGRAMME_LIMITS.name} onChange={(e) => change({ name: e.target.value })} className={fieldInput()} /></div>
@@ -103,12 +111,12 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
       )}
 
       <section className={box}>
-        <label className="flex min-h-[44px] cursor-pointer items-start gap-3">
-          <input type="checkbox" checked={form.isShown} onChange={(e) => change({ isShown: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0 accent-[#245BFF]" />
-          <span><span className="block text-[15px] font-semibold text-black">Show this programme</span><span className="block text-[14px] text-[#5E6168]">Hidden programmes are only for administrators. While Fitness is not open, visitors see none of them.</span></span>
-        </label>
         {error && <p role="alert" className="rounded-[12px] bg-[#FBE9EA] p-3 text-[14px] font-medium text-[#A5131D]">{error}</p>}
-        <button type="submit" disabled={busy !== '' || !library} className="btn-primary min-h-[46px] w-full gap-2 px-6 text-[14px] disabled:opacity-60 sm:w-auto"><Save className="h-4 w-4" aria-hidden="true" />{busy === 'save' ? 'Saving…' : 'Save programme'}</button>
+        <div className="flex flex-col gap-2.5 sm:flex-row">
+          <button type="button" onClick={() => void save(true)} disabled={busy !== '' || !library} className="btn-primary min-h-[46px] gap-2 px-6 text-[14px] disabled:opacity-60"><Send className="h-4 w-4" aria-hidden="true" />{busy === 'save' ? 'Saving…' : 'Save and send for checking'}</button>
+          <button type="submit" disabled={busy !== '' || !library} className={`${line} border-[#245BFF] text-[#245BFF] hover:bg-[#EEF2FF] disabled:opacity-60`}><Save className="h-4 w-4" aria-hidden="true" />Save, finish later</button>
+        </div>
+        <p className="text-[13px] text-[#5E6168]">A checker looks at the programme first. After that it can be shown.</p>
       </section>
     </form>
   );

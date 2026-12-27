@@ -195,7 +195,8 @@ Planned with the owner on 27 Dec 2026: 31 small pieces, F1 to F31, each approved
 | F3 | Fitness administrators: can be appointed in Admin Accounts and see only Fitness | ✅ live 27 Dec 2026, together with F1 (PR #124) |
 | F4 | Exercise library in the Fitness admin area: add, change, show or hide, search, filter and delete. YouTube link, optional picture, steps, safety tips, level, body part, equipment. Only complete exercises can be shown; administrators only (migration `20261227000045`). 4 app tests, 27 database checks | ✅ live 27 Dec 2026 (PR #126) |
 | F5 | Programme builder in the Fitness admin area: name, text, picture, level, goal, audience; weeks, training and rest days, exercises with sets, repetitions or seconds, and rest; copy, move, show or hide, delete. Exercises in use are protected (migration `20261227000046`). 4 app tests, 38 database checks | ✅ live 28 Dec 2026 (PR #127) |
-| F6–F17 | Checking, list, programme page, health questions, training screen, My fitness, tests, languages, under 18, payment, emails and help, opening | ⬜ |
+| F6 | Checking: a programme is shown only after a checker approved it. Checkers are the owner and trainers the owner chooses under Checkers; a trainer cannot approve an own change; any change of the programme or its exercises needs a new check (migration `20261228000047`). 5 app tests, 37 database checks | 🔶 waiting for approval |
+| F7–F17 | List, programme page, health questions, training screen, My fitness, tests, languages, under 18, payment, emails and help, opening | ⬜ |
 | F18–F31 | Live classes, coaching, teams, other trainers | ⬜ |
 
 ## Outstanding bugs

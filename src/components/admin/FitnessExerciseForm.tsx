@@ -92,6 +92,8 @@ export const FitnessExerciseForm: React.FC<{ exercise: FitnessExercise | null; o
       </div>
       {leaving && <p role="alert" className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] font-medium text-[#6B4500]">Your changes are not saved. Press the arrow again to leave without saving.</p>}
 
+      {exercise?.isShown && <p className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] text-[#6B4500]">If an approved programme uses this exercise, a change hides that programme until it is checked again.</p>}
+
       <section className={box}>
         <div>
           <label htmlFor="ex-name" className={fieldLabel}>Name</label>

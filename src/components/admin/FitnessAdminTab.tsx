@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { EyeOff } from 'lucide-react';
 import { FitnessBrandSection } from './FitnessBrandSection';
 import { FitnessExercisesSection } from './FitnessExercisesSection';
+import { FitnessCheckersSection } from './FitnessCheckersSection';
 import { FitnessHomeSection } from './FitnessHomeSection';
 import { FitnessProgrammesSection } from './FitnessProgrammesSection';
 
@@ -9,6 +11,7 @@ const SECTIONS = [
   { id: 'home', label: 'Home page' },
   { id: 'exercises', label: 'Exercises' },
   { id: 'programmes', label: 'Programmes' },
+  { id: 'checkers', label: 'Checkers' },
   { id: 'brand', label: 'Logo & Slogan' },
 ] as const;
 
@@ -17,6 +20,7 @@ const SECTIONS = [
  * (checking, tests, classes, trainers, teams).
  */
 export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPage }) => {
+  const { isSuperAdmin } = useAuth();
   const [section, setSection] = useState<(typeof SECTIONS)[number]['id']>('home');
   return (
     <div className="space-y-5">
@@ -25,7 +29,7 @@ export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPa
         <span><strong>Sportech Fitness is being built.</strong> Visitors do not see it yet. New parts, such as fitness tests and classes, appear here when they are ready.</span>
       </p>
       <div role="group" aria-label="Fitness sections" className="flex flex-wrap gap-2">
-        {SECTIONS.map((s) => (
+        {SECTIONS.filter((s) => s.id !== 'checkers' || isSuperAdmin).map((s) => (
           <button key={s.id} type="button" onClick={() => setSection(s.id)} aria-pressed={section === s.id} className={`min-h-[44px] cursor-pointer rounded-full px-5 text-[14px] font-semibold ${section === s.id ? 'bg-black text-white' : 'border border-[#C9CAC4] bg-white text-black hover:bg-[#F7F7F2]'}`}>{s.label}</button>
         ))}
       </div>
@@ -33,6 +37,7 @@ export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPa
       <div hidden={section !== 'home'}><FitnessHomeSection onOpenPage={onOpenPage} /></div>
       <div hidden={section !== 'exercises'}><FitnessExercisesSection /></div>
       <div hidden={section !== 'programmes'}><FitnessProgrammesSection /></div>
+      {isSuperAdmin && <div hidden={section !== 'checkers'}><FitnessCheckersSection /></div>}
       <div hidden={section !== 'brand'}><FitnessBrandSection /></div>
     </div>
   );
