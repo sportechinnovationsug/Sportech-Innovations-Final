@@ -105,7 +105,11 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = () => {
         status: 'new',
       };
 
-      await educationService.submitEnquiry(enquiry);
+      const result = await educationService.submitEnquiry(enquiry);
+      if (!result.success) {
+        setErrorMsg(result.message);
+        return;
+      }
       setSuccessMsg(`Thank you, ${formData.name.trim()}! ${content.formSuccessNote}`);
       setFormData({
         name: '',

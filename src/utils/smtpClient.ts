@@ -16,6 +16,8 @@ export interface OutgoingEmail {
   subject: string;
   html: string;
   text: string;
+  /** Where an answer goes, for example the person who asked a question. */
+  replyTo?: string;
 }
 export type SendResult = { result: 'sent' } | { result: 'retry' | 'refused'; error: string };
 
@@ -52,6 +54,7 @@ export function buildMessage(email: OutgoingEmail, from: { name: string; address
   return [
     `From: ${encodeHeader(from.name)} <${from.address}>`,
     `To: <${email.to}>`,
+    ...(email.replyTo && ADDRESS.test(email.replyTo) ? [`Reply-To: <${email.replyTo}>`] : []),
     `Subject: ${encodeHeader(email.subject)}`,
     `Date: ${now.toUTCString().replace('GMT', '+0000')}`,
     // The same email tried twice keeps the same number, so mail apps can recognise it.

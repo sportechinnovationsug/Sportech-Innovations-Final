@@ -198,7 +198,7 @@ test('B. Input validation bounds & maxLength protections are enforced across aut
 
   const enquiryModal = readWorkspaceFile('src/components/EnquiryModal.tsx');
   assert.ok(enquiryModal.includes('validateEmailAddress'));
-  assert.ok(enquiryModal.includes('maxLength={2500}'));
+  assert.ok(enquiryModal.includes('maxLength={2000}'));
 });
 
 test('D & F. Browser storage hygiene & log redaction remove PII and sensitive raw exceptions', () => {

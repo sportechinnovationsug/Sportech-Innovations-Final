@@ -156,6 +156,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     body: [
       { p: 'The **bell** at the top shows news about your courses, your graded work and your orders.' },
       { p: 'We also email you when your order or course request arrives and when something changes, for example when an order is on its way or a course opens.' },
+      { p: 'When you write to us through the website, you get a short email that we received your message. If you write more than once on the same day, you get it only the first time.' },
       { p: 'Shop news about new products is sent only if you subscribed at the bottom of the Shop. To stop it, write to us.' },
     ],
     related: ['no-email', 'order-status'],

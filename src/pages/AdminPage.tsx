@@ -5208,7 +5208,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-600 p-3 rounded-lg bg-slate-50 border border-slate-200 leading-relaxed">
+                  <p className="text-xs text-slate-600 p-3 rounded-lg bg-slate-50 border border-slate-200 leading-relaxed whitespace-pre-line break-words">
                     {enq.message}
                   </p>
                   <div className="text-[10px] text-slate-400">

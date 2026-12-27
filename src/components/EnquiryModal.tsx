@@ -83,7 +83,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
         phone: phone.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 30),
         serviceId,
         subject: (subject.replace(/[\u0000-\u001F\u007F]/g, '').trim() || `Enquiry regarding ${serviceId}`).slice(0, 140),
-        message: cleanMessage.slice(0, 2500),
+        message: cleanMessage.slice(0, 2000),
       });
 
       if (res.success) {
@@ -225,7 +225,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
               <label className="block text-xs font-semibold text-slate-700 mb-1">Message *</label>
               <textarea
                 required
-                maxLength={2500}
+                maxLength={2000}
                 rows={4}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}

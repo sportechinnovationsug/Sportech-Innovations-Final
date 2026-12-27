@@ -9,6 +9,8 @@ export interface EmailMessage {
   subject: string;
   html: string;
   text: string;
+  /** Where an answer goes, when not to Sportech. */
+  replyTo?: string;
 }
 
 export interface OrderEmailData {
@@ -73,6 +75,8 @@ interface Layout {
   rows?: Array<[string, string]>;
   total?: boolean;
   details?: Array<[string, string]>;
+  /** A longer text somebody wrote, shown in a box with its line breaks. */
+  message?: string;
   button: { label: string; url: string };
   reason: string;
   /** Emails to Sportech itself: no "reply to this email". */
@@ -106,6 +110,7 @@ function build(l: Layout): EmailMessage {
 ${l.paragraphs.map(p).join('\n')}
 ${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;border-bottom:1px solid ${LINE}">${rows}</table>` : ''}
 ${details}
+${l.message ? `<p style="margin:0 0 6px;font-size:13px;color:${GREY}">Message</p><div style="margin:0 0 18px;padding:14px 16px;background:#F5F5F0;border-radius:12px;font-size:16px;line-height:1.55;color:${INK};white-space:pre-line;word-break:break-word">${escapeHtml(l.message)}</div>` : ''}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0 4px"><tr><td style="background:${BLUE};border-radius:12px"><a href="${escapeHtml(l.button.url)}" style="display:inline-block;padding:13px 22px;font-size:16px;font-weight:600;color:#FFFFFF;text-decoration:none">${escapeHtml(l.button.label)}</a></td></tr></table>
 </td></tr>
 <tr><td style="padding:16px 24px 20px;border-top:1px solid ${LINE};font-size:13px;line-height:1.5;color:${GREY}">${escapeHtml(l.reason)}<br>${l.internal ? '' : 'Questions? Reply to this email.<br>'}Sportech Innovations, Kampala, Uganda</td></tr>
@@ -119,6 +124,7 @@ ${details}
     ...(l.rows?.length ? [''] : []),
     ...(l.details || []).map(([a, b]) => `${line(a)}: ${line(b, 300)}`),
     ...(l.details?.length ? [''] : []),
+    ...(l.message ? ['Message:', l.message, ''] : []),
     `${l.button.label}: ${l.button.url}`,
     '',
     l.reason,
@@ -258,6 +264,78 @@ export function ownerCourseEmail(c: CourseEmailData, site: string): EmailMessage
     button: { label: 'Open the admin page', url: `${site}/?section=sportech-education` },
     reason: 'You received this email because you manage Sportech Education.',
     internal: true,
+  });
+}
+
+export interface QuestionEmailData {
+  name?: string;
+  email?: string;
+  phone?: string;
+  subject?: string;
+  message?: string;
+  /** A safety concern: the details are only in the admin pages. */
+  safety?: boolean;
+  /** The last of these emails for today. */
+  lastToday?: boolean;
+}
+
+/** A text with its line breaks, without other control characters. */
+const lines = (value: unknown, max: number): string =>
+  String(value ?? '').slice(0, max).split(/\r\n|\r|\n/).map((x) => line(x, max)).join('\n').trim();
+
+/** Tells Sportech about a new question. Pressing Reply answers the person who asked. */
+export function ownerQuestionEmail(q: QuestionEmailData, site: string): EmailMessage {
+  const more = q.lastToday ? ['Many questions came in today. This is the last email about them for now: please look in Enquiries for more.'] : [];
+  const button = { label: 'Open the website', url: `${site}/?section=sportech-education` };
+  if (q.safety) {
+    return build({
+      service: 'Sportech Innovations',
+      subject: 'Urgent: someone wrote about safety or privacy',
+      heading: 'Please read a message about safety or privacy',
+      paragraphs: [
+        'Someone wrote to Sportech and chose “Safety and privacy”. A person may need help, so please read it as soon as you can.',
+        'To protect people, the message is not in this email. Sign in as administrator, open the admin page and choose Enquiries.',
+        ...more,
+      ],
+      button,
+      reason: 'You received this email because you manage Sportech.',
+      internal: true,
+    });
+  }
+  const email = line(q.email, 120);
+  return {
+    ...build({
+      service: 'Sportech Innovations',
+      subject: `New question: ${line(q.subject, 110) || 'no subject'}`,
+      heading: 'Someone wrote to you',
+      paragraphs: [
+        'Press Reply to answer. Your answer goes to the address below. Then mark the question as “Responded” under Enquiries in the admin page.',
+        'The text was typed by a visitor, so be careful with links in it, and never send a password or PIN.',
+        ...more,
+      ],
+      details: [['From', line(q.name, 100) || 'No name'], ['Email', email], ...(line(q.phone, 40) ? [['Phone', line(q.phone, 40)] as [string, string]] : []), ['About', line(q.subject) || 'No subject']],
+      message: lines(q.message, 2000),
+      button,
+      reason: 'You received this email because you manage Sportech.',
+      internal: true,
+    }),
+    replyTo: email,
+  };
+}
+
+/** The confirmation. It repeats nothing from the form, because the address may belong to someone else. */
+export function questionReceivedEmail(site: string): EmailMessage {
+  return build({
+    service: 'Sportech Innovations',
+    subject: 'We received your message',
+    heading: 'We received your message',
+    paragraphs: [
+      'Thank you for writing to Sportech. Our team reads your message and answers you by email.',
+      'You do not need to send it again. In the meantime, you may find an answer in our Help Centre.',
+      'Sportech never asks for your password or your mobile money PIN.',
+    ],
+    button: { label: 'Open the Help Centre', url: `${site}/?help=home` },
+    reason: 'You received this email because someone used this address in a form on our website. If that was not you, you can ignore it.',
   });
 }
 
