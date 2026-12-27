@@ -801,7 +801,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         <div className="flex items-center justify-between text-[12px] text-black bg-[#F5F5F0] border border-[#E6E6E0] px-3 py-1.5 rounded-lg font-medium flex-wrap gap-1.5">
                           <span className="flex items-center gap-1.5">
                             <Percent className="w-3.5 h-3.5 text-[#245BFF]" aria-hidden="true" />
-                            <span>Pay for the whole course or unit by unit ({lessons.length} units)</span>
+                            <span>{isChild ? 'Request' : 'Pay for'} the whole course or unit by unit ({lessons.length} units)</span>
                           </span>
                         </div>
                       )}
@@ -815,7 +815,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                             className="btn-secondary min-h-[44px] w-full gap-2 px-5 text-sm"
                           >
                             <Layers className="w-4 h-4" aria-hidden="true" />
-                            <span>Pay per unit</span>
+                            <span>{isChild ? 'Request single units' : 'Pay per unit'}</span>
                           </button>
                         )}
 
@@ -833,7 +833,9 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                                 ? 'Enrol for free'
                                 : offersTrial
                                   ? 'Start free trial'
-                                  : 'Pay another way'}
+                                  : isChild
+                                    ? 'Send a request'
+                                    : 'Pay another way'}
                             </span>
                           )}
                         </button>
