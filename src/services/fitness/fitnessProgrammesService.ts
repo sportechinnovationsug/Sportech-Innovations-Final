@@ -1,0 +1,149 @@
+import { getSupabase } from '../../backend/supabase/client';
+import type { ExerciseLevel, FitnessExercise } from './fitnessExercisesService';
+
+/** Sportech Fitness, piece F5: training programmes (weeks > days > exercises). */
+export const PROGRAMME_GOALS = {
+  general: 'General fitness', strength: 'Get stronger', endurance: 'Endurance', speed: 'Speed and agility',
+  flexibility: 'Flexibility', match: 'Match preparation',
+} as const;
+export const PROGRAMME_AUDIENCES = { everyone: 'Everyone', athletes: 'Athletes and players', teams: 'Teams, schools and clubs' } as const;
+export const PROGRAMME_LIMITS = { name: 80, summary: 300, dayTitle: 60, weeks: 12, days: 7, items: 20 } as const;
+export const ITEM_RANGE = { sets: [1, 10], pause: [0, 600], reps: [1, 200], seconds: [5, 3600] } as const;
+
+export type ProgrammeGoal = keyof typeof PROGRAMME_GOALS;
+export type ProgrammeAudience = keyof typeof PROGRAMME_AUDIENCES;
+
+export interface PlanItem { id: string; exercise: string; sets: number; kind: 'reps' | 'seconds'; amount: number; pause: number }
+export interface PlanDay { id: string; title: string; rest: boolean; items: PlanItem[] }
+export interface PlanWeek { id: string; days: PlanDay[] }
+
+export interface ProgrammeInput {
+  name: string;
+  summary: string;
+  picture: string | null;
+  level: ExerciseLevel;
+  goal: ProgrammeGoal;
+  audience: ProgrammeAudience;
+  plan: PlanWeek[];
+  isShown: boolean;
+}
+export interface FitnessProgramme extends ProgrammeInput { id: string }
+
+const newId = () => crypto.randomUUID();
+export const newItem = (exercise: string): PlanItem => ({ id: newId(), exercise, sets: 3, kind: 'reps', amount: 10, pause: 60 });
+export const newDay = (): PlanDay => ({ id: newId(), title: '', rest: false, items: [] });
+export const newWeek = (): PlanWeek => ({ id: newId(), days: [newDay()] });
+export const newProgramme = (): ProgrammeInput => ({
+  name: '', summary: '', picture: null, level: 'beginner', goal: 'general', audience: 'everyone', plan: [newWeek()], isShown: false,
+});
+
+/** Copies get their own ids, because people's progress belongs to one day only. */
+export const copyDay = (d: PlanDay): PlanDay => ({ ...d, id: newId(), items: d.items.map((i) => ({ ...i, id: newId() })) });
+export const copyWeek = (w: PlanWeek): PlanWeek => ({ id: newId(), days: w.days.map(copyDay) });
+export const insertAfter = <T,>(list: T[], index: number, item: T): T[] => [...list.slice(0, index + 1), item, ...list.slice(index + 1)];
+export const moveItem = <T,>(list: T[], index: number, by: number): T[] => {
+  const to = index + by;
+  if (to < 0 || to >= list.length) return list;
+  const next = [...list];
+  [next[index], next[to]] = [next[to], next[index]];
+  return next;
+};
+
+const outside = (n: number, [min, max]: readonly [number, number]) => !Number.isInteger(n) || n < min || n > max;
+
+/** What is still wrong or missing, in plain words. Empty = fine. */
+export function programmeProblem(p: ProgrammeInput, exercises: Map<string, FitnessExercise>): string {
+  if (p.name.trim().length < 2) return 'Please give the programme a name.';
+  for (const [w, week] of p.plan.entries()) {
+    for (const [d, day] of week.days.entries()) {
+      for (const item of day.items) {
+        const where = `Week ${w + 1}, day ${d + 1}, ${exercises.get(item.exercise)?.name || 'exercise'}`;
+        if (!exercises.has(item.exercise)) return `${where}: this exercise is no longer in the library. Please take it out.`;
+        if (outside(item.sets, ITEM_RANGE.sets)) return `${where}: sets must be 1 to 10.`;
+        if (outside(item.amount, ITEM_RANGE[item.kind])) return item.kind === 'reps' ? `${where}: repetitions must be 1 to 200.` : `${where}: seconds must be 5 to 3600.`;
+        if (outside(item.pause, ITEM_RANGE.pause)) return `${where}: the rest must be 0 to 600 seconds.`;
+      }
+    }
+  }
+  if (!p.isShown) return '';
+  const later = ' You can also save it as hidden.';
+  if (!p.summary.trim()) return `Before this programme can be shown, please write a short text.${later}`;
+  if (!p.plan.some((w) => w.days.some((d) => d.items.length))) return `Before this programme can be shown, please add exercises.${later}`;
+  for (const [w, week] of p.plan.entries()) {
+    if (!week.days.length) return `Week ${w + 1} has no days yet.${later}`;
+    for (const [d, day] of week.days.entries()) {
+      if (!day.rest && !day.items.length) return `Week ${w + 1}, day ${d + 1} has no exercises yet. Add some, or make it a rest day.${later}`;
+      const hidden = day.items.find((i) => !exercises.get(i.exercise)?.isShown);
+      if (hidden) return `“${exercises.get(hidden.exercise)?.name}” is still hidden. Show it under Exercises first.${later}`;
+    }
+  }
+  return '';
+}
+
+export const programmeSize = (plan: PlanWeek[]) => {
+  const days = plan.flatMap((w) => w.days);
+  return { weeks: plan.length, training: days.filter((d) => !d.rest).length };
+};
+
+const toColumns = (p: ProgrammeInput) => ({
+  name: p.name.trim(),
+  summary: p.summary.trim(),
+  picture: p.picture,
+  level: p.level,
+  goal: p.goal,
+  audience: p.audience,
+  plan: p.plan.map((w) => ({ id: w.id, days: w.days.map((d) => ({ id: d.id, title: d.title.trim(), rest: d.rest, items: d.rest ? [] : d.items })) })),
+  is_shown: p.isShown,
+});
+
+type Row = Record<string, unknown>;
+const fromRow = (r: Row): FitnessProgramme => ({
+  id: String(r.id),
+  name: String(r.name),
+  summary: String(r.summary ?? ''),
+  picture: (r.picture as string) || null,
+  level: r.level as ExerciseLevel,
+  goal: r.goal as ProgrammeGoal,
+  audience: r.audience as ProgrammeAudience,
+  plan: (r.plan as PlanWeek[]) || [],
+  isShown: r.is_shown === true,
+});
+
+function fail(error: { code?: string; message?: string }): never {
+  if (error.code === '23505') throw new Error('There is already a programme with this name. Please choose another name.');
+  if (error.code === '23503') throw new Error('One of the exercises was deleted from the library. Please take it out and save again.');
+  if (error.code === '23514') throw new Error('Something is missing or too long. Please check the programme.');
+  if (error.code === '42501') throw new Error(/confirm your age/i.test(error.message || '') ? error.message : 'Only a Fitness administrator can do this.');
+  throw new Error('This did not work. Please check your connection and try again.');
+}
+const changed = (data: unknown[] | null) => {
+  if (!data?.length) throw new Error('This programme was not found. It may have been deleted by someone else.');
+};
+const table = () => getSupabase().from('fitness_programmes');
+
+export const fitnessProgrammesService = {
+  async list(): Promise<FitnessProgramme[]> {
+    const { data, error } = await table().select('*').order('name').limit(500);
+    if (error) fail(error);
+    return ((data ?? []) as Row[]).map(fromRow);
+  },
+  async create(input: ProgrammeInput): Promise<void> {
+    const { error } = await table().insert(toColumns(input));
+    if (error) fail(error);
+  },
+  async update(id: string, input: ProgrammeInput): Promise<void> {
+    const { data, error } = await table().update(toColumns(input)).eq('id', id).select('id');
+    if (error) fail(error);
+    changed(data);
+  },
+  async setShown(id: string, isShown: boolean): Promise<void> {
+    const { data, error } = await table().update({ is_shown: isShown }).eq('id', id).select('id');
+    if (error) fail(error);
+    changed(data);
+  },
+  async remove(id: string): Promise<void> {
+    const { data, error } = await table().delete().eq('id', id).select('id');
+    if (error) fail(error);
+    changed(data);
+  },
+};
