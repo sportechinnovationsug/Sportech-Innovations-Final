@@ -95,3 +95,14 @@ test('plain refusals from the rules reach the person; technical ones do not', ()
   assert.equal(consentMessage(toAppError({ code: '42501', message: 'permission denied for table x' }), 'F'), 'F');
   assert.equal(consentMessage(new Error('boom'), 'F'), 'F');
 });
+
+test('the links in the emails also work for someone who has to sign in first', () => {
+  const host = fs.readFileSync('src/components/common/ParentConsentHost.tsx', 'utf8');
+  const yesText = parentEmail('approved', { parentName: 'Grace', childName: 'Okello', childEmail: 'son@example.com' }, site).text;
+  assert.match(host, /goTo\(onAdminSignIn\)/, 'the learner sign-in refuses administrators');
+  assert.match(fs.readFileSync('src/App.tsx', 'utf8'), /onAdminSignIn=\{\(\) => openAuth\('signin', undefined, 'admin'/);
+  assert.match(yesText, /Sportech has already approved me/);
+  assert.match(fs.readFileSync('src/components/common/UnderAgeNotice.tsx', 'utf8'), /Sportech has already approved me/, 'the email names the real button');
+  assert.match(host, /if \(isAdmin\) openIfIdle\('admin'\)/);
+  assert.match(host, /!closed\.current && \(s === 'welcome' \|\| s === 'none'\) \? next : s/);
+});

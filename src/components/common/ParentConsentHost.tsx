@@ -23,7 +23,7 @@ const openedWith = (name: string): boolean => {
  * Opens by itself for a signed-in adult whose email address a child gave (task 10.5b), from the
  * link in the parent's email, and from the link in the email to Sportech.
  */
-export const ParentConsentHost: React.FC<{ onSignIn: () => void; onSignUp: () => void }> = ({ onSignIn, onSignUp }) => {
+export const ParentConsentHost: React.FC<{ onSignIn: () => void; onAdminSignIn: () => void; onSignUp: () => void }> = ({ onSignIn, onAdminSignIn, onSignUp }) => {
   const { user, isAdmin } = useAuth();
   const uid = user?.emailVerified ? user.uid : null;
   const [fromEmail] = useState(() => openedWith('parent-consent'));
@@ -32,7 +32,9 @@ export const ParentConsentHost: React.FC<{ onSignIn: () => void; onSignUp: () =>
   const [requestId, setRequestId] = useState('');
   const [later, setLater] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const closed = useRef(false);
   const close = useCallback(() => {
+    closed.current = true;
     setLater(true);
     setStep('none');
   }, []);
@@ -41,10 +43,12 @@ export const ParentConsentHost: React.FC<{ onSignIn: () => void; onSignUp: () =>
   useEffect(() => {
     if (!uid) return;
     let active = true;
+    // "Sign in" hides this window, so after the sign-in it opens again, unless the person closed it.
+    const openIfIdle = (next: Step) => setStep((s) => (!closed.current && (s === 'welcome' || s === 'none') ? next : s));
     const look = () => {
       if (forAdmin) {
         // The role arrives a moment after the sign-in; until then the window stays closed.
-        if (isAdmin) setStep((s) => (s === 'welcome' ? 'admin' : s));
+        if (isAdmin) openIfIdle('admin');
         return;
       }
       myParentRequests()
@@ -53,8 +57,8 @@ export const ParentConsentHost: React.FC<{ onSignIn: () => void; onSignUp: () =>
           if (rows.length > 0) {
             setRequestId(rows[0].id);
             setStep('form');
-          } else {
-            setStep((s) => (s === 'welcome' ? 'nothing' : s));
+          } else if (fromEmail) {
+            openIfIdle('nothing');
           }
         })
         .catch(() => undefined);
@@ -65,7 +69,7 @@ export const ParentConsentHost: React.FC<{ onSignIn: () => void; onSignUp: () =>
       active = false;
       window.removeEventListener(AGE_CONFIRMED_EVENT, look);
     };
-  }, [uid, isAdmin, forAdmin]);
+  }, [uid, isAdmin, forAdmin, fromEmail]);
 
   if (step === 'none' || (later && step === 'welcome') || (step === 'welcome' && uid)) return null;
 
@@ -88,7 +92,7 @@ export const ParentConsentHost: React.FC<{ onSignIn: () => void; onSignUp: () =>
         {step !== 'form' && step !== 'admin' && (
           <div className="space-y-4 text-sm leading-relaxed text-slate-700">
             {step === 'welcome' && (forAdmin ? (
-              <><h2 className="text-xl font-bold text-black">Parent requests</h2><p>Please sign in with your administrator account.</p>{button('Sign in', goTo(onSignIn))}</>
+              <><h2 className="text-xl font-bold text-black">Parent requests</h2><p>Please sign in with your administrator account.</p>{button('Sign in', goTo(onAdminSignIn))}</>
             ) : (
               <>
                 <h2 className="text-xl font-bold text-black">A young person asks for your permission</h2>

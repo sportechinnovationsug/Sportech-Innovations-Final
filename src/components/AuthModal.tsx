@@ -583,7 +583,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         const asChild = !isAdult(birthDate!);
         if (asChild && !(await childMayJoin(cleanInput, birthDate!))) {
           setError(
-            'We found no approved permission for this email address and date of birth. Use exactly what your parent gave us, or wait for their approval email.'
+            'Sportech has not approved this yet. After your parent agrees, Sportech phones them and then sends them an approval email. If they already have that email, use exactly the email address and date of birth they gave us.'
           );
           return;
         }
