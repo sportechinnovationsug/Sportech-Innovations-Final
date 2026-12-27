@@ -55,7 +55,7 @@ test('the watcher recognises each kind of problem', async () => {
   assert.deepEqual(await look(live({ status: good })), []);
   assert.deepEqual(await look(live({ status: good, page: 500 })), ['website']);
   assert.deepEqual(await look(live({ status: good, asset: 'text/html' })), ['website']);
-  assert.deepEqual(await look(live({})), ['website']);
+  assert.deepEqual(await look(live({})), ['server']);
   assert.deepEqual(await look(live({ status: { ...good, database: false, signIn: false } })), ['database', 'signin']);
   assert.deepEqual(await look(live({ status: { ...good, recentErrors: 3 } })), ['errors']);
 });

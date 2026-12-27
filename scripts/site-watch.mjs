@@ -9,6 +9,7 @@ const MARK = /<!-- problems:([a-z,]*) -->/;
 
 const TEXT = {
   website: 'The website is not opening.',
+  server: 'The website opens, but its server part is not answering, so payments and username sign-in may fail.',
   database: 'The database is not answering, so courses, products and podcasts cannot load.',
   signin: 'The sign-in service is not answering, so people cannot sign in.',
   errors: 'Visitors met errors in the last 2 hours.',
@@ -33,7 +34,7 @@ export async function lookOnce(site, fetcher = fetch) {
     const res = await get(`${site}/api/status`);
     const status = res.ok ? await res.json() : null;
     if (!status || typeof status.database !== 'boolean') {
-      if (!problems.includes('website')) problems.push('website');
+      if (!problems.includes('website')) problems.push('server');
     } else {
       if (!status.database) problems.push('database');
       if (!status.signIn) problems.push('signin');
@@ -41,7 +42,7 @@ export async function lookOnce(site, fetcher = fetch) {
       if (recentErrors > 0) problems.push('errors');
     }
   } catch {
-    if (!problems.includes('website')) problems.push('website');
+    if (!problems.includes('website')) problems.push('server');
   }
   return { problems, recentErrors };
 }
