@@ -89,6 +89,7 @@ and `SUPABASE_IT_SECRET_KEY`; they create and delete their own test users. Don't
   (`npx wrangler deploy`). After merging, check the Cloudflare build result and the live site.
   Cloudflare's own GitHub app does not receive push notifications for this repository, so its preview
   builds for other branches don't run.
-- Alerts: `.github/workflows/site-watch.yml` runs `scripts/site-watch.mjs` about every 15 minutes. It reads the home page and `/api/status`,
+- Alerts, main: the Worker's timer runs `src/utils/siteAlerts.ts` every 10 minutes and emails the owner; it remembers what it told in KV (`SITE_MEMORY`).
+- Alerts, backup: `.github/workflows/site-watch.yml` runs `scripts/site-watch.mjs` about every 15 minutes. It reads the home page and `/api/status`,
   and opens a `site-alert` issue that names the owner. The repository is public: alerts must never hold error texts or people's details.
 - The original repository `sportech-education` and its old Firebase site must not be changed.
