@@ -52,7 +52,8 @@ import {
   PASSWORD_MIN_LENGTH,
   validateStrongPassword,
 } from '../utils/authSecurity';
-import { answeredUnderAge, isAdult, rememberUnderAge } from '../utils/age';
+import { isAdult } from '../utils/age';
+import { BirthDateCheck } from './common/BirthDateCheck';
 import { BirthDateField } from './common/BirthDateField';
 import { UnderAgeNotice } from './common/UnderAgeNotice';
 import { childMayJoin } from '../services/parentConsentService';
@@ -152,7 +153,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [learnerCategory, setLearnerCategory] = useState('Youth Tech Innovator');
   // Age question (task 10.5a). The date stays in this form and is never saved.
   const [birthDate, setBirthDate] = useState<string | null>(null);
-  const [underAge, setUnderAge] = useState(answeredUnderAge);
+  // 'check': the chosen date means under 18, and the person is asked whether it is right.
+  const [ageStep, setAgeStep] = useState<'form' | 'check' | 'under'>('form');
   // A child whose parent's permission Sportech approved (task 10.5b).
   const [childPath, setChildPath] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -220,6 +222,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     registeredNames: string;
   } | null>(null);
 
+  /** Every person starts with the normal form: an earlier under-18 answer on this phone is not remembered. */
+  const restartAgeQuestion = () => {
+    setAgeStep('form');
+    setBirthDate(null);
+    setChildPath(false);
+  };
+
   const resetState = () => {
     setError(null);
     setSuccessMsg(null);
@@ -263,6 +272,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setMode(initialMode);
     }
     resetState();
+    restartAgeQuestion();
     setHoneypotWebsite('');
     formOpenedAtRef.current = Date.now();
     setMfaCode('');
@@ -295,6 +305,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   const switchMode = (newMode: 'signin' | 'signup' | 'reset' | 'verify-email') => {
     resetState();
+    restartAgeQuestion();
     setHoneypotWebsite('');
     formOpenedAtRef.current = Date.now();
     setMfaCode('');
@@ -474,14 +485,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         return;
       }
       if (!isAdult(birthDate) && !childPath) {
-        // Nothing is sent, and what was typed is cleared.
-        rememberUnderAge();
-        setUnderAge(true);
-        setDisplayName('');
-        setEmailOrUsername('');
-        setPassword('');
-        setConfirmPassword('');
-        setBirthDate(null);
+        // Nothing is sent. A wrong tap can still be corrected.
+        setAgeStep('check');
         return;
       }
       if (!displayName.trim()) {
@@ -1277,13 +1282,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </div>
                 </div>
               </div>
-            ) : mode === 'signup' && underAge ? (
+            ) : mode === 'signup' && ageStep === 'check' && birthDate ? (
+              <BirthDateCheck
+                birthDate={birthDate}
+                onChangeDate={restartAgeQuestion}
+                onConfirm={() => {
+                  // What a child typed is cleared.
+                  setDisplayName('');
+                  setEmailOrUsername('');
+                  setPassword('');
+                  setConfirmPassword('');
+                  setBirthDate(null);
+                  setAgeStep('under');
+                }}
+              />
+            ) : mode === 'signup' && ageStep === 'under' ? (
               <UnderAgeNotice
                 onClose={onClose}
                 closeLabel="Continue without an account"
                 onAlreadyApproved={() => {
                   setChildPath(true);
-                  setUnderAge(false);
+                  setAgeStep('form');
                 }}
               />
             ) : (

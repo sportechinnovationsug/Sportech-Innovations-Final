@@ -35,3 +35,15 @@ test('the date of birth is never saved or sent with the account', () => {
   assert.doesNotMatch(fs.readFileSync('src/backend/compat/auth.ts', 'utf8'), /birth(Date|_date)/i);
   assert.match(fs.readFileSync('src/App.tsx', 'utf8'), /<AgeGate \/>/);
 });
+
+test('an under-18 answer is not remembered for the next person, and a wrong date can be corrected', () => {
+  const modal = fs.readFileSync('src/components/AuthModal.tsx', 'utf8');
+  const gate = fs.readFileSync('src/components/common/AgeGate.tsx', 'utf8');
+  for (const code of [modal, gate, fs.readFileSync('src/utils/age.ts', 'utf8')]) {
+    assert.doesNotMatch(code, /sportech-age-answer|answeredUnderAge|rememberUnderAge/);
+  }
+  assert.match(modal, /useState<'form' \| 'check' \| 'under'>\('form'\)/, 'the normal form comes first');
+  assert.equal(modal.match(/restartAgeQuestion\(\);/g)?.length, 2, 'started again when the window opens and when the page changes');
+  assert.match(modal, /if \(!isAdult\(birthDate\) && !childPath\) \{[^}]*setAgeStep\('check'\);\s+return;/);
+  assert.match(gate, /!isAdult\(birthDate\)\) \{[^}]*setStep\('check'\)/, 'nothing is deleted or signed out before the person confirms');
+});
