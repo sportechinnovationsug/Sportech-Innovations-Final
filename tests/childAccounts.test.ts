@@ -48,6 +48,7 @@ test('a child is told what the account cannot do, before trying', () => {
   assert.match(read('src/components/shop/ShopCheckoutModal.tsx'), /\{isChild && <ChildLimitNote about="order"/);
   assert.match(read('src/components/shop/ShopPayOnlineButton.tsx'), /if \(isChild\) return <ChildLimitNote about="pay"/);
   assert.match(read('src/pages/CourseDetailPage.tsx'), /onlinePayment === 'open' && !isChild;/);
+  assert.match(read('src/pages/CourseDetailPage.tsx'), /isChild\s+\? 'Send a request'\s+: 'Pay another way'/);
   for (const p of ['src/components/talks/SportechTalkPlayerModal.tsx', 'src/components/live/LiveLectureClassroomModal.tsx']) {
     assert.match(read(p), /currentUser && !mayChat/);
   }
