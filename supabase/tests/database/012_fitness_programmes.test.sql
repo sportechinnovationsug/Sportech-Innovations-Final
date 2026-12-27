@@ -1,7 +1,7 @@
 -- Sportech Fitness, piece F5: training programmes.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(35);
 
 create or replace function pg_temp.login(p_email text) returns void language plpgsql as $$
 begin
@@ -22,6 +22,8 @@ create or replace function pg_temp.week(variadic p_days jsonb[]) returns jsonb l
   select jsonb_build_object('id', gen_random_uuid(), 'days', to_jsonb(p_days)) $$;
 create or replace function pg_temp.one(p_ex text, p_more jsonb default '{}') returns jsonb language sql volatile as $$
   select jsonb_build_array(pg_temp.week(pg_temp.day(jsonb_build_array(pg_temp.item(p_ex, p_more))))) $$;
+create or replace function pg_temp.set_plan(p_plan jsonb) returns void language sql volatile as $$
+  update public.fitness_programmes set plan = p_plan $$;
 create or replace function pg_temp.add(p_name text, p_plan jsonb, p_shown boolean default false) returns void language sql as $$
   insert into public.fitness_programmes (name, summary, level, goal, audience, plan, is_shown) values (p_name, 'Text', 'beginner', 'general', 'everyone', p_plan, p_shown) $$;
 
@@ -47,18 +49,19 @@ select throws_ok($$ select pg_temp.add(' START ', '[]') $$, '23505', null, 'the 
 select throws_ok($$ update public.fitness_programmes set is_shown = true $$, '23514', null, 'an empty one cannot be shown');
 select lives_ok($$ update public.fitness_programmes set plan = pg_temp.one('aaaaaaaa-0000-4000-8000-000000000001') $$, 'a week with an exercise is saved');
 select is((select count(*)::int from public.fitness_programme_exercises), 1, 'and its exercise is listed');
-select lives_ok($$ update public.fitness_programmes set is_shown = true $$, 'a complete one can be shown');
-select throws_ok($$ update public.fitness_programmes set summary = ' ' $$, '23514', null, 'a shown one keeps its text');
-select throws_ok($$ update public.fitness_programmes set plan = plan || jsonb_build_array(pg_temp.week(pg_temp.day('[]'))) $$, '23514', null, 'no empty training day when shown');
-select throws_ok($$ update public.fitness_programmes set plan = plan || '[{"id":"week-0002","days":[]}]' $$, '23514', null, 'no empty week when shown');
-select lives_ok($$ update public.fitness_programmes set plan = plan || jsonb_build_array(pg_temp.week(pg_temp.day('[]', true))) $$, 'a rest day is fine');
-select throws_ok($$ update public.fitness_programmes set plan = pg_temp.one('aaaaaaaa-0000-4000-8000-000000000002') $$, '23514', null, 'no hidden exercise in a shown programme');
-select throws_ok($$ update public.fitness_exercises set is_shown = false where name = 'Squat' $$, '55006', null, 'an exercise of a shown programme cannot be hidden');
-select throws_ok($$ delete from public.fitness_exercises where name = 'Squat' $$, '23503', null, 'nor deleted');
+select throws_ok($$ update public.fitness_programmes set is_shown = true $$, '23514', null, 'a complete one still needs approval');
+select pg_temp.set_plan('[]');
+select throws_ok($$ select public.fitness_send_for_check(id) from public.fitness_programmes $$, '23514', null, 'an empty plan cannot be sent for checking');
+select pg_temp.set_plan(jsonb_build_array(pg_temp.week(pg_temp.day('[]'))));
+select throws_ok($$ select public.fitness_send_for_check(id) from public.fitness_programmes $$, '23514', null, 'nor an empty training day');
+select pg_temp.set_plan(pg_temp.one('aaaaaaaa-0000-4000-8000-000000000001') || '[{"id":"week-0002","days":[]}]');
+select throws_ok($$ select public.fitness_send_for_check(id) from public.fitness_programmes $$, '23514', null, 'nor an empty week');
+select pg_temp.set_plan(pg_temp.one('aaaaaaaa-0000-4000-8000-000000000002'));
+select throws_ok($$ select public.fitness_send_for_check(id) from public.fitness_programmes $$, '23514', null, 'nor a hidden exercise');
+select lives_ok($$ select pg_temp.set_plan(pg_temp.one('aaaaaaaa-0000-4000-8000-000000000001') || jsonb_build_array(pg_temp.week(pg_temp.day('[]', true)))) $$, 'a rest day is fine');
 select lives_ok($$ delete from public.fitness_exercises where name = 'Draft' $$, 'an unused exercise can be deleted');
-select lives_ok($$ update public.fitness_programmes set is_shown = false $$, 'the programme is hidden');
-select lives_ok($$ update public.fitness_exercises set is_shown = false where name = 'Squat' $$, 'then the exercise can be hidden');
-select throws_ok($$ delete from public.fitness_exercises where name = 'Squat' $$, '23503', null, 'but not deleted while in use');
+select throws_ok($$ delete from public.fitness_exercises where name = 'Squat' $$, '23503', null, 'an exercise in use cannot be deleted');
+select lives_ok($$ select public.fitness_send_for_check(id) from public.fitness_programmes $$, 'the complete one can be sent');
 
 select throws_ok($$ select pg_temp.add('x1', pg_temp.one('aaaaaaaa-0000-4000-8000-000000000009')) $$, '23503', null, 'an unknown exercise is refused');
 select throws_ok($$ select pg_temp.add('x2', '{"a":1}') $$, '23514', null, 'the plan must be a list');
