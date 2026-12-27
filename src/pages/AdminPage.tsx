@@ -764,7 +764,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       {
         id: 'sportech-fitness',
         label: 'Sportech Fitness',
-        subtitle: 'Logo, slogan and enquiries. Not public yet',
+        subtitle: 'Home page, logo and enquiries. Not public yet',
       },
     ];
     innovationsServices
@@ -2631,6 +2631,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <span>Preview Sportech Shop</span>
             </button>
           )}
+          {isAdmin && effectiveAdminPlatform === 'sportech-fitness' && (
+            <button
+              type="button"
+              onClick={() => {
+                setCurrentView('sportech-fitness');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="px-3.5 py-2 rounded-xl bg-[#245BFF] hover:bg-[#1A46D6] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
+            >
+              <Dumbbell className="w-3.5 h-3.5" />
+              <span>Preview Sportech Fitness</span>
+            </button>
+          )}
           {canManageAdmins && activeTab !== 'admin-accounts' && (
             <button
               type="button"
@@ -2898,7 +2911,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 {activeTab === 'innovations-cms' && `Sportech Innovations Landing, 3-Line Menu & Services CRUD`}
                 {activeTab === 'podcast-cms' && `Sportech Podcast Logo CRUD & Page Copy CMS`}
                 {activeTab === 'shop-admin' && `Sportech Shop Storefront, Products, Orders & Pickup Admin`}
-                {activeTab === 'fitness-admin' && 'Logo and slogan'}
+                {activeTab === 'fitness-admin' && 'Home page and logo'}
                 {activeTab === 'platform-service-admin' && `${activePlatformMeta.label} Configuration & Operations`}
               </span>
             </div>
@@ -3175,7 +3188,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               }`}
             >
               <Dumbbell className="w-3.5 h-3.5" />
-              <span>Logo &amp; Slogan</span>
+              <span>Fitness</span>
             </button>
             <button
               type="button"
@@ -6146,7 +6159,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         )}
 
       {/* SPORTECH FITNESS ADMIN AREA (not public yet) */}
-      {isAdmin && effectiveAdminPlatform === 'sportech-fitness' && activeTab === 'fitness-admin' && <FitnessAdminTab />}
+      {isAdmin && effectiveAdminPlatform === 'sportech-fitness' && activeTab === 'fitness-admin' && (
+        <FitnessAdminTab
+          onOpenPage={() => {
+            setCurrentView('sportech-fitness');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+        />
+      )}
 
       {/* EDUCATOR PODCAST STUDIO TAB */}
       {!isAdmin && isEducator && activeTab === 'sportech-talks' && (

@@ -51,7 +51,8 @@ export const AccountMenuHeader: React.FC<HeaderProps> = ({ name, email, photoURL
 );
 
 interface CommonProps {
-  current: SportechSection;
+  /** 'fitness' is not in the list of links until it opens (piece F17). */
+  current: SportechSection | 'fitness';
   /** Closes the menu before any action runs. */
   onClose: () => void;
   onMyAccount?: () => void;
@@ -118,7 +119,7 @@ export const AccountMenuCommon: React.FC<CommonProps> = ({
       )}
 
       <div className={topBarMenuSection}>
-        <button type="button" onClick={run(() => openHelp('home', current))} className={accountMenuItemClass}>
+        <button type="button" onClick={run(() => openHelp('home', current === 'fitness' ? 'innovations' : current))} className={accountMenuItemClass}>
           <HelpCircle className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
           <span>Help Centre</span>
         </button>

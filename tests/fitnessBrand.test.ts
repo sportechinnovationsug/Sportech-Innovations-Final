@@ -33,7 +33,7 @@ test('Fitness has its own button and area in the admin, next to the other servic
   assert.ok((CORE_ADMIN_PLATFORM_IDS as readonly string[]).includes('sportech-fitness'));
   const admin = read('src/pages/AdminPage.tsx');
   assert.match(admin, /id: 'sportech-fitness',\s*label: 'Sportech Fitness'/);
-  assert.match(admin, /effectiveAdminPlatform === 'sportech-fitness' && activeTab === 'fitness-admin' && <FitnessAdminTab/);
+  assert.match(admin, /effectiveAdminPlatform === 'sportech-fitness' && activeTab === 'fitness-admin' && \(\s*<FitnessAdminTab/);
   for (const f of ['src/components/AuthModal.tsx', 'src/components/admin/AdminAccountsTab.tsx']) {
     assert.match(read(f), /id: 'sportech-fitness',\s*label: 'Sportech Fitness'/, f);
   }

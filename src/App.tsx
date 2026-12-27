@@ -42,6 +42,9 @@ const AdminPage = lazy(() =>
 const SportechTalksPage = lazy(() =>
   import('./pages/SportechTalksPage').then((m) => ({ default: m.SportechTalksPage }))
 );
+const SportechFitnessPage = lazy(() =>
+  import('./pages/SportechFitnessPage').then((m) => ({ default: m.SportechFitnessPage }))
+);
 const SportechShopPage = lazy(() =>
   import('./pages/SportechShopPage').then((m) => ({ default: m.SportechShopPage }))
 );
@@ -184,6 +187,8 @@ const formatNavHistoryItem = (snap: NavSnapshot): NavHistoryItem => {
       return { label: 'Sportech Podcast', subtitle: 'Broadcasts & Studio' };
     case 'sportech-shop':
       return { label: 'Sportech Shop', subtitle: 'Gear, Kits & Equipment' };
+    case 'sportech-fitness':
+      return { label: 'Sportech Fitness', subtitle: 'Not open yet' };
     case 'learner-dashboard':
       return { label: 'Learner Dashboard', subtitle: platformTitle };
     case 'my-account':
@@ -216,6 +221,7 @@ function AppContent() {
     setActiveAdminPlatform,
     resendVerificationEmail,
     checkEmailVerification,
+    loading: authLoading,
     registerForApp,
     isRegisteredForApp,
     sessionWarningSecondsRemaining,
@@ -264,6 +270,8 @@ function AppContent() {
   const hasInnovationsAdmin = hasPlatformAdminAccess(rbacCtx, 'sportech-innovations');
   const hasPodcastAdmin = hasPlatformAdminAccess(rbacCtx, 'sportech-podcast');
   const hasShopAdmin = hasPlatformAdminAccess(rbacCtx, 'sportech-shop');
+  // Fitness is open to its administrators only, until piece F17.
+  const canOpenFitness = hasPlatformAdminAccess(rbacCtx, 'sportech-fitness');
   const canEditInnovations = isSuperAdmin || hasInnovationsAdmin;
   const [checkingEmailVerify, setCheckingEmailVerify] = useState(false);
   const [resendingEmailVerify, setResendingEmailVerify] = useState(false);
@@ -339,6 +347,9 @@ function AppContent() {
       const section = params.get('section');
       if (section === 'sportech-shop') {
         return 'sportech-shop';
+      }
+      if (section === 'sportech-fitness') {
+        return 'sportech-fitness';
       }
       if (section === 'sportech-podcast') {
         return 'sportech-podcast';
@@ -622,9 +633,9 @@ function AppContent() {
         url.searchParams.delete('course');
         changed = true;
       }
-      if (view === 'sportech-shop') {
-        if (url.searchParams.get('section') !== 'sportech-shop') {
-          url.searchParams.set('section', 'sportech-shop');
+      if (view === 'sportech-shop' || view === 'sportech-fitness') {
+        if (url.searchParams.get('section') !== view) {
+          url.searchParams.set('section', view);
           changed = true;
         }
         if (url.searchParams.has('service')) {
@@ -632,10 +643,15 @@ function AppContent() {
           changed = true;
         }
       }
+      if (view !== 'sportech-fitness' && url.searchParams.get('section') === 'sportech-fitness') {
+        url.searchParams.delete('section');
+        changed = true;
+      }
       if (
         view !== 'sportech-podcast' &&
         view !== 'sportech-talks' &&
         view !== 'sportech-shop' &&
+        view !== 'sportech-fitness' &&
         view !== 'innovations' &&
         view !== 'gateway' &&
         view !== 'platform-home' &&
@@ -1051,6 +1067,8 @@ function AppContent() {
       nextTitle = 'Sportech Shop | Sports Gear, Kits & Club Equipment';
       nextDesc =
         'Shop elite sports footwear, match balls, wearable tech, recovery tools, and custom club kits across Uganda & East Africa.';
+    } else if (currentView === 'sportech-fitness' && canOpenFitness) {
+      nextTitle = 'Sportech Fitness';
     } else if (currentView === 'course-detail' && selectedCourse) {
       nextTitle = `${selectedCourse.title} | ${getPlatformDisplayTitle(selectedCourse.serviceId)}`;
       nextDesc =
@@ -1081,7 +1099,16 @@ function AppContent() {
     setMeta('meta[name="description"]', nextDesc);
     setMeta('meta[property="og:title"]', nextTitle);
     setMeta('meta[property="og:description"]', nextDesc);
-  }, [currentView, selectedCourse, activePlatform, verifyCertId]);
+  }, [currentView, selectedCourse, activePlatform, verifyCertId, canOpenFitness]);
+
+  // Anyone without the right to open Fitness lands on the start page instead.
+  useEffect(() => {
+    if (currentView !== 'sportech-fitness' || authLoading || canOpenFitness) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('section');
+    window.history.replaceState({}, '', url.toString());
+    setCurrentView('innovations');
+  }, [currentView, authLoading, canOpenFitness]);
 
   const openAuth = (
     mode: 'signin' | 'signup' | 'reset' = 'signin',
@@ -1374,6 +1401,7 @@ function AppContent() {
       currentView !== 'sportech-podcast' &&
       currentView !== 'sportech-talks' &&
       currentView !== 'sportech-shop' &&
+          currentView !== 'sportech-fitness' &&
       currentView !== 'verify-certificate');
 
   const showEmailVerificationBanner = Boolean(
@@ -1381,7 +1409,8 @@ function AppContent() {
       user &&
       currentView !== 'sportech-podcast' &&
       currentView !== 'sportech-talks' &&
-      currentView !== 'sportech-shop'
+      currentView !== 'sportech-shop' &&
+          currentView !== 'sportech-fitness'
   );
 
   const shouldOverlayEducationHero = isEducationHeroView && !showEmailVerificationBanner;
@@ -1402,7 +1431,8 @@ function AppContent() {
         {currentView !== 'innovations' &&
           currentView !== 'sportech-podcast' &&
           currentView !== 'sportech-talks' &&
-          currentView !== 'sportech-shop' && (
+          currentView !== 'sportech-shop' &&
+          currentView !== 'sportech-fitness' && (
           <TopNavbar
             currentView={currentView}
             setCurrentView={handleSetCurrentView}
@@ -1488,7 +1518,8 @@ function AppContent() {
           user &&
           currentView !== 'sportech-podcast' &&
           currentView !== 'sportech-talks' &&
-          currentView !== 'sportech-shop' && (
+          currentView !== 'sportech-shop' &&
+          currentView !== 'sportech-fitness' && (
           <div className="bg-[#F5F5F0] border-b border-[#E2E2DC] text-black px-3 sm:px-4 py-2.5 text-[13px] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 z-40">
             <div className="flex items-center gap-2.5 min-w-0 w-full sm:w-auto">
               <span className="w-7 h-7 shrink-0 rounded-full bg-[#245BFF] text-white flex items-center justify-center">
@@ -1568,7 +1599,8 @@ function AppContent() {
           {currentView !== 'innovations' &&
             currentView !== 'sportech-podcast' &&
             currentView !== 'sportech-talks' &&
-            currentView !== 'sportech-shop' && (
+            currentView !== 'sportech-shop' &&
+          currentView !== 'sportech-fitness' && (
           <div
             className={
               shouldOverlayEducationHero
@@ -1770,6 +1802,7 @@ function AppContent() {
             currentView !== 'sportech-podcast' &&
             currentView !== 'sportech-talks' &&
             currentView !== 'sportech-shop' &&
+          currentView !== 'sportech-fitness' &&
             currentView !== 'verify-certificate' && (
               <HomePage
                 services={services}
@@ -1953,6 +1986,21 @@ function AppContent() {
               onOpenAccountSettings={() => setAccountSettingsOpen(true)}
               initialScreen={shopInitialScreen}
               screenRequestId={shopScreenRequest}
+            />
+          )}
+
+          {/* Sportech Fitness: administrators only until it opens */}
+          {currentView === 'sportech-fitness' && canOpenFitness && (
+            <SportechFitnessPage
+              nav={{
+                onInnovations: () => handleSetCurrentView('innovations'),
+                onEducation: () => handleSelectPlatform(null, 'gateway'),
+                onPodcast: () => handleSetCurrentView('sportech-podcast'),
+                onShop: () => handleSetCurrentView('sportech-shop'),
+                onMyAccount: () => handleSetCurrentView('my-account'),
+                onSettings: () => setAccountSettingsOpen(true),
+                onAdmin: () => navigateToAdmin('fitness-admin', undefined, 'sportech-fitness'),
+              }}
             />
           )}
 
@@ -2182,7 +2230,8 @@ function AppContent() {
         {currentView !== 'innovations' &&
           currentView !== 'sportech-podcast' &&
           currentView !== 'sportech-talks' &&
-          currentView !== 'sportech-shop' && (
+          currentView !== 'sportech-shop' &&
+          currentView !== 'sportech-fitness' && (
           <Footer
             setCurrentView={(view) => {
               if (view === 'code-academy' || view === 'athlete-education' || view === 'coach-education' || view === 'referees-academy') {
@@ -2255,6 +2304,8 @@ function AppContent() {
             ? 'sportech-podcast'
             : currentView === 'sportech-shop'
             ? 'sportech-shop'
+            : currentView === 'sportech-fitness'
+            ? 'sportech-fitness'
             : activePlatform || 'general'
         }
       />
@@ -2278,7 +2329,7 @@ function AppContent() {
 
       <HelpCentreHost
         service={
-          currentView === 'innovations'
+          currentView === 'innovations' || currentView === 'sportech-fitness'
             ? 'innovations'
             : currentView === 'sportech-podcast' || currentView === 'sportech-talks'
             ? 'podcast'
