@@ -46,6 +46,7 @@ import {
   FolderOpen,
   Newspaper,
   QrCode,
+  Dumbbell,
   ShoppingBag,
   Sparkles,
 } from 'lucide-react';
@@ -172,13 +173,15 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         p !== 'sportech-education' &&
         p !== 'sportech-innovations' &&
         p !== 'sportech-podcast' &&
-        p !== 'sportech-shop'
+        p !== 'sportech-shop' &&
+        p !== 'sportech-fitness'
     ) ||
     (isSuperAdmin &&
     activeAdminPlatform !== 'sportech-education' &&
     activeAdminPlatform !== 'sportech-innovations' &&
     activeAdminPlatform !== 'sportech-podcast' &&
-    activeAdminPlatform !== 'sportech-shop'
+    activeAdminPlatform !== 'sportech-shop' &&
+    activeAdminPlatform !== 'sportech-fitness'
       ? activeAdminPlatform
       : null);
 
@@ -194,12 +197,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   const isViewingInnovationsAdmin = isAdmin && effectiveNavAdminPlatform === 'sportech-innovations';
   const isViewingPodcastAdmin = isAdmin && effectiveNavAdminPlatform === 'sportech-podcast';
   const isViewingShopAdmin = isAdmin && effectiveNavAdminPlatform === 'sportech-shop';
+  const isViewingFitnessAdmin = isAdmin && effectiveNavAdminPlatform === 'sportech-fitness';
   const isViewingCustomAdmin =
     isAdmin &&
     !isViewingEducationAdmin &&
     !isViewingInnovationsAdmin &&
     !isViewingPodcastAdmin &&
-    !isViewingShopAdmin;
+    !isViewingShopAdmin &&
+    !isViewingFitnessAdmin;
   const isPodcastContext =
     currentView === 'sportech-podcast' ||
     currentView === 'sportech-talks' ||
@@ -330,6 +335,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         setActiveAdminPlatform('sportech-podcast');
       } else if (tab === 'shop-admin') {
         setActiveAdminPlatform('sportech-shop');
+      } else if (tab === 'fitness-admin') {
+        setActiveAdminPlatform('sportech-fitness');
       } else if (tab === 'platform-service-admin' && customAdminPlatformId) {
         setActiveAdminPlatform(customAdminPlatformId);
       } else if (
@@ -1516,6 +1523,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                             ? 'sportech-talks'
                             : isViewingShopAdmin
                             ? 'shop-admin'
+                            : isViewingFitnessAdmin
+                            ? 'fitness-admin'
                             : 'platform-service-admin',
                           effectiveNavAdminPlatform
                         )
@@ -1526,6 +1535,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           adminActiveTab === 'sportech-talks' ||
                           adminActiveTab === 'podcast-cms' ||
                           adminActiveTab === 'shop-admin' ||
+                          adminActiveTab === 'fitness-admin' ||
                           adminActiveTab === 'platform-service-admin')
                           ? 'bg-[#245BFF] text-white'
                           : 'bg-[#faf8f5] hover:bg-blue-50 text-slate-700 border border-stone-200/70'
@@ -1644,6 +1654,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         ? [
                             { tab: 'shop-admin' as AdminTab, label: 'Sportech Shop Store & Orders', icon: ShoppingBag },
                           ]
+                        : []),
+                      ...(isViewingFitnessAdmin
+                        ? [{ tab: 'fitness-admin' as AdminTab, label: 'Sportech Fitness', icon: Dumbbell }]
                         : []),
                       ...(isViewingCustomAdmin
                         ? [

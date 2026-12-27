@@ -528,6 +528,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (platformId === 'sportech-shop' || platformId === 'svc-sportech-shop') {
       return 'Sportech Shop';
     }
+    if (platformId === 'sportech-fitness') return 'Sportech Fitness';
     return platformId
       .replace(/^svc-/, '')
       .split('-')

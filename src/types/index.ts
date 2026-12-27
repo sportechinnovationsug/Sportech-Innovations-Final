@@ -321,6 +321,7 @@ export type AdminPlatformId =
   | 'sportech-education'
   | 'sportech-podcast'
   | 'sportech-shop'
+  | 'sportech-fitness'
   | 'all'
   | (string & {});
 

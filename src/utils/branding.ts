@@ -75,6 +75,8 @@ export const SITE_BRANDING_KEYS = [
   'sportech-innovations',
   'sportech-podcast',
   'sportech-shop',
+  // Not public yet: built piece by piece (Sportech Fitness, F1).
+  'sportech-fitness',
 ] as const;
 
 export type SiteBrandingKey = (typeof SITE_BRANDING_KEYS)[number];
@@ -138,6 +140,15 @@ export const DEFAULT_BRANDING: BrandingConfig = {
     mainTitle: 'SPORTECH',
     serviceText: 'SHOP',
     slogan: '“Your Sports Kit Shop”',
+    objectFit: 'contain',
+    logoScale: 1,
+    darkInvert: false,
+  },
+  'sportech-fitness': {
+    logoUrl: '/assets/sportech_fitness_logo.svg',
+    mainTitle: 'SPORTECH',
+    serviceText: 'FITNESS',
+    slogan: '“Train Smart, Play Strong”',
     objectFit: 'contain',
     logoScale: 1,
     darkInvert: false,

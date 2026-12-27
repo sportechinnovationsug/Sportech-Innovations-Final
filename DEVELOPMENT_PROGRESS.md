@@ -186,6 +186,16 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 10.9 | Live payments (after Pesapal approval) | ⬜ |
 | 10.10 | Launch day check | ⬜ |
 
+### Phase 11: Sportech Fitness (new service)
+Planned with the owner on 27 Dec 2026: 31 small pieces, F1 to F31, each approved on its own. Same design, accounts, admin and data rules as the other services. Hidden from visitors until F17. The owner chose to build it before adding real content to the other services.
+| # | Task | Status |
+|---|---|---|
+| F1 | Name, logo and slogan: `sportech-fitness` in the brand settings, a first logo in the family style. **Own button in the admin service switcher** with its own area (add, change and delete the logo and slogan) and its own Enquiries, like Education, Podcast and Shop (migration `20261227000043`). Nothing public. 6 app tests, 26 database checks | 🔶 waiting for approval |
+| F2 | Fitness home page with top bar, header, menu and footer ("Coming soon", administrators only) | ⬜ |
+| F3 | Fitness administrators: can be appointed in Admin Accounts and see only Fitness | 🔶 built together with F1 |
+| F4–F17 | Exercise library, programme builder, checking, list, programme page, health questions, training screen, My fitness, tests, languages, under 18, payment, emails and help, opening | ⬜ |
+| F18–F31 | Live classes, coaching, teams, other trainers | ⬜ |
+
 ## Outstanding bugs
 
 From the final verification audit (24 Dec 2026), report now in the Git history: N1 fixed (10.0a); N10 fixed (10.0b); others are launch tasks 10.2–10.10.

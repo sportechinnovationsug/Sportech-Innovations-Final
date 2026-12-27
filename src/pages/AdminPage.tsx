@@ -44,6 +44,7 @@ import {
   Newspaper,
   QrCode,
   Mail,
+  Dumbbell,
   ShoppingBag,
   Ban,
   Eye,
@@ -111,6 +112,8 @@ import {
   getCachedSiteContent,
   resolveInnovationsImage,
 } from '../utils/siteContent';
+import { FitnessAdminTab } from '../components/admin/FitnessAdminTab';
+import { SportechFitnessLogo } from '../components/fitness/SportechFitnessLogo';
 import { LogosSlogansAdminTab } from '../components/admin/LogosSlogansAdminTab';
 import { PartnerLogosAdminTab } from '../components/admin/PartnerLogosAdminTab';
 import { SportLogosAdminTab } from '../components/admin/SportLogosAdminTab';
@@ -131,7 +134,7 @@ import {
   STANDARD_SEMESTERS,
 } from '../utils/academicStructure';
 
-export type AdminTab = 'approvals' | 'admin-accounts' | 'educator-courses' | 'materials' | 'grading' | 'courses' | 'categories' | 'sports' | 'educators' | 'password-security' | 'logos-slogans' | 'partner-logos' | 'sport-logos' | 'service-carousels' | 'page-editor' | 'innovations-cms' | 'company-cms' | 'news-cms' | 'podcast-cms' | 'shop-admin' | 'platform-service-admin' | 'enquiries' | 'interactions' | 'suggestions' | 'enrolments' | 'certificates' | 'progress-reports' | 'live-lectures' | 'sportech-talks' | 'error-reports' | 'documentation' | 'overview';
+export type AdminTab = 'approvals' | 'admin-accounts' | 'educator-courses' | 'materials' | 'grading' | 'courses' | 'categories' | 'sports' | 'educators' | 'password-security' | 'logos-slogans' | 'partner-logos' | 'sport-logos' | 'service-carousels' | 'page-editor' | 'innovations-cms' | 'company-cms' | 'news-cms' | 'podcast-cms' | 'shop-admin' | 'fitness-admin' | 'platform-service-admin' | 'enquiries' | 'interactions' | 'suggestions' | 'enrolments' | 'certificates' | 'progress-reports' | 'live-lectures' | 'sportech-talks' | 'error-reports' | 'documentation' | 'overview';
 
 export const LEAD_INSTRUCTOR_ROLES = [
   'Course Lead Instructor',
@@ -758,6 +761,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         label: 'Sportech Shop',
         subtitle: 'Products, Orders, Pickup Locations & Shop CMS',
       },
+      {
+        id: 'sportech-fitness',
+        label: 'Sportech Fitness',
+        subtitle: 'Logo, slogan and enquiries. Not public yet',
+      },
     ];
     innovationsServices
       .filter(
@@ -844,6 +852,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       setActiveTab('sportech-talks');
     } else if (platformId === 'sportech-shop') {
       setActiveTab('shop-admin');
+    } else if (platformId === 'sportech-fitness') {
+      setActiveTab('fitness-admin');
     } else {
       setActiveTab('platform-service-admin');
     }
@@ -868,6 +878,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           ? 'sportech-talks'
           : effectiveAdminPlatform === 'sportech-shop'
           ? 'shop-admin'
+          : effectiveAdminPlatform === 'sportech-fitness'
+          ? 'fitness-admin'
           : 'platform-service-admin'
       );
       return;
@@ -907,6 +919,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       if (!allowedShopTabs.includes(activeTab)) {
         setActiveTab('shop-admin');
       }
+    } else if (effectiveAdminPlatform === 'sportech-fitness') {
+      if (activeTab !== 'fitness-admin' && activeTab !== 'enquiries') {
+        setActiveTab('fitness-admin');
+      }
     } else if (effectiveAdminPlatform === 'sportech-education') {
       if (
         activeTab === 'innovations-cms' ||
@@ -914,6 +930,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         activeTab === 'platform-service-admin' ||
         activeTab === 'podcast-cms' ||
         activeTab === 'shop-admin' ||
+        activeTab === 'fitness-admin' ||
         activeTab === 'sportech-talks'
       ) {
         setActiveTab('courses');
@@ -2486,6 +2503,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 Commerce &amp; Orders Portal
               </span>
             </div>
+          ) : isAdmin && effectiveAdminPlatform === 'sportech-fitness' ? (
+            <div className="w-36 sm:w-44 shrink-0 flex flex-col items-center text-center">
+              <SportechFitnessLogo variant="light" size="md" />
+            </div>
           ) : isAdmin && effectiveAdminPlatform !== 'sportech-education' ? (
             <div className="w-24 h-24 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shrink-0 shadow-xs flex items-center justify-center">
               {resolveInnovationsImage(activePlatformMeta.serviceItem?.imageUrl, 'devices') ? (
@@ -2541,7 +2562,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       ? 'bg-blue-50 text-blue-800 border-blue-200'
                       : effectiveAdminPlatform === 'sportech-podcast'
                       ? 'bg-indigo-50 text-indigo-800 border-indigo-200'
-                      : effectiveAdminPlatform === 'sportech-shop'
+                      : effectiveAdminPlatform === 'sportech-shop' || effectiveAdminPlatform === 'sportech-fitness'
                       ? 'bg-blue-50 text-blue-800 border-blue-200'
                       : 'bg-emerald-50 text-emerald-800 border-emerald-200'
                   }`}
@@ -2647,7 +2668,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     ? 'bg-blue-400'
                     : effectiveAdminPlatform === 'sportech-podcast'
                     ? 'bg-indigo-400'
-                    : effectiveAdminPlatform === 'sportech-shop'
+                    : effectiveAdminPlatform === 'sportech-shop' || effectiveAdminPlatform === 'sportech-fitness'
                     ? 'bg-sky-400'
                     : 'bg-emerald-400'
                 }`}
@@ -2669,7 +2690,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       ? 'bg-blue-600 text-white'
                       : p.id === 'sportech-podcast'
                       ? 'bg-indigo-600 text-white'
-                      : p.id === 'sportech-shop'
+                      : p.id === 'sportech-shop' || p.id === 'sportech-fitness'
                       ? 'bg-[#245BFF] text-white'
                       : 'bg-emerald-600 text-white';
                   return (
@@ -2838,7 +2859,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 {activeTab === 'password-security' && `Password and security`}
               </h2>
             </div>
-          ) : (activeTab === 'materials' || activeTab === 'grading' || activeTab === 'courses' || activeTab === 'categories' || activeTab === 'sports' || activeTab === 'educators' || activeTab === 'logos-slogans' || activeTab === 'partner-logos' || activeTab === 'sport-logos' || activeTab === 'service-carousels' || activeTab === 'page-editor' || activeTab === 'innovations-cms' || activeTab === 'company-cms' || activeTab === 'podcast-cms' || activeTab === 'shop-admin' || activeTab === 'platform-service-admin' || activeTab === 'approvals' || activeTab === 'admin-accounts') ? (
+          ) : (activeTab === 'materials' || activeTab === 'grading' || activeTab === 'courses' || activeTab === 'categories' || activeTab === 'sports' || activeTab === 'educators' || activeTab === 'logos-slogans' || activeTab === 'partner-logos' || activeTab === 'sport-logos' || activeTab === 'service-carousels' || activeTab === 'page-editor' || activeTab === 'innovations-cms' || activeTab === 'company-cms' || activeTab === 'podcast-cms' || activeTab === 'shop-admin' || activeTab === 'fitness-admin' || activeTab === 'platform-service-admin' || activeTab === 'approvals' || activeTab === 'admin-accounts') ? (
             <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-blue-600 text-white shadow-xs flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5" />
@@ -2853,6 +2874,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     ? 'Podcast Brand & CMS'
                     : activeTab === 'shop-admin'
                     ? 'Commerce Operations'
+                    : activeTab === 'fitness-admin'
+                    ? 'Fitness'
                     : 'Edit Updates'}
                 </span>
               </span>
@@ -2875,6 +2898,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 {activeTab === 'innovations-cms' && `Sportech Innovations Landing, 3-Line Menu & Services CRUD`}
                 {activeTab === 'podcast-cms' && `Sportech Podcast Logo CRUD & Page Copy CMS`}
                 {activeTab === 'shop-admin' && `Sportech Shop Storefront, Products, Orders & Pickup Admin`}
+                {activeTab === 'fitness-admin' && 'Logo and slogan'}
                 {activeTab === 'platform-service-admin' && `${activePlatformMeta.label} Configuration & Operations`}
               </span>
             </div>
@@ -3111,6 +3135,47 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span>Shop Store &amp; Orders</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('enquiries')}
+              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'enquiries'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+              }`}
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span>Enquiries</span>
+            </button>
+          </div>
+        ) : effectiveAdminPlatform === 'sportech-fitness' ? (
+          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full text-xs">
+            {canManageAdmins && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('admin-accounts')}
+                className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                  activeTab === 'admin-accounts'
+                    ? 'bg-slate-900 text-amber-300 shadow-xs'
+                    : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'
+                }`}
+              >
+                <KeyRound className="w-3.5 h-3.5" />
+                <span>Admin Passwords</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setActiveTab('fitness-admin')}
+              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'fitness-admin'
+                  ? 'bg-[#245BFF] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+              }`}
+            >
+              <Dumbbell className="w-3.5 h-3.5" />
+              <span>Logo &amp; Slogan</span>
             </button>
             <button
               type="button"
@@ -6079,6 +6144,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         activeTab === 'shop-admin' && (
           <ShopAdminWorkspace embedded />
         )}
+
+      {/* SPORTECH FITNESS ADMIN AREA (not public yet) */}
+      {isAdmin && effectiveAdminPlatform === 'sportech-fitness' && activeTab === 'fitness-admin' && <FitnessAdminTab />}
 
       {/* EDUCATOR PODCAST STUDIO TAB */}
       {!isAdmin && isEducator && activeTab === 'sportech-talks' && (

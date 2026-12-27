@@ -769,6 +769,8 @@ function AppContent() {
         targetPlatform = 'sportech-podcast';
       } else if (safeTab === 'shop-admin') {
         targetPlatform = 'sportech-shop';
+      } else if (safeTab === 'fitness-admin') {
+        targetPlatform = 'sportech-fitness';
       } else if (
         safeTab === 'educator-courses' ||
         safeTab === 'courses' ||
@@ -1192,6 +1194,8 @@ function AppContent() {
         ? 'sportech-talks'
         : resolvedAdminPlatform === 'sportech-shop'
         ? 'shop-admin'
+        : resolvedAdminPlatform === 'sportech-fitness'
+        ? 'fitness-admin'
         : 'platform-service-admin';
 
     const currentAuthUser = auth.currentUser;
@@ -2203,6 +2207,8 @@ function AppContent() {
                     ? 'sportech-talks'
                     : preferred === 'sportech-shop'
                     ? 'shop-admin'
+                    : preferred === 'sportech-fitness'
+                    ? 'fitness-admin'
                     : 'courses';
                 navigateToAdmin(targetTab, activePlatform || undefined, preferred);
               } else {
