@@ -191,7 +191,7 @@ Planned with the owner on 27 Dec 2026: 31 small pieces, F1 to F31, each approved
 | # | Task | Status |
 |---|---|---|
 | F1 | Name, logo and slogan: `sportech-fitness` in the brand settings, a first logo in the family style. **Own button in the admin service switcher** with its own area (add, change and delete the logo and slogan) and its own Enquiries, like Education, Podcast and Shop (migration `20261227000043`). Nothing public. 6 app tests, 26 database checks | ✅ live 27 Dec 2026 (PR #124) |
-| F2 | Fitness home page: same top bar, picture header, menus and footer as the other services, "Coming soon" message and cards. Its picture, texts and cards are added, changed, ordered and deleted in the Fitness admin area. Fitness administrators only, also in the data rules (migration `20261227000044`); visitors land on the start page. 4 app tests, 24 database checks | 🔶 waiting for approval |
+| F2 | Fitness home page: same top bar, picture header, menus and footer as the other services, "Coming soon" message and cards. Its picture, texts and cards are added, changed, ordered and deleted in the Fitness admin area. Fitness administrators only, also in the data rules (migration `20261227000044`); visitors land on the start page. 4 app tests, 24 database checks | ✅ live 27 Dec 2026 (PR #125) |
 | F3 | Fitness administrators: can be appointed in Admin Accounts and see only Fitness | ✅ live 27 Dec 2026, together with F1 (PR #124) |
 | F4–F17 | Exercise library, programme builder, checking, list, programme page, health questions, training screen, My fitness, tests, languages, under 18, payment, emails and help, opening | ⬜ |
 | F18–F31 | Live classes, coaching, teams, other trainers | ⬜ |
