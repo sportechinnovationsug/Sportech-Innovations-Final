@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Building2, ChevronDown, Compass, Dumbbell, GraduationCap, HelpCircle, Mic, ShieldCheck, ShoppingBag, X, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Building2, ChevronDown, ClipboardList, Compass, Dumbbell, GraduationCap, HelpCircle, Mic, ShieldCheck, ShoppingBag, X, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../common/AccountMenuParts';
 import { NotificationBell } from '../common/NotificationBell';
@@ -24,7 +24,7 @@ export interface FitnessNavigation {
 type Menu = '' | 'explore' | 'help' | 'account';
 
 /** The Fitness top bar: the same black bar, buttons and menus as the other services. */
-export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onOffers?: () => void }> = ({ nav, onOffers }) => {
+export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () => void; onOffers?: () => void }> = ({ nav, onProgrammes, onOffers }) => {
   const { user, profile, isAdmin, isSuperAdmin, isEducator, logout } = useAuth();
   const [menu, setMenu] = useState<Menu>('');
   const bar = useRef<HTMLDivElement>(null);
@@ -55,6 +55,7 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onOffers?: () => 
     {
       label: 'Sportech Fitness',
       links: [
+        { label: 'Training programmes', icon: ClipboardList, fn: onProgrammes },
         ...(onOffers ? [{ label: 'What is coming', icon: Dumbbell, fn: onOffers }] : []),
         { label: 'Fitness admin', icon: ShieldCheck, fn: nav.onAdmin },
       ],

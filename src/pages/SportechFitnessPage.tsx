@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { EyeOff, Pencil } from 'lucide-react';
 import { PageHeroBanner } from '../components/common/PageHeroBanner';
 import { cardSurface } from '../components/common/cardStyles';
+import { FitnessProgrammeList } from '../components/fitness/FitnessProgrammeList';
 import { FitnessFooter } from '../components/fitness/FitnessFooter';
 import { FitnessTopBar, type FitnessNavigation } from '../components/fitness/FitnessTopBar';
 import { FITNESS_ICONS } from '../components/fitness/fitnessIcons';
@@ -19,6 +20,7 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
   const [attempt, setAttempt] = useState(0);
   const [policy, setPolicy] = useState<LegalPolicyTab | null>(null);
   const offers = useRef<HTMLElement>(null);
+  const programmes = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let left = false;
@@ -32,11 +34,12 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
     };
   }, [attempt]);
 
+  const showProgrammes = () => programmes.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const showOffers = () => offers.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F7F7F2] text-black">
-      <FitnessTopBar nav={nav} onOffers={content?.offers.length ? showOffers : undefined} />
+      <FitnessTopBar nav={nav} onProgrammes={showProgrammes} onOffers={content?.offers.length ? showOffers : undefined} />
       <PageHeroBanner
         variant="podcast"
         imageUrl={content?.heroImageUrl || ''}
@@ -66,6 +69,11 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
             {content.noticeText.trim() && <p className="mx-auto mt-2 max-w-2xl whitespace-pre-line text-[15px] leading-relaxed text-[#5E6168] sm:text-[16px]">{content.noticeText}</p>}
           </section>
         )}
+
+        <section ref={programmes} className="scroll-mt-24">
+          <h2 className="text-[20px] font-extrabold sm:text-[24px]">Training programmes</h2>
+          <FitnessProgrammeList />
+        </section>
 
         {content && content.offers.length > 0 && (
           <section ref={offers} className="scroll-mt-24">
