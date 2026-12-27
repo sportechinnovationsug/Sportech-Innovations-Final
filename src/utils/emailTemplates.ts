@@ -293,8 +293,16 @@ export interface ParentEmailData {
   parentName?: string | null;
   childName?: string | null;
   childEmail?: string | null;
+  closeReason?: string | null;
+  validUntil?: string | null;
+  deleteOn?: string | null;
 }
-export type ParentEmailKind = 'ask' | 'approved' | 'refused';
+export type ParentEmailKind = 'ask' | 'approved' | 'refused' | 'renew' | 'closed' | 'grown';
+
+const ugandaDay = (iso?: string | null): string => {
+  const date = new Date(iso || '');
+  return Number.isNaN(date.getTime()) ? 'soon' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Kampala' });
+};
 
 /** Emails to a parent or guardian (task 10.5b). The first one holds nothing a visitor typed. */
 export function parentEmail(kind: ParentEmailKind, d: ParentEmailData, site: string): EmailMessage {
@@ -315,6 +323,63 @@ export function parentEmail(kind: ParentEmailKind, d: ParentEmailData, site: str
       reason: 'If you do not know what this is about, you can ignore this email. No account is created without you.',
     });
   }
+  const reason = 'You received this email because you gave us your permission as a parent or guardian.';
+  const hello = `Hello ${firstName(d.parentName || '')}.`;
+  const myChildren = `${site}/?my-children=1`;
+  if (kind === 'renew') {
+    return build({
+      service,
+      subject: 'Please renew your permission for your child',
+      heading: 'Your permission ends soon',
+      paragraphs: [
+        `${hello} Once a year we ask every parent again. Your permission for ${child} ends on ${ugandaDay(d.validUntil)}.`,
+        'To renew it, open the page below, sign in and choose "Renew for one more year". It takes one minute.',
+        'If you do nothing, the account closes on that day and is deleted 30 days later, with the results and certificates.',
+      ],
+      button: { label: 'Renew or stop', url: myChildren },
+      reason,
+    });
+  }
+  if (kind === 'closed') {
+    const why =
+      d.closeReason === 'withdrawn'
+        ? 'as you asked'
+        : d.closeReason === 'expired'
+          ? 'because your permission was not renewed'
+          : d.closeReason === 'child_left'
+            ? 'because it was deleted from the child\'s own settings'
+            : d.closeReason === 'parent_left'
+              ? 'because your own account no longer exists'
+              : 'by Sportech';
+    const mayReopen = d.closeReason !== 'child_left' && d.closeReason !== 'parent_left';
+    return build({
+      service,
+      subject: 'The account of your child is closed',
+      heading: 'The account is closed',
+      paragraphs: [
+        `${hello} We closed the Sportech account of ${child}, ${why}. Nobody can sign in to it now.`,
+        `On ${ugandaDay(d.deleteOn)} we delete everything about the child, with the results and certificates.`,
+        mayReopen
+          ? 'If this was a mistake, sign in before that day and choose "Open the account again".'
+          : 'If you have a question, reply to this email.',
+      ],
+      button: mayReopen ? { label: 'See the account', url: myChildren } : { label: 'Open the website', url: site },
+      reason,
+    });
+  }
+  if (kind === 'grown') {
+    return build({
+      service,
+      subject: 'Your child is now 18',
+      heading: 'Your part is done, thank you',
+      paragraphs: [
+        `${hello} ${child} is 18 now, so the Sportech account is theirs. They agree for themselves from today, and you can no longer see or close the account.`,
+        'We delete your permission and your phone number from it in 7 days. Your own account stays as it is.',
+      ],
+      button: { label: 'Open the website', url: site },
+      reason,
+    });
+  }
   const approved = kind === 'approved';
   return build({
     service,
@@ -325,7 +390,8 @@ export function parentEmail(kind: ParentEmailKind, d: ParentEmailData, site: str
           `Thank you, ${firstName(d.parentName || '')}. ${child} can now create the account.`,
           'On the Sportech site: choose Join, then Create an account, give the child\'s date of birth and confirm it. When the page asks for a parent, choose "Sportech has already approved me".',
           'Your child cannot order from the Shop or pay online. You do that with your own account.',
-          'You can withdraw your permission at any time by replying to this email. We then close the account and delete the details within 30 days.',
+          'You can stop at any time: sign in, open Account settings and look under My children, or reply to this email. The account closes at once and is deleted after 30 days.',
+          'Your permission lasts one year. We write to you before it ends.',
         ]
       : [
           `Hello ${firstName(d.parentName || '')}. We could not approve the account you asked for, for example because we could not reach you by phone.`,
@@ -333,7 +399,23 @@ export function parentEmail(kind: ParentEmailKind, d: ParentEmailData, site: str
         ],
     details: approved && d.childEmail ? [['The email address your child must use', line(d.childEmail, 120)]] : undefined,
     button: { label: 'Open the website', url: site },
-    reason: 'You received this email because you gave us your permission as a parent or guardian.',
+    reason,
+  });
+}
+
+/** To the person who turned 18. */
+export function childGrownEmail(site: string): EmailMessage {
+  return build({
+    service: 'Sportech Innovations',
+    subject: 'You are 18: your Sportech account is now yours',
+    heading: 'Happy birthday. Your account is now yours',
+    paragraphs: [
+      'Until now a parent or guardian gave permission for your account. From today you decide for yourself.',
+      'Please sign in and confirm your date of birth once. Until then you can look around, but not save anything new.',
+      'Your courses and results stay as they are. If you no longer want the account, you can delete it in Account settings.',
+    ],
+    button: { label: 'Sign in', url: site },
+    reason: 'You received this email because you have a Sportech account.',
   });
 }
 

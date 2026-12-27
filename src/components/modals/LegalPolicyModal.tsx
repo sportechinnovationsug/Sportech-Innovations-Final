@@ -188,9 +188,11 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 if the parent allows it.
               </p>
               <p>
-                A parent can see or correct these details, or withdraw permission, at any time by writing
-                to the address above. We then close the account and delete the child&rsquo;s details
-                within 30 days. If you believe a child has an account without permission, please tell us.
+                A parent can see these details and withdraw permission at any time in their Account
+                settings, under My children, or by writing to the address above, also to correct
+                something. The account then closes at once, and after 30 days we delete everything about
+                the child, including results and certificates. We ask the parent again every year; without
+                an answer the account closes in the same way. At 18 the person agrees for themselves. If you believe a child has an account without permission, please tell us.
               </p>
             </div>
           )}

@@ -623,6 +623,19 @@ export function getActionableErrorDetails(
     };
   }
 
+  if (combined.includes('auth/user-disabled')) {
+    return {
+      title: 'This account is closed',
+      locationLabel: 'Account',
+      message:
+        'This account is closed. If it belongs to someone under 18, their parent or guardian can open it again in their own Account settings, under My children. Otherwise please write to sportechinnovationsug@gmail.com.',
+      technicalDetails: 'Sign-in refused: the account is closed.',
+      userTaskPrompt: 'Ask the parent or guardian, or write to Sportech.',
+      severity: 'warning',
+      dedupeKey: 'auth-user-disabled',
+    };
+  }
+
   if (
     combined.includes('auth/too-many-requests') ||
     combined.includes('auth/rate-limited') ||

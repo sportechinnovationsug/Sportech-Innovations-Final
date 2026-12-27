@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { useAccountRules } from '../../hooks/useAccountRules';
+import { ChildLimitNote } from '../common/ChildLimitNote';
 import {
   X,
   ExternalLink,
@@ -74,6 +76,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
   const [msgText, setMsgText] = useState('');
   const [sendingMsg, setSendingMsg] = useState(false);
   const [msgError, setMsgError] = useState<string | null>(null);
+  const { mayChat } = useAccountRules();
   const [embedNonce, setEmbedNonce] = useState(0);
   const [localBlobUrl, setLocalBlobUrl] = useState<string | null>(null);
   const [checkingYouTube, setCheckingYouTube] = useState(false);
@@ -643,7 +646,9 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
 
             {/* Composer */}
             <div className="p-4 border-t border-[#E6E6E0] bg-[#F7F7F2] shrink-0">
-              {currentUser ? (
+              {currentUser && !mayChat ? (
+                <ChildLimitNote about="chat" />
+              ) : currentUser ? (
                 <form onSubmit={handleSendMessage} className="space-y-2">
                   <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
                     <button

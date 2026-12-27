@@ -1,5 +1,5 @@
 /** Sends the waiting order and course emails (task 10.6b). Runs on the server's timer. */
-import { courseEmail, orderEmail, ownerCourseEmail, ownerOrderEmail, ownerParentEmail, parentEmail } from './emailTemplates';
+import { childGrownEmail, courseEmail, orderEmail, ownerCourseEmail, ownerOrderEmail, ownerParentEmail, parentEmail } from './emailTemplates';
 import type { CourseEmailData, EmailMessage, OrderEmailData, OrderEmailKind, ParentEmailData } from './emailTemplates';
 import { SUPER_ADMIN_EMAIL } from './rbac';
 import { PUBLIC_SITE_ORIGIN } from './siteOrigin';
@@ -37,6 +37,14 @@ export function designFor(mail: Pick<QueuedEmail, 'kind' | 'details'>, site: str
       return parentEmail('approved', mail.details, site);
     case 'parent_refused':
       return parentEmail('refused', mail.details, site);
+    case 'parent_renew':
+      return parentEmail('renew', mail.details, site);
+    case 'parent_closed':
+      return parentEmail('closed', mail.details, site);
+    case 'parent_grown':
+      return parentEmail('grown', mail.details, site);
+    case 'child_grown':
+      return childGrownEmail(site);
     case 'course_requested':
       return courseEmail('requested', mail.details, site);
     case 'course_opened':

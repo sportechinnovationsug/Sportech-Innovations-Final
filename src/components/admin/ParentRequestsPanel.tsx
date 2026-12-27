@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { consentMessage, decideParentRequest, listParentRequests, type ParentRequestRow } from '../../services/parentConsentService';
+import { closeChildAccount, consentMessage, decideParentRequest, listParentRequests, type ParentRequestRow } from '../../services/parentConsentService';
 
 const day = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Africa/Kampala' }) : '';
@@ -22,11 +22,11 @@ export const ParentRequestsPanel: React.FC<{ hideWhenEmpty?: boolean }> = ({ hid
   }, []);
   useEffect(() => void load(), [load]);
 
-  const decide = async (id: string, approve: boolean) => {
+  const act = async (work: () => Promise<void>) => {
     setBusy(true);
     setError(null);
     try {
-      await decideParentRequest(id, approve, Boolean(phoned[id]));
+      await work();
       setAsking(null);
       await load();
     } catch (err) {
@@ -36,9 +36,12 @@ export const ParentRequestsPanel: React.FC<{ hideWhenEmpty?: boolean }> = ({ hid
     }
   };
 
+  const decide = (id: string, approve: boolean) => act(() => decideParentRequest(id, approve, Boolean(phoned[id])));
+
   if (!rows) return hideWhenEmpty ? null : <p className="text-sm text-slate-500">Loading…</p>;
   const waiting = rows.filter((r) => r.status === 'waiting');
   const approved = rows.filter((r) => r.status === 'approved');
+  const closed = rows.filter((r) => r.status === 'closed');
   if (hideWhenEmpty && rows.length === 0) return null;
 
   return (
@@ -81,7 +84,30 @@ export const ParentRequestsPanel: React.FC<{ hideWhenEmpty?: boolean }> = ({ hid
         <details className="text-sm text-slate-700">
           <summary className="cursor-pointer font-semibold text-slate-900">Approved children ({approved.length})</summary>
           <ul className="mt-2 divide-y divide-slate-100">
-            {approved.map((r) => <li key={r.id} className="py-2">{r.child_name}, {r.child_age}. {r.relationship === 'parent' ? 'Parent' : 'Guardian'}: {r.parent_name}, {r.parent_phone}. Approved {day(r.decided_at)}.</li>)}
+            {approved.map((r) => (
+              <li key={r.id} className="space-y-2 py-3">
+                <p>{r.child_name}, {r.child_age}. {r.relationship === 'parent' ? 'Parent' : 'Guardian'}: {r.parent_name}, {r.parent_phone}. Approved {day(r.decided_at)}, until {day(r.valid_until)}.</p>
+                {asking === r.id ? (
+                  <div className="space-y-2 rounded-xl bg-red-50 p-3">
+                    <p className="text-red-800">Close this account? Do this only when the parent asked for it. The child can no longer sign in, and everything is deleted after 30 days.</p>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" disabled={busy} onClick={() => setAsking(null)} className="btn-secondary min-h-[42px] px-4 text-sm">Keep it</button>
+                      <button type="button" disabled={busy} onClick={() => void act(() => closeChildAccount(r.id))} className="min-h-[42px] rounded-xl bg-[#D92D20] px-4 text-sm font-semibold text-white">Yes, close</button>
+                    </div>
+                  </div>
+                ) : (
+                  <button type="button" disabled={busy} onClick={() => setAsking(r.id)} className="btn-secondary min-h-[42px] px-4 text-sm">Close for the parent</button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {closed.length > 0 && (
+        <details className="text-sm text-slate-700">
+          <summary className="cursor-pointer font-semibold text-slate-900">Closed ({closed.length})</summary>
+          <ul className="mt-2 divide-y divide-slate-100">
+            {closed.map((r) => <li key={r.id} className="py-2">{r.child_name}, {r.child_age}. Deleted on {day(r.delete_on)}. The parent can open it again until then.</li>)}
           </ul>
         </details>
       )}

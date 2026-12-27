@@ -76,7 +76,7 @@ test('the emails say what is needed and no more', () => {
   assert.match(ask.text, /parent-consent=1/);
   const yes = parentEmail('approved', { parentName: 'Grace Akello', childName: '<b>Okello</b>', childEmail: 'son@example.com' }, site);
   assert.match(yes.text, /son@example\.com/);
-  assert.match(yes.text, /withdraw your permission at any time/);
+  assert.match(yes.text, /stop at any time: sign in, open Account settings and look under My children/);
   assert.doesNotMatch(yes.html, /<b>Okello/);
   assert.match(parentEmail('refused', { parentName: 'Grace' }, site).text, /deleted the details of the child/);
   const own = ownerParentEmail(site);

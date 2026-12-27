@@ -1,3 +1,5 @@
+import { useAccountRules } from '../../hooks/useAccountRules';
+import { ChildLimitNote } from '../common/ChildLimitNote';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Radio,
@@ -133,6 +135,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
   // Chat composer
   const [msgText, setMsgText] = useState('');
   const [msgType, setMsgType] = useState<'chat' | 'question' | 'announcement'>('chat');
+  const { mayChat } = useAccountRules();
   const [sendingMsg, setSendingMsg] = useState(false);
 
   // Host broadcast & YouTube Live URL quick editor
@@ -2408,7 +2411,8 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                 </div>
 
                 {/* Chat Composer */}
-                {currentUser && (
+                {currentUser && !mayChat && <ChildLimitNote about="chat" className="m-3 shrink-0" />}
+                {currentUser && mayChat && (
                   <form onSubmit={handleSendMessage} className="p-3 bg-slate-950/80 border-t border-slate-800 space-y-2 shrink-0">
                     <div className="flex items-center gap-1.5 text-[10px]">
                       <button

@@ -4,12 +4,13 @@ import { useAuth } from '../../context/AuthContext';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { myParentRequests } from '../../services/parentConsentService';
 import { ParentRequestsPanel } from '../admin/ParentRequestsPanel';
+import { MyChildrenPanel } from './MyChildrenPanel';
 import { ParentConsentForm } from './ParentConsentForm';
 
 /** Sent by the age question once an adult has answered. */
 export const AGE_CONFIRMED_EVENT = 'sportech:age-confirmed';
 
-type Step = 'none' | 'welcome' | 'form' | 'agreed' | 'declined' | 'nothing' | 'admin';
+type Step = 'none' | 'welcome' | 'form' | 'agreed' | 'declined' | 'nothing' | 'admin' | 'children';
 
 const openedWith = (name: string): boolean => {
   try {
@@ -28,7 +29,8 @@ export const ParentConsentHost: React.FC<{ onSignIn: () => void; onAdminSignIn: 
   const uid = user?.emailVerified ? user.uid : null;
   const [fromEmail] = useState(() => openedWith('parent-consent'));
   const [forAdmin] = useState(() => openedWith('parent-requests'));
-  const [step, setStep] = useState<Step>(fromEmail || forAdmin ? 'welcome' : 'none');
+  const [forChildren] = useState(() => openedWith('my-children'));
+  const [step, setStep] = useState<Step>(fromEmail || forAdmin || forChildren ? 'welcome' : 'none');
   const [requestId, setRequestId] = useState('');
   const [later, setLater] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -57,6 +59,8 @@ export const ParentConsentHost: React.FC<{ onSignIn: () => void; onAdminSignIn: 
           if (rows.length > 0) {
             setRequestId(rows[0].id);
             setStep('form');
+          } else if (forChildren) {
+            openIfIdle('children');
           } else if (fromEmail) {
             openIfIdle('nothing');
           }
@@ -69,7 +73,7 @@ export const ParentConsentHost: React.FC<{ onSignIn: () => void; onAdminSignIn: 
       active = false;
       window.removeEventListener(AGE_CONFIRMED_EVENT, look);
     };
-  }, [uid, isAdmin, forAdmin, fromEmail]);
+  }, [uid, isAdmin, forAdmin, forChildren, fromEmail]);
 
   if (step === 'none' || (later && step === 'welcome') || (step === 'welcome' && uid)) return null;
 
@@ -83,16 +87,19 @@ export const ParentConsentHost: React.FC<{ onSignIn: () => void; onAdminSignIn: 
 
   return (
     <div className="fixed inset-0 z-[110] overflow-y-auto bg-slate-950/70 p-3 backdrop-blur-sm sm:p-6">
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={step === 'admin' ? 'Parent requests' : 'Permission for a child'} className={`relative mx-auto my-4 w-full ${step === 'admin' ? 'max-w-2xl' : 'max-w-lg'} rounded-2xl bg-white p-5 text-black shadow-2xl sm:p-7`}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={step === 'admin' ? 'Parent requests' : step === 'children' ? 'My children' : 'Permission for a child'} className={`relative mx-auto my-4 w-full ${step === 'admin' ? 'max-w-2xl' : 'max-w-lg'} rounded-2xl bg-white p-5 text-black shadow-2xl sm:p-7`}>
         <div className="mb-2 flex justify-end">
           <button type="button" onClick={close} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100"><X className="h-5 w-5" /></button>
         </div>
         {step === 'form' && <ParentConsentForm key={requestId} requestId={requestId} onDone={setStep} />}
         {step === 'admin' && <ParentRequestsPanel />}
-        {step !== 'form' && step !== 'admin' && (
+        {step === 'children' && <MyChildrenPanel />}
+        {step !== 'form' && step !== 'admin' && step !== 'children' && (
           <div className="space-y-4 text-sm leading-relaxed text-slate-700">
             {step === 'welcome' && (forAdmin ? (
               <><h2 className="text-xl font-bold text-black">Parent requests</h2><p>Please sign in with your administrator account.</p>{button('Sign in', goTo(onAdminSignIn))}</>
+            ) : forChildren ? (
+              <><h2 className="text-xl font-bold text-black">My children</h2><p>Please sign in with your own account, the one you used to give your permission.</p>{button('Sign in', goTo(onSignIn))}</>
             ) : (
               <>
                 <h2 className="text-xl font-bold text-black">A young person asks for your permission</h2>

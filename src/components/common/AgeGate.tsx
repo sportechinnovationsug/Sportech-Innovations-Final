@@ -103,6 +103,7 @@ export const AgeGate: React.FC = () => {
               <h2 className="text-lg font-bold">One question before you continue</h2>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">
                 Please give your date of birth. We use it to check your age and do not keep the date itself. You are asked only once.
+                By continuing as an adult you accept our Terms of Service and Privacy Policy.
               </p>
             </div>
             <BirthDateField
