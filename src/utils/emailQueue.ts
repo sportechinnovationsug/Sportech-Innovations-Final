@@ -1,6 +1,6 @@
 /** Sends the waiting order and course emails (task 10.6b). Runs on the server's timer. */
-import { courseEmail, orderEmail, ownerCourseEmail, ownerOrderEmail } from './emailTemplates';
-import type { CourseEmailData, EmailMessage, OrderEmailData, OrderEmailKind } from './emailTemplates';
+import { courseEmail, orderEmail, ownerCourseEmail, ownerOrderEmail, ownerParentEmail, parentEmail } from './emailTemplates';
+import type { CourseEmailData, EmailMessage, OrderEmailData, OrderEmailKind, ParentEmailData } from './emailTemplates';
 import { SUPER_ADMIN_EMAIL } from './rbac';
 import { PUBLIC_SITE_ORIGIN } from './siteOrigin';
 import { sendBatch } from './smtpClient';
@@ -17,7 +17,7 @@ interface QueuedEmail {
   id: string;
   kind: string;
   to_email: string | null;
-  details: OrderEmailData & CourseEmailData;
+  details: OrderEmailData & CourseEmailData & ParentEmailData;
 }
 
 export const emailsConfigured = (env: EmailEnv): boolean =>
@@ -29,6 +29,14 @@ export function designFor(mail: Pick<QueuedEmail, 'kind' | 'details'>, site: str
       return ownerOrderEmail(mail.details, site);
     case 'owner_course':
       return ownerCourseEmail(mail.details, site);
+    case 'owner_parent':
+      return ownerParentEmail(site);
+    case 'parent_ask':
+      return parentEmail('ask', {}, site);
+    case 'parent_approved':
+      return parentEmail('approved', mail.details, site);
+    case 'parent_refused':
+      return parentEmail('refused', mail.details, site);
     case 'course_requested':
       return courseEmail('requested', mail.details, site);
     case 'course_opened':

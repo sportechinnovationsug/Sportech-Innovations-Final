@@ -1,6 +1,7 @@
 import { readSiteStatus } from './src/utils/siteStatus';
 import { sendQueuedEmails } from './src/utils/emailQueue';
 import { PUBLIC_SITE_ORIGIN } from './src/utils/siteOrigin';
+import { answerParentRequest } from './src/utils/parentRequests';
 import { watchSite } from './src/utils/siteAlerts';
 import type { AlertMemory } from './src/utils/siteAlerts';
 import type { SmtpConnect } from './src/utils/smtpClient';
@@ -127,7 +128,7 @@ export interface WorkerRuntimeDeps {
   /** Username sign-in settings and network for tests; null means "not set up". */
   usernameSignInConfig?: UsernameSignInConfig | null;
   usernameSignInFetch?: typeof fetch;
-  /** Network for the /api/status check in tests. */
+  /** Network for /api/status and /api/parent in tests. */
   statusFetch?: typeof fetch;
 }
 
@@ -780,6 +781,47 @@ export async function handleWorkerRequest(
         return jsonResponse({ ok: false, error: result.error }, result.status, allowedOrigin);
       }
       return jsonResponse(result.body, 200, allowedOrigin);
+    }
+
+    // Parent consent (task 10.5b): a child asks a parent, or continues after the approval.
+    // Nothing that is sent here is written to the logs.
+    if (url.pathname === '/api/parent/ask' || url.pathname === '/api/parent/child-check') {
+      if (request.method !== 'POST') {
+        return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, { Allow: 'POST' });
+      }
+      const originCheck = validateApiOriginAndCsrf({
+        method: 'POST',
+        headers: request.headers,
+        requestOrigin: url.origin,
+        extraTrustedOrigins: extraOrigins,
+        requireJsonOnMutation: true,
+      });
+      if (!originCheck.ok) {
+        return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+      }
+      const rate = await checkRate(env.RL_SIGNIN, {
+        ip: resolveWorkerClientIp(request),
+        route: 'parent',
+        limit: 5,
+        windowMs: 60_000,
+      });
+      if (!rate.allowed) {
+        return jsonResponse({ ok: false, error: 'Too many tries. Please wait a minute.' }, 429, allowedOrigin, {
+          'Retry-After': String(Math.max(1, rate.retryAfterSeconds)),
+        });
+      }
+      const parsed = parseAndValidateJsonText(await request.text(), {
+        maxBytes: 1024,
+        maxDepth: 1,
+        maxKeys: 3,
+        maxStringLength: 200,
+        allowedTopLevelKeys: ['email', 'birthDate', 'website'],
+      });
+      if (!parsed.ok) {
+        return jsonResponse({ ok: false, error: parsed.error }, parsed.status, allowedOrigin);
+      }
+      const answer = await answerParentRequest(url.pathname, parsed.data as Record<string, unknown>, env, deps.statusFetch || fetch);
+      return jsonResponse(answer.body, answer.status, allowedOrigin);
     }
 
     // Educator username sign-in (task 9.3): the email stays on the server.

@@ -113,7 +113,7 @@ export const FooterNewsletterSignup: React.FC<FooterNewsletterSignupProps> = ({
             </p>
           )}
           <p className="text-[11px] text-[#9A9DA4] leading-relaxed">
-            We only use your email for {sourceLabel} updates. You can ask us to remove it at any time.
+            We only use your email for {sourceLabel} updates. You can ask us to remove it at any time. If you are under 18, please ask a parent or guardian to subscribe.
           </p>
         </form>
       )}

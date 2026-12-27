@@ -55,6 +55,7 @@ import {
 import { answeredUnderAge, isAdult, rememberUnderAge } from '../utils/age';
 import { BirthDateField } from './common/BirthDateField';
 import { UnderAgeNotice } from './common/UnderAgeNotice';
+import { childMayJoin } from '../services/parentConsentService';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -152,6 +153,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   // Age question (task 10.5a). The date stays in this form and is never saved.
   const [birthDate, setBirthDate] = useState<string | null>(null);
   const [underAge, setUnderAge] = useState(answeredUnderAge);
+  // A child whose parent's permission Sportech approved (task 10.5b).
+  const [childPath, setChildPath] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [honeypotWebsite, setHoneypotWebsite] = useState('');
   const formOpenedAtRef = useRef<number>(Date.now());
@@ -470,7 +473,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         setError('Please choose your day, month and year of birth.');
         return;
       }
-      if (!isAdult(birthDate)) {
+      if (!isAdult(birthDate) && !childPath) {
         // Nothing is sent, and what was typed is cleared.
         rememberUnderAge();
         setUnderAge(true);
@@ -572,6 +575,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           onClose();
         }, 250);
       } else if (mode === 'signup') {
+        const asChild = !isAdult(birthDate!);
+        if (asChild && !(await childMayJoin(cleanInput, birthDate!))) {
+          setError(
+            'We found no approved permission for this email address and date of birth. Use exactly what your parent gave us, or wait for their approval email.'
+          );
+          return;
+        }
         const signupRes = await signUpWithEmail(
           cleanInput,
           password,
@@ -588,7 +598,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             honeypotValue: honeypotWebsite,
             formOpenedAtMs: formOpenedAtRef.current,
           },
-          birthDate
+          birthDate,
+          asChild
         );
         if (!signupRes.emailVerified) {
           setVerificationEmail(signupRes.email);
@@ -1267,7 +1278,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
               </div>
             ) : mode === 'signup' && underAge ? (
-              <UnderAgeNotice onClose={onClose} closeLabel="Continue without an account" />
+              <UnderAgeNotice
+                onClose={onClose}
+                closeLabel="Continue without an account"
+                onAlreadyApproved={() => {
+                  setChildPath(true);
+                  setUnderAge(false);
+                }}
+              />
             ) : (
               <>
                 <form noValidate onSubmit={handleSubmit} className="space-y-2 md:space-y-2.5 relative">
@@ -1287,6 +1305,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       onChange={(e) => setHoneypotWebsite(e.target.value)}
                     />
                   </div>
+
+                  {mode === 'signup' && childPath && (
+                    <p className="rounded-xl border border-blue-200 bg-[#EEF3FF] px-3 py-2 text-[13px] leading-relaxed text-black">
+                      Use the email address and date of birth that your parent or guardian gave us.
+                    </p>
+                  )}
 
                   {mode === 'signup' && (
                     <BirthDateField

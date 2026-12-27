@@ -411,6 +411,7 @@ export const ContactUsPage: React.FC<ContactUsPageProps> = () => {
                   />
                 </div>
 
+                <p className="text-[12px] leading-relaxed text-slate-500">If you are under 18, please ask a parent or guardian to write to us.</p>
                 <div className="pt-2">
                   <button
                     type="submit"

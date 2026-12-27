@@ -71,7 +71,7 @@ and `SUPABASE_IT_SECRET_KEY`; they create and delete their own test users. Don't
 
 - **Schema changes go in a new migration** in `supabase/migrations/` (never edit applied ones);
   test locally first, then apply to the cloud project only with approval.
-- Age rule: a person must have confirmed being 18 or over (`private.age_confirmed`). New tables where people save something get the
+- Age rule: a person must have confirmed being 18 or over, or be a child with an approved parent request (`private.age_confirmed`, `public.parent_requests`). If the consent text changes, change `CONSENT_VERSION` in `src/services/parentConsentService.ts`. New tables where people save something get the
   `a_require_confirmed_age` trigger. Never store a date of birth of an adult, or anything about a minor without a parent's consent.
 - Access is enforced by row-level security in the database, not just the UI. Every new table gets RLS and policies.
 - Known weaknesses copied from Firebase are marked `PARITY GAP` in the migrations; fix them as roadmap tasks.

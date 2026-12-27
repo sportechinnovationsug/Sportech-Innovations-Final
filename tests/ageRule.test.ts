@@ -26,10 +26,12 @@ test('only possible dates are accepted', () => {
 
 test('the date of birth is never saved or sent with the account', () => {
   const auth = fs.readFileSync('src/context/AuthContext.tsx', 'utf8');
-  const fn = auth.slice(auth.indexOf('const signUpWithEmail = async'), auth.indexOf("adult: 'yes'"));
-  assert.match(fn, /isAdult\(birthDate\)[\s\S]*auth\/under-age/);
+  const fn = auth.slice(auth.indexOf('const signUpWithEmail = async'), auth.indexOf('const result = await withTimeout(', auth.indexOf('setNextSignUpChoices({')));
+  assert.match(fn, /const adult = [^;]*isAdult\(birthDate!\)/);
+  assert.match(fn, /if \(!adult && !parentApproved\)[\s\S]*auth\/under-age/);
   assert.ok(fn.indexOf('auth/under-age') < fn.indexOf('notifyServerSecurityCheck'), 'checked before anything is sent');
-  assert.equal(auth.match(/birthDate/g)?.length, 4, 'used only for the check');
+  assert.match(fn, /\.\.\.\(adult \? \{ adult: 'yes' \} : \{\}\)/, 'a child is never marked as an adult');
+  assert.doesNotMatch(fn.slice(fn.indexOf('setNextSignUpChoices')), /birthDate/);
   assert.doesNotMatch(fs.readFileSync('src/backend/compat/auth.ts', 'utf8'), /birth(Date|_date)/i);
   assert.match(fs.readFileSync('src/App.tsx', 'utf8'), /<AgeGate \/>/);
 });

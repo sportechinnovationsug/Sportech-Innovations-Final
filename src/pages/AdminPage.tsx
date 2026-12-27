@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { ParentRequestsPanel } from '../components/admin/ParentRequestsPanel';
 import { UpdatesSignupsPanel } from '../components/admin/UpdatesSignupsPanel';
 import { AdminPaymentsPanel } from '../components/admin/AdminPaymentsPanel';
 import { updatesServiceForPlatform } from '../services/updatesSignupsService';
@@ -5164,6 +5165,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       {/* ENQUIRIES TAB (Strictly scoped to active platform) */}
       {isAdmin && activeTab === 'enquiries' && (
         <div className="space-y-6">
+          {(isSuperAdmin || effectiveAdminPlatform === 'sportech-education') && <ParentRequestsPanel hideWhenEmpty />}
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-slate-900">Contact Enquiries Inbox</h2>
