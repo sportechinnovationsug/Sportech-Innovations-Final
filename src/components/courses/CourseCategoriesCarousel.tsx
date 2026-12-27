@@ -372,7 +372,9 @@ export const CourseCategoriesCarousel: React.FC<CourseCategoriesCarouselProps> =
             <FolderOpen className="w-5 h-5 text-white" />
           </div>
           <p className="text-xs sm:text-sm text-white max-w-lg leading-relaxed font-medium">
-            No course categories have been added yet. Categories created in the Admin Panel will appear here automatically.
+            {isAdmin
+              ? 'No course categories have been added yet. Categories created in the Admin Panel will appear here automatically.'
+              : 'Course categories are coming soon.'}
           </p>
           {isAdmin && onManageCategories && (
             <button
