@@ -24,7 +24,7 @@ import { ShopProductCard } from '../components/shop/ShopProductCard';
 import { ShopOrderScheduleView } from '../components/shop/ShopOrderScheduleView';
 import { ShopAboutUsView } from '../components/shop/ShopAboutUsView';
 import { ShopContactUsView } from '../components/shop/ShopContactUsView';
-import { ShopHelpCenterView } from '../components/shop/ShopHelpCenterView';
+import { SHOP_HELP_PAGES, openHelp } from '../help/openHelp';
 import { ShopCartDrawer } from '../components/shop/ShopCartDrawer';
 import { ShopProductDetailModal } from '../components/shop/ShopProductDetailModal';
 import { ShopCheckoutModal } from '../components/shop/ShopCheckoutModal';
@@ -77,7 +77,6 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
     // Only a new request should switch the screen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screenRequestId]);
-  const [activeHelpTab, setActiveHelpTab] = useState<ShopHelpTab>('order');
 
   const [selectedSport, setSelectedSport] = useState<SportCategory | null>(null);
   const [selectedSegment, setSelectedSegment] = useState<ProductSegment | null>(null);
@@ -131,8 +130,12 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
   };
 
   const handleNavigate = (screen: ShopActiveScreen, helpTab?: ShopHelpTab) => {
-    if (helpTab) {
-      setActiveHelpTab(helpTab);
+    if (screen === 'help') {
+      // "Track your order" shows the orders themselves; everything else opens the Help Centre.
+      if (helpTab === 'track') setActiveScreen('schedule');
+      else openHelp(SHOP_HELP_PAGES[helpTab || ''] || 'home', 'shop');
+      if (helpTab === 'track') window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
     if (screen === 'admin') {
       if (hasShopAdmin) {
@@ -574,15 +577,6 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
             <ShopContactUsView
               onOpenAdmin={hasShopAdmin ? () => setIsAdminOpen(true) : undefined}
               onNavigateToHelp={(tab) => handleNavigate('help', tab as ShopHelpTab)}
-            />
-          )}
-
-          {activeScreen === 'help' && (
-            <ShopHelpCenterView
-              key={activeHelpTab}
-              initialTab={activeHelpTab}
-              onNavigateToCatalog={() => handleNavigate('catalog')}
-              onNavigateToContact={() => handleNavigate('contact')}
             />
           )}
         </div>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { openHelp } from '../../help/openHelp';
 
 /**
  * The Shop's rules on returns, refunds and warranty (task 10.5d), decided by the owner on
@@ -69,6 +70,6 @@ export const ShopWarrantyText: React.FC = () => (
 /** Shown at the checkout, so that customers know the rule before they order. */
 export const ShopReturnsShortNote: React.FC<{ className?: string }> = ({ className = '' }) => (
   <p className={`text-[13px] leading-relaxed text-slate-700 ${className}`}>
-    <strong className="font-semibold text-slate-900">Please check your order.</strong> We do not take products back because you changed your mind or chose the wrong size. A faulty, wrong or broken product is exchanged if you tell us within 7 days. See Returns &amp; Refunds in the Help Center.
+    <strong className="font-semibold text-slate-900">Please check your order.</strong> We do not take products back because you changed your mind or chose the wrong size. A faulty, wrong or broken product is exchanged if you tell us within 7 days. <button type="button" onClick={() => openHelp('returns', 'shop')} className="font-semibold text-[#245BFF] underline underline-offset-4 cursor-pointer">Read the full rules</button>
   </p>
 );

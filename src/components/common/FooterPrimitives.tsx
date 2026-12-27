@@ -1,3 +1,4 @@
+import { openHelp } from '../../help/openHelp';
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2, Mail } from 'lucide-react';
 import { LegalPolicyTab } from '../modals/LegalPolicyModal';
@@ -168,6 +169,16 @@ export const FooterLegalBar: React.FC<FooterLegalBarProps> = ({
           aria-label="Legal and governance links"
           className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5"
         >
+          <button
+            type="button"
+            onClick={() => openHelp()}
+            className="min-h-6 inline-flex items-center text-white/95 hover:text-white font-semibold underline-offset-4 hover:underline transition-colors cursor-pointer"
+          >
+            Help Centre
+          </button>
+          <span aria-hidden="true" className="text-[#5E6168]">
+            ·
+          </span>
           <button
             type="button"
             onClick={() => onOpenPolicy('privacy')}

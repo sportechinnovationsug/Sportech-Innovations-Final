@@ -224,7 +224,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               <h3 className="text-base font-bold text-slate-950">3. Equipment Orders &amp; Dispatch</h3>
               <p>
                 Orders scheduled through Sportech Shop are subject to stock confirmation and
-                designated pickup hub or courier dispatch terms published inside the Shop Help Center.
+                designated pickup hub or courier dispatch terms published inside the Help Centre.
               </p>
               <h3 className="text-base font-bold text-slate-950">4. Payments and Refunds</h3>
               <p>
@@ -255,7 +255,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 A product that is faulty, wrong, not as described or broken on arrival is exchanged, at
                 Sportech&rsquo;s cost, if you tell us within 7 days of receiving it. If we cannot exchange
                 it, we refund the price and the delivery fee within 7 days after checking it. The full
-                rules are in the Shop Help Center. They do not take away your rights under Ugandan law.
+                rules are in the Help Centre. They do not take away your rights under Ugandan law.
               </p>
               <p>
                 To ask for a refund, use Enquire on the site and give your order number or course name.

@@ -285,7 +285,7 @@ export function buildLiveManualData(snapshot: LivePlatformSnapshot): LiveManualD
           heading: 'Full-Width Workspace & Top Explore Mega-Menu',
           details: [
             'Click the "Explore" button in the top navigation bar to open the organized multi-column directory covering Platform Navigation, Specialized Academies, Sports Disciplines, Student Tools, and Role Workspaces (Educator / Admin).',
-            'Use the top search bar to search across courses, or open Academic Help Desk, Enquiries, Term Schedule, and Profile & Settings directly from the top bar.',
+            'Use the top search bar to search across courses, or open the Help Centre, Enquiries, Term Schedule, and Profile & Settings directly from the top bar.',
           ],
         },
         {

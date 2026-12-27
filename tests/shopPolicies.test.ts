@@ -8,7 +8,7 @@ const read = (p: string) => fs.readFileSync(p, 'utf8').replace(/\s+/g, ' ');
 const policy = read('src/components/shop/ShopPolicyTexts.tsx');
 const terms = read('src/components/modals/LegalPolicyModal.tsx');
 
-test('the Terms and the Help Center promise the same', () => {
+test('the Terms and the Help Centre promise the same', () => {
   assert.doesNotMatch(terms, /unused items in their original condition/, 'the old refund promise is gone');
   for (const text of [policy, terms]) {
     assert.match(text, /goods once sold are not returnable/i);
@@ -24,10 +24,10 @@ test('customers read the rule before they order', () => {
 });
 
 test('customers never read notes meant for the admin', () => {
-  for (const f of ['ShopHelpCenterView', 'ShopAboutUsView']) {
-    assert.doesNotMatch(read(`src/components/shop/${f}.tsx`), /(configured in|added from) the Sportech Shop Admin Console/);
+  for (const f of ['help/HelpCentre', 'shop/ShopAboutUsView']) {
+    assert.doesNotMatch(read(`src/components/${f}.tsx`), /(configured in|added from) the Sportech Shop Admin Console/);
   }
-  const help = read('src/components/shop/ShopHelpCenterView.tsx');
-  assert.match(help, /!helpContent\.returnsPolicySummary\?\.trim\(\) \? <ShopReturnsText \/>/);
-  assert.match(help, /!helpContent\.warrantySummary\?\.trim\(\) \? <ShopWarrantyText \/>/);
+  const help = read('src/components/help/HelpCentre.tsx');
+  assert.match(help, /own\.returnsPolicySummary : own\.warrantySummary\)\?\.trim\(\)/);
+  assert.match(help, /\? <ShopReturnsText \/> : <ShopWarrantyText \/>/);
 });

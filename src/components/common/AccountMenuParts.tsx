@@ -1,5 +1,6 @@
 import React from 'react';
-import { Building2, GraduationCap, LayoutGrid, LogOut, Mic, Settings, ShoppingBag } from 'lucide-react';
+import { Building2, GraduationCap, HelpCircle, LayoutGrid, LogOut, Mic, Settings, ShoppingBag } from 'lucide-react';
+import { openHelp } from '../../help/openHelp';
 import { topBarMenuLabel, topBarMenuLink, topBarMenuSection } from './topBarStyles';
 
 /**
@@ -115,6 +116,13 @@ export const AccountMenuCommon: React.FC<CommonProps> = ({
           ))}
         </div>
       )}
+
+      <div className={topBarMenuSection}>
+        <button type="button" onClick={run(() => openHelp('home', current))} className={accountMenuItemClass}>
+          <HelpCircle className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
+          <span>Help Centre</span>
+        </button>
+      </div>
 
       <div className="mt-1 pt-1 border-t border-[#EDEDE8]">
       <button

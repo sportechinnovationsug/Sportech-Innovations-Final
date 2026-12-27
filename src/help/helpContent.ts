@@ -1,0 +1,582 @@
+/**
+ * All answers of the Help Centre (task 10.7a), one place for the whole web app.
+ *
+ * Rules for writing here:
+ * - Say only what the app really does today. When a screen, button name or rule changes, change the answer too.
+ * - Short sentences and plain words. Name buttons exactly as they are on the screen, between **stars** (shown bold).
+ * - The Shop's return and warranty rules are not repeated: `policy` shows the text of ShopPolicyTexts.
+ */
+
+export type HelpService = 'innovations' | 'education' | 'podcast' | 'shop';
+
+/** What a button under an answer does. App.tsx (HelpCentreHost) carries it out. */
+export type HelpAction =
+  | 'sign-in' | 'sign-up' | 'reset-password' | 'settings' | 'my-account'
+  | 'courses' | 'my-courses' | 'verify' | 'term-dates'
+  | 'shop' | 'my-orders' | 'podcast' | 'join-team' | 'innovations'
+  | 'policy-privacy' | 'policy-terms' | 'policy-safeguarding';
+
+export type HelpBlock =
+  | { p: string }
+  | { h: string }
+  | { steps: string[] }
+  | { list: string[] }
+  | { note: string }
+  | { table: { head: string[]; rows: string[][] } }
+  | { policy: 'returns' | 'warranty' };
+
+export interface HelpArticle {
+  id: string;
+  topic: HelpTopicId;
+  title: string;
+  /** One line under the title in lists. */
+  summary: string;
+  /** Other words people search with. */
+  words?: string;
+  body: HelpBlock[];
+  actions?: { label: string; do: HelpAction }[];
+  related?: string[];
+}
+
+export type HelpTopicId = 'account' | 'learning' | 'payments' | 'shop' | 'podcast' | 'family' | 'safety' | 'problems' | 'work';
+
+export interface HelpTopic {
+  id: HelpTopicId;
+  title: string;
+  hint: string;
+  /** Which administrators read a question about this topic (enquiries.service_id). */
+  serviceId: string;
+}
+
+export const HELP_TOPICS: HelpTopic[] = [
+  { id: 'account', title: 'Account and sign-in', hint: 'Join, password, profile, delete', serviceId: 'general' },
+  { id: 'learning', title: 'Courses and learning', hint: 'Enrol, study, hand in, certificates', serviceId: 'sportech-education' },
+  { id: 'shop', title: 'Shop orders and delivery', hint: 'Order, delivery, cancel, returns', serviceId: 'sportech-shop' },
+  { id: 'payments', title: 'Payments and refunds', hint: 'How to pay, money back', serviceId: 'general' },
+  { id: 'podcast', title: 'Podcast', hint: 'Listen, watch, ask, be a guest', serviceId: 'sportech-podcast' },
+  { id: 'family', title: 'Parents and under 18', hint: 'Permission, My children', serviceId: 'general' },
+  { id: 'problems', title: 'Something does not work', hint: 'Page, video, email, sign-in', serviceId: 'general' },
+  { id: 'safety', title: 'Safety and privacy', hint: 'Your details, report a concern', serviceId: 'general' },
+  { id: 'work', title: 'Teach or work with us', hint: 'Educators, team, partners', serviceId: 'general' },
+];
+
+export const HELP_ARTICLES: HelpArticle[] = [
+  // ---------- Account ----------
+  {
+    id: 'what-is-sportech', topic: 'account', title: 'What can I do with Sportech?',
+    summary: 'Education, Podcast and Shop with one account', words: 'about services academy start new begin',
+    body: [
+      { p: 'Sportech Innovations has three services. You use the same email address and password for all of them. The first time you enter another service or academy, we may ask you to join it.' },
+      { list: [
+        '**Sportech Education:** courses in four academies: Code, Athlete, Coach and Referees.',
+        '**Sportech Podcast:** talks about sport and technology, to watch or listen to.',
+        '**Sportech Shop:** sports gear, delivered to you or collected at a pickup point.',
+      ] },
+      { p: 'You can look around without an account. You need one to join a course, play an episode or place an order.' },
+    ],
+    actions: [{ label: 'Create an account', do: 'sign-up' }], related: ['create-account', 'join-course', 'place-order'],
+  },
+  {
+    id: 'create-account', topic: 'account', title: 'Create an account',
+    summary: 'What you need and how to join', words: 'register sign up join new get started email confirm verify',
+    body: [
+      { steps: [
+        'Press **Join** or **Get started** at the top of the page.',
+        'Fill in your name, your email address and your date of birth.',
+        'Choose a password (see the rules below) and press **Create account**.',
+        'Open the email we send you and press the link in it. This shows that the address is yours.',
+        'Sign in.',
+      ] },
+      { h: 'Rules for the password' },
+      { list: ['At least 12 characters', 'A capital letter, a small letter, a number and a sign such as ! or #', 'Not your own name or a common word'] },
+      { note: 'Are you under 18? A parent or guardian must agree first. See “I am under 18. How do I join?”.' },
+    ],
+    actions: [{ label: 'Create an account', do: 'sign-up' }], related: ['no-email', 'under-18-join', 'sign-in-problem'],
+  },
+  {
+    id: 'sign-in-problem', topic: 'account', title: 'I cannot sign in',
+    summary: 'Wrong password, too many tries, unconfirmed email', words: 'login log in locked blocked password wrong google access',
+    body: [
+      { p: 'Try these in order:' },
+      { steps: [
+        'Check that the email address is the one you joined with, without a typing mistake.',
+        'Press the eye in the password field to see what you typed.',
+        'Confirm your email address, if you have not yet: open the email we sent when you joined and press its link.',
+        'Choose a new password with **Forgot password?**.',
+        'If the Google button does not work for you, use your email address and password.',
+      ] },
+      { note: 'After several wrong tries, signing in pauses for a short time, at most 15 minutes. Wait and then try again.' },
+    ],
+    actions: [{ label: 'Choose a new password', do: 'reset-password' }, { label: 'Sign in', do: 'sign-in' }], related: ['reset-password', 'no-email'],
+  },
+  {
+    id: 'reset-password', topic: 'account', title: 'I forgot my password, or want to change it',
+    summary: 'Get a link by email, or change it in your settings', words: 'reset forgotten new password change lost',
+    body: [
+      { h: 'You forgot it' },
+      { steps: ['Press **Sign in**, then **Forgot password?**.', 'Write your email address. We send you a link.', 'Open the link and choose a new password. If the link no longer works, ask for a new one.'] },
+      { h: 'You know it and want another one' },
+      { steps: ['Open the menu with your picture or first letter, then **Profile and settings**.', 'Open **Security & 2FA**.', 'Under **Change Account Password**, write your current password and the new one.'] },
+      { note: 'Sportech never asks for your password by phone, email or message.' },
+    ],
+    actions: [{ label: 'Choose a new password', do: 'reset-password' }, { label: 'Open settings', do: 'settings' }], related: ['sign-in-problem', 'no-email', 'two-step'],
+  },
+  {
+    id: 'change-details', topic: 'account', title: 'Change my name, phone number or email address',
+    summary: 'What you change yourself and what we change', words: 'profile edit update rename picture bio',
+    body: [
+      { steps: ['Open the menu with your picture or first letter, then **Profile and settings**.', 'Change your name, phone number or the text about you.', 'Press **Save Settings**.'] },
+      { note: 'Your certificates show the name on your account. Check that it is right before you finish a course.' },
+      { p: 'You cannot change your email address yourself. Write to us and give the old and the new address. If you can, send the message from the old address, so that we know it is you.' },
+    ],
+    actions: [{ label: 'Open settings', do: 'settings' }], related: ['certificate', 'delete-account'],
+  },
+  {
+    id: 'two-step', topic: 'account', title: 'Protect my account with a code (2FA)',
+    summary: 'A second step when you sign in', words: 'two factor authentication authenticator security otp code',
+    body: [
+      { p: 'With two-factor authentication you need your password and a code from an app on your phone, so a stolen password alone is not enough.' },
+      { steps: ['Install an authenticator app, for example Google Authenticator.', 'Open **Profile and settings**, then **Security & 2FA**.', 'Follow the steps under **Two-Factor Authentication (2FA)**: scan the picture with the app and write the code it shows.'] },
+      { note: 'Keep the app on your phone. If you lose the phone, write to us.' },
+    ],
+    actions: [{ label: 'Open settings', do: 'settings' }], related: ['reset-password', 'signed-out'],
+  },
+  {
+    id: 'signed-out', topic: 'account', title: 'Why was I signed out?',
+    summary: 'We sign you out when you are away for a while', words: 'session timeout logged out inactivity expired',
+    body: [
+      { p: 'To protect your account, we sign you out after 60 minutes without any activity (30 minutes for staff). Shortly before that you see a warning on the screen.' },
+      { p: 'Sign in again to go on. Before you leave the page, finish what you are writing and send it.' },
+    ],
+    actions: [{ label: 'Sign in', do: 'sign-in' }], related: ['sign-in-problem'],
+  },
+  {
+    id: 'emails-and-bell', topic: 'account', title: 'Which emails and notices do I get?',
+    summary: 'The bell, order emails, course emails', words: 'notification bell alerts unsubscribe newsletter updates',
+    body: [
+      { p: 'The **bell** at the top shows news about your courses, your graded work and your orders.' },
+      { p: 'We also email you when your order or course request arrives and when something changes, for example when an order is on its way or a course opens.' },
+      { p: 'Shop news about new products is sent only if you subscribed at the bottom of the Shop. To stop it, write to us.' },
+    ],
+    related: ['no-email', 'order-status'],
+  },
+  {
+    id: 'delete-account', topic: 'account', title: 'Delete my account',
+    summary: 'This cannot be undone', words: 'remove close erase cancel account data',
+    body: [
+      { steps: ['Open **Profile and settings**, then **Security & 2FA**.', 'Under **Delete Account**, press **Request Deletion**.', 'Write your password and the word DELETE, then press **Permanently Delete My Account**.'] },
+      { note: 'You cannot undo this. Download your certificates first, and wait until open orders have arrived.' },
+      { p: 'For the account of your child, use **My children** instead.' },
+    ],
+    actions: [{ label: 'Open settings', do: 'settings' }], related: ['my-children', 'my-data'],
+  },
+
+  // ---------- Learning ----------
+  {
+    id: 'join-course', topic: 'learning', title: 'Join a course',
+    summary: 'Free and paid courses, whole or by unit', words: 'enrol enroll start class study academy request unlock',
+    body: [
+      { steps: ['Open **Sportech Education** and choose an academy.', 'Open a course and read what you will learn.', 'Sign in, if you have not yet.', 'Free course: press **Enrol for free**. It opens at once.', 'Paid course: choose the whole course, or press **Pay per unit** to choose single units.'] },
+      { p: 'After you send a request for a paid course, we confirm your payment with you. Then the course or the units open, and you get an email.' },
+      { p: 'You find your courses under **My courses**.' },
+    ],
+    actions: [{ label: 'See the courses', do: 'courses' }], related: ['free-trial', 'pay-course', 'course-locked'],
+  },
+  {
+    id: 'free-trial', topic: 'learning', title: 'The free 7 days for new learners',
+    summary: 'Try chosen paid courses without paying', words: 'trial free test period week',
+    body: [
+      { p: 'New learners can study some paid courses free for 7 days. If a course is part of this, you see the button **Start free trial** on its page.' },
+      { list: ['Nothing is charged by itself when the days are over.', 'To keep the course, pay for it. It then stays open.', 'You get a certificate or transcript only after the course is paid.'] },
+    ],
+    actions: [{ label: 'See the courses', do: 'courses' }], related: ['pay-course', 'join-course', 'certificate'],
+  },
+  {
+    id: 'course-locked', topic: 'learning', title: 'My course or unit is locked',
+    summary: 'Three reasons and what to do', words: 'closed cannot open unlock waiting payment confirm next unit',
+    body: [
+      { list: [
+        '**“Awaiting payment confirmation”:** we have your request but have not confirmed the payment yet. You get an email when it opens.',
+        '**You paid for single units:** the other units stay locked until you add them with **Unlock more units**.',
+        '**The unit before is not finished:** units open in order. Finish the checklist of the unit you are in and press **Complete unit**.',
+      ] },
+      { p: 'You paid and it is still locked? Write to us with the course name, the date you paid and the confirmation code of the payment.' },
+    ],
+    actions: [{ label: 'My courses', do: 'my-courses' }], related: ['pay-course', 'study-unit', 'charged-not-open'],
+  },
+  {
+    id: 'study-unit', topic: 'learning', title: 'Study a unit and mark it as finished',
+    summary: 'Readings, videos, audio and tasks', words: 'lesson progress complete checklist learn material notes',
+    body: [
+      { steps: ['Open **My courses** and choose the course.', 'Go through the readings, videos, audio and tasks of the unit.', 'When the checklist is done, press **Complete unit**. The next unit opens.'] },
+      { p: '**Study Material** is only for reading or watching; you hand in nothing. A task has the button **Submit Task**, a quiz has **Take Quiz**.' },
+      { p: 'A question about the content? Use **Ask Instructor** beside the material.' },
+    ],
+    actions: [{ label: 'My courses', do: 'my-courses' }], related: ['hand-in', 'course-locked', 'grades'],
+  },
+  {
+    id: 'hand-in', topic: 'learning', title: 'Hand in an assignment',
+    summary: 'File, link or text, and the largest file size', words: 'submit upload homework task file size too big large assignment quiz',
+    body: [
+      { steps: ['Open the unit and press **Submit Task**.', 'Choose how you hand in: **Upload File**, **Share Link** or a written text.', 'Press the button to send it. You see a message when it has arrived.'] },
+      { h: 'Good to know' },
+      { list: ['A file can be up to 750 KB, for example PDF, Word, Excel or ZIP.', 'For a larger file, put it in Google Drive or OneDrive and use **Share Link**. Set the link so that anyone with the link can view it.', 'If your educator asks for changes, you see **Revision Requested**. Then you can hand in again.'] },
+      { p: 'Hand in your own work, and say where you took something from.' },
+    ],
+    actions: [{ label: 'My courses', do: 'my-courses' }], related: ['grades', 'study-unit', 'own-work'],
+  },
+  {
+    id: 'grades', topic: 'learning', title: 'My grades and feedback',
+    summary: 'What A to F mean and why a grade is missing', words: 'marks score result gpa pass fail feedback revision percent',
+    body: [
+      { p: 'Your educator marks your work. An administrator then checks the grade before you see it, so there can be some time between the two.' },
+      { table: { head: ['Grade', 'Score'], rows: [['A', '85 to 100%'], ['B', '70 to 84%'], ['C', '55 to 69%'], ['D', '40 to 54%'], ['F', 'below 40%']] } },
+      { p: 'You find grades and comments under **My courses**. The bell tells you when something new is there.' },
+    ],
+    actions: [{ label: 'My courses', do: 'my-courses' }], related: ['hand-in', 'transcript', 'certificate'],
+  },
+  {
+    id: 'certificate', topic: 'learning', title: 'Get my certificate',
+    summary: 'When you get it and where to find it', words: 'diploma completion award finish download pdf name',
+    body: [
+      { p: 'You get a certificate when both are true:' },
+      { list: ['You finished every unit of the course.', 'The course is free, or it is paid (not only on the free 7 days).'] },
+      { steps: ['Check the name in **Profile and settings**. The certificate uses it.', 'Open **My courses**.', 'Press **View completion certificate** on the finished course and download it.'] },
+      { note: 'After a certificate has been issued, we can no longer refund the course.' },
+    ],
+    actions: [{ label: 'My courses', do: 'my-courses' }], related: ['verify-certificate', 'transcript', 'change-details'],
+  },
+  {
+    id: 'transcript', topic: 'learning', title: 'Get a transcript of my results',
+    summary: 'A list of your units and grades', words: 'record results gpa partial full document',
+    body: [
+      { p: 'A transcript lists the units you finished and your grades. You can open one as soon as you have finished one unit of a course that is free or paid.' },
+      { steps: ['Open **My courses**.', 'On the course, press **Partial transcript** or, when everything is finished, **Full transcript (GPA)**.'] },
+    ],
+    actions: [{ label: 'My courses', do: 'my-courses' }], related: ['grades', 'certificate', 'verify-certificate'],
+  },
+  {
+    id: 'verify-certificate', topic: 'learning', title: 'Check if a certificate is real',
+    summary: 'For employers, clubs and federations', words: 'verify validate qr code genuine fake employer id number',
+    body: [
+      { p: 'Anyone can check a Sportech certificate or transcript, without an account.' },
+      { steps: ['Scan the QR code on the document, or open the check page.', 'Write the number on the document. It starts with **SPT-**.', 'You see whose it is, for which course, and whether it is still valid.'] },
+      { p: 'If the number is not found, check for a typing mistake. If it still is not found, write to us.' },
+    ],
+    actions: [{ label: 'Check a certificate', do: 'verify' }], related: ['certificate', 'transcript'],
+  },
+  {
+    id: 'live-class', topic: 'learning', title: 'Join a live class',
+    summary: 'Where to find it and how the waiting room works', words: 'live lecture online meeting zoom stream waiting room schedule',
+    body: [
+      { steps: ['Join the course that the live class belongs to.', 'Open **My courses**, then **Live lectures**.', 'Press **Join Live Lecture Now**. If it has not started yet, enter the waiting room; the class opens there by itself.'] },
+      { p: 'You need a steady internet connection. Wi-Fi uses less of your mobile data.' },
+    ],
+    actions: [{ label: 'My courses', do: 'my-courses' }, { label: 'See term dates', do: 'term-dates' }], related: ['video-problem', 'join-course'],
+  },
+  {
+    id: 'leave-course', topic: 'learning', title: 'Leave a course',
+    summary: 'Unenrol, and come back later', words: 'unenrol unenroll quit stop drop cancel course',
+    body: [
+      { steps: ['Open **My courses** and find the course.', 'Press **Unenrol from course** and confirm.'] },
+      { p: 'You can enrol again later. Leaving a course does not send your money back by itself: if you want a refund, ask for it within 7 days of paying.' },
+    ],
+    actions: [{ label: 'My courses', do: 'my-courses' }], related: ['refund-course'],
+  },
+  {
+    id: 'own-work', topic: 'learning', title: 'Doing your own work',
+    summary: 'Copying, sources and AI tools', words: 'plagiarism honour honor code integrity cheating ai chatgpt copy',
+    body: [
+      { list: ['Hand in work you did yourself.', 'If you use words, pictures or code from someone else, say where they come from.', 'If you used an AI tool, say so and check what it wrote.', 'Do not share quiz answers or do a test for someone else.'] },
+      { p: 'If the rules are broken, a certificate can be taken back.' },
+    ],
+    actions: [{ label: 'Read the terms', do: 'policy-terms' }], related: ['hand-in', 'grades'],
+  },
+
+  // ---------- Shop ----------
+  {
+    id: 'place-order', topic: 'shop', title: 'Place an order',
+    summary: 'From the product to the confirmation', words: 'buy purchase checkout bag cart shopping how to order',
+    body: [
+      { steps: ['Open the **Shop** and choose a product.', 'Choose the size or type, if there is one, and add it to your bag.', 'Open the bag at the top and go to the checkout. Sign in if we ask you to; your bag is kept.', 'Choose **Delivery to your door** or **Collect at a pickup point**.', 'Check your phone number, the address and the total, then place the order.'] },
+      { p: 'You see an order number and get an email. Keep the number: we ask for it when you write to us.' },
+      { note: 'Check the size and colour before you order. We do not take products back because of a wrong size.' },
+    ],
+    actions: [{ label: 'Open the Shop', do: 'shop' }], related: ['delivery', 'pay-order', 'order-status'],
+  },
+  {
+    id: 'delivery', topic: 'shop', title: 'Delivery and pickup',
+    summary: 'Where we deliver and what it costs', words: 'shipping courier fee cost price transport district kampala collect station time',
+    body: [
+      { h: 'Delivery to your door' },
+      { p: 'Choose your district at the checkout. You see the delivery fee before you order.' },
+      { h: 'Collect at a pickup point' },
+      { p: 'Collecting is free. The checkout shows the pickup points that are open now. If it shows none, please choose delivery.' },
+      { p: 'We email you when the order is on its way or ready to collect. Keep your phone on, because the courier may call you.' },
+    ],
+    actions: [{ label: 'My orders', do: 'my-orders' }], related: ['order-status', 'change-order', 'pay-order'],
+  },
+  {
+    id: 'order-status', topic: 'shop', title: 'Where is my order?',
+    summary: 'See the status and what it means', words: 'track tracking status dispatched delivered late missing waiting not arrived',
+    body: [
+      { p: 'Sign in and open **My orders**. There you see every order and its status:' },
+      { table: { head: ['Status', 'What it means'], rows: [
+        ['Pending', 'We have your order and still have to look at it. You can cancel it.'],
+        ['Confirmed', 'We accepted your order.'],
+        ['Processing', 'We are preparing it.'],
+        ['Dispatched', 'It is on its way, or ready at the pickup point.'],
+        ['Delivered', 'You have received it.'],
+        ['Cancelled', 'The order was stopped.'],
+      ] } },
+      { p: 'Is it taking too long? Write to us with your order number.' },
+    ],
+    actions: [{ label: 'My orders', do: 'my-orders' }], related: ['delivery', 'change-order'],
+  },
+  {
+    id: 'change-order', topic: 'shop', title: 'Cancel or change an order',
+    summary: 'You can cancel until we start preparing it', words: 'cancel stop wrong address edit order size',
+    body: [
+      { steps: ['Open **My orders**.', 'Press **Cancel order** and confirm.'] },
+      { p: 'The button is there while the status is **Pending**. If you already paid, you get all your money back.' },
+      { p: 'You cannot change an order yourself. While it is pending, cancel it and order again. After that, write to us as soon as you can with your order number and what is wrong.' },
+    ],
+    actions: [{ label: 'My orders', do: 'my-orders' }], related: ['returns', 'order-status'],
+  },
+  {
+    id: 'returns', topic: 'shop', title: 'Return & Refund Policy',
+    summary: 'A faulty, wrong or broken product', words: 'return refund exchange money back damaged broken faulty wrong item size',
+    body: [{ policy: 'returns' }], related: ['warranty', 'change-order'],
+  },
+  {
+    id: 'warranty', topic: 'shop', title: 'Product Warranty',
+    summary: 'Faults in how the product was made', words: 'guarantee fault defect repair broken',
+    body: [{ policy: 'warranty' }], related: ['returns'],
+  },
+  {
+    id: 'team-order', topic: 'shop', title: 'Order for a team, school or club',
+    summary: 'Many pieces, names and numbers', words: 'bulk kits jersey wholesale academy group quote large',
+    body: [
+      { p: 'For a larger order, write to us before you order. Please tell us:' },
+      { list: ['what you need and how many pieces;', 'the sizes and colours;', 'names or numbers to print, if you want them;', 'the date you need it and the district.'] },
+      { p: 'We answer whether we can do it and what it costs.' },
+    ],
+    related: ['place-order', 'delivery'],
+  },
+
+  // ---------- Payments ----------
+  {
+    id: 'pay-order', topic: 'payments', title: 'Pay for a Shop order',
+    summary: 'When it arrives, by cash or mobile money', words: 'payment cash on delivery mobile money mtn airtel card pesapal',
+    body: [
+      { p: 'You pay when you get your order: to the courier, or at the pickup point. You can use cash or mobile money.' },
+      { p: 'When online payment is open, you also see a button to pay after ordering, with mobile money or a card through Pesapal.' },
+      { note: 'Prices are in Uganda shillings (UGX). Before you order, the checkout shows the full total with delivery.' },
+    ],
+    actions: [{ label: 'My orders', do: 'my-orders' }], related: ['place-order', 'safe-payment', 'returns'],
+  },
+  {
+    id: 'pay-course', topic: 'payments', title: 'Pay for a course',
+    summary: 'Online, or another way with our team', words: 'payment fee price mobile money card pesapal unit course cost',
+    body: [
+      { list: [
+        '**Online:** when online payment is open, press the pay button on the course page. You pay with mobile money or a card through Pesapal, and the course opens when the payment is confirmed.',
+        '**Another way:** press **Pay another way**. This sends a request and charges nothing. Our team agrees the payment with you, and the course opens when we have confirmed it.',
+      ] },
+      { p: 'You can also pay for single units with **Pay per unit** and add more later.' },
+    ],
+    actions: [{ label: 'See the courses', do: 'courses' }], related: ['course-locked', 'refund-course', 'safe-payment'],
+  },
+  {
+    id: 'charged-not-open', topic: 'payments', title: 'I paid, but it does not show',
+    summary: 'Money taken, but the course or order is not paid', words: 'charged deducted payment failed pending missing twice double',
+    body: [
+      { steps: ['Wait a few minutes and open the page again. A payment can take a moment to arrive.', 'Look for the message or email of your mobile money, bank or Pesapal. It has a confirmation code.', 'Do not pay a second time.', 'Write to us with the code, the amount, the date, and the course name or order number.'] },
+      { note: 'Never send us your PIN, password or full card number.' },
+    ],
+    related: ['course-locked', 'safe-payment'],
+  },
+  {
+    id: 'refund-course', topic: 'payments', title: 'Get my money back for a course',
+    summary: 'Within 7 days of paying', words: 'refund return money cancel course reimburse',
+    body: [
+      { p: 'You can ask for all your money back within 7 days of paying, as long as no certificate has been issued for the course.' },
+      { steps: ['Write to us and choose “Payments and refunds”.', 'Give the course name, the date you paid and, if you paid online, the confirmation code.'] },
+      { p: 'Online payments go back the way you paid, through Pesapal. How long that takes can differ. The course closes when it is refunded; you can enrol again at any time.' },
+    ],
+    actions: [{ label: 'Read the terms', do: 'policy-terms' }], related: ['returns', 'leave-course'],
+  },
+  {
+    id: 'safe-payment', topic: 'payments', title: 'Pay safely',
+    summary: 'What we never ask for', words: 'scam fraud pin security card details fake message',
+    body: [
+      { list: ['We never ask for your mobile money PIN, your password or your full card number.', 'Online you pay on the page of Pesapal. Sportech does not see or keep your card number or PIN.', 'Somebody asks you to pay in the name of Sportech and you are not sure? Do not pay. Write to us first at the address in this Help Centre.'] },
+    ],
+    related: ['charged-not-open', 'report-concern'],
+  },
+
+  // ---------- Podcast ----------
+  {
+    id: 'listen', topic: 'podcast', title: 'Listen to or watch an episode',
+    summary: 'You need a free account', words: 'play audio video stream talk show podcast sign in',
+    body: [
+      { steps: ['Open **Sportech Podcast**.', 'Sign in or create a free account.', 'Choose an episode and press play.'] },
+      { p: 'To find something, use the filters for format, category, topic, language and show.' },
+      { p: 'Upcoming episodes show a date. They open when they start.' },
+    ],
+    actions: [{ label: 'Open the Podcast', do: 'podcast' }], related: ['podcast-chat', 'video-problem'],
+  },
+  {
+    id: 'podcast-chat', topic: 'podcast', title: 'Ask a question or write a comment',
+    summary: 'In the chat of an episode', words: 'chat comment message live question speaker conversation',
+    body: [
+      { steps: ['Sign in and open the episode.', 'Choose whether you ask a question or write a comment.', 'Write your message and press **Send**.'] },
+      { p: 'Other people can read it. Be kind, and do not write phone numbers, addresses or other private details.' },
+      { p: 'A person under 18 can write only if the parent allows it.' },
+    ],
+    actions: [{ label: 'Open the Podcast', do: 'podcast' }], related: ['listen', 'report-concern', 'my-children'],
+  },
+  {
+    id: 'be-a-guest', topic: 'podcast', title: 'Be a guest or suggest a topic',
+    summary: 'Tell us your story or idea', words: 'speaker host pitch idea propose interview sponsor',
+    body: [
+      { p: 'Write to us and choose “Podcast”. Tell us:' },
+      { list: ['who you are and what you do;', 'the topic, and why listeners would care;', 'the language you would speak;', 'how we can reach you.'] },
+      { p: 'Do you want to sponsor a show? Write to us in the same way.' },
+    ],
+    related: ['listen', 'work-with-us'],
+  },
+
+  // ---------- Family ----------
+  {
+    id: 'under-18-join', topic: 'family', title: 'I am under 18. How do I join?',
+    summary: 'A parent or guardian agrees first', words: 'child kid young teenager minor age permission parent consent birth date',
+    body: [
+      { steps: ['Press **Join** and give your real date of birth.', 'Write the email address of your parent or guardian. We send them a message.', 'They read it, use their own account and agree.', 'Sportech phones them to check.', 'After that call they get an email. Now you can create your account.'] },
+      { p: 'Tell your parent that a message is coming, and ask them to look in the Spam folder too.' },
+      { p: 'Did you choose the wrong date by mistake? You can correct it on the same screen.' },
+    ],
+    actions: [{ label: 'Join', do: 'sign-up' }], related: ['parent-agree', 'child-limits'],
+  },
+  {
+    id: 'parent-agree', topic: 'family', title: 'I am a parent. How do I give permission?',
+    summary: 'From the email to our phone call', words: 'consent guardian approve child request email link expired call',
+    body: [
+      { steps: ['Open the email “A young person asks for your permission” and press the button in it.', 'Sign in, or create your own account with **the same email address** the message was sent to. You must be 18 or over.', 'Read what we keep about the child, fill in the form and agree.', 'Wait for our call to the number you gave.', 'After the call we email you, and your child can create the account.'] },
+      { p: 'If you do not agree, press the button to decline. No account is made and we keep nothing about the request.' },
+      { note: 'A request stays open for 7 days. After that, your child must ask again.' },
+    ],
+    actions: [{ label: 'Sign in', do: 'sign-in' }], related: ['my-children', 'child-limits', 'no-email'],
+  },
+  {
+    id: 'my-children', topic: 'family', title: 'My children: see, change or stop',
+    summary: 'Messages, yearly renewal and withdrawing', words: 'parent withdraw consent permission chat renew close child account',
+    body: [
+      { p: 'Sign in with the account you used to agree. Open **Profile and settings** and look for **My children**. You can:' },
+      { list: ['see the account of your child;', 'allow or stop messages in chats;', 'agree for one more year. We remind you by email before the year is over;', 'withdraw your permission.'] },
+      { note: 'When you withdraw, the account closes at once. After 30 days we delete everything about the child, certificates too. Until then you can open it again.' },
+      { p: 'When your child turns 18, the account becomes their own.' },
+    ],
+    actions: [{ label: 'Open settings', do: 'settings' }], related: ['child-limits', 'my-data'],
+  },
+  {
+    id: 'child-limits', topic: 'family', title: 'What an account under 18 can and cannot do',
+    summary: 'Courses yes, buying no', words: 'child restrictions order pay chat limits kid safe',
+    body: [
+      { table: { head: ['A young person can', 'A parent must do it'], rows: [
+        ['Join free courses', 'Place Shop orders'],
+        ['Send a request for a paid course', 'Pay for the course'],
+        ['Write messages, if the parent allows it', 'Allow or stop messages'],
+      ] } },
+    ],
+    related: ['under-18-join', 'my-children'],
+  },
+
+  // ---------- Problems ----------
+  {
+    id: 'page-problem', topic: 'problems', title: 'A page is blank, slow or shows an error',
+    summary: 'Five things to try', words: 'not loading crash error bug freeze white screen refresh slow broken',
+    body: [
+      { steps: ['Check your internet connection: does another website open?', 'Load the page again.', 'Close the page and open it again.', 'Update your browser (Chrome, Safari, Edge or Firefox).', 'Try another browser or phone.'] },
+      { p: 'Does it still happen? Write to us and say which page it was, what you pressed and what you saw. That helps us to repair it.' },
+    ],
+    related: ['video-problem', 'sign-in-problem'],
+  },
+  {
+    id: 'video-problem', topic: 'problems', title: 'A video or audio does not play',
+    summary: 'No picture, no sound, or it stops', words: 'youtube sound volume buffering playback stream unavailable mute',
+    body: [
+      { steps: ['Check the volume of your phone and that it is not on silent.', 'Press play again; some phones start only after a second press.', 'Switch between Wi-Fi and mobile data.', 'If you use an ad blocker, turn it off for this website.', 'Try another browser.'] },
+      { p: 'Is it only one video? Write to us with its name. Perhaps it was moved or removed.' },
+    ],
+    related: ['page-problem', 'live-class', 'listen'],
+  },
+  {
+    id: 'no-email', topic: 'problems', title: 'I did not get an email from Sportech',
+    summary: 'Look in Spam first', words: 'mail inbox spam junk confirm link verification missing not received',
+    body: [
+      { steps: ['Wait a few minutes.', 'Look in the **Spam** or **Junk** folder. If it is there, mark it as “not spam”.', 'Search your mailbox for “Sportech”.', 'Check that you wrote your address correctly.', 'Ask for the email again. To confirm your address, use **Send Verification Email** in **Profile and settings**.'] },
+      { p: 'Our emails come from sportechinnovationsug@gmail.com. Save this address in your contacts.' },
+    ],
+    related: ['sign-in-problem', 'emails-and-bell'],
+  },
+
+  // ---------- Safety ----------
+  {
+    id: 'report-concern', topic: 'safety', title: 'Report a safety concern',
+    summary: 'Bullying, unwanted contact, a child in danger', words: 'abuse harassment safeguarding bully danger child protection police helpline',
+    body: [
+      { note: 'Is someone in danger now? In Uganda, call the police on **999** or **112**. For a child you can call the free child helpline Sauti on **116**, day and night.' },
+      { p: 'If something on Sportech worries you, for example a message, a person or a class, tell us:' },
+      { list: ['what happened and when;', 'where on the website;', 'who was involved, if you know;', 'how we can reach you.'] },
+      { p: 'Only our administrators read your message. Are you under 18? Please tell an adult you trust too.' },
+    ],
+    actions: [{ label: 'Our safeguarding rules', do: 'policy-safeguarding' }], related: ['my-children', 'safe-payment'],
+  },
+  {
+    id: 'my-data', topic: 'safety', title: 'What do you keep about me?',
+    summary: 'See, correct or delete your details', words: 'privacy personal data gdpr information birth date delete copy',
+    body: [
+      { p: 'We keep what we need for your account, courses and orders. The Privacy Policy explains it all.' },
+      { list: ['We do not keep the date of birth of an adult, only that you are 18 or over.', 'We do not keep card numbers or mobile money PINs.'] },
+      { p: 'You can ask for a copy of your details, or ask us to correct or delete them. Write to us from the email address of your account.' },
+    ],
+    actions: [{ label: 'Read the Privacy Policy', do: 'policy-privacy' }], related: ['delete-account', 'change-details'],
+  },
+
+  // ---------- Work ----------
+  {
+    id: 'educator-sign-in', topic: 'work', title: 'Sign in as an educator',
+    summary: 'With the account an administrator made for you', words: 'teacher coach instructor staff console login username',
+    body: [
+      { p: 'An administrator makes your educator account and gives you your username.' },
+      { steps: ['Press **Sign in** in Sportech Education.', 'Choose the role **Educator** and your academy.', 'Write your username or email address and your password.'] },
+      { p: 'You then find your courses, materials, hand-ins and live classes in your console. Is a course missing? Ask your administrator to add you to it.' },
+    ],
+    actions: [{ label: 'Sign in', do: 'sign-in' }], related: ['work-with-us', 'two-step'],
+  },
+  {
+    id: 'work-with-us', topic: 'work', title: 'Teach, work or partner with us',
+    summary: 'Join the team or start a partnership', words: 'job career volunteer partner sponsor school federation apply educator',
+    body: [
+      { list: ['**Teach or join the team:** open **Join our team** on Sportech Innovations and send the form.', '**Partner with us,** as a school, club, federation or company: write to us and say what you have in mind.'] },
+    ],
+    actions: [{ label: 'Join our team', do: 'join-team' }], related: ['educator-sign-in', 'be-a-guest'],
+  },
+];
+
+/** The first answers in the Help menu of each service. */
+export const POPULAR: Record<HelpService, string[]> = {
+  innovations: ['what-is-sportech', 'create-account', 'sign-in-problem', 'under-18-join', 'work-with-us'],
+  education: ['join-course', 'course-locked', 'hand-in', 'certificate', 'pay-course'],
+  podcast: ['listen', 'podcast-chat', 'be-a-guest', 'video-problem', 'sign-in-problem'],
+  shop: ['place-order', 'order-status', 'delivery', 'returns', 'change-order'],
+};
+
+/** The topic that comes first in the Help Centre, by service. */
+export const FIRST_TOPIC: Record<HelpService, HelpTopicId> = {
+  innovations: 'account', education: 'learning', podcast: 'podcast', shop: 'shop',
+};
+
+export const findArticle = (id: string | null | undefined) => HELP_ARTICLES.find((a) => a.id === id);
+export const findTopic = (id: string | null | undefined) => HELP_TOPICS.find((t) => t.id === id);

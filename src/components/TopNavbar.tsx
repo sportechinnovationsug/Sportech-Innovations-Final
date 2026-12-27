@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { HelpMenuPanel } from './help/HelpMenu';
+import { openHelp } from '../help/openHelp';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from './common/AccountMenuParts';
 import { NotificationBell } from './common/NotificationBell';
 import {
@@ -18,10 +20,7 @@ import {
   Edit3,
   GraduationCap,
   LifeBuoy,
-  FileCheck,
   Award,
-  Shield,
-  Monitor,
   Home,
   LayoutGrid,
   Compass,
@@ -76,16 +75,7 @@ import {
   topBarPhoneMenuSection,
   topBarPhoneMenuRow,
   topBarMenuPanel,
-  topBarMenuHeader,
-  topBarMenuHeading,
-  topBarMenuSub,
-  topBarMenuItem,
-  topBarMenuIcon,
-  topBarMenuTitle,
-  topBarMenuHint,
   topBarMenuLink,
-  topBarMenuSection,
-  topBarMenuLabel,
 } from './common/topBarStyles';
 import { SportIcon } from './SportIcon';
 import type { AdminTab } from '../pages/AdminPage';
@@ -112,7 +102,6 @@ export interface TopNavbarProps {
   openBrandModal?: () => void;
   adminActiveTab?: AdminTab;
   setAdminActiveTab?: (tab: AdminTab) => void;
-  openHelpDeskModal?: (topic?: string) => void;
   pendingApprovalsCount?: number;
   openErrorReportsCount?: number;
   overlayHero?: boolean;
@@ -141,7 +130,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   openBrandModal,
   adminActiveTab = 'materials',
   setAdminActiveTab,
-  openHelpDeskModal,
   pendingApprovalsCount = 0,
   openErrorReportsCount = 0,
 }) => {
@@ -680,7 +668,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               <span className="hidden lg:inline">Enquire</span>
             </button>
 
-            {/* Academic Help Desk Dropdown */}
+            {/* Help menu (task 10.7a), shared by all services */}
             <div ref={helpMenuRef} className="relative">
               <button
                 type="button"
@@ -690,11 +678,11 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   setHelpDropdownOpen((prev) => !prev);
                 }}
                 aria-expanded={helpDropdownOpen}
-                aria-label="Help Desk"
+                aria-label="Help"
                 className={`inline-flex ${topBarGhostButton}`}
               >
                 <HelpCircle className="w-[18px] h-[18px]" />
-                <span className="hidden lg:inline">Help Desk</span>
+                <span className="hidden lg:inline">Help</span>
                 <ChevronDown
                   className={`hidden lg:block w-3.5 h-3.5 text-[#9A9DA4] transition-transform ${
                     helpDropdownOpen ? 'rotate-180' : ''
@@ -702,145 +690,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 />
               </button>
 
-              {helpDropdownOpen && (
-                <div className={topBarMenuPanel('20rem')}>
-                  <div className={topBarMenuHeader}>
-<p className={topBarMenuHeading}>Help</p>
-<p className={topBarMenuSub}>Studying with Sportech Education</p>
-</div>
-
-                  <div className="pt-1 space-y-0.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setHelpDropdownOpen(false);
-                        if (openHelpDeskModal) openHelpDeskModal('getting_started');
-                      }}
-                      className={topBarMenuItem}
-                    >
-                      <span className={topBarMenuIcon}><GraduationCap className="w-[18px] h-[18px]" aria-hidden="true" /></span>
-<div className="min-w-0">
-                        <div className={topBarMenuTitle}>Getting started</div>
-                        <div className={topBarMenuHint}>Find your way around the academies</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setHelpDropdownOpen(false);
-                        openEnquiryModal();
-                      }}
-                      className={topBarMenuItem}
-                    >
-                      <span className={topBarMenuIcon}><Mail className="w-[18px] h-[18px]" aria-hidden="true" /></span>
-<div className="min-w-0">
-                        <div className={topBarMenuTitle}>Contact support</div>
-                        <div className={topBarMenuHint}>Send a question to our team</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setHelpDropdownOpen(false);
-                        if (openHelpDeskModal) openHelpDeskModal('assessments');
-                      }}
-                      className={topBarMenuItem}
-                    >
-                      <span className={topBarMenuIcon}><FileCheck className="w-[18px] h-[18px]" aria-hidden="true" /></span>
-<div className="min-w-0">
-                        <div className={topBarMenuTitle}>Notes and assignments</div>
-                        <div className={topBarMenuHint}>What to read and what to hand in</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setHelpDropdownOpen(false);
-                        if (openHelpDeskModal) openHelpDeskModal('grading');
-                      }}
-                      className={topBarMenuItem}
-                    >
-                      <span className={topBarMenuIcon}><Award className="w-[18px] h-[18px]" aria-hidden="true" /></span>
-<div className="min-w-0">
-                        <div className={topBarMenuTitle}>Grades and certificates</div>
-                        <div className={topBarMenuHint}>How marks and certificates work</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setHelpDropdownOpen(false);
-                        if (openHelpDeskModal) openHelpDeskModal('integrity');
-                      }}
-                      className={topBarMenuItem}
-                    >
-                      <span className={topBarMenuIcon}><Shield className="w-[18px] h-[18px]" aria-hidden="true" /></span>
-<div className="min-w-0">
-                        <div className={topBarMenuTitle}>Honour code</div>
-                        <div className={topBarMenuHint}>Doing your own work and citing sources</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setHelpDropdownOpen(false);
-                        if (openHelpDeskModal) openHelpDeskModal('technical');
-                      }}
-                      className={topBarMenuItem}
-                    >
-                      <span className={topBarMenuIcon}><Monitor className="w-[18px] h-[18px]" aria-hidden="true" /></span>
-<div className="min-w-0">
-                        <div className={topBarMenuTitle}>Video and technical help</div>
-                        <div className={topBarMenuHint}>Fix playback and browser problems</div>
-                      </div>
-                    </button>
-
-                    <div className={topBarMenuSection}>
-<p className={topBarMenuLabel}>More help</p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setHelpDropdownOpen(false);
-                          openScheduleModal();
-                        }}
-                        className={topBarMenuLink}
-                      >
-                        <Calendar className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
-                        <span>Term dates</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setHelpDropdownOpen(false);
-                          openDocsModal();
-                        }}
-                        className={topBarMenuLink}
-                      >
-                        <Layers className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
-                        <span>Platform documentation</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setHelpDropdownOpen(false);
-                          navigateTo('contact');
-                        }}
-                        className={topBarMenuLink}
-                      >
-                        <Phone className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
-                        <span>Contact admissions</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
+              {helpDropdownOpen && <HelpMenuPanel service="education" onClose={() => setHelpDropdownOpen(false)} />}
             </div>
 
             {/* Get started OR Authenticated Account Dropdown */}
@@ -1500,14 +1350,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     type="button"
                     onClick={() => {
                       closeAllMenus();
-                      if (openHelpDeskModal) openHelpDeskModal('getting_started');
+                      openHelp('home', 'education');
                     }}
                     className="w-full text-left px-3.5 py-3 rounded-xl text-xs font-semibold text-[#245BFF] hover:bg-blue-50 border border-stone-200/60 flex items-center gap-3 transition-colors cursor-pointer"
                   >
                     <LifeBuoy className="w-4 h-4 shrink-0" />
                     <div>
-                      <div className="font-bold">Academic Help Desk</div>
-                      <div className="text-[11px] text-slate-500">Orientation, grading &amp; tech support</div>
+                      <div className="font-bold">Help Centre</div>
+                      <div className="text-[11px] text-slate-500">Search all answers or write to us</div>
                     </div>
                   </button>
 

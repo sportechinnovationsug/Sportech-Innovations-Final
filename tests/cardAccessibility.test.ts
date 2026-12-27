@@ -55,6 +55,6 @@ describe('cards, carousels and tap targets (task 9.8d)', () => {
   it('gives carousel dots and footer legal links a 24px tap area', () => {
     assert.match(read('src/components/innovations/VisualCarousel.tsx'), /h-6 min-w-6/);
     const footer = read('src/components/common/FooterPrimitives.tsx');
-    assert.equal((footer.match(/min-h-6 inline-flex items-center/g) || []).length, 7);
+    assert.equal((footer.match(/min-h-6 inline-flex items-center/g) || []).length, 8);
   });
 });

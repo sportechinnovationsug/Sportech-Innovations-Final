@@ -398,7 +398,7 @@ export const DEFAULT_CONTACT_CONTENT: ContactUsContent = {
 };
 
 export const DEFAULT_HELP_CONTENT: HelpCenterContent = {
-  bannerTitle: 'Sportech Shop Help Center',
+  bannerTitle: 'Sportech Shop Help Centre',
   bannerSubtitle: '',
   hotlineDisplay: '',
   whatsappDisplay: '',
