@@ -48,6 +48,7 @@ import {
   HomePageContent,
   DEFAULT_HOME_CONTENT,
 } from '../../services/shop/shopSiteContent';
+import { ConfirmDialogModal } from '../ConfirmDialogModal';
 import { ShopProductImageManager } from './ShopProductImageManager';
 import { ShopHomePageCMS } from './ShopHomePageCMS';
 import { ShopPickupLocationsManager } from './ShopPickupLocationsManager';
@@ -133,6 +134,9 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
   const [activeTab, setActiveTab] = useState<ShopAdminTab>(initialTab || 'overview');
   const [products, setProducts] = useState<ShopProduct[]>([]);
   const [orders, setOrders] = useState<ShopOrder[]>([]);
+  // Cancelling asks first, in our own box with clear buttons.
+  const [orderToCancel, setOrderToCancel] = useState<string | null>(null);
+  const [cancellingOrder, setCancellingOrder] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -512,13 +516,12 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
 
   const handleUpdateOrderStatus = async (
     orderId: string,
-    newStatus: OrderStatus
+    newStatus: OrderStatus,
+    confirmed = false
   ) => {
     if (!hasShopAdmin) return;
-    if (
-      newStatus === 'cancelled' &&
-      !window.confirm('Cancel this order? Its items go back into stock, and a cancelled order cannot be reopened.')
-    ) {
+    if (newStatus === 'cancelled' && !confirmed) {
+      setOrderToCancel(orderId);
       return;
     }
     try {
@@ -1846,6 +1849,32 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
     </div>
   );
 
+  const cancelledOrder = orders.find((o) => o.id === orderToCancel);
+  const cancelOrderModal = (
+    <ConfirmDialogModal
+      isOpen={Boolean(orderToCancel)}
+      serviceName="Sportech Shop"
+      topic="Cancel order"
+      title="Cancel this order?"
+      message={`${
+        cancelledOrder ? `Order ${cancelledOrder.orderNumber} of ${cancelledOrder.customerName}` : 'This order'
+      } will be cancelled. Its items go back into stock, the customer is told by email, and it cannot be reopened.`}
+      confirmLabel="Yes, cancel the order"
+      cancelLabel="Keep the order"
+      isProcessing={cancellingOrder}
+      onConfirm={async () => {
+        if (!orderToCancel) return;
+        setCancellingOrder(true);
+        await handleUpdateOrderStatus(orderToCancel, 'cancelled', true);
+        setCancellingOrder(false);
+        setOrderToCancel(null);
+      }}
+      onClose={() => {
+        if (!cancellingOrder) setOrderToCancel(null);
+      }}
+    />
+  );
+
   const deleteConfirmationModal = productToDelete && (
     <div className="fixed inset-0 z-[70] overflow-y-auto">
       <div
@@ -1958,6 +1987,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
 
         <div>{renderTabBody()}</div>
         {deleteConfirmationModal}
+        {cancelOrderModal}
       </div>
     );
   }
@@ -2077,6 +2107,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
       </div>
 
       {deleteConfirmationModal}
+      {cancelOrderModal}
     </div>
   );
 };

@@ -1,8 +1,9 @@
 import React, { useState, useRef } from 'react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
-import { CheckCircle2, Copy, Check, ArrowRight, MapPin, Truck } from 'lucide-react';
+import { CheckCircle2, Copy, Mail, Check, ArrowRight, MapPin, Truck } from 'lucide-react';
 import { ShopOrder, OrderItemSnapshot } from '../../types';
 import { formatUGX, formatShopDate, shopPaymentInstruction } from '../../services/shop/shopFormat';
+import { useAuth } from '../../context/AuthContext';
 import { ShopPayOnlineButton } from './ShopPayOnlineButton';
 
 interface ShopOrderConfirmationModalProps {
@@ -17,6 +18,7 @@ export const ShopOrderConfirmationModal: React.FC<ShopOrderConfirmationModalProp
   onViewOrders,
 }) => {
   const [copied, setCopied] = useState(false);
+  const { user } = useAuth();
 
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogA11y(dialogRef, { active: Boolean(order), onClose: onClose });
@@ -137,6 +139,17 @@ export const ShopOrderConfirmationModal: React.FC<ShopOrderConfirmationModalProp
 
             {order.id && (order.paymentStatus || 'unpaid') === 'unpaid' && order.orderStatus !== 'cancelled' && (
               <ShopPayOnlineButton orderId={order.id} amount={order.totalAmount} />
+            )}
+
+            {/* Emails go only to a confirmed sign-in address (task 10.6b). */}
+            {user?.email && user.emailVerified && (
+              <p className="text-xs text-slate-700 bg-[#FAF8F5] border border-stone-200 rounded-xl px-3 py-2 leading-relaxed flex items-start gap-2">
+                <Mail className="w-4 h-4 text-[#245BFF] shrink-0 mt-0.5" aria-hidden="true" />
+                <span className="min-w-0 wrap-break-word">
+                  We are sending the details to <strong className="font-semibold">{user.email}</strong>. If you do not see the
+                  email in a few minutes, check your Spam folder too.
+                </span>
+              </p>
             )}
 
             <div className="pt-2 flex items-center gap-3">

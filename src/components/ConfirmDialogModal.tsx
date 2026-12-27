@@ -10,6 +10,9 @@ interface ConfirmDialogModalProps {
   cancelLabel?: string;
   variant?: 'danger' | 'warning' | 'primary';
   isProcessing?: boolean;
+  /** Small line above the title: which service is asking, and about what. */
+  serviceName?: string;
+  topic?: string;
   onConfirm: () => void;
   onClose: () => void;
 }
@@ -22,6 +25,8 @@ export const ConfirmDialogModal: React.FC<ConfirmDialogModalProps> = ({
   cancelLabel = 'Cancel',
   variant = 'danger',
   isProcessing = false,
+  serviceName = 'Sportech Education',
+  topic,
   onConfirm,
   onClose,
 }) => {
@@ -94,9 +99,9 @@ export const ConfirmDialogModal: React.FC<ConfirmDialogModalProps> = ({
 
             <div className="min-w-0 pt-0.5">
               <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
-                <span>Sportech Education</span>
+                <span>{serviceName}</span>
                 <span aria-hidden="true">·</span>
-                <span className={subtitleClass}>{subtitleLabel}</span>
+                <span className={subtitleClass}>{topic || subtitleLabel}</span>
               </div>
               <h3
                 id="confirm-dialog-title"

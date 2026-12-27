@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Truck, MapPin, Package, RefreshCw, ArrowRight, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { PickupLocation, ShopOrder } from '../../types';
@@ -9,6 +9,7 @@ import {
 } from '../../services/shop/shopProductsService';
 import { pickupLocationsService } from '../../services/shop/shopPickupLocations';
 import { formatUGX, formatShopDate, shopPaymentShortLabel } from '../../services/shop/shopFormat';
+import { ConfirmDialogModal } from '../ConfirmDialogModal';
 import { ShopPayOnlineButton } from './ShopPayOnlineButton';
 
 interface ShopOrderScheduleViewProps {
@@ -29,9 +30,15 @@ export const ShopOrderScheduleView: React.FC<ShopOrderScheduleViewProps> = ({
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
+  // Our own question box: the phone's box has a "Cancel" button that means "do nothing".
+  const [orderToCancel, setOrderToCancel] = useState<ShopOrder | null>(null);
+  const noticeRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (notice) noticeRef.current?.scrollIntoView({ block: 'center' });
+  }, [notice]);
+
   const handleCancel = async (ord: ShopOrder) => {
     if (!ord.id) return;
-    if (!window.confirm(`Cancel order ${ord.orderNumber}? This cannot be undone.`)) return;
     setCancellingId(ord.id);
     setNotice(null);
     try {
@@ -43,6 +50,7 @@ export const ShopOrderScheduleView: React.FC<ShopOrderScheduleViewProps> = ({
       setNotice({ type: 'error', message });
     } finally {
       setCancellingId(null);
+      setOrderToCancel(null);
     }
   };
 
@@ -217,6 +225,7 @@ export const ShopOrderScheduleView: React.FC<ShopOrderScheduleViewProps> = ({
               <div className="space-y-3.5 max-h-[500px] overflow-y-auto pr-1">
                 {notice && (
                   <p
+                    ref={noticeRef}
                     role={notice.type === 'error' ? 'alert' : 'status'}
                     className={`text-xs rounded-xl px-3 py-2 border ${
                       notice.type === 'error'
@@ -281,7 +290,7 @@ export const ShopOrderScheduleView: React.FC<ShopOrderScheduleViewProps> = ({
                         <span className="text-[11px] text-slate-500">You can cancel until the Shop starts preparing it.</span>
                         <button
                           type="button"
-                          onClick={() => handleCancel(ord)}
+                          onClick={() => setOrderToCancel(ord)}
                           disabled={cancellingId === ord.id}
                           className="shrink-0 px-3 py-1.5 text-xs font-semibold rounded-lg border border-red-200 text-red-700 bg-white hover:bg-red-50 disabled:opacity-60 cursor-pointer"
                         >
@@ -296,6 +305,23 @@ export const ShopOrderScheduleView: React.FC<ShopOrderScheduleViewProps> = ({
           </div>
         </div>
       </div>
+
+      <ConfirmDialogModal
+        isOpen={Boolean(orderToCancel)}
+        serviceName="Sportech Shop"
+        topic="Cancel order"
+        title="Cancel this order?"
+        message={`Order ${orderToCancel?.orderNumber || ''} will be cancelled and cannot be reopened. You can place a new order at any time.`}
+        confirmLabel="Yes, cancel my order"
+        cancelLabel="Keep my order"
+        isProcessing={Boolean(cancellingId)}
+        onConfirm={() => {
+          if (orderToCancel) void handleCancel(orderToCancel);
+        }}
+        onClose={() => {
+          if (!cancellingId) setOrderToCancel(null);
+        }}
+      />
     </div>
   );
 };
