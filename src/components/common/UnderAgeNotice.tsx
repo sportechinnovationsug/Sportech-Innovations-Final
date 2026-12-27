@@ -76,7 +76,7 @@ export const UnderAgeNotice: React.FC<UnderAgeNoticeProps> = ({ onClose, closeLa
       </form>
       {onAlreadyApproved && (
         <button type="button" onClick={onAlreadyApproved} className="btn-secondary min-h-[44px] w-full px-5 text-sm">
-          My parent has already been approved
+          Sportech has already approved me
         </button>
       )}
       <button type="button" onClick={onClose} className="min-h-[44px] w-full px-5 text-sm font-semibold text-slate-700 underline underline-offset-4">

@@ -1354,7 +1354,11 @@ function AppContent() {
       <SkipToContentLink />
       <PaymentReturnNotice />
       <AgeGate />
-      <ParentConsentHost onSignIn={() => openAuth('signin')} onSignUp={() => openAuth('signup')} />
+      <ParentConsentHost
+        onSignIn={() => openAuth('signin')}
+        onAdminSignIn={() => openAuth('signin', undefined, 'admin', 'sportech-education')}
+        onSignUp={() => openAuth('signup')}
+      />
       {/* FULL-WIDTH MAIN APP SHELL (Navigation organized cleanly inside TopNavbar Explore Menu when inside Sportech Education) */}
       <div className="flex-1 flex flex-col min-w-0 w-full max-w-full bg-[#faf8f5]">
         {/* TOP NAVIGATION BAR (Hidden on standalone Sportech Innovations, Podcast & Shop portals which render their own dedicated headers) */}

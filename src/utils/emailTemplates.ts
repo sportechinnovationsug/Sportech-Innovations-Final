@@ -323,7 +323,7 @@ export function parentEmail(kind: ParentEmailKind, d: ParentEmailData, site: str
     paragraphs: approved
       ? [
           `Thank you, ${firstName(d.parentName || '')}. ${child} can now create the account.`,
-          'On the Sportech site: choose Join, then Create an account, and give the date of birth. When the page asks for a parent, choose "My parent has already been approved".',
+          'On the Sportech site: choose Join, then Create an account, give the child\'s date of birth and confirm it. When the page asks for a parent, choose "Sportech has already approved me".',
           'Your child cannot order from the Shop or pay online. You do that with your own account.',
           'You can withdraw your permission at any time by replying to this email. We then close the account and delete the details within 30 days.',
         ]
