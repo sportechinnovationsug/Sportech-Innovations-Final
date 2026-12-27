@@ -276,9 +276,9 @@ export const ShopAboutUsView: React.FC<ShopAboutUsViewProps> = ({
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-stone-200 p-8 text-center space-y-2">
-          <p className="text-sm font-bold text-slate-900">Store Profile Not Published Yet</p>
+          <p className="text-sm font-bold text-slate-900">More about our Shop is coming soon</p>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Store story, mission, vision, and facility details can be added from the Sportech Shop Admin Console.
+            Sportech Shop is part of Sportech Innovations, in Kampala, Uganda. You can already write to us with any question.
           </p>
         </div>
       )}
