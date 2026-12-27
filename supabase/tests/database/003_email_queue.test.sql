@@ -18,9 +18,9 @@ end $$;
 create or replace function pg_temp.kinds(p_source text) returns text language sql as $$
   select coalesce(string_agg(kind, ',' order by kind), '') from public.email_queue where source_id = p_source $$;
 
-insert into auth.users (id, email, email_confirmed_at) values
-  ('00000000-0000-0000-0000-0000000000c1', 'real@example.com', now()),
-  ('00000000-0000-0000-0000-0000000000c2', 'unconfirmed@example.com', null);
+insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000c1', 'real@example.com', now(), '{"sportech_signup":{"adult":"yes"}}'),
+  ('00000000-0000-0000-0000-0000000000c2', 'unconfirmed@example.com', null, '{}');
 insert into public.profiles (id, app_uid, email, role, display_name) values
   ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000c1', 'real@example.com', 'learner', 'Grace Akello'),
   ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000c2', 'unconfirmed@example.com', 'learner', 'Okello');

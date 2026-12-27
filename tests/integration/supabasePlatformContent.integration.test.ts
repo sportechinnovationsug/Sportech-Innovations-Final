@@ -68,7 +68,7 @@ test('Innovations platform content on Supabase', { skip: !enabled && 'set SUPABA
 
   async function makeAdmin(label: string, platforms: string[]): Promise<string> {
     const email = `it-${label}-${suffix}@example.test`;
-    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { sportech_signup: { adult: 'yes' } } });
     if (error) throw error;
     const id = data.user.id;
     userIds.push(id);
@@ -116,7 +116,7 @@ test('Innovations platform content on Supabase', { skip: !enabled && 'set SUPABA
   const psql = (sql: string) => execFileSync('psql', [dbUrl, '-Atc', sql], { encoding: 'utf8' });
   const superEmail = `it-super-${suffix}@example.test`;
   if (dbUrl) {
-    const { data, error } = await admin.auth.admin.createUser({ email: superEmail, password, email_confirm: true });
+    const { data, error } = await admin.auth.admin.createUser({ email: superEmail, password, email_confirm: true, user_metadata: { sportech_signup: { adult: 'yes' } } });
     if (error) throw error;
     userIds.push(data.user.id);
     await admin.from('profiles').insert({ id: data.user.id, app_uid: data.user.id, email: superEmail, role: 'admin' });

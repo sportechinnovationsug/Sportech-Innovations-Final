@@ -65,13 +65,15 @@ export interface SignUpChoices {
   service?: string;
   category?: string;
   targetPlatform?: string;
+  /** 'yes' once the date of birth given in the form showed 18 or over (task 10.5a). Never the date itself. */
+  adult?: string;
 }
 
 function sanitiseSignUpChoices(raw: unknown): SignUpChoices | null {
   if (!raw || typeof raw !== 'object') return null;
   const src = raw as Record<string, unknown>;
   const out: SignUpChoices = {};
-  for (const key of ['name', 'service', 'category', 'targetPlatform'] as const) {
+  for (const key of ['name', 'service', 'category', 'targetPlatform', 'adult'] as const) {
     const v = src[key];
     if (typeof v === 'string' && v.trim()) out[key] = v.trim().slice(0, 120);
   }

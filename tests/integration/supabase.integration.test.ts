@@ -64,7 +64,7 @@ test('Supabase data layer (integration)', { skip: !enabled && 'set SUPABASE_IT=1
   await t.test('create account, sign in and create own learner profile', async () => {
     // Created already-confirmed through the admin API so no confirmation
     // e-mail is sent to the fake address (hosted projects confirm e-mails).
-    const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    const created = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { sportech_signup: { adult: 'yes' } } });
     assert.equal(created.error, null, created.error?.message);
     uid = created.data.user!.id;
     createdUsers.push(uid);

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { NOTIFICATION_NAVIGATE_EVENT } from './components/common/NotificationBell';
 import SkipToContentLink from './components/common/SkipToContentLink';
+import { AgeGate } from './components/common/AgeGate';
 import PaymentReturnNotice from './components/common/PaymentReturnNotice';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -1351,6 +1352,7 @@ function AppContent() {
     <div className="min-h-[100dvh] flex flex-col bg-white text-slate-900 font-sans selection:bg-blue-600 selection:text-white overflow-x-clip">
       <SkipToContentLink />
       <PaymentReturnNotice />
+      <AgeGate />
       {/* FULL-WIDTH MAIN APP SHELL (Navigation organized cleanly inside TopNavbar Explore Menu when inside Sportech Education) */}
       <div className="flex-1 flex flex-col min-w-0 w-full max-w-full bg-[#faf8f5]">
         {/* TOP NAVIGATION BAR (Hidden on standalone Sportech Innovations, Podcast & Shop portals which render their own dedicated headers) */}

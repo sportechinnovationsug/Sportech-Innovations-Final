@@ -6,7 +6,7 @@ select plan(15);
 create or replace function pg_temp.mk_user(p_id uuid, p_email text)
 returns void language sql as $$
   insert into auth.users (id, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, aud, role)
-  values (p_id, p_email, now(), '{}', '{}', 'authenticated', 'authenticated');
+  values (p_id, p_email, now(), '{}', '{"sportech_signup":{"adult":"yes"}}', 'authenticated', 'authenticated');
 $$;
 create or replace function pg_temp.login(p_id uuid, p_email text)
 returns void language plpgsql as $$
