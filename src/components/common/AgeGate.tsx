@@ -2,9 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { confirmMyAge, isMyAgeConfirmed } from '../../services/ageService';
-import { rememberUnderAge } from '../../utils/age';
+import { isAdult } from '../../utils/age';
 import { deleteUser } from '../../backend/compat/auth';
 import { AGE_CONFIRMED_EVENT } from './ParentConsentHost';
+import { BirthDateCheck } from './BirthDateCheck';
 import { BirthDateField } from './BirthDateField';
 import { UnderAgeNotice } from './UnderAgeNotice';
 
@@ -15,7 +16,7 @@ import { UnderAgeNotice } from './UnderAgeNotice';
 export const AgeGate: React.FC = () => {
   const { user, logout } = useAuth();
   const uid = user?.emailVerified ? user.uid : null;
-  const [step, setStep] = useState<'none' | 'ask' | 'under'>('none');
+  const [step, setStep] = useState<'none' | 'ask' | 'check' | 'under'>('none');
   const [birthDate, setBirthDate] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,20 +43,27 @@ export const AgeGate: React.FC = () => {
 
   if (step === 'none') return null;
 
-  const send = async (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!birthDate) {
       setError('Please choose your day, month and year of birth.');
-      return;
+    } else if (!isAdult(birthDate)) {
+      // Nothing is sent yet. A wrong tap can still be corrected.
+      setError(null);
+      setStep('check');
+    } else {
+      void send(birthDate);
     }
+  };
+
+  const send = async (date: string) => {
     setBusy(true);
     setError(null);
     try {
-      if ((await confirmMyAge(birthDate)) !== 'minor') {
+      if ((await confirmMyAge(date)) !== 'minor') {
         setStep('none');
         window.dispatchEvent(new Event(AGE_CONFIRMED_EVENT));
       } else {
-        rememberUnderAge();
         setStep('under');
         // Google shares a name and email before we can ask the age: a new account like that is deleted.
         const isNew = Date.now() - Date.parse(user?.metadata?.creationTime || '') < 60 * 60 * 1000;
@@ -65,6 +73,10 @@ export const AgeGate: React.FC = () => {
       }
     } catch {
       setError('We could not check this right now. Please try again.');
+      if (!isAdult(date)) {
+        setBirthDate(null);
+        setStep('ask');
+      }
     } finally {
       setBusy(false);
     }
@@ -75,8 +87,18 @@ export const AgeGate: React.FC = () => {
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Your date of birth" className="w-full max-w-md rounded-2xl bg-white p-6 text-black shadow-2xl">
         {step === 'under' ? (
           <UnderAgeNotice onClose={() => setStep('none')} closeLabel="Continue without an account" />
+        ) : step === 'check' && birthDate ? (
+          <BirthDateCheck
+            birthDate={birthDate}
+            busy={busy}
+            onConfirm={() => void send(birthDate)}
+            onChangeDate={() => {
+              setBirthDate(null);
+              setStep('ask');
+            }}
+          />
         ) : (
-          <form onSubmit={send} className="space-y-4">
+          <form onSubmit={submit} className="space-y-4">
             <div>
               <h2 className="text-lg font-bold">One question before you continue</h2>
               <p className="mt-1 text-sm leading-relaxed text-slate-600">

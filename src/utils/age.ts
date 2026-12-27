@@ -24,21 +24,3 @@ export function isAdult(birthDate: string, now = new Date()): boolean {
   const hadBirthday = tm > m || (tm === m && td >= d);
   return ty - y - (hadBirthday ? 0 : 1) >= ADULT_AGE;
 }
-
-const KEY = 'sportech-age-answer';
-
-/** Remembers an under-18 answer until the browser tab is closed, so the form is not simply answered again. */
-export function rememberUnderAge(): void {
-  try {
-    sessionStorage.setItem(KEY, 'under');
-  } catch {
-    // Private mode: the message is still shown now.
-  }
-}
-export function answeredUnderAge(): boolean {
-  try {
-    return sessionStorage.getItem(KEY) === 'under';
-  } catch {
-    return false;
-  }
-}
