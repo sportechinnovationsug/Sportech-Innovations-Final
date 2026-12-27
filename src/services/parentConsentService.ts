@@ -1,11 +1,11 @@
-/** Parent consent for children (task 10.5b). */
+/** Parent consent for children (tasks 10.5b and c). */
 import { callFunction } from '../backend/supabase/repository';
 
-export const CONSENT_VERSION = '2026-12-27';
+export const CONSENT_VERSION = '2026-12-27-b';
 
 export interface ParentRequestRow {
   id: string;
-  status: 'waiting' | 'approved';
+  status: 'waiting' | 'approved' | 'closed';
   parent_name: string;
   parent_email: string;
   parent_phone: string;
@@ -16,6 +16,8 @@ export interface ParentRequestRow {
   allow_chat: boolean;
   consented_at: string;
   decided_at: string | null;
+  valid_until: string | null;
+  delete_on: string | null;
 }
 
 export interface ConsentForm {
@@ -62,6 +64,36 @@ export const declineRequest = (id: string): Promise<void> => callFunction('decli
 export const listParentRequests = (): Promise<ParentRequestRow[]> => callFunction('parent_requests_list');
 export const decideParentRequest = (id: string, approve: boolean, phoned: boolean): Promise<void> =>
   callFunction('decide_parent_request', { p_request_id: id, p_approve: approve, p_phoned: phoned });
+
+export interface ChildRow {
+  id: string;
+  status: 'waiting' | 'approved' | 'closed';
+  child_name: string;
+  child_birth_date: string;
+  child_email: string;
+  has_account: boolean;
+  allow_chat: boolean;
+  consented_at: string;
+  valid_until: string | null;
+  renew_now: boolean;
+  delete_on: string | null;
+  may_reopen: boolean;
+}
+export const myChildren = (): Promise<ChildRow[]> => callFunction('my_children');
+export const setChildChat = (id: string, allow: boolean): Promise<void> => callFunction('set_child_chat', { p_id: id, p_allow: allow });
+export const renewChild = (id: string, agreed: boolean): Promise<void> =>
+  callFunction('renew_child_consent', { p_id: id, p_agreed: agreed, p_version: CONSENT_VERSION });
+/** By the parent, or by an Education administrator when a parent asks by email or phone. */
+export const closeChildAccount = (id: string): Promise<void> => callFunction('close_child_account', { p_id: id });
+
+export interface AccountRules {
+  isChild: boolean;
+  mayChat: boolean;
+}
+export const myAccountRules = async (): Promise<AccountRules> => {
+  const row = (await callFunction<Array<{ is_child: boolean; may_chat: boolean }>>('my_account_rules'))[0];
+  return { isChild: row?.is_child === true, mayChat: row?.may_chat !== false };
+};
 
 /** Our own plain messages from the database (for example "Please check your phone number") are shown as they are. */
 export function consentMessage(err: unknown, fallback: string): string {

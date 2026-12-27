@@ -4,6 +4,8 @@
 import React, { useState } from 'react';
 import { startOnlinePayment } from '../../services/paymentsService';
 import { OnlinePaymentComingSoon, PaymentTestNotice, useOnlinePayment } from '../common/PaymentTestNotice';
+import { useAccountRules } from '../../hooks/useAccountRules';
+import { ChildLimitNote } from '../common/ChildLimitNote';
 import { formatUGX } from '../../services/shop/shopFormat';
 
 interface ShopPayOnlineButtonProps {
@@ -14,6 +16,7 @@ interface ShopPayOnlineButtonProps {
 
 export const ShopPayOnlineButton: React.FC<ShopPayOnlineButtonProps> = ({ orderId, amount, className = '' }) => {
   const online = useOnlinePayment();
+  const { isChild } = useAccountRules();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,6 +32,7 @@ export const ShopPayOnlineButton: React.FC<ShopPayOnlineButtonProps> = ({ orderI
   };
 
   if (online === 'loading') return null;
+  if (isChild) return <ChildLimitNote about="pay" className={className} />;
   if (online === 'coming_soon') {
     return <OnlinePaymentComingSoon className={className}>For now, you pay when you receive your order.</OnlinePaymentComingSoon>;
   }

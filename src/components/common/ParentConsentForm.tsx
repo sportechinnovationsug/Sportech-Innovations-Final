@@ -59,7 +59,7 @@ export const ParentConsentForm: React.FC<Props> = ({ requestId, onDone }) => {
         <p><strong className="text-black">Why:</strong> to run the account, teach the courses and keep children safe. We do not sell it or use it for advertising.</p>
         <p><strong className="text-black">Who sees it:</strong> Sportech administrators and the educators of the child&rsquo;s courses. The details are stored with Supabase in western Europe; Cloudflare runs the website and Google carries our emails.</p>
         <p><strong className="text-black">What a child cannot do:</strong> order from the Shop or pay online. You do that with your own account.</p>
-        <p><strong className="text-black">Your rights:</strong> you decide freely. Without permission there is simply no account. You can see or correct the details, or withdraw at any time, by writing to sportechinnovationsug@gmail.com. We then close the account and delete the details within 30 days.</p>
+        <p><strong className="text-black">Your rights:</strong> you decide freely. Without permission there is simply no account. You can see the details and withdraw at any time in your Account settings, under My children, or by writing to sportechinnovationsug@gmail.com, also to correct something. The account then closes at once and everything is deleted after 30 days. We ask you again every year, until the child is 18.</p>
       </div>
 
       <fieldset className="space-y-3">

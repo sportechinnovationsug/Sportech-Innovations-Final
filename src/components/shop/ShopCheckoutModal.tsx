@@ -23,6 +23,8 @@ import { placeShopOrder } from '../../services/shop/shopProductsService';
 import { SportechShopLogo } from '../SportechShopLogo';
 import { pickupLocationsService } from '../../services/shop/shopPickupLocations';
 import { PaymentTestNotice, useOnlinePayment } from '../common/PaymentTestNotice';
+import { useAccountRules } from '../../hooks/useAccountRules';
+import { ChildLimitNote } from '../common/ChildLimitNote';
 
 interface ShopCheckoutModalProps {
   isOpen: boolean;
@@ -41,6 +43,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
   const { user, profile, updateUserProfile } = useAuth();
 
   const online = useOnlinePayment();
+  const { isChild } = useAccountRules();
   const [fulfillmentType, setFulfillmentType] = useState<FulfillmentType>('delivery');
   const [pickupLocations, setPickupLocations] = useState<PickupLocation[]>(() =>
     pickupLocationsService.getLocalPickupLocations().filter((l) => l.isActive)
@@ -224,7 +227,8 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handlePlaceOrder} className="flex flex-col flex-1 min-h-0">
+        {isChild && <ChildLimitNote about="order" className="m-4 sm:m-6" />}
+        <form onSubmit={handlePlaceOrder} hidden={isChild} className={isChild ? 'hidden' : 'flex flex-col flex-1 min-h-0'}>
           <div className="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1 text-slate-800">
             {errorMsg && (
               <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800 flex items-center gap-2">

@@ -1,4 +1,4 @@
-/** Server side of the parent consent (task 10.5b): the two things a child may ask without an account. */
+/** Server side of the parent consent (tasks 10.5b and c). */
 export interface ParentEnv {
   SUPABASE_URL?: string;
   SUPABASE_SECRET_KEY?: string;
@@ -8,6 +8,21 @@ export type ParentAnswer = { status: number; body: Record<string, unknown> };
 const EMAIL = /^[^@\s<>",;]+@[^@\s<>",;]+\.[A-Za-z]{2,}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** The timer: reminders, closing without renewal, the 18th birthday, and deleting after 30 days. */
+export async function runParentRules(env: ParentEnv, fetcher: typeof fetch = fetch): Promise<void> {
+  const base = (env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const key = (env.SUPABASE_SECRET_KEY || '').trim();
+  if (!base || !key) return;
+  const res = await fetcher(`${base}/rest/v1/rpc/parent_rules_run`, {
+    method: 'POST',
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: '{}',
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`parent_rules_run answered ${res.status}`);
+}
+
+/** The two things a child may ask without an account. */
 export async function answerParentRequest(
   path: string,
   input: Record<string, unknown>,

@@ -32,6 +32,8 @@ import { Course, Lesson, Enrolment, LearningMaterial, Progress, LiveLectureSessi
 import type { AdminTab } from './AdminPage';
 import { educationService } from '../services/educationService';
 import { OnlinePaymentComingSoon, PaymentTestNotice, useOnlinePayment } from '../components/common/PaymentTestNotice';
+import { useAccountRules } from '../hooks/useAccountRules';
+import { ChildLimitNote } from '../components/common/ChildLimitNote';
 import { startOnlinePayment } from '../services/paymentsService';
 import { getReadableErrorMessage } from '../firebase/errors';
 import { dispatchRuntimeNotice, safeParseJson, safeStorageGet, safeStorageSet } from '../utils/safeHelpers';
@@ -285,6 +287,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
   // database; the course unlocks only after the server confirms the payment.
   const [payingOnline, setPayingOnline] = useState(false);
   const onlinePayment = useOnlinePayment();
+  const { isChild } = useAccountRules();
   const handlePayOnline = async () => {
     if (!user) {
       openAuthModal();
@@ -579,7 +582,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                     {isTrialEnrolment(activeEnrolment)
                       ? `You're studying this course on your free trial (${freeTrialDaysLeft(freeTrial)} ${freeTrialDaysLeft(freeTrial) === 1 ? 'day' : 'days'} left). It stays open after the trial once Sportech Education confirms your payment.`
                       : 'Your enrolment request has been sent. The course unlocks as soon as Sportech Education confirms your payment.'}
-                    {onlinePayment === 'open' && <span className="block mt-2">
+                    {onlinePayment === 'open' && !isChild && <span className="block mt-2">
                       <PaymentTestNotice className="mb-2" />
                       <button
                         type="button"
@@ -772,11 +775,12 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                   const offerUnits = !isFreeCourse && lessons.length > 0;
                   const offersTrial = !isFreeCourse && isTrialCourse(freeTrial, course.id) && !pendingPaymentRequest;
                   const paidOffer = !isFreeCourse && !pendingPaymentRequest;
-                  const offerPayOnline = paidOffer && onlinePayment === 'open';
+                  const offerPayOnline = paidOffer && onlinePayment === 'open' && !isChild;
                   return (
                     <div className="space-y-2.5">
                       {offerPayOnline && <PaymentTestNotice />}
-                      {paidOffer && onlinePayment === 'coming_soon' && (
+                      {paidOffer && isChild && <ChildLimitNote about="pay" />}
+                      {paidOffer && onlinePayment === 'coming_soon' && !isChild && (
                         <OnlinePaymentComingSoon>
                           {offersTrial
                             ? 'You can start your free trial now. The course stays open after the trial once Sportech Education confirms your payment.'

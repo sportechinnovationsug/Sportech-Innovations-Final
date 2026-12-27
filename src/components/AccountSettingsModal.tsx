@@ -1,3 +1,4 @@
+import { MyChildrenPanel } from './common/MyChildrenPanel';
 import React, { useState, useEffect, useRef } from 'react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import {
@@ -387,6 +388,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
           />
         )}
 
+        {activeTab === 'profile' && <MyChildrenPanel hideWhenEmpty />}
         {activeTab === 'profile' ? (
           <form noValidate onSubmit={handleSave} className="space-y-4 text-xs">
             {/* Google / Account Profile Card with Avatar & Name */}

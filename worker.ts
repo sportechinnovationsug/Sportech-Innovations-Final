@@ -1,7 +1,7 @@
 import { readSiteStatus } from './src/utils/siteStatus';
 import { sendQueuedEmails } from './src/utils/emailQueue';
 import { PUBLIC_SITE_ORIGIN } from './src/utils/siteOrigin';
-import { answerParentRequest } from './src/utils/parentRequests';
+import { answerParentRequest, runParentRules } from './src/utils/parentRequests';
 import { watchSite } from './src/utils/siteAlerts';
 import type { AlertMemory } from './src/utils/siteAlerts';
 import type { SmtpConnect } from './src/utils/smtpClient';
@@ -1122,18 +1122,24 @@ export default {
     return handleWorkerRequest(request, env);
   },
 
-  // Timer (wrangler.jsonc "triggers"), every 2 minutes. The two jobs never stop each other.
+  // Timer (wrangler.jsonc "triggers"), every 2 minutes. The jobs never stop each other.
   async scheduled(event: { scheduledTime: number }, env: WorkerEnv): Promise<void> {
     const problem = (name: string, err: unknown) =>
       console.error(JSON.stringify({ event: name, message: sanitizeLogText(err instanceof Error ? err.message : String(err), 200) }));
-    // 1. Send the waiting order and course emails.
+    // 1. Children's accounts: reminders, closing and deleting (task 10.5c).
+    try {
+      await runParentRules(env);
+    } catch (err) {
+      problem('SPORTECH_PARENT_RULES_PROBLEM', err);
+    }
+    // 2. Send the waiting emails.
     try {
       const count = await sendQueuedEmails(env, { connect: connectToGmail });
       if (count.retry || count.refused) console.error(JSON.stringify({ event: 'SPORTECH_EMAIL_PROBLEM', ...count }));
     } catch (err) {
       problem('SPORTECH_EMAIL_PROBLEM', err);
     }
-    // 2. Every 10 minutes: look at the site and tell the owner about a problem.
+    // 3. Every 10 minutes: look at the site and tell the owner about a problem.
     if (new Date(event.scheduledTime).getUTCMinutes() % 10 !== 0) return;
     try {
       const outcome = await watchSite(env, {
