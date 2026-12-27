@@ -1,5 +1,9 @@
 import { readSiteStatus } from './src/utils/siteStatus';
 import { sendQueuedEmails } from './src/utils/emailQueue';
+import { PUBLIC_SITE_ORIGIN } from './src/utils/siteOrigin';
+import { watchSite } from './src/utils/siteAlerts';
+import type { AlertMemory } from './src/utils/siteAlerts';
+import type { SmtpConnect } from './src/utils/smtpClient';
 import {
   buildServerMonitorUrl,
   probeYouTubeLiveStatus,
@@ -85,6 +89,8 @@ export interface WorkerEnv {
   SUPABASE_SECRET_KEY?: string;
   /** Google app password for the order and course emails (task 10.6b). A Worker secret. */
   GMAIL_APP_PASSWORD?: string;
+  /** Remembers which site problem the owner was told about (KV, task 10.6c). */
+  SITE_MEMORY?: AlertMemory;
   /**
    * Cloudflare rate limiters (task 9.4), set in wrangler.jsonc. Cloudflare keeps
    * the count for every copy of the Worker together; the in-memory limiter
@@ -1061,27 +1067,40 @@ export async function handleWorkerRequest(
   }
 }
 
+/** Encrypted connection to Gmail; the module exists only on Cloudflare. */
+const connectToGmail: SmtpConnect = async () => {
+  const { connect } = await import('cloudflare:sockets');
+  const socket = connect({ hostname: 'smtp.gmail.com', port: 465 }, { secureTransport: 'on', allowHalfOpen: false });
+  await socket.opened;
+  return socket;
+};
+
 export default {
   async fetch(request: CloudflareRequest, env: WorkerEnv): Promise<Response> {
     return handleWorkerRequest(request, env);
   },
 
-  // Timer (wrangler.jsonc "triggers"): sends the waiting order and course emails.
-  async scheduled(_event: unknown, env: WorkerEnv): Promise<void> {
+  // Timer (wrangler.jsonc "triggers"), every 2 minutes. The two jobs never stop each other.
+  async scheduled(event: { scheduledTime: number }, env: WorkerEnv): Promise<void> {
+    const problem = (name: string, err: unknown) =>
+      console.error(JSON.stringify({ event: name, message: sanitizeLogText(err instanceof Error ? err.message : String(err), 200) }));
+    // 1. Send the waiting order and course emails.
     try {
-      const count = await sendQueuedEmails(env, {
-        connect: async () => {
-          const { connect } = await import('cloudflare:sockets');
-          const socket = connect({ hostname: 'smtp.gmail.com', port: 465 }, { secureTransport: 'on', allowHalfOpen: false });
-          await socket.opened;
-          return socket;
-        },
-      });
+      const count = await sendQueuedEmails(env, { connect: connectToGmail });
       if (count.retry || count.refused) console.error(JSON.stringify({ event: 'SPORTECH_EMAIL_PROBLEM', ...count }));
     } catch (err) {
-      console.error(
-        JSON.stringify({ event: 'SPORTECH_EMAIL_PROBLEM', message: sanitizeLogText(err instanceof Error ? err.message : String(err), 200) })
-      );
+      problem('SPORTECH_EMAIL_PROBLEM', err);
+    }
+    // 2. Every 10 minutes: look at the site and tell the owner about a problem.
+    if (new Date(event.scheduledTime).getUTCMinutes() % 10 !== 0) return;
+    try {
+      const outcome = await watchSite(env, {
+        connect: connectToGmail,
+        page: (path) => handleWorkerRequest(new Request(new URL(path, PUBLIC_SITE_ORIGIN)) as CloudflareRequest, env),
+      });
+      if (outcome !== 'all well') console.warn(JSON.stringify({ event: 'SPORTECH_SITE_WATCH', outcome }));
+    } catch (err) {
+      problem('SPORTECH_SITE_WATCH', err);
     }
   },
 };

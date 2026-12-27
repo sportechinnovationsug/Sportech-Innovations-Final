@@ -260,3 +260,31 @@ export function ownerCourseEmail(c: CourseEmailData, site: string): EmailMessage
     internal: true,
   });
 }
+
+export interface SiteAlertData {
+  /** What is wrong, in plain sentences. Empty when everything works again. */
+  problems: string[];
+  kind: 'problem' | 'over' | 'test';
+}
+
+/** Email to Sportech when the site has a problem, and when it is over (task 10.6c). */
+export function siteAlertEmail(a: SiteAlertData, site: string): EmailMessage {
+  const over = a.kind === 'over';
+  const test = a.kind === 'test';
+  return build({
+    service: 'Sportech Innovations',
+    subject: test ? 'Test alert: nothing is wrong' : over ? 'The Sportech website works normally again' : 'Alert: the Sportech website needs attention',
+    heading: test ? 'This is only a test' : over ? 'Everything works again' : 'Your website needs attention',
+    paragraphs: test
+      ? ['Nothing is wrong. This email shows that the site alerts can reach you.']
+      : over
+        ? ['The problem we told you about is over. You do not need to do anything.']
+        : [
+            ...a.problems,
+            'What to do: open the website on your phone. If it does not work, tell Claude "the site alert was sent". Error details are in the admin page, under Error reports.',
+          ],
+    button: { label: 'Open the website', url: site },
+    reason: 'You received this email because you own the Sportech website. You get one email when a problem starts and one when it is over.',
+    internal: true,
+  });
+}
