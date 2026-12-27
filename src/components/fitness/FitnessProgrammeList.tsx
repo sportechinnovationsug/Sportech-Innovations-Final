@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { CalendarDays, ClipboardList, Dumbbell, Search } from 'lucide-react';
+import { ArrowRight, CalendarDays, ClipboardList, Dumbbell, Search } from 'lucide-react';
 import { EXERCISE_EQUIPMENT, EXERCISE_LEVELS } from '../../services/fitness/fitnessExercisesService';
 import {
   NO_CARD_FILTER, filterCards, fitnessListService, isFiltering, type CardFilter, type ProgrammeCard,
 } from '../../services/fitness/fitnessListService';
 import { PROGRAMME_AUDIENCES, PROGRAMME_GOALS } from '../../services/fitness/fitnessProgrammesService';
-import { cardSurface } from '../common/cardStyles';
+import { cardInteractiveWithin, cardStretchedButton, cardSurface } from '../common/cardStyles';
 import { fieldIconLeft, fieldInput, fieldSelect, fieldWrap } from '../common/formStyles';
 import { exercisePicture } from './FitnessVideo';
 
@@ -13,7 +13,7 @@ const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const plainButton = 'inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[12px] border border-[#245BFF] bg-white px-5 text-[14px] font-semibold text-[#245BFF] hover:bg-[#EEF2FF]';
 
 /** Sportech Fitness, piece F7: the programmes that are approved and shown, with search and filters. */
-export const FitnessProgrammeList: React.FC = () => {
+export const FitnessProgrammeList: React.FC<{ onOpen: (id: string) => void }> = ({ onOpen }) => {
   const [all, setAll] = useState<ProgrammeCard[] | null>(null);
   const [failed, setFailed] = useState('');
   const [filter, setFilter] = useState<CardFilter>(NO_CARD_FILTER);
@@ -78,19 +78,20 @@ export const FitnessProgrammeList: React.FC = () => {
           {shown.map((p) => {
             const picture = exercisePicture(p.picture, p.youtubeId);
             return (
-              <li key={p.id} className={`${cardSurface} flex flex-col overflow-hidden`}>
+              <li key={p.id} className={`${cardSurface} ${cardInteractiveWithin()} flex flex-col overflow-hidden`}>
                 <div className="relative aspect-video bg-[#EEF2FF]">
                   {picture ? <img src={picture} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-[#245BFF]"><ClipboardList className="h-10 w-10" aria-hidden="true" /></span>}
                   <span className="absolute left-3 top-3 rounded-full bg-black px-3 py-1 text-[12px] font-bold text-white">{EXERCISE_LEVELS[p.level]}</span>
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
                   <p className="text-[13px] font-semibold text-[#245BFF]">{PROGRAMME_GOALS[p.goal]}</p>
-                  <h3 className="break-words text-[18px] font-bold leading-snug">{p.name}</h3>
+                  <h3 className="break-words text-[18px] font-bold leading-snug"><button type="button" data-card-target onClick={() => onOpen(p.id)} className={cardStretchedButton}>{p.name}</button></h3>
                   <p className="line-clamp-3 flex-1 whitespace-pre-line break-words text-[14px] leading-relaxed text-[#5E6168]">{p.summary}</p>
                   <ul className="mt-1 space-y-1 border-t border-[#EDEDE8] pt-3 text-[14px]">
                     <li className="flex items-center gap-2"><CalendarDays className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" />{count(p.weeks, 'week')}, {count(p.trainingDays, 'training day')}</li>
                     <li className="flex items-center gap-2"><Dumbbell className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" />{EXERCISE_EQUIPMENT[p.equipment]}{p.audience === 'everyone' ? '' : ` · ${PROGRAMME_AUDIENCES[p.audience]}`}</li>
                   </ul>
+                  <p className="mt-1 flex items-center gap-1.5 text-[14px] font-bold text-[#245BFF]" aria-hidden="true">See the programme<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></p>
                 </div>
               </li>
             );

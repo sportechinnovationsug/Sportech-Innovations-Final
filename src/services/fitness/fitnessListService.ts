@@ -1,6 +1,6 @@
 import { getSupabase } from '../../backend/supabase/client';
 import { EXERCISE_LEVELS, type ExerciseEquipment, type ExerciseLevel } from './fitnessExercisesService';
-import type { ProgrammeAudience, ProgrammeGoal } from './fitnessProgrammesService';
+import type { ProgrammeAudience, ProgrammeGoal, PlanWeek } from './fitnessProgrammesService';
 
 /** Sportech Fitness, piece F7: the programmes people can choose from. */
 export interface ProgrammeCard {
@@ -36,8 +36,80 @@ export const filterCards = (all: ProgrammeCard[], f: CardFilter) => {
   );
 };
 
+/** Piece F8: one programme. Without an account, only the exercises of `openDay` have their videos and steps. */
+export interface PageExercise {
+  name: string;
+  youtubeId: string | null;
+  picture: string | null;
+  steps: string[];
+  safetyTips: string[];
+  equipment: ExerciseEquipment;
+  equipmentNote: string;
+}
+export interface ProgrammePage {
+  id: string;
+  name: string;
+  summary: string;
+  picture: string | null;
+  level: ExerciseLevel;
+  goal: ProgrammeGoal;
+  audience: ProgrammeAudience;
+  checkedBy: string;
+  checkedAt: string;
+  plan: PlanWeek[];
+  full: boolean;
+  openDay: string;
+  exercises: Record<string, PageExercise>;
+  /** What to have at hand, each thing once. */
+  needs: string[];
+}
+
+export const programmeEquipment = (p: Pick<ProgrammePage, 'exercises'>): ExerciseEquipment => {
+  const used = Object.values(p.exercises).map((e) => e.equipment);
+  return used.includes('field') ? 'field' : used.includes('simple') ? 'simple' : 'none';
+};
+
+export function toProgrammePage(raw: unknown): ProgrammePage | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Row;
+  const exercises: Record<string, PageExercise> = {};
+  for (const [id, e] of Object.entries((r.exercises as Record<string, Row>) ?? {})) {
+    exercises[id] = {
+      name: String(e.name),
+      youtubeId: (e.youtube_id as string) || null,
+      picture: (e.picture as string) || null,
+      steps: (e.steps as string[]) || [],
+      safetyTips: (e.safety_tips as string[]) || [],
+      equipment: (e.equipment as ExerciseEquipment) || 'none',
+      equipmentNote: (e.equipment_note as string) || '',
+    };
+  }
+  const needs = new Map<string, string>();
+  for (const e of Object.values(exercises)) {
+    for (const thing of e.equipmentNote.split(',').map((t) => t.trim()).filter(Boolean)) if (!needs.has(thing.toLowerCase())) needs.set(thing.toLowerCase(), thing);
+  }
+  return {
+    id: String(r.id), name: String(r.name), summary: String(r.summary ?? ''), picture: (r.picture as string) || null,
+    level: r.level as ExerciseLevel, goal: r.goal as ProgrammeGoal, audience: r.audience as ProgrammeAudience,
+    checkedBy: (r.checked_by as string) || '', checkedAt: (r.checked_at as string) || '',
+    plan: (r.plan as PlanWeek[]) || [], full: r.full === true, openDay: (r.open_day as string) || '', exercises, needs: [...needs.values()],
+  };
+}
+
+/** The address of one programme: ?section=sportech-fitness&programme=<id>. */
+const PROGRAMME_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+export const programmeInAddress = (search: string): string | null => {
+  const id = new URLSearchParams(search).get('programme');
+  return id && PROGRAMME_ID.test(id) ? id : null;
+};
+
 type Row = Record<string, unknown>;
 export const fitnessListService = {
+  async page(id: string, asVisitor: boolean): Promise<ProgrammePage | null> {
+    const { data, error } = await getSupabase().rpc('fitness_programme_page', { p_id: id, p_visitor: asVisitor });
+    if (error) throw new Error('The programme could not be loaded. Please check your connection.');
+    return toProgrammePage(data);
+  },
   async list(): Promise<ProgrammeCard[]> {
     const { data, error } = await getSupabase().rpc('fitness_programme_list');
     if (error) throw new Error('The programmes could not be loaded. Please check your connection.');
