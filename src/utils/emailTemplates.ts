@@ -288,3 +288,67 @@ export function siteAlertEmail(a: SiteAlertData, site: string): EmailMessage {
     internal: true,
   });
 }
+
+export interface ParentEmailData {
+  parentName?: string | null;
+  childName?: string | null;
+  childEmail?: string | null;
+}
+export type ParentEmailKind = 'ask' | 'approved' | 'refused';
+
+/** Emails to a parent or guardian (task 10.5b). The first one holds nothing a visitor typed. */
+export function parentEmail(kind: ParentEmailKind, d: ParentEmailData, site: string): EmailMessage {
+  const child = line(d.childName, 80) || 'your child';
+  const service = 'Sportech Innovations';
+  if (kind === 'ask') {
+    return build({
+      service,
+      subject: 'A young person asks for your permission',
+      heading: 'A young person would like to join Sportech',
+      paragraphs: [
+        'Someone under 18 asked for a Sportech account and gave us your email address as their parent or guardian. We have saved nothing about them.',
+        'Sportech offers courses in coding, sport, coaching and refereeing, a podcast and a sports shop, from Kampala, Uganda.',
+        'To decide: 1. Open the page below. 2. Sign in, or create your own account, with this same email address. 3. Read what we would keep about the child, then agree or say no.',
+        'We phone every parent before a child gets an account. If you do nothing, the request is deleted after 7 days.',
+      ],
+      button: { label: 'Read and decide', url: `${site}/?parent-consent=1` },
+      reason: 'If you do not know what this is about, you can ignore this email. No account is created without you.',
+    });
+  }
+  const approved = kind === 'approved';
+  return build({
+    service,
+    subject: approved ? 'The account for your child is approved' : 'We could not approve the account for your child',
+    heading: approved ? 'Your child can now join' : 'We could not approve the request',
+    paragraphs: approved
+      ? [
+          `Thank you, ${firstName(d.parentName || '')}. ${child} can now create the account.`,
+          'On the Sportech site: choose Join, then Create an account, and give the date of birth. When the page asks for a parent, choose "My parent has already been approved".',
+          'Your child cannot order from the Shop or pay online. You do that with your own account.',
+          'You can withdraw your permission at any time by replying to this email. We then close the account and delete the details within 30 days.',
+        ]
+      : [
+          `Hello ${firstName(d.parentName || '')}. We could not approve the account you asked for, for example because we could not reach you by phone.`,
+          'We deleted the details of the child. If you would still like an account for them, reply to this email.',
+        ],
+    details: approved && d.childEmail ? [['The email address your child must use', line(d.childEmail, 120)]] : undefined,
+    button: { label: 'Open the website', url: site },
+    reason: 'You received this email because you gave us your permission as a parent or guardian.',
+  });
+}
+
+/** Tells Sportech that a parent agreed and must be phoned. No details of the child by email. */
+export function ownerParentEmail(site: string): EmailMessage {
+  return build({
+    service: 'Sportech Innovations',
+    subject: 'A parent is waiting for your call',
+    heading: 'A parent gave permission for a child',
+    paragraphs: [
+      'Please phone the parent, check that they are really the parent or guardian, then approve or refuse the request.',
+      'The names and the phone number are only shown on the page, not in this email.',
+    ],
+    button: { label: 'See the request', url: `${site}/?parent-requests=1` },
+    reason: 'You received this email because you manage Sportech.',
+    internal: true,
+  });
+}

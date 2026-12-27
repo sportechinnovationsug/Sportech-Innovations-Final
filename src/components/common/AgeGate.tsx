@@ -3,6 +3,8 @@ import { useAuth } from '../../context/AuthContext';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { confirmMyAge, isMyAgeConfirmed } from '../../services/ageService';
 import { rememberUnderAge } from '../../utils/age';
+import { deleteUser } from '../../backend/compat/auth';
+import { AGE_CONFIRMED_EVENT } from './ParentConsentHost';
 import { BirthDateField } from './BirthDateField';
 import { UnderAgeNotice } from './UnderAgeNotice';
 
@@ -49,11 +51,16 @@ export const AgeGate: React.FC = () => {
     setBusy(true);
     setError(null);
     try {
-      if ((await confirmMyAge(birthDate)) === 'adult') {
+      if ((await confirmMyAge(birthDate)) !== 'minor') {
         setStep('none');
+        window.dispatchEvent(new Event(AGE_CONFIRMED_EVENT));
       } else {
         rememberUnderAge();
         setStep('under');
+        // Google shares a name and email before we can ask the age: a new account like that is deleted.
+        const isNew = Date.now() - Date.parse(user?.metadata?.creationTime || '') < 60 * 60 * 1000;
+        const viaGoogle = user?.providerData?.some((p) => p.providerId === 'google.com');
+        if (user && isNew && viaGoogle) await deleteUser(user).catch(() => undefined);
         await logout();
       }
     } catch {

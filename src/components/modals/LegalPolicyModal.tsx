@@ -174,13 +174,23 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 receive or store card numbers or mobile money PINs. Pesapal processes your payment
                 details under its own privacy policy.
               </p>
-              <h3 className="text-base font-bold text-slate-950">5. Age</h3>
+              <h3 className="text-base font-bold text-slate-950">5. Age and Children</h3>
               <p>
-                At the moment, accounts are only for people aged 18 and over. We ask for your date of
-                birth to check this. We do not keep the date: we keep only that you confirmed being 18
-                or over, and when. If you are under 18, please do not send us your personal details;
-                ask a parent or guardian to contact us. If you believe a child has an account, tell us
-                at the address above and we will close it and delete the details.
+                We ask everyone for their date of birth. For an adult we do not keep the date: we keep only
+                that they confirmed being 18 or over, and when.
+              </p>
+              <p>
+                Someone under 18 can have an account only after a parent or legal guardian has given
+                permission from their own account and Sportech has spoken to them by phone. Before that
+                we keep only the parent&rsquo;s email address, for 7 days. With permission we keep the
+                child&rsquo;s name, date of birth, email, courses and results, and the parent&rsquo;s
+                name, phone and email. Children cannot order or pay online, and can write messages only
+                if the parent allows it.
+              </p>
+              <p>
+                A parent can see or correct these details, or withdraw permission, at any time by writing
+                to the address above. We then close the account and delete the child&rsquo;s details
+                within 30 days. If you believe a child has an account without permission, please tell us.
               </p>
             </div>
           )}
@@ -199,8 +209,9 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 results in immediate revocation of certification.
               </p>
               <p>
-                You must be 18 or over to have an account, and you must give your real date of birth
-                when asked. Accounts opened with a false date of birth can be closed.
+                You must be 18 or over to have an account, or have the permission of a parent or legal
+                guardian that Sportech has approved. You must give your real date of birth when asked.
+                Accounts opened with a false date of birth can be closed.
               </p>
               <h3 className="text-base font-bold text-slate-950">2. Broadcast &amp; Media Content</h3>
               <p>

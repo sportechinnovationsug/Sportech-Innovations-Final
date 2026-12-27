@@ -415,7 +415,8 @@ interface AuthContextType {
     category?: string,
     targetPlatform?: string,
     botGuard?: { honeypotValue?: string; formOpenedAtMs?: number },
-    birthDate?: string | null
+    birthDate?: string | null,
+    parentApproved?: boolean
   ) => Promise<{ email: string; emailVerified: boolean; verificationSent: boolean }>;
   resendVerificationEmail: (emailHint?: string) => Promise<boolean>;
   checkEmailVerification: () => Promise<boolean>;
@@ -2343,11 +2344,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     category: string = 'General Learner',
     targetPlatform?: string,
     botGuard?: { honeypotValue?: string; formOpenedAtMs?: number },
-    birthDate?: string | null
+    birthDate?: string | null,
+    parentApproved?: boolean
   ): Promise<{ email: string; emailVerified: boolean; verificationSent: boolean }> => {
     // Age rule (task 10.5a): checked before anything is sent. The date itself is never sent or saved.
-    if (!birthDate || !isAdult(birthDate)) {
-      const ageErr = new Error('You need to be 18 or over to create an account.');
+    // A child continues only after the parent's consent was approved (task 10.5b); the database checks it again.
+    const adult = Boolean(birthDate) && isAdult(birthDate!);
+    if (!adult && !parentApproved) {
+      const ageErr = new Error('You need to be 18 or over, or have the permission of a parent, to create an account.');
       (ageErr as any).code = 'auth/under-age';
       throw ageErr;
     }
@@ -2405,7 +2409,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     activeAuthFlowsRef.current += 1;
     try {
       try {
-        setNextSignUpChoices({ name: cleanName, service, category, targetPlatform, adult: 'yes' });
+        setNextSignUpChoices({ name: cleanName, service, category, targetPlatform, ...(adult ? { adult: 'yes' } : {}) });
         const result = await withTimeout(
           createUserWithEmailAndPassword(auth, cleanEmail, pass),
           15000,
