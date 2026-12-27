@@ -1,3 +1,4 @@
+import { readSiteStatus } from './src/utils/siteStatus';
 import {
   buildServerMonitorUrl,
   probeYouTubeLiveStatus,
@@ -117,6 +118,8 @@ export interface WorkerRuntimeDeps {
   /** Username sign-in settings and network for tests; null means "not set up". */
   usernameSignInConfig?: UsernameSignInConfig | null;
   usernameSignInFetch?: typeof fetch;
+  /** Network for the /api/status check in tests. */
+  statusFetch?: typeof fetch;
 }
 
 const defaultWorkerAuthGuard = new AuthRateLimitGuard();
@@ -358,6 +361,25 @@ export async function handleWorkerRequest(
       return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, {
         Allow: 'GET, OPTIONS',
       });
+    }
+
+    // Health of the site for the alerts in .github/workflows/site-watch.yml (task 10.6a)
+    if (url.pathname === '/api/status') {
+      if (request.method !== 'GET') {
+        return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, { Allow: 'GET' });
+      }
+      const rate = await checkRate(env.RL_GENERAL, {
+        ip: resolveWorkerClientIp(request),
+        route: 'status',
+        limit: 10,
+        windowMs: 60_000,
+      });
+      if (!rate.allowed) {
+        return jsonResponse({ ok: false, error: 'Too many requests.' }, 429, allowedOrigin, {
+          'Retry-After': String(Math.max(1, rate.retryAfterSeconds)),
+        });
+      }
+      return jsonResponse({ ...(await readSiteStatus(env, deps.statusFetch || fetch)) }, 200, allowedOrigin);
     }
 
     // Client error & problem telemetry endpoint -> captured in Cloudflare Workers Observability Logs
