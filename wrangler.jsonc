@@ -27,7 +27,7 @@
     { "name": "RL_IPN", "namespace_id": "9404", "simple": { "limit": 60, "period": 60 } }
   ],
   // Remembers which site problem the owner was already told about (task 10.6c).
-  "kv_namespaces": [{ "binding": "SITE_MEMORY" }],
+  "kv_namespaces": [{ "binding": "SITE_MEMORY", "id": "200911ada45b4d42b01ab9df908857c0" }],
   // Every 2 minutes: send the waiting order and course emails (task 10.6b), and every
   // 10 minutes look at the site and email the owner about a problem (task 10.6c).
   "triggers": { "crons": ["*/2 * * * *"] },
