@@ -1,34 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Check, ChevronDown, Undo2 } from 'lucide-react';
+import { ArrowLeft, Check, Undo2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { EXERCISE_EQUIPMENT, EXERCISE_LEVELS, fitnessExercisesService, type FitnessExercise } from '../../services/fitness/fitnessExercisesService';
+import { EXERCISE_LEVELS, fitnessExercisesService, type FitnessExercise } from '../../services/fitness/fitnessExercisesService';
 import {
-  PROGRAMME_AUDIENCES, PROGRAMME_GOALS, PROGRAMME_STATUS, fitnessProgrammesService, type FitnessProgramme, type PlanItem,
+  PROGRAMME_AUDIENCES, PROGRAMME_GOALS, PROGRAMME_STATUS, fitnessProgrammesService, type FitnessProgramme,
 } from '../../services/fitness/fitnessProgrammesService';
 import { fieldInput, fieldLabel } from '../common/formStyles';
-import { FitnessVideo } from '../fitness/FitnessVideo';
+import { FitnessPlanLine } from '../fitness/FitnessPlanLine';
 
 const box = 'space-y-4 rounded-2xl border border-[#E2E2DC] bg-white p-5 sm:p-6';
-
-const Line: React.FC<{ number: number; item: PlanItem; exercise?: FitnessExercise }> = ({ number, item, exercise }) => {
-  const [open, setOpen] = useState(false);
-  return (
-    <li className="overflow-hidden rounded-[12px] border border-[#E2E2DC] bg-white">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-[52px] w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-left">
-        <span className="min-w-0"><span className="block break-words text-[15px] font-semibold text-black">{number}. {exercise?.name || 'Deleted exercise'}{exercise && !exercise.isShown ? ' (hidden)' : ''}</span><span className="block text-[13px] text-[#5E6168]">{item.sets} × {item.amount} {item.kind === 'reps' ? 'repetitions' : 'seconds'}, rest {item.pause} seconds</span></span>
-        <ChevronDown className={`h-5 w-5 shrink-0 text-[#245BFF] transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-      </button>
-      {open && exercise && (
-        <div className="space-y-3 border-t border-[#E2E2DC] p-3 text-[14px] text-black">
-          {exercise.youtubeId ? <FitnessVideo youtubeId={exercise.youtubeId} picture={exercise.picture} name={exercise.name} /> : <p>No video yet.</p>}
-          <p className="text-[#5E6168]">{EXERCISE_LEVELS[exercise.level]} · {EXERCISE_EQUIPMENT[exercise.equipment]}{exercise.equipmentNote ? `: ${exercise.equipmentNote}` : ''}</p>
-          <div><p className="font-bold">Steps</p><ol className="list-decimal space-y-1 pl-5">{exercise.steps.map((s, i) => <li key={i}>{s}</li>)}</ol></div>
-          <div className="rounded-[10px] bg-[#FFF6E0] p-3"><p className="font-bold">Safety tips</p><ul className="list-disc space-y-1 pl-5">{exercise.safetyTips.map((s, i) => <li key={i}>{s}</li>)}</ul></div>
-        </div>
-      )}
-    </li>
-  );
-};
 
 /** Sportech Fitness, piece F6: the whole programme to read, and for a checker: approve it or send it back. */
 export const FitnessProgrammeReview: React.FC<{ programme: FitnessProgramme; isChecker: boolean; onClose: (done: string) => void }> = ({ programme: p, isChecker, onClose }) => {
@@ -87,7 +67,7 @@ export const FitnessProgrammeReview: React.FC<{ programme: FitnessProgramme; isC
               {week.days.map((day, d) => (
                 <div key={day.id} className="space-y-2 rounded-[14px] bg-[#F7F7F2] p-3">
                   <h5 className="text-[15px] font-bold text-black">Day {d + 1}{day.title ? `: ${day.title}` : ''}</h5>
-                  {day.rest ? <p className="text-[14px] text-[#5E6168]">Rest day</p> : <ol className="space-y-2">{day.items.map((item, i) => <Line key={item.id} number={i + 1} item={item} exercise={library.get(item.exercise)} />)}</ol>}
+                  {day.rest ? <p className="text-[14px] text-[#5E6168]">Rest day</p> : <ol className="space-y-2">{day.items.map((item, i) => <FitnessPlanLine key={item.id} number={i + 1} item={item} exercise={library.get(item.exercise)} note={library.get(item.exercise)?.isShown === false ? ' (hidden)' : ''} />)}</ol>}
                 </div>
               ))}
             </section>

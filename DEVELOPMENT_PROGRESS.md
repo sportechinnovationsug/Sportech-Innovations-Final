@@ -197,7 +197,8 @@ Planned with the owner on 27 Dec 2026: 31 small pieces, F1 to F31, each approved
 | F5 | Programme builder in the Fitness admin area: name, text, picture, level, goal, audience; weeks, training and rest days, exercises with sets, repetitions or seconds, and rest; copy, move, show or hide, delete. Exercises in use are protected (migration `20261227000046`). 4 app tests, 38 database checks | ✅ live 28 Dec 2026 (PR #127) |
 | F6 | Checking: a programme is shown only after a checker approved it. Checkers are the owner and trainers the owner chooses under Checkers; a trainer cannot approve an own change; any change of the programme or its exercises needs a new check (migration `20261228000047`). 5 app tests, 37 database checks | ✅ live 28 Dec 2026 (PR #128) |
 | F7 | List of approved programmes on the Fitness page: cards with picture, level, goal, weeks, training days and equipment; search and filters. Administrators only until Fitness opens (migration `20261228000048`). 3 app tests, 11 database checks | ✅ live 28 Dec 2026 (PR #129) |
-| F8–F17 | Programme page, health questions, training screen, My fitness, tests, languages, under 18, payment, emails and help, opening | ⬜ |
+| F8 | Programme page: facts, who approved it, safety note, the plan by week and day with videos, steps and safety tips. Without an account only the first training day opens (the rest is not sent). Own address `?programme=…`, phone Back button works, "See it without an account" switch for administrators (migration `20261228000049`). 3 app tests, 14 database checks | 🔶 waiting for approval |
+| F9–F17 | Health questions, training screen, My fitness, tests, languages, under 18, payment, emails and help, opening (F17 also: sign-up from Fitness, Fitness button on the start page and in the menus, share button) | ⬜ |
 | F18–F31 | Live classes, coaching, teams, other trainers | ⬜ |
 
 ## Outstanding bugs
