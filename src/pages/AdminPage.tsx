@@ -764,7 +764,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       {
         id: 'sportech-fitness',
         label: 'Sportech Fitness',
-        subtitle: 'Home page, logo and enquiries. Not public yet',
+        subtitle: 'Home page, exercises, logo and enquiries. Not public yet',
       },
     ];
     innovationsServices
@@ -2911,7 +2911,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 {activeTab === 'innovations-cms' && `Sportech Innovations Landing, 3-Line Menu & Services CRUD`}
                 {activeTab === 'podcast-cms' && `Sportech Podcast Logo CRUD & Page Copy CMS`}
                 {activeTab === 'shop-admin' && `Sportech Shop Storefront, Products, Orders & Pickup Admin`}
-                {activeTab === 'fitness-admin' && 'Home page and logo'}
+                {activeTab === 'fitness-admin' && 'Home page, exercises and logo'}
                 {activeTab === 'platform-service-admin' && `${activePlatformMeta.label} Configuration & Operations`}
               </span>
             </div>

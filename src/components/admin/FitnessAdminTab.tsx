@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { EyeOff } from 'lucide-react';
 import { FitnessBrandSection } from './FitnessBrandSection';
+import { FitnessExercisesSection } from './FitnessExercisesSection';
 import { FitnessHomeSection } from './FitnessHomeSection';
 
 const SECTIONS = [
   { id: 'home', label: 'Home page' },
+  { id: 'exercises', label: 'Exercises' },
   { id: 'brand', label: 'Logo & Slogan' },
 ] as const;
 
 /**
  * The Fitness area of the admin page. Each piece of the plan adds its own section here
- * (exercises, programmes, checking, tests, classes, trainers, teams).
+ * (programmes, checking, tests, classes, trainers, teams).
  */
 export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPage }) => {
   const [section, setSection] = useState<(typeof SECTIONS)[number]['id']>('home');
@@ -18,15 +20,16 @@ export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPa
     <div className="space-y-5">
       <p className="flex items-start gap-3 rounded-2xl border border-[#C9D6FF] bg-[#EEF2FF] p-4 text-[14px] leading-relaxed text-black">
         <EyeOff className="mt-0.5 h-5 w-5 shrink-0 text-[#245BFF]" aria-hidden="true" />
-        <span><strong>Sportech Fitness is being built.</strong> Visitors do not see it yet. New parts, such as exercises and programmes, appear here when they are ready.</span>
+        <span><strong>Sportech Fitness is being built.</strong> Visitors do not see it yet. New parts, such as programmes and classes, appear here when they are ready.</span>
       </p>
       <div role="group" aria-label="Fitness sections" className="flex flex-wrap gap-2">
         {SECTIONS.map((s) => (
           <button key={s.id} type="button" onClick={() => setSection(s.id)} aria-pressed={section === s.id} className={`min-h-[44px] cursor-pointer rounded-full px-5 text-[14px] font-semibold ${section === s.id ? 'bg-black text-white' : 'border border-[#C9CAC4] bg-white text-black hover:bg-[#F7F7F2]'}`}>{s.label}</button>
         ))}
       </div>
-      {/* Both stay open, so changes that are not saved yet are kept when switching. */}
+      {/* All stay open, so changes that are not saved yet are kept when switching. */}
       <div hidden={section !== 'home'}><FitnessHomeSection onOpenPage={onOpenPage} /></div>
+      <div hidden={section !== 'exercises'}><FitnessExercisesSection /></div>
       <div hidden={section !== 'brand'}><FitnessBrandSection /></div>
     </div>
   );
