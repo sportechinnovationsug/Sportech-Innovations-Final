@@ -74,13 +74,11 @@ export const BrandEditorModal: React.FC<BrandEditorModalProps> = ({
     { id: 'referees-academy', label: 'Referees Academy' },
     { id: 'sportech-podcast', label: 'Podcast' },
     { id: 'sportech-shop', label: 'Sportech Shop' },
-    { id: 'sportech-fitness', label: 'Sportech Fitness (not public yet)' },
   ];
 
   const isTargetAuthorized = (targetId: string): boolean => {
     if (!user || !isAdmin) return false;
     if (isSuperAdmin) return true;
-    if (targetId === 'sportech-fitness') return false; // its own administrators come with piece F3
     if (targetId === 'global') return hasPlatformAdminAccess(rbacCtx, 'sportech-education');
     if (targetId === 'sportech-podcast') return hasPlatformAdminAccess(rbacCtx, 'sportech-podcast');
     if (targetId === 'sportech-shop') return hasPlatformAdminAccess(rbacCtx, 'sportech-shop');

@@ -304,6 +304,7 @@ describe('C. Anti-IDOR, Vertical Privilege Escalation & Profile Tampering Defens
       'sportech-education',
       'sportech-podcast',
       'sportech-shop',
+      'sportech-fitness',
     ]);
     assert.deepEqual(EDUCATION_ACADEMY_IDS, [
       'code-academy',

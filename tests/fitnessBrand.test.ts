@@ -1,9 +1,10 @@
 /// <reference types="node" />
-// Sportech Fitness, piece F1: name, logo and slogan. Nothing is public yet.
+// Sportech Fitness, piece F1: name, logo and slogan. Own area in the admin; nothing is public yet.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DEFAULT_BRANDING, SITE_BRANDING_KEYS, isValidBrandingKey, normalizeBrandingEntry } from '../src/utils/branding';
+import { CORE_ADMIN_PLATFORM_IDS, hasPlatformAdminAccess } from '../src/utils/rbac';
 
 const read = (p: string) => fs.readFileSync(p, 'utf8');
 
@@ -28,10 +29,28 @@ test('the logo is a plain picture without scripts or outside links', () => {
   assert.doesNotMatch(svg, /<script|href=|on\w+=|PODCAST|pod[A-Z]/);
 });
 
-test('until it opens, Fitness is offered only to the super admin and never to visitors', () => {
-  assert.match(read('src/components/admin/LogosSlogansAdminTab.tsx'), /isSuperAdmin \? \[\{ id: 'sportech-fitness'/);
-  assert.match(read('src/components/modals/BrandEditorModal.tsx'), /targetId === 'sportech-fitness'\) return false/);
-  for (const f of ['src/App.tsx', 'src/components/TopNavbar.tsx', 'src/components/AuthModal.tsx', 'src/pages/SportechInnovationsPage.tsx', 'src/pages/SportechShopPage.tsx', 'src/pages/SportechTalksPage.tsx', 'public/sitemap.xml']) {
+test('Fitness has its own button and area in the admin, next to the other services', () => {
+  assert.ok((CORE_ADMIN_PLATFORM_IDS as readonly string[]).includes('sportech-fitness'));
+  const admin = read('src/pages/AdminPage.tsx');
+  assert.match(admin, /id: 'sportech-fitness',\s*label: 'Sportech Fitness'/);
+  assert.match(admin, /effectiveAdminPlatform === 'sportech-fitness' && activeTab === 'fitness-admin' && <FitnessAdminTab/);
+  for (const f of ['src/components/AuthModal.tsx', 'src/components/admin/AdminAccountsTab.tsx']) {
+    assert.match(read(f), /id: 'sportech-fitness',\s*label: 'Sportech Fitness'/, f);
+  }
+  // It does not sit under Education.
+  assert.doesNotMatch(read('src/components/admin/LogosSlogansAdminTab.tsx'), /sportech-fitness/);
+});
+
+test('a Fitness administrator gets Fitness and no other service', () => {
+  const ctx = { uid: 'u', role: 'admin', email: 'fit@example.com', emailVerified: true, adminTier: 'admin', status: 'active', assignedPlatforms: ['sportech-fitness'] } as never;
+  assert.equal(hasPlatformAdminAccess(ctx, 'sportech-fitness'), true);
+  for (const other of ['sportech-innovations', 'sportech-education', 'sportech-podcast', 'sportech-shop']) {
+    assert.equal(hasPlatformAdminAccess(ctx, other), false, other);
+  }
+});
+
+test('visitors see nothing of Fitness until it opens', () => {
+  for (const f of ['src/pages/SportechInnovationsPage.tsx', 'src/pages/SportechShopPage.tsx', 'src/pages/SportechTalksPage.tsx', 'src/components/Footer.tsx', 'src/components/Navbar.tsx', 'src/components/modals/PlatformChooserModal.tsx', 'public/sitemap.xml']) {
     assert.doesNotMatch(read(f), /sportech-fitness|Sportech Fitness/, f);
   }
 });

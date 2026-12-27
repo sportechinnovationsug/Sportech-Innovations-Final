@@ -14,6 +14,7 @@ export const CORE_ADMIN_PLATFORM_IDS = [
   'sportech-education',
   'sportech-podcast',
   'sportech-shop',
+  'sportech-fitness',
 ] as const;
 
 export type CoreAdminPlatformId = (typeof CORE_ADMIN_PLATFORM_IDS)[number];

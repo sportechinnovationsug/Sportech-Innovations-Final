@@ -19,6 +19,7 @@ import {
   Building2,
   Layers,
   Mic,
+  Dumbbell,
   ShoppingBag,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -92,6 +93,7 @@ const BRAND_LOGO_NAMES: Record<string, string> = {
   'sportech-education': 'Sportech Education',
   'sportech-podcast': 'Sportech Podcast',
   'sportech-shop': 'Sportech Shop',
+  'sportech-fitness': 'Sportech Fitness',
   'code-academy': 'Sportech Code Academy',
   'athlete-education': 'Sportech Athlete Academy',
   'coach-education': 'Sportech Coaches Academy',
@@ -341,6 +343,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         label: 'Sportech Shop',
         badge: 'Store',
         icon: ShoppingBag,
+      },
+      {
+        id: 'sportech-fitness',
+        label: 'Sportech Fitness',
+        badge: 'Soon',
+        icon: Dumbbell,
       },
     ];
     const extras = customServices.filter(

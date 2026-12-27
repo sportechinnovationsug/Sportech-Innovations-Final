@@ -51,7 +51,7 @@ export const LogosSlogansAdminTab: React.FC<LogosSlogansAdminTabProps> = ({
   openBrandModal,
   onOpenPartnerLogos,
 }) => {
-  const { user, isSuperAdmin } = useAuth();
+  const { user } = useAuth();
   const [selectedKey, setSelectedKey] = useState<string>(
     initialService && initialService !== 'all' ? initialService : 'global'
   );
@@ -363,8 +363,6 @@ export const LogosSlogansAdminTab: React.FC<LogosSlogansAdminTabProps> = ({
                   { id: 'referees-academy', label: 'Referees Academy' },
                   { id: 'sportech-podcast', label: 'Podcast' },
                   { id: 'sportech-shop', label: 'Sportech Shop' },
-                  // Fitness administrators come with piece F3; until then only the super admin.
-                  ...(isSuperAdmin ? [{ id: 'sportech-fitness', label: 'Sportech Fitness' }] : []),
                 ].map((item) => (
                   <button
                     key={item.id}
@@ -380,11 +378,6 @@ export const LogosSlogansAdminTab: React.FC<LogosSlogansAdminTabProps> = ({
                   </button>
                 ))}
               </div>
-              {selectedKey === 'sportech-fitness' && (
-                <p className="mt-3 rounded-xl border border-blue-200 bg-[#EEF3FF] p-3 text-sm text-slate-800">
-                  Sportech Fitness is still being built. Visitors do not see this logo or slogan yet.
-                </p>
-              )}
             </div>
 
             {/* 2. Image Source (Upload from computer or URL) */}

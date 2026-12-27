@@ -134,6 +134,11 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
         label: 'Sportech Shop',
         hint: 'Products, Orders, Pickup Locations & Shop CMS',
       },
+      {
+        id: 'sportech-fitness',
+        label: 'Sportech Fitness',
+        hint: 'Logo and enquiries; more when it is ready',
+      },
     ];
     innovationsServices
       .filter(
