@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { HelpMenuPanel } from '../components/help/HelpMenu';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../components/common/AccountMenuParts';
 import { NotificationBell } from '../components/common/NotificationBell';
 import {
@@ -105,16 +106,7 @@ import {
   topBarPhoneMenuSection,
   topBarPhoneMenuRow,
   topBarMenuPanel,
-  topBarMenuHeader,
-  topBarMenuHeading,
-  topBarMenuSub,
-  topBarMenuItem,
-  topBarMenuIcon,
-  topBarMenuTitle,
-  topBarMenuHint,
   topBarMenuLink,
-  topBarMenuSection,
-  topBarMenuLabel,
 } from '../components/common/topBarStyles';
 
 interface SportechInnovationsPageProps {
@@ -1233,7 +1225,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 </button>
               )}
 
-              {/* Innovations Help Desk Dropdown (Matches Sportech Education) */}
+              {/* Help menu (task 10.7a), shared by all services */}
               <div ref={helpMenuRef} className="relative">
                 <button
                   type="button"
@@ -1243,11 +1235,11 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                     setHelpDropdownOpen((prev) => !prev);
                   }}
                   aria-expanded={helpDropdownOpen}
-                  aria-label="Help Desk"
+                  aria-label="Help"
                   className={`inline-flex ${topBarGhostButton}`}
                 >
                   <HelpCircle className="w-[18px] h-[18px]" />
-                  <span className="hidden lg:inline">Help Desk</span>
+                  <span className="hidden lg:inline">Help</span>
                   <ChevronDown
                     className={`hidden lg:block w-3.5 h-3.5 text-[#9A9DA4] transition-transform ${
                       helpDropdownOpen ? 'rotate-180' : ''
@@ -1255,79 +1247,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   />
                 </button>
 
-                {helpDropdownOpen && (
-                  <div className={topBarMenuPanel('20rem')}>
-                    <div className={topBarMenuHeader}>
-<p className={topBarMenuHeading}>Help</p>
-<p className={topBarMenuSub}>Find your way around Sportech</p>
-</div>
-
-                    <div className="pt-1 space-y-0.5">
-                      <button
-                        type="button"
-                        onClick={openServiceChooser}
-                        className={topBarMenuItem}
-                      >
-                        <span className={topBarMenuIcon}><Compass className="w-[18px] h-[18px]" aria-hidden="true" /></span>
-<div className="min-w-0">
-                          <div className={topBarMenuTitle}>Choose a service</div>
-                          <div className={topBarMenuHint}>
-                            Education, Podcast or Shop
-                          </div>
-                        </div>
-                      </button>
-
-                      {onOpenEnquiryModal && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            closeAllHeaderMenus();
-                            onOpenEnquiryModal();
-                          }}
-                          className={topBarMenuItem}
-                        >
-                          <span className={topBarMenuIcon}><Mail className="w-[18px] h-[18px]" aria-hidden="true" /></span>
-<div className="min-w-0">
-                            <div className={topBarMenuTitle}>Partnerships and enquiries</div>
-                            <div className={topBarMenuHint}>
-                              Talk to the Sportech team
-                            </div>
-                          </div>
-                        </button>
-                      )}
-
-                      <div className={topBarMenuSection}>
-<p className={topBarMenuLabel}>Sportech services</p>
-                        <button
-                          type="button"
-                          onClick={handleEnterEducationClean}
-                          className={topBarMenuLink}
-                        >
-                          <GraduationCap className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
-                          <span>Sportech Education</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleEnterPodcastClean}
-                          className={topBarMenuLink}
-                        >
-                          <Mic className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
-                          <span>Sportech Podcast</span>
-                        </button>
-                        {onEnterShop && (
-                          <button
-                            type="button"
-                            onClick={handleEnterShopClean}
-                            className={topBarMenuLink}
-                          >
-                            <ShoppingBag className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
-                            <span>Sportech Shop</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
+                {helpDropdownOpen && <HelpMenuPanel service="innovations" onClose={() => setHelpDropdownOpen(false)} />}
               </div>
 
               {user && isAdmin && onOpenAdminEditor && (

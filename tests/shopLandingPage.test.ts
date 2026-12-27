@@ -38,10 +38,12 @@ test('SportechShopPage keeps all screens and wires segment/screen landing callba
     "activeScreen === 'schedule'",
     "activeScreen === 'about'",
     "activeScreen === 'contact'",
-    "activeScreen === 'help'",
   ]) {
     assert.ok(source.includes(screen), `Expected screen branch ${screen} in SportechShopPage`);
   }
+  // Help moved to the shared Help Centre (task 10.7a); tracking an order opens "My orders".
+  assert.match(source, /if \(helpTab === 'track'\) setActiveScreen\('schedule'\);/);
+  assert.match(source, /openHelp\(SHOP_HELP_PAGES/);
   assert.match(source, /onSelectSegment=/);
   assert.match(source, /onNavigateToScreen=/);
 });

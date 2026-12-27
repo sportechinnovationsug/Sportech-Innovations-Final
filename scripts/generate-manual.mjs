@@ -36,7 +36,7 @@ const KNOWN_COMPONENT_DESCRIPTIONS = {
   AssessmentHandInModal: 'Interactive assignment/test submission and auto-graded quiz modal supporting file upload, external links, and text deliverables.',
   StudyMaterialModal: 'Focused study reader with scroll/time pacing verification and completion tracking.',
   StudentInstructorFeedbackPanel: 'Student feedback modal and unit Q&A panel for sending topic praise (thumbs up) or questions to the specific unit/material instructor.',
-  OnlineEducationHelpModal: 'Interactive help desk guide for navigating courses, assessments, and study tools.',
+  HelpCentre: 'Help Centre with searchable answers for every service and a form to write to the team.',
   LeftSidebarNav: 'Collapsible and mouse-resizable left navigation drawer scoped dynamically to Guest, Learner, Educator, or Administrator permissions.',
   TopNavbar: 'Primary top navigation bar with live course search, academy context, account menu, schedule, and quick documentation access.',
   PartnerLogosMarquee: 'Continuous right-to-left seamless logo marquee with uniform icon sizing, pause-on-hover/focus, and tooltip labels.',

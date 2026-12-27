@@ -92,7 +92,8 @@ import {
   RefreshCw,
   Clock,
 } from 'lucide-react';
-import { OnlineEducationHelpModal } from './components/education/OnlineEducationHelpModal';
+import { HelpCentreHost } from './components/help/HelpCentreHost';
+import type { HelpAction } from './help/helpContent';
 import { CertificateVerificationPage } from './components/education/CertificateVerificationPage';
 import { normalizeCertificateId } from './utils/certificateConfig';
 import { isTranscriptCredentialId, normalizeTranscriptId } from './utils/transcriptConfig';
@@ -385,8 +386,6 @@ function AppContent() {
   const [docsModalOpen, setDocsModalOpen] = useState(false);
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
   const [brandModalOpen, setBrandModalOpen] = useState(false);
-  const [helpModalOpen, setHelpModalOpen] = useState(false);
-  const [helpModalTopic, setHelpModalTopic] = useState<string>('getting_started');
   const [accessGateModalOpen, setAccessGateModalOpen] = useState(false);
   const [pendingSwitchService, setPendingSwitchService] = useState<ServiceId | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -819,6 +818,39 @@ function AppContent() {
       handleSetCurrentView('sportech-shop');
     } else if (link === 'podcast-studio') {
       navigateToAdmin('sportech-talks', undefined, hasPodcastAdmin ? 'sportech-podcast' : undefined);
+    }
+  };
+
+  /** The buttons under the answers of the Help Centre (task 10.7a). */
+  const handleHelpAction = (action: HelpAction) => {
+    const service = activePlatform || 'code-academy';
+    const target =
+      currentView === 'sportech-shop' || currentView === 'sportech-podcast'
+        ? currentView
+        : currentView === 'innovations'
+        ? 'sportech-innovations'
+        : 'sportech-education';
+    const needsAccount = (open: () => void) => (user ? open() : openAuth('signin', service, 'learner', undefined, target));
+    switch (action) {
+      case 'sign-in': return user ? handleSetCurrentView('my-account') : openAuth('signin', service, 'learner', undefined, target);
+      case 'sign-up': return user ? handleSetCurrentView('my-account') : openAuth('signup', service, 'learner', undefined, target);
+      case 'reset-password': return openAuth('reset', service, 'learner', undefined, target);
+      case 'settings': return needsAccount(() => setAccountSettingsOpen(true));
+      case 'my-account': return needsAccount(() => handleSetCurrentView('my-account'));
+      case 'courses': return activePlatform ? handleSetCurrentView('courses') : handleSelectPlatform(null, 'gateway');
+      case 'my-courses': return handleSetCurrentView('learner-dashboard');
+      case 'verify': return handleSetCurrentView('verify-certificate');
+      case 'term-dates': return setScheduleModalOpen(true);
+      case 'shop': return handleSetCurrentView('sportech-shop');
+      case 'my-orders':
+        setShopInitialScreen('schedule');
+        setShopScreenRequest((n) => n + 1);
+        return handleSetCurrentView('sportech-shop');
+      case 'podcast': return handleSetCurrentView('sportech-podcast');
+      case 'join-team':
+        handleSetCurrentView('innovations');
+        return setDeepLinkDivisionSlug('join-our-team');
+      default: return handleSetCurrentView('innovations');
     }
   };
 
@@ -1391,10 +1423,6 @@ function AppContent() {
             setAdminActiveTab={handleSetAdminActiveTab}
             openErrorReportsCount={openErrorReportsCount}
             overlayHero={shouldOverlayEducationHero}
-            openHelpDeskModal={(topic) => {
-              setHelpModalTopic(topic || 'getting_started');
-              setHelpModalOpen(true);
-            }}
           />
         )}
 
@@ -2242,14 +2270,17 @@ function AppContent() {
         openAuthModal={() => openAuth('signin', activePlatform || 'code-academy', 'learner')}
       />
 
-      <OnlineEducationHelpModal
-        isOpen={helpModalOpen}
-        onClose={() => setHelpModalOpen(false)}
-        openEnquiryModal={() => setEnquiryModalOpen(true)}
-        openScheduleModal={() => setScheduleModalOpen(true)}
-        openDocsModal={() => setDocsModalOpen(true)}
-        setCurrentView={handleSetCurrentView}
-        initialTopic={helpModalTopic}
+      <HelpCentreHost
+        service={
+          currentView === 'innovations'
+            ? 'innovations'
+            : currentView === 'sportech-podcast' || currentView === 'sportech-talks'
+            ? 'podcast'
+            : currentView === 'sportech-shop'
+            ? 'shop'
+            : 'education'
+        }
+        onAction={handleHelpAction}
       />
 
       <AppAccessGateModal

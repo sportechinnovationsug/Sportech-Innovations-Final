@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { HelpMenuLinks, HelpMenuPanel } from '../help/HelpMenu';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../common/AccountMenuParts';
 import { NotificationBell } from '../common/NotificationBell';
 import {
@@ -6,13 +7,9 @@ import {
   ShoppingBag,
   ChevronDown,
   ChevronRight,
-  Truck,
-  RotateCcw,
   ShieldCheck,
   HelpCircle,
   LifeBuoy,
-  Headphones,
-  MessageCircle,
   Mail,
   Home,
   Info,
@@ -38,12 +35,6 @@ import {
   ProductSegment,
 } from '../../types';
 import { SPORTS_LIST, SEGMENTS_LIST } from '../../data/shopData';
-import {
-  shopSiteContentService,
-  ContactUsContent,
-  HelpCenterContent,
-  DEFAULT_HELP_CONTENT,
-} from '../../services/shop/shopSiteContent';
 import { SportechInnovationsLogo } from '../SportechInnovationsLogo';
 import {
   topBarWrapper,
@@ -69,16 +60,7 @@ import {
   topBarPhoneMenuSection,
   topBarPhoneMenuRow,
   topBarMenuPanel,
-  topBarMenuHeader,
-  topBarMenuHeading,
-  topBarMenuSub,
-  topBarMenuItem,
-  topBarMenuIcon,
-  topBarMenuTitle,
-  topBarMenuHint,
   topBarMenuLink,
-  topBarMenuSection,
-  topBarMenuLabel,
 } from '../common/topBarStyles';
 import { ShopSportIcon, getShopSportDisplayName } from './ShopSportIcon';
 
@@ -116,7 +98,7 @@ const SCREEN_LABELS: Record<ShopActiveScreen, string> = {
   schedule: 'My orders',
   about: 'About Us',
   contact: 'Contact',
-  help: 'Help Center',
+  help: 'Help Centre',
   admin: 'Admin Console',
 };
 
@@ -149,12 +131,6 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
-  const [contactInfo, setContactInfo] = useState<ContactUsContent>(
-    () => shopSiteContentService.getSiteContent().contact
-  );
-  const [helpContent, setHelpContent] = useState<HelpCenterContent>(
-    () => shopSiteContentService.getSiteContent().help || DEFAULT_HELP_CONTENT
-  );
 
   const exploreTriggerRef = useRef<HTMLButtonElement>(null);
   const exploreDesktopPanelRef = useRef<HTMLDivElement>(null);
@@ -163,17 +139,6 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
   const userMenuRef = useRef<HTMLDivElement>(null);
   const mobileSearchTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileSearchPanelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleContentUpdate = () => {
-      const current = shopSiteContentService.getSiteContent();
-      setContactInfo(current.contact);
-      setHelpContent(current.help || DEFAULT_HELP_CONTENT);
-    };
-    window.addEventListener('sportech_shop_site_content_updated', handleContentUpdate);
-    return () =>
-      window.removeEventListener('sportech_shop_site_content_updated', handleContentUpdate);
-  }, []);
 
   const closeAllMenus = () => {
     setExploreOpen(false);
@@ -283,28 +248,6 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
 
   const initials = (displayName || 'SP').charAt(0).toUpperCase();
 
-  const ICON_MAP: Record<string, React.ReactNode> = {
-    order: <ShoppingBag className="w-[18px] h-[18px]" aria-hidden="true" />,
-    track: <Truck className="w-[18px] h-[18px]" aria-hidden="true" />,
-    returns: <RotateCcw className="w-[18px] h-[18px]" aria-hidden="true" />,
-    warranty: <ShieldCheck className="w-[18px] h-[18px]" aria-hidden="true" />,
-    faqs: <HelpCircle className="w-[18px] h-[18px]" aria-hidden="true" />,
-    live_help: <Headphones className="w-[18px] h-[18px]" aria-hidden="true" />,
-    whatsapp: <MessageCircle className="w-[18px] h-[18px]" aria-hidden="true" />,
-    message: <Mail className="w-[18px] h-[18px]" aria-hidden="true" />,
-  };
-
-  const dynamicMenuItems = (helpContent.menuItems || DEFAULT_HELP_CONTENT.menuItems)
-    .filter((it) => it.isActive !== false)
-    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
-    .map((it) => ({
-      id: it.id as ShopHelpTab,
-      title: it.title,
-      subtitle: it.subtitle,
-      badge: it.badge,
-      icon: ICON_MAP[it.id] || <HelpCircle className="w-[18px] h-[18px]" aria-hidden="true" />,
-    }));
-
   const exploreHeadings: {
     key: ShopExploreHeadingKey;
     label: string;
@@ -340,8 +283,8 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
     {
       key: 'help',
       label: 'Help & Policies',
-      subtitle: 'Order steps, tracking, returns & warranty',
-      countLabel: `${dynamicMenuItems.length} guides`,
+      subtitle: 'Orders, delivery, returns & warranty',
+      countLabel: 'All answers',
       icon: LifeBuoy,
       group: 'Main Directory',
     },
@@ -537,26 +480,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
         );
 
       case 'help':
-        return (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[54vh] overflow-y-auto pr-1">
-            {dynamicMenuItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => handleNavigateScreen('help', item.id)}
-                className="w-full text-left px-3 py-2.5 rounded-xl border border-stone-200/70 bg-[#faf8f5] hover:bg-blue-50 transition-colors cursor-pointer flex items-start gap-2.5"
-              >
-                <div className="p-1.5 rounded-lg bg-white border border-stone-200 shrink-0 mt-0.5 text-[#245BFF]">
-                  {item.icon}
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-slate-900 truncate">{item.title}</div>
-                  <div className="text-[11px] text-slate-500 truncate">{item.subtitle}</div>
-                </div>
-              </button>
-            ))}
-          </div>
-        );
+        return <HelpMenuLinks service="shop" onClose={closeAllMenus} />;
 
       case 'platform':
         return (
@@ -782,10 +706,11 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                 <span>Enquire</span>
               </button>
 
-              {/* Help Desk Dropdown (Matches Innovations, Education & Podcast).
-                  Below 440px the bar is too narrow for it next to the Bag; the same
+              {/* Help menu (task 10.7a), shared by all services.
+                  Small phones have no room for it next to the Bag (and the bell, when
+                  signed in): there the account menu has a Help Centre link and the same
                   help links then appear at the bottom of the phone Explore menu. */}
-              <div className="relative shrink-0 hidden min-[440px]:block" ref={helpMenuRef}>
+              <div className={`relative shrink-0 hidden ${user ? 'min-[440px]:block' : 'min-[390px]:block'}`} ref={helpMenuRef}>
                 <button
                   type="button"
                   onClick={() => {
@@ -794,13 +719,13 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     setIsHelpDropdownOpen((prev) => !prev);
                   }}
                   aria-expanded={isHelpDropdownOpen}
-                  aria-label="Help Desk"
+                  aria-label="Help"
                   className={`inline-flex ${topBarGhostButton} ${
-                    activeScreen === 'help' || isHelpDropdownOpen ? 'bg-[#1C1C1F]' : ''
+                    isHelpDropdownOpen ? 'bg-[#1C1C1F]' : ''
                   }`}
                 >
                   <HelpCircle className="w-[18px] h-[18px] shrink-0" />
-                  <span className="hidden lg:inline">Help Desk</span>
+                  <span className="hidden lg:inline">Help</span>
                   <ChevronDown
                     className={`hidden lg:block w-3.5 h-3.5 text-[#9A9DA4] transition-transform ${
                       isHelpDropdownOpen ? 'rotate-180' : ''
@@ -808,93 +733,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   />
                 </button>
 
-                {isHelpDropdownOpen && (
-                  <div className={topBarMenuPanel('22rem')}>
-                    <div className={topBarMenuHeader}>
-<p className={topBarMenuHeading}>Help</p>
-<p className={topBarMenuSub}>Orders, delivery and returns</p>
-</div>
-
-                    <div className="pt-1 space-y-0.5">
-                      {dynamicMenuItems.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => handleNavigateScreen('help', item.id)}
-                          className={topBarMenuItem}
-                        >
-                          <div className={topBarMenuIcon}>
-                            {item.icon}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className={`${topBarMenuTitle} flex items-center gap-1.5`}>
-                              <span className="truncate">{item.title}</span>
-                              {item.badge && (
-                                <span className="text-[11px] text-[#245BFF] font-bold">
-                                  {item.badge}
-                                </span>
-                              )}
-                            </div>
-                            <div className={`${topBarMenuHint} truncate`}>
-                              {item.subtitle}
-                            </div>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-
-                    {onNavigateEcosystem && (
-                      <div className={topBarMenuSection}>
-<p className={topBarMenuLabel}>Other Sportech services</p>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            closeAllMenus();
-                            onNavigateEcosystem('innovations');
-                          }}
-                          className={topBarMenuLink}
-                        >
-                          <Building2 className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
-                          <span>Sportech Innovations</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            closeAllMenus();
-                            onNavigateEcosystem('education');
-                          }}
-                          className={topBarMenuLink}
-                        >
-                          <GraduationCap className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
-                          <span>Sportech Education</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            closeAllMenus();
-                            onNavigateEcosystem('podcast');
-                          }}
-                          className={topBarMenuLink}
-                        >
-                          <Mic className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
-                          <span>Sportech Podcast</span>
-                        </button>
-                      </div>
-                    )}
-
-                    {contactInfo.phone?.trim() && (
-                      <div className="mt-1.5 px-2.5 py-2.5 rounded-[12px] bg-[#F5F5F0] flex items-center justify-between gap-2 text-[13px]">
-                        <span className="text-[#5E6168]">Phone support</span>
-                        <a
-                          href={`tel:${contactInfo.phone.replace(/[^0-9+]/g, '')}`}
-                          className="text-[#245BFF] hover:underline font-semibold"
-                        >
-                          {contactInfo.phone}
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                )}
+                {isHelpDropdownOpen && <HelpMenuPanel service="shop" onClose={closeAllMenus} />}
               </div>
 
               {/* Shopping Bag Button */}
@@ -939,7 +778,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     closeAllMenus();
                     onOpenAccount();
                   }}
-                  className={topBarPrimaryButton}
+                  className={`${topBarPrimaryButton} max-[439px]:!px-3`}
                 >
                   <UserPlus className="hidden sm:block w-3.5 h-3.5 shrink-0" />
                   {/* Short label on phones so the top bar fits */}
@@ -1317,24 +1156,14 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   );
                 })}
 
-                {/* Help Desk links for narrow phones, where the bar hides its Help Desk button. */}
-                <div className={`min-[440px]:hidden ${topBarPhoneMenuSection}`}>
+                {/* Help Desk links for narrow phones, where the bar hides its Help button. */}
+                <div className={`${user ? 'min-[440px]:hidden' : 'min-[390px]:hidden'} ${topBarPhoneMenuSection}`}>
                   <div className="px-4 min-h-[56px] flex items-center gap-2.5 text-black">
                     <HelpCircle className="w-4 h-4 shrink-0" />
-                    <span className="text-sm font-bold">Help Desk</span>
+                    <span className="text-sm font-bold">Help</span>
                   </div>
-                  <div className="p-2 border-t border-stone-100 space-y-0.5">
-                    {dynamicMenuItems.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleNavigateScreen('help', item.id)}
-                        className="w-full min-h-[44px] px-3 py-2 flex items-center gap-2.5 hover:bg-blue-50/70 rounded-xl transition-colors text-left cursor-pointer"
-                      >
-                        <span className="shrink-0">{item.icon}</span>
-                        <span className="text-xs font-semibold text-slate-900 truncate">{item.title}</span>
-                      </button>
-                    ))}
+                  <div className="p-2 border-t border-stone-100">
+                    <HelpMenuLinks service="shop" onClose={closeAllMenus} />
                   </div>
                 </div>
                 </div>
