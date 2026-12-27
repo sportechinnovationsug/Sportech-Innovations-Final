@@ -52,6 +52,9 @@ import {
   PASSWORD_MIN_LENGTH,
   validateStrongPassword,
 } from '../utils/authSecurity';
+import { answeredUnderAge, isAdult, rememberUnderAge } from '../utils/age';
+import { BirthDateField } from './common/BirthDateField';
+import { UnderAgeNotice } from './common/UnderAgeNotice';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -146,6 +149,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [confirmPassword, setConfirmPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [learnerCategory, setLearnerCategory] = useState('Youth Tech Innovator');
+  // Age question (task 10.5a). The date stays in this form and is never saved.
+  const [birthDate, setBirthDate] = useState<string | null>(null);
+  const [underAge, setUnderAge] = useState(answeredUnderAge);
   const [showPassword, setShowPassword] = useState(false);
   const [honeypotWebsite, setHoneypotWebsite] = useState('');
   const formOpenedAtRef = useRef<number>(Date.now());
@@ -460,6 +466,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
 
     if (mode === 'signup') {
+      if (!birthDate) {
+        setError('Please choose your day, month and year of birth.');
+        return;
+      }
+      if (!isAdult(birthDate)) {
+        // Nothing is sent, and what was typed is cleared.
+        rememberUnderAge();
+        setUnderAge(true);
+        setDisplayName('');
+        setEmailOrUsername('');
+        setPassword('');
+        setConfirmPassword('');
+        setBirthDate(null);
+        return;
+      }
       if (!displayName.trim()) {
         setError('Please provide your full name.');
         return;
@@ -566,7 +587,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           {
             honeypotValue: honeypotWebsite,
             formOpenedAtMs: formOpenedAtRef.current,
-          }
+          },
+          birthDate
         );
         if (!signupRes.emailVerified) {
           setVerificationEmail(signupRes.email);
@@ -1244,6 +1266,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </div>
                 </div>
               </div>
+            ) : mode === 'signup' && underAge ? (
+              <UnderAgeNotice onClose={onClose} closeLabel="Continue without an account" />
             ) : (
               <>
                 <form noValidate onSubmit={handleSubmit} className="space-y-2 md:space-y-2.5 relative">
@@ -1263,6 +1287,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       onChange={(e) => setHoneypotWebsite(e.target.value)}
                     />
                   </div>
+
+                  {mode === 'signup' && (
+                    <BirthDateField
+                      idPrefix="sportech-auth-birth"
+                      onChange={setBirthDate}
+                      labelClassName={fieldLabel}
+                      selectClassName={fieldSelect()}
+                    />
+                  )}
 
                   {mode === 'signup' && (
                     <div className={`grid grid-cols-1 ${isPodcastDestination || isShopDestination ? '' : 'sm:grid-cols-2'} gap-2 md:gap-2.5`}>

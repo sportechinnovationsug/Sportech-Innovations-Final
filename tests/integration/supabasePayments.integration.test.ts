@@ -59,7 +59,7 @@ test('online payments foundation (Pesapal sandbox, pretend Pesapal)', { skip: !e
 
   async function makeUser(label: string) {
     const email = `it-pay-${label}-${suffix}@example.test`;
-    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { sportech_signup: { adult: 'yes' } } });
     if (error) throw error;
     const id = data.user.id;
     userIds.push(id);

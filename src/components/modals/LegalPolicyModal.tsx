@@ -174,6 +174,14 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 receive or store card numbers or mobile money PINs. Pesapal processes your payment
                 details under its own privacy policy.
               </p>
+              <h3 className="text-base font-bold text-slate-950">5. Age</h3>
+              <p>
+                At the moment, accounts are only for people aged 18 and over. We ask for your date of
+                birth to check this. We do not keep the date: we keep only that you confirmed being 18
+                or over, and when. If you are under 18, please do not send us your personal details;
+                ask a parent or guardian to contact us. If you believe a child has an account, tell us
+                at the address above and we will close it and delete the details.
+              </p>
             </div>
           )}
 
@@ -189,6 +197,10 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 Academy grants personal, non-transferable access to cohort resources, live sessions,
                 and assessments. Misrepresentation of identity, plagiarism, or credential tampering
                 results in immediate revocation of certification.
+              </p>
+              <p>
+                You must be 18 or over to have an account, and you must give your real date of birth
+                when asked. Accounts opened with a false date of birth can be closed.
               </p>
               <h3 className="text-base font-bold text-slate-950">2. Broadcast &amp; Media Content</h3>
               <p>

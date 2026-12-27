@@ -73,7 +73,7 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
 
   async function makeUser(label: string, role: string): Promise<{ id: string; email: string }> {
     const email = `it-edu-${label}-${suffix}@example.test`;
-    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+    const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { sportech_signup: { adult: 'yes' } } });
     if (error) throw error;
     const id = data.user.id;
     userIds.push(id);

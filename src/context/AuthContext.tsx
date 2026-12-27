@@ -77,6 +77,7 @@ import {
   RbacContext,
   sanitizeProfileSelfUpdate,
 } from '../utils/rbac';
+import { isAdult } from '../utils/age';
 
 const ADMIN_EMAIL = 'sportechinnovationsug@gmail.com';
 const PROFILE_CACHE_PREFIX = 'sportech_user_profile_';
@@ -413,7 +414,8 @@ interface AuthContextType {
     role: 'learner' | 'admin',
     category?: string,
     targetPlatform?: string,
-    botGuard?: { honeypotValue?: string; formOpenedAtMs?: number }
+    botGuard?: { honeypotValue?: string; formOpenedAtMs?: number },
+    birthDate?: string | null
   ) => Promise<{ email: string; emailVerified: boolean; verificationSent: boolean }>;
   resendVerificationEmail: (emailHint?: string) => Promise<boolean>;
   checkEmailVerification: () => Promise<boolean>;
@@ -2340,8 +2342,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     role: 'learner' | 'admin',
     category: string = 'General Learner',
     targetPlatform?: string,
-    botGuard?: { honeypotValue?: string; formOpenedAtMs?: number }
+    botGuard?: { honeypotValue?: string; formOpenedAtMs?: number },
+    birthDate?: string | null
   ): Promise<{ email: string; emailVerified: boolean; verificationSent: boolean }> => {
+    // Age rule (task 10.5a): checked before anything is sent. The date itself is never sent or saved.
+    if (!birthDate || !isAdult(birthDate)) {
+      const ageErr = new Error('You need to be 18 or over to create an account.');
+      (ageErr as any).code = 'auth/under-age';
+      throw ageErr;
+    }
     const cleanEmail = email.trim().toLowerCase();
     const cleanName = sanitizeDisplayNameInput(name).cleaned || 'Sportech Learner';
     const requestedPrivilege: AccountPrivilege = role === 'admin' ? 'admin' : 'learner';
@@ -2396,7 +2405,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     activeAuthFlowsRef.current += 1;
     try {
       try {
-        setNextSignUpChoices({ name: cleanName, service, category, targetPlatform });
+        setNextSignUpChoices({ name: cleanName, service, category, targetPlatform, adult: 'yes' });
         const result = await withTimeout(
           createUserWithEmailAndPassword(auth, cleanEmail, pass),
           15000,
