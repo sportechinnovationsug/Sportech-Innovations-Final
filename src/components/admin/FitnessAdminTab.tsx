@@ -3,16 +3,18 @@ import { EyeOff } from 'lucide-react';
 import { FitnessBrandSection } from './FitnessBrandSection';
 import { FitnessExercisesSection } from './FitnessExercisesSection';
 import { FitnessHomeSection } from './FitnessHomeSection';
+import { FitnessProgrammesSection } from './FitnessProgrammesSection';
 
 const SECTIONS = [
   { id: 'home', label: 'Home page' },
   { id: 'exercises', label: 'Exercises' },
+  { id: 'programmes', label: 'Programmes' },
   { id: 'brand', label: 'Logo & Slogan' },
 ] as const;
 
 /**
  * The Fitness area of the admin page. Each piece of the plan adds its own section here
- * (programmes, checking, tests, classes, trainers, teams).
+ * (checking, tests, classes, trainers, teams).
  */
 export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPage }) => {
   const [section, setSection] = useState<(typeof SECTIONS)[number]['id']>('home');
@@ -20,7 +22,7 @@ export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPa
     <div className="space-y-5">
       <p className="flex items-start gap-3 rounded-2xl border border-[#C9D6FF] bg-[#EEF2FF] p-4 text-[14px] leading-relaxed text-black">
         <EyeOff className="mt-0.5 h-5 w-5 shrink-0 text-[#245BFF]" aria-hidden="true" />
-        <span><strong>Sportech Fitness is being built.</strong> Visitors do not see it yet. New parts, such as programmes and classes, appear here when they are ready.</span>
+        <span><strong>Sportech Fitness is being built.</strong> Visitors do not see it yet. New parts, such as fitness tests and classes, appear here when they are ready.</span>
       </p>
       <div role="group" aria-label="Fitness sections" className="flex flex-wrap gap-2">
         {SECTIONS.map((s) => (
@@ -30,6 +32,7 @@ export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPa
       {/* All stay open, so changes that are not saved yet are kept when switching. */}
       <div hidden={section !== 'home'}><FitnessHomeSection onOpenPage={onOpenPage} /></div>
       <div hidden={section !== 'exercises'}><FitnessExercisesSection /></div>
+      <div hidden={section !== 'programmes'}><FitnessProgrammesSection /></div>
       <div hidden={section !== 'brand'}><FitnessBrandSection /></div>
     </div>
   );

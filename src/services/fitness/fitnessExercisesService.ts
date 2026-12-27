@@ -105,6 +105,8 @@ export const filterExercises = (all: FitnessExercise[], f: ExerciseFilter) => {
 function fail(error: { code?: string; message?: string }): never {
   if (error.code === '23505') throw new Error('There is already an exercise with this name. Please choose another name.');
   if (error.code === '23514') throw new Error('Something is missing or too long. Please check the fields.');
+  if (error.code === '23503') throw new Error('This exercise is used in a programme. Take it out of the programme first, or choose Hide.');
+  if (error.code === '55006') throw new Error('This exercise is used in a programme that is shown. Hide the programme first, or take the exercise out of it.');
   if (error.code === '42501') throw new Error(/confirm your age/i.test(error.message || '') ? error.message : 'Only a Fitness administrator can do this.');
   throw new Error('This did not work. Please check your connection and try again.');
 }
