@@ -16,6 +16,7 @@ import {
   onSnapshot,
   Unsubscribe,
 } from '../backend/compat/firestore';
+import { SUPER_ADMIN_EMAIL } from '../utils/rbac';
 import { auth, db, BACKEND_PROVIDER } from '../backend/compat/instances';
 import { callFunction } from '../backend/supabase/repository';
 import { NO_FREE_TRIAL, type FreeTrialInfo } from '../utils/freeTrial';
@@ -953,7 +954,7 @@ export const educationService = {
       const cleanMessage = String(enquiry.message || '')
         .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
         .trim()
-        .slice(0, 2500);
+        .slice(0, 2000);
       if (!nameCheck.valid || !emailCheck.valid || !cleanMessage) {
         return { success: false, message: 'Please provide a valid name, email address, and message.' };
       }
@@ -975,6 +976,9 @@ export const educationService = {
       await setDoc(ref, data);
       return { success: true, message: 'Thank you for reaching out! A Sportech representative will contact you shortly.' };
     } catch (err) {
+      // The daily limit of the form (task 10.7b) has its own message.
+      const text = err instanceof Error ? err.message : '';
+      if (/many messages today/.test(text)) return { success: false, message: `We received many messages today. Please try again tomorrow, or write to ${SUPER_ADMIN_EMAIL}.` };
       handleFirestoreError(err, OperationType.CREATE, 'enquiries');
       return { success: false, message: 'Failed to send message. Please check required fields.' };
     }
