@@ -25,6 +25,7 @@ import { pickupLocationsService } from '../../services/shop/shopPickupLocations'
 import { PaymentTestNotice, useOnlinePayment } from '../common/PaymentTestNotice';
 import { useAccountRules } from '../../hooks/useAccountRules';
 import { ChildLimitNote } from '../common/ChildLimitNote';
+import { ShopReturnsShortNote } from './ShopPolicyTexts';
 
 interface ShopCheckoutModalProps {
   isOpen: boolean;
@@ -439,6 +440,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
                 />
               </div>
             </div>
+            <ShopReturnsShortNote />
           </div>
 
           <div className="p-4 sm:p-5 border-t border-stone-200 bg-[#FAF8F5] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0">

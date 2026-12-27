@@ -245,20 +245,22 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 can cancel your own order while it is still waiting to be prepared.
               </p>
               <p>
-                <strong className="text-slate-950">Refunds.</strong> You may ask for a full refund within
-                7 days of paying:
+                <strong className="text-slate-950">Refunds for courses.</strong> You may ask for a full
+                refund within 7 days of paying, as long as no certificate has been issued for the course.
               </p>
-              <ul className="list-disc pl-5 space-y-1">
-                <li>Courses: as long as no certificate has been issued for the course.</li>
-                <li>
-                  Shop: for unused items in their original condition, or for any order cancelled before
-                  it is dispatched.
-                </li>
-              </ul>
+              <p>
+                <strong className="text-slate-950">Returns and refunds for the Shop.</strong> If you
+                cancel an order before it is dispatched, you get your money back in full. After that,
+                goods once sold are not returnable because you changed your mind or chose the wrong size.
+                A product that is faulty, wrong, not as described or broken on arrival is exchanged, at
+                Sportech&rsquo;s cost, if you tell us within 7 days of receiving it. If we cannot exchange
+                it, we refund the price and the delivery fee within 7 days after checking it. The full
+                rules are in the Shop Help Center. They do not take away your rights under Ugandan law.
+              </p>
               <p>
                 To ask for a refund, use Enquire on the site and give your order number or course name.
-                Refunds are made in full to the payment method you used, through Pesapal, once Sportech
-                has approved them. Pesapal&rsquo;s processing time can vary. When a course is refunded,
+                Online payments are refunded in full to the payment method you used, through Pesapal, once
+                Sportech has approved the refund. Pesapal&rsquo;s processing time can vary. When a course is refunded,
                 access to it closes; you can enrol again at any time.
               </p>
               <p>

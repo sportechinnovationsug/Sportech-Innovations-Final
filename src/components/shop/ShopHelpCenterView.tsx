@@ -1,3 +1,4 @@
+import { ShopReturnsText, ShopWarrantyText } from './ShopPolicyTexts';
 import React, { useState, useEffect } from 'react';
 import {
   ShoppingBag,
@@ -465,6 +466,8 @@ export const ShopHelpCenterView: React.FC<ShopHelpCenterViewProps> = ({
                 </div>
               </div>
 
+              {/* A text written in the admin pages replaces the standard rules. */}
+              {!helpContent.returnsPolicySummary?.trim() ? <ShopReturnsText /> : (
               <div className="space-y-4 text-xs text-slate-600 leading-relaxed">
                 <div className="p-4 rounded-xl bg-[#FAF8F5] border border-stone-200 space-y-2">
                   <h3 className="font-bold text-slate-900 text-sm">
@@ -473,11 +476,11 @@ export const ShopHelpCenterView: React.FC<ShopHelpCenterViewProps> = ({
                       : 'Return & Exchange Policy'}
                   </h3>
                   <p>
-                    {helpContent.returnsPolicySummary ||
-                      'Return and refund policy details can be configured in the Sportech Shop Admin Console.'}
+                    {helpContent.returnsPolicySummary}
                   </p>
                 </div>
               </div>
+              )}
             </div>
           )}
 
@@ -497,15 +500,16 @@ export const ShopHelpCenterView: React.FC<ShopHelpCenterViewProps> = ({
                 </div>
               </div>
 
+              {!helpContent.warrantySummary?.trim() ? <ShopWarrantyText /> : (
               <div className="space-y-4 text-xs text-slate-600 leading-relaxed">
                 <div className="p-4 rounded-xl bg-[#EEF3FF]/60 border border-blue-200 space-y-2">
                   <h3 className="font-bold text-slate-900 text-sm">Warranty Coverage</h3>
                   <p>
-                    {helpContent.warrantySummary ||
-                      'Product warranty terms can be configured in the Sportech Shop Admin Console.'}
+                    {helpContent.warrantySummary}
                   </p>
                 </div>
               </div>
+              )}
             </div>
           )}
 
