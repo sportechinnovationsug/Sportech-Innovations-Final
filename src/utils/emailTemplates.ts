@@ -32,6 +32,8 @@ export interface CourseEmailData {
   learnerName: string;
   /** Money expected or received, in UGX. */
   amountUgx?: number | null;
+  /** The learner already has the course and asks for more units. */
+  moreUnits?: boolean;
 }
 
 export type OrderEmailKind = 'placed' | 'paid' | 'confirmed' | 'processing' | 'dispatched' | 'delivered' | 'cancelled';
@@ -217,8 +219,10 @@ export function courseEmail(kind: CourseEmailKind, c: CourseEmailData, site: str
     paragraphs: opened
       ? [`Welcome, ${firstName(c.learnerName)}. You can start learning ${title} now.`]
       : [
-          `Thank you, ${firstName(c.learnerName)}. You asked to join ${title}.`,
-          'The course opens once Sportech Education confirms your payment. We will email you when it does.',
+          `Thank you, ${firstName(c.learnerName)}. You asked ${c.moreUnits ? 'for more units of' : 'to join'} ${title}.`,
+          c.moreUnits
+            ? 'The units open once Sportech Education confirms your payment. We will email you when they do.'
+            : 'The course opens once Sportech Education confirms your payment. We will email you when it does.',
         ],
     rows: c.amountUgx ? [[opened ? 'Amount paid' : 'Course fee', ugx(c.amountUgx)]] : undefined,
     button: { label: opened ? 'Start learning' : 'See my courses', url: `${site}/?section=sportech-education` },
@@ -249,7 +253,7 @@ export function ownerCourseEmail(c: CourseEmailData, site: string): EmailMessage
     service: 'Sportech Education',
     subject: `New course request: ${title}`,
     heading: 'A learner is waiting for you',
-    paragraphs: [`${line(c.learnerName, 100) || 'A learner'} asked to join ${title}. Confirm the payment in the admin page to open the course.`],
+    paragraphs: [`${line(c.learnerName, 100) || 'A learner'} asked ${c.moreUnits ? 'for more units of' : 'to join'} ${title}. Confirm the payment in the admin page to open ${c.moreUnits ? 'them' : 'the course'}.`],
     rows: c.amountUgx ? [['Course fee', ugx(c.amountUgx)]] : undefined,
     button: { label: 'Open the admin page', url: `${site}/?section=sportech-education` },
     reason: 'You received this email because you manage Sportech Education.',

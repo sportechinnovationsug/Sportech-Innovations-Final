@@ -31,6 +31,7 @@ Sportech Innovations is a sports-technology ecosystem: a parent site plus three 
 | Server code | Cloudflare Worker `worker.ts` (`/api/*`: error reports, auth security checks, file validation, YouTube live status). `server.ts` is the local dev server (Express, port 3000) with the same endpoints. |
 | Hosting | Cloudflare Workers, worker `sportech-innovations-final` → https://sportech-innovations-final.sportechinnovationsug.workers.dev (static files from `dist/`) |
 | Email | Supabase Auth via Gmail SMTP (sender "Sportech Innovations"); branded templates in `supabase/templates/` |
+| Order and course emails | Database triggers fill `email_queue`; the Worker's timer (`scheduled` in `worker.ts`, every 2 minutes) sends them through Gmail. Designs in `src/utils/emailTemplates.ts`. Secret: `GMAIL_APP_PASSWORD` |
 
 ## Project structure
 

@@ -1,4 +1,5 @@
 import { readSiteStatus } from './src/utils/siteStatus';
+import { sendQueuedEmails } from './src/utils/emailQueue';
 import {
   buildServerMonitorUrl,
   probeYouTubeLiveStatus,
@@ -82,6 +83,8 @@ export interface WorkerEnv {
   /** 'live' only when the owner approves going live; anything else means the Pesapal sandbox. */
   PESAPAL_MODE?: string;
   SUPABASE_SECRET_KEY?: string;
+  /** Google app password for the order and course emails (task 10.6b). A Worker secret. */
+  GMAIL_APP_PASSWORD?: string;
   /**
    * Cloudflare rate limiters (task 9.4), set in wrangler.jsonc. Cloudflare keeps
    * the count for every copy of the Worker together; the in-memory limiter
@@ -1061,5 +1064,24 @@ export async function handleWorkerRequest(
 export default {
   async fetch(request: CloudflareRequest, env: WorkerEnv): Promise<Response> {
     return handleWorkerRequest(request, env);
+  },
+
+  // Timer (wrangler.jsonc "triggers"): sends the waiting order and course emails.
+  async scheduled(_event: unknown, env: WorkerEnv): Promise<void> {
+    try {
+      const count = await sendQueuedEmails(env, {
+        connect: async () => {
+          const { connect } = await import('cloudflare:sockets');
+          const socket = connect({ hostname: 'smtp.gmail.com', port: 465 }, { secureTransport: 'on', allowHalfOpen: false });
+          await socket.opened;
+          return socket;
+        },
+      });
+      if (count.retry || count.refused) console.error(JSON.stringify({ event: 'SPORTECH_EMAIL_PROBLEM', ...count }));
+    } catch (err) {
+      console.error(
+        JSON.stringify({ event: 'SPORTECH_EMAIL_PROBLEM', message: sanitizeLogText(err instanceof Error ? err.message : String(err), 200) })
+      );
+    }
   },
 };
