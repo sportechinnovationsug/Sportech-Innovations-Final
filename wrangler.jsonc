@@ -26,6 +26,8 @@
     { "name": "RL_GENERAL", "namespace_id": "9403", "simple": { "limit": 30, "period": 60 } },
     { "name": "RL_IPN", "namespace_id": "9404", "simple": { "limit": 60, "period": 60 } }
   ],
+  // Every 2 minutes: send the waiting order and course emails (task 10.6b).
+  "triggers": { "crons": ["*/2 * * * *"] },
   "observability": {
     "enabled": true
   }
