@@ -1,7 +1,8 @@
+import { ALL_FAQS } from './helpFaqs';
 import { HELP_ARTICLES, findTopic, type HelpArticle, type HelpBlock } from './helpContent';
 
-/** An answer written by the Shop administrator in the admin pages. */
-export interface ShopFaq { id: string; question: string; answer: string }
+/** A short question and answer: from helpFaqs.ts, or written by the Shop administrator in the admin pages. */
+export interface ShopFaq { id: string; question: string; answer: string; more?: string }
 
 const SMALL_WORDS = new Set('a an and are at be been but can cannot cant could did do does doesnt dont for from get got had has have how i if in into is it its me my no not of on or our please so that the their them then there they this to too us want was we what when where which who why will with wont would you your'.split(' '));
 
@@ -80,9 +81,15 @@ export function searchHelp(query: string, faqs: ShopFaq[] = []): { articles: Hel
 
   return {
     articles: found.filter((r) => r.score >= best * 0.45).slice(0, 8).map((r) => r.article),
-    faqs: faqs.filter((f) => {
-      const list = words(`${f.question} ${f.answer}`);
-      return asked.every((w) => match(w, list) > 0);
-    }).slice(0, 4),
+    faqs: [...faqs, ...ALL_FAQS]
+      .map((faq) => {
+        const [q, a] = [words(faq.question), words(faq.answer)];
+        const scores = asked.map((w) => Math.max(match(w, q) * 3, match(w, a)));
+        return { faq, score: scores.every(Boolean) ? scores.reduce((x, y) => x + y, 0) : 0 };
+      })
+      .filter((r) => r.score > 0)
+      .sort((x, y) => y.score - x.score)
+      .slice(0, 5)
+      .map((r) => r.faq),
   };
 }

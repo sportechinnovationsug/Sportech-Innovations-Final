@@ -124,7 +124,7 @@ export const ShopHelpCenterCMS: React.FC = () => {
           </div>
           <h2 className="text-lg font-black text-slate-900 mt-1">Your own Shop questions and rules</h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Add questions and answers for the Shop. They appear in the Help Centre under Shop orders and delivery, and in its search.
+            Add questions and answers for the Shop. They appear in the Help Centre under the Shop questions, and in its search.
           </p>
         </div>
 

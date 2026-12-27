@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronRight, LifeBuoy, Mail, Search } from 'lucide-react';
+import { ChevronRight, LifeBuoy, Mail, MessageCircleQuestion, Search } from 'lucide-react';
 import { POPULAR, findArticle, type HelpService } from '../../help/helpContent';
 import { openHelp } from '../../help/openHelp';
 import {
@@ -38,6 +38,9 @@ export const HelpMenuLinks: React.FC<{ service: HelpService; onClose: () => void
         ))}
       </div>
       <div className={topBarMenuSection}>
+        <button type="button" onClick={go(`faq-${service === 'innovations' ? 'general' : service}`)} className={topBarMenuLink}>
+          <MessageCircleQuestion className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" /><span>Frequently asked questions</span>
+        </button>
         <button type="button" onClick={go('topic-problems')} className={topBarMenuLink}>
           <LifeBuoy className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" /><span>Something does not work</span>
         </button>

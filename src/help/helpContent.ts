@@ -66,7 +66,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'what-is-sportech', topic: 'account', title: 'What can I do with Sportech?',
     summary: 'Education, Podcast and Shop with one account', words: 'about services academy start new begin',
     body: [
-      { p: 'Sportech Innovations has three services. You use the same account for all of them.' },
+      { p: 'Sportech Innovations has three services. You use the same email address and password for all of them. The first time you enter another service or academy, we may ask you to join it.' },
       { list: [
         '**Sportech Education:** courses in four academies: Code, Athlete, Coach and Referees.',
         '**Sportech Podcast:** talks about sport and technology, to watch or listen to.',

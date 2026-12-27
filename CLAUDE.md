@@ -73,7 +73,7 @@ and `SUPABASE_IT_SECRET_KEY`; they create and delete their own test users. Don't
   test locally first, then apply to the cloud project only with approval.
 - Age rule: a person must have confirmed being 18 or over, or be a child with an approved parent request (`private.age_confirmed`, `public.parent_requests`). The Worker's timer calls `parent_rules_run` (yearly renewal, 18th birthday, deleting closed children after 30 days). A new table that holds a person's data must be added to `private.delete_child`. If the consent text changes, change `CONSENT_VERSION` in `src/services/parentConsentService.ts`. New tables where people save something get the
   `a_require_confirmed_age` trigger. Never store a date of birth of an adult, or anything about a minor without a parent's consent.
-- Help answers for the whole app are in `src/help/helpContent.ts`. When a screen, button name or rule changes, change the answer too (`tests/helpCentre.test.ts` checks many of them).
+- Help answers for the whole app are in `src/help/helpContent.ts` and `helpFaqs.ts`. When a screen, button name or rule changes, change the answer too (`tests/helpCentre.test.ts` checks many of them).
 - Access is enforced by row-level security in the database, not just the UI. Every new table gets RLS and policies.
 - Known weaknesses copied from Firebase are marked `PARITY GAP` in the migrations; fix them as roadmap tasks.
 - `.env.production` is committed on purpose and holds only public values. Never add secrets to it.

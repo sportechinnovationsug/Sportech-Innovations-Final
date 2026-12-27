@@ -11,5 +11,5 @@ export function openHelp(page = 'home', service?: HelpService): void {
 /** Old places in the Shop still name the help pages this way. */
 export const SHOP_HELP_PAGES: Record<string, string> = {
   order: 'place-order', track: 'order-status', returns: 'returns', warranty: 'warranty',
-  faqs: 'topic-shop', live_help: 'contact', whatsapp: 'contact', message: 'contact',
+  faqs: 'faq-shop', live_help: 'contact', whatsapp: 'contact', message: 'contact',
 };

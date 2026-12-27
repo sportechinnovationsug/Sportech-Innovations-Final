@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { FIRST_TOPIC, HELP_ARTICLES, HELP_TOPICS, POPULAR, findArticle } from '../src/help/helpContent';
+import { ALL_FAQS, FAQ_GROUPS, findFaqGroup } from '../src/help/helpFaqs';
 import { nearly, searchHelp } from '../src/help/helpSearch';
 import { SHOP_HELP_PAGES } from '../src/help/openHelp';
 import { PASSWORD_MIN_LENGTH, IDLE_TIMEOUT_LEARNER_MS, IDLE_TIMEOUT_PRIVILEGED_MS } from '../src/utils/authSecurity';
@@ -19,7 +20,7 @@ test('every link between answers leads somewhere', () => {
   for (const a of HELP_ARTICLES) {
     assert.ok(HELP_TOPICS.some((t) => t.id === a.topic));
     assert.ok(a.body.length > 0);
-    assert.doesNotMatch(a.id, /^(home|topic-|contact)/, 'these words are used for pages');
+    assert.doesNotMatch(a.id, /^(home|topic-|contact|faq)/, 'these words are used for pages');
     for (const r of a.related || []) assert.ok(findArticle(r) && r !== a.id, `${a.id} -> ${r}`);
     assert.equal(JSON.stringify(a).split('**').length % 2, 1, `${a.id}: bold stars come in pairs`);
   }
@@ -27,7 +28,7 @@ test('every link between answers leads somewhere', () => {
   for (const list of Object.values(POPULAR)) for (const id of list) assert.ok(findArticle(id), id);
   for (const id of Object.values(FIRST_TOPIC)) assert.ok(HELP_TOPICS.some((t) => t.id === id));
   for (const page of Object.values(SHOP_HELP_PAGES)) {
-    assert.ok(page === 'contact' || findArticle(page) || HELP_TOPICS.some((t) => `topic-${t.id}` === page), page);
+    assert.ok(page === 'contact' || findFaqGroup(page.replace(/^faq-/, '')) || findArticle(page) || HELP_TOPICS.some((t) => `topic-${t.id}` === page), page);
   }
 });
 
@@ -49,6 +50,24 @@ test('people find the right answer with their own words', () => {
   assert.equal(searchHelp('  ').articles.length, 0);
   assert.deepEqual(searchHelp('gift card', [{ id: '1', question: 'Do you sell gift cards?', answer: 'Not yet.' }]).faqs.length, 1);
   assert.ok(nearly('order', 'odrer') && nearly('order', 'oder') && !nearly('order', 'other'));
+});
+
+test('frequently asked questions cover every app, once each, and lead to full answers', () => {
+  assert.deepEqual(FAQ_GROUPS.map((g) => g.id), ['general', 'education', 'podcast', 'shop', 'innovations']);
+  for (const g of FAQ_GROUPS) {
+    assert.ok(g.faqs.length >= 6, g.id);
+    assert.ok(HELP_TOPICS.some((t) => t.id === g.topic));
+  }
+  assert.equal(new Set(ALL_FAQS.map((f) => f.question.toLowerCase())).size, ALL_FAQS.length);
+  for (const f of ALL_FAQS) {
+    assert.match(f.question, /\?$/, f.question);
+    assert.ok(f.answer.length > 15 && f.answer.length < 330, f.question);
+    if (f.more) assert.ok(findArticle(f.more), `${f.question} -> ${f.more}`);
+  }
+  assert.match(JSON.stringify(ALL_FAQS), new RegExp(`up to ${UPLOAD_MAX_BYTES.document / 1024} KB`));
+  assert.doesNotMatch(JSON.stringify(ALL_FAQS), /accredited|guaranteed|24\/7/i);
+  assert.ok(searchHelp('install app').faqs.some((f) => /install/.test(f.question)));
+  assert.ok(searchHelp('luganda').faqs.length > 0);
 });
 
 test('the answers match what the app really does', () => {

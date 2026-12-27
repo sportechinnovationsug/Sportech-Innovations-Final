@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle, ArrowLeft, BookOpen, Briefcase, ChevronRight, GraduationCap, LifeBuoy, Mic, Search,
+  AlertTriangle, ArrowLeft, BookOpen, Briefcase, ChevronRight, GraduationCap, LifeBuoy, MessageCircleQuestion, Mic, Search,
   ShieldCheck, ShoppingBag, UserRound, Users, Wallet, X,
 } from 'lucide-react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
@@ -10,6 +10,7 @@ import {
   FIRST_TOPIC, HELP_ARTICLES, HELP_TOPICS, POPULAR, findArticle, findTopic,
   type HelpAction, type HelpArticle, type HelpBlock, type HelpService, type HelpTopicId,
 } from '../../help/helpContent';
+import { FAQ_GROUPS, findFaqGroup } from '../../help/helpFaqs';
 import { searchHelp, type ShopFaq } from '../../help/helpSearch';
 import { HelpContactForm } from './HelpContactForm';
 
@@ -63,7 +64,7 @@ const Block: React.FC<{ block: HelpBlock }> = ({ block }) => {
 };
 
 interface Props {
-  /** home, topic-…, contact, contact-…, or the id of an answer. */
+  /** home, topic-…, faq, faq-…, contact, contact-…, or the id of an answer. */
   page: string;
   service: HelpService;
   onGo: (page: string) => void;
@@ -109,7 +110,8 @@ export const HelpCentre: React.FC<Props> = ({ page, service, onGo, onBack, onClo
   const isContact = page === 'contact' || page.startsWith('contact-');
   const article = isContact ? undefined : findArticle(page);
   const topic = page.startsWith('topic-') ? findTopic(page.slice(6)) : undefined;
-  const isHome = !isContact && !article && !topic;
+  const faqGroup = page === 'faq' ? FAQ_GROUPS[0] : page.startsWith('faq-') ? findFaqGroup(page.slice(4)) : undefined;
+  const isHome = !isContact && !article && !topic && !faqGroup;
   const topics = [...HELP_TOPICS].sort((a, b) => Number(b.id === FIRST_TOPIC[service]) - Number(a.id === FIRST_TOPIC[service]));
 
   const row = (a: HelpArticle) => (
@@ -129,7 +131,8 @@ export const HelpCentre: React.FC<Props> = ({ page, service, onGo, onBack, onClo
         <summary className={`flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-3 rounded-[10px] text-[15px] font-semibold text-black ${focus}`}>
           {f.question}<ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#245BFF] transition-transform group-open:rotate-90" aria-hidden="true" />
         </summary>
-        <p className="whitespace-pre-line pb-3 text-[15px] leading-relaxed text-[#3A3B40]">{f.answer}</p>
+        <p className="whitespace-pre-line pb-2 text-[15px] leading-relaxed text-[#3A3B40]">{f.answer}</p>
+        {f.more && <button type="button" onClick={() => onGo(f.more!)} className={`mb-2 inline-flex min-h-[40px] cursor-pointer items-center gap-1 text-[14px] font-semibold text-[#245BFF] hover:underline ${focus}`}>Read more<ChevronRight className="h-4 w-4" aria-hidden="true" /></button>}
       </details>
     </li>
   ));
@@ -139,13 +142,13 @@ export const HelpCentre: React.FC<Props> = ({ page, service, onGo, onBack, onClo
         <h2 className="text-[17px] font-bold text-black">Did you not find your answer?</h2>
         <p className="mt-1 text-[14px] text-[#5E6168]">Write to our team. We answer by email.</p>
       </div>
-      <button type="button" onClick={() => onGo(article ? `contact-${article.id}` : topic ? `contact-topic-${topic.id}` : 'contact')} className="btn-primary min-h-[48px] shrink-0 px-6 text-[15px]">Contact us</button>
+      <button type="button" onClick={() => onGo(article ? `contact-${article.id}` : topic ? `contact-topic-${topic.id}` : faqGroup ? `contact-topic-${faqGroup.topic}` : 'contact')} className="btn-primary min-h-[48px] shrink-0 px-6 text-[15px]">Contact us</button>
     </section>
   );
 
   const contactAbout = isContact ? page.slice(8) : '';
   const contactTopic = findTopic(contactAbout.replace(/^topic-/, ''))?.id || FIRST_TOPIC[service];
-  const title = isContact ? 'Contact us' : article?.title || topic?.title || 'How can we help?';
+  const title = isContact ? 'Contact us' : article?.title || topic?.title || (faqGroup ? 'Frequently asked questions' : '') || 'How can we help?';
 
   return (
     <div ref={box} role="dialog" aria-modal="true" aria-label="Help Centre" className="fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-[#F7F7F2] text-black">
@@ -218,6 +221,19 @@ export const HelpCentre: React.FC<Props> = ({ page, service, onGo, onBack, onClo
               </section>
             )}
           </>
+        ) : faqGroup ? (
+          <>
+            <nav aria-label="Questions by app" className="flex flex-wrap gap-2">
+              {FAQ_GROUPS.map((g) => (
+                <button key={g.id} type="button" onClick={() => onGo(`faq-${g.id}`)} aria-current={g.id === faqGroup.id ? 'page' : undefined} className={`min-h-[44px] cursor-pointer rounded-full border px-4 text-[14px] font-semibold transition-colors ${focus} ${g.id === faqGroup.id ? 'border-[#245BFF] bg-[#245BFF] text-white' : 'border-[#C9CAC4] bg-white text-black hover:border-[#245BFF]'}`}>{g.title}</button>
+              ))}
+            </nav>
+            <section className={`${card} p-3 sm:p-4`}>
+              <h2 className="px-3 pb-1 pt-2 text-[16px] font-bold">{faqGroup.title}</h2>
+              <ul key={faqGroup.id} className="divide-y divide-[#EDEDE8]">{faqList(faqGroup.id === 'shop' ? [...faqs, ...faqGroup.faqs] : faqGroup.faqs)}</ul>
+            </section>
+            {contactCard}
+          </>
         ) : topic ? (
           <>
             <section className={`${card} p-3 sm:p-4`}><ul>{HELP_ARTICLES.filter((a) => a.topic === topic.id).map(row)}</ul></section>
@@ -229,8 +245,17 @@ export const HelpCentre: React.FC<Props> = ({ page, service, onGo, onBack, onClo
         ) : (
           <>
             <section className={`${card} p-3 sm:p-4`}>
-              <h2 className="flex items-center gap-2 px-3 pb-1 pt-2 text-[16px] font-bold"><BookOpen className="h-[18px] w-[18px] text-[#245BFF]" aria-hidden="true" />Often asked</h2>
+              <h2 className="flex items-center gap-2 px-3 pb-1 pt-2 text-[16px] font-bold"><BookOpen className="h-[18px] w-[18px] text-[#245BFF]" aria-hidden="true" />Popular answers</h2>
               <ul className="sm:grid sm:grid-cols-2 sm:gap-x-3">{POPULAR[service].map(findArticle).filter((a): a is HelpArticle => Boolean(a)).map(row)}</ul>
+            </section>
+            <section className={`${card} p-5 sm:p-6`}>
+              <h2 className="flex items-center gap-2 text-[16px] font-bold"><MessageCircleQuestion className="h-[18px] w-[18px] text-[#245BFF]" aria-hidden="true" />Frequently asked questions</h2>
+              <p className="mt-1 text-[14px] text-[#5E6168]">Short answers for each app and for the whole platform.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {[...FAQ_GROUPS].sort((a, b) => Number(b.id === service) - Number(a.id === service)).map((g) => (
+                  <button key={g.id} type="button" onClick={() => onGo(`faq-${g.id}`)} className={`min-h-[44px] cursor-pointer rounded-full border border-[#C9CAC4] bg-white px-4 text-[14px] font-semibold text-black transition-colors hover:border-[#245BFF] ${focus}`}>{g.title}</button>
+                ))}
+              </div>
             </section>
             <section>
               <h2 className="mb-3 text-[18px] font-bold">All topics</h2>
