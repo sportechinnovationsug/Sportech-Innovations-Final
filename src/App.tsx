@@ -984,7 +984,8 @@ function AppContent() {
     return () => {
       window.removeEventListener('sportech_courses_changed', handleCoursesChanged);
     };
-  }, []);
+    // Loaded again after signing in or out: draft courses are only sent to staff and to learners in them.
+  }, [user?.uid]);
 
   useEffect(() => {
     if (user && isEducator && !isAdmin) {

@@ -738,10 +738,10 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
                   </div>
                   <div className="space-y-1">
                     <h3 className="text-base sm:text-lg font-bold text-slate-900">
-                      Catalog Ready for Live Equipment Drops
+                      Products are coming soon
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-500 max-w-xl leading-relaxed">
-                      Store inventory added in the Sportech Shop Admin Console appears here automatically. Browse discipline standards or contact our desk for custom team orders.
+                      Our sports gear will appear here soon. For team or club orders, you can already write to us.
                     </p>
                   </div>
                 </div>
