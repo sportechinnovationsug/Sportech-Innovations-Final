@@ -1,0 +1,258 @@
+/**
+ * Designs of the order and course emails (task 10.6b). Pure text: nothing here sends anything.
+ *
+ * Email apps ignore most modern page features, so each design is one simple table with the
+ * styles written on every element, no pictures from outside and a plain-text copy.
+ * Everything that came from a person is escaped before it goes into the design.
+ */
+export interface EmailMessage {
+  subject: string;
+  html: string;
+  text: string;
+}
+
+export interface OrderEmailData {
+  orderNumber: string;
+  customerName: string;
+  customerPhone?: string | null;
+  items: Array<{ productName: string; quantity: number; lineTotal: number; selectedSize?: string | null }>;
+  subtotal: number;
+  deliveryFee: number;
+  totalAmount: number;
+  fulfillmentType?: 'delivery' | 'pickup' | null;
+  deliveryAddress?: string | null;
+  district?: string | null;
+  pickupLocationName?: string | null;
+  pickupLocationAddress?: string | null;
+  paid: boolean;
+}
+
+export interface CourseEmailData {
+  courseTitle: string;
+  learnerName: string;
+  /** Money expected or received, in UGX. */
+  amountUgx?: number | null;
+}
+
+export type OrderEmailKind = 'placed' | 'paid' | 'confirmed' | 'processing' | 'dispatched' | 'delivered' | 'cancelled';
+export type CourseEmailKind = 'requested' | 'opened';
+
+const INK = '#0B0B0C';
+const GREY = '#5E6168';
+const LINE = '#E6E6E0';
+const BLUE = '#245BFF';
+const FONT = "Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+
+export const escapeHtml = (value: unknown): string =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+/** One line, no control characters: safe for a subject and for plain text. */
+const line = (value: unknown, max = 160): string =>
+  Array.from(String(value ?? ''), (c) => (c < ' ' || c === '\u007f' || c === '\u2028' || c === '\u2029' ? ' ' : c))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+
+const ugx = (n: number): string => `UGX ${Math.round(Number(n) || 0).toLocaleString('en-US')}`;
+const firstName = (name: string): string => line(name, 60).split(' ')[0] || 'there';
+
+interface Layout {
+  service: string;
+  subject: string;
+  heading: string;
+  paragraphs: string[];
+  /** Label and value pairs, e.g. the order lines. The last one is bold when `total` is set. */
+  rows?: Array<[string, string]>;
+  total?: boolean;
+  details?: Array<[string, string]>;
+  button: { label: string; url: string };
+  reason: string;
+  /** Emails to Sportech itself: no "reply to this email". */
+  internal?: boolean;
+}
+
+function build(l: Layout): EmailMessage {
+  const p = (text: string) =>
+    `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:${INK}">${escapeHtml(text)}</p>`;
+  const rows = (l.rows || [])
+    .map(([label, value], i, all) => {
+      const strong = l.total && i === all.length - 1;
+      const cell = `padding:10px 0;border-top:1px solid ${LINE};font-size:15px;line-height:1.45;color:${INK};${strong ? 'font-weight:700;' : ''}`;
+      return `<tr><td style="${cell}">${escapeHtml(label)}</td><td align="right" style="${cell}white-space:nowrap;padding-left:12px">${escapeHtml(value)}</td></tr>`;
+    })
+    .join('');
+  const details = (l.details || [])
+    .map(
+      ([label, value]) =>
+        `<p style="margin:0 0 10px;font-size:15px;line-height:1.45;color:${INK}"><span style="display:block;font-size:13px;color:${GREY}">${escapeHtml(label)}</span>${escapeHtml(value)}</p>`
+    )
+    .join('');
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(l.subject)}</title></head>
+<body style="margin:0;padding:0;background:#F5F5F0;font-family:${FONT}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F5F0"><tr><td align="center" style="padding:20px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border:1px solid ${LINE};border-radius:16px;border-collapse:separate;overflow:hidden">
+<tr><td style="background:${INK};padding:18px 24px;color:#FFFFFF;font-size:18px;font-weight:700">${escapeHtml(l.service)}</td></tr>
+<tr><td style="padding:26px 24px 22px">
+<h1 style="margin:0 0 14px;font-size:23px;line-height:1.25;color:${INK}">${escapeHtml(l.heading)}</h1>
+${l.paragraphs.map(p).join('\n')}
+${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;border-bottom:1px solid ${LINE}">${rows}</table>` : ''}
+${details}
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0 4px"><tr><td style="background:${BLUE};border-radius:12px"><a href="${escapeHtml(l.button.url)}" style="display:inline-block;padding:13px 22px;font-size:16px;font-weight:600;color:#FFFFFF;text-decoration:none">${escapeHtml(l.button.label)}</a></td></tr></table>
+</td></tr>
+<tr><td style="padding:16px 24px 20px;border-top:1px solid ${LINE};font-size:13px;line-height:1.5;color:${GREY}">${escapeHtml(l.reason)}<br>${l.internal ? '' : 'Questions? Reply to this email.<br>'}Sportech Innovations, Kampala, Uganda</td></tr>
+</table></td></tr></table>
+</body></html>`;
+  const text = [
+    l.heading,
+    '',
+    ...l.paragraphs.flatMap((x) => [line(x, 600), '']),
+    ...(l.rows || []).map(([a, b]) => `${line(a, 200)}: ${line(b)}`),
+    ...(l.rows?.length ? [''] : []),
+    ...(l.details || []).map(([a, b]) => `${line(a)}: ${line(b, 300)}`),
+    ...(l.details?.length ? [''] : []),
+    `${l.button.label}: ${l.button.url}`,
+    '',
+    l.reason,
+    ...(l.internal ? [] : ['Questions? Reply to this email.']),
+    'Sportech Innovations, Kampala, Uganda',
+  ].join('\n');
+  return { subject: line(l.subject), html, text };
+}
+
+const orderRows = (o: OrderEmailData): Array<[string, string]> => [
+  ...o.items.map((i): [string, string] => [
+    `${line(i.productName, 120)}${i.selectedSize ? ` (${line(i.selectedSize, 20)})` : ''} × ${i.quantity}`,
+    ugx(i.lineTotal),
+  ]),
+  [o.fulfillmentType === 'pickup' ? 'Pickup' : 'Delivery', o.deliveryFee > 0 ? ugx(o.deliveryFee) : 'Free'],
+  ['Total', ugx(o.totalAmount)],
+];
+
+const orderPlace = (o: OrderEmailData): [string, string] =>
+  o.fulfillmentType === 'pickup'
+    ? ['Pickup point', [o.pickupLocationName, o.pickupLocationAddress].filter(Boolean).join(', ') || 'We will confirm the pickup point']
+    : ['Deliver to', [o.deliveryAddress, o.district].filter(Boolean).join(', ')];
+
+/** Emails to the customer about one Shop order. */
+export function orderEmail(kind: OrderEmailKind, o: OrderEmailData, site: string): EmailMessage {
+  const pickup = o.fulfillmentType === 'pickup';
+  const number = line(o.orderNumber, 40);
+  const payLater = o.paid ? 'Your payment has been recorded.' : 'You pay when you receive your order.';
+  const words: Record<OrderEmailKind, { subject: string; heading: string; body: string[] }> = {
+    placed: {
+      subject: `We received your order ${number}`,
+      heading: `Thank you, ${firstName(o.customerName)}. We received your order.`,
+      body: [`Your order number is ${number}. We will check it and email you when it is confirmed.`, payLater],
+    },
+    paid: {
+      subject: `Payment received for order ${number}`,
+      heading: 'We received your payment',
+      body: [`Thank you, ${firstName(o.customerName)}. Order ${number} is now paid.`],
+    },
+    confirmed: {
+      subject: `Order ${number} is confirmed`,
+      heading: 'Your order is confirmed',
+      body: [`Good news, ${firstName(o.customerName)}. We are getting order ${number} ready.`, payLater],
+    },
+    processing: {
+      subject: `Order ${number} is being prepared`,
+      heading: 'We are preparing your order',
+      body: [`Hello ${firstName(o.customerName)}, order ${number} is being packed. We will email you when it is ${pickup ? 'ready for pickup' : 'on its way'}.`],
+    },
+    dispatched: pickup
+      ? {
+          subject: `Order ${number} is ready for pickup`,
+          heading: 'Your order is ready for pickup',
+          body: [`Hello ${firstName(o.customerName)}, you can now collect order ${number}. Please bring your order number.`, ...(o.paid ? [] : ['You pay when you collect it.'])],
+        }
+      : {
+          subject: `Order ${number} is on its way`,
+          heading: 'Your order is on its way',
+          body: [`Hello ${firstName(o.customerName)}, order ${number} has left the Shop. Please keep your phone on so that we can reach you.`, ...(o.paid ? [] : ['You pay when you receive it.'])],
+        },
+    delivered: {
+      subject: `Order ${number} was ${pickup ? 'collected' : 'delivered'}`,
+      heading: pickup ? 'You collected your order' : 'Your order was delivered',
+      body: [`Thank you for shopping with us, ${firstName(o.customerName)}. If something is wrong with order ${number}, reply to this email.`],
+    },
+    cancelled: {
+      subject: `Order ${number} was cancelled`,
+      heading: 'Your order was cancelled',
+      body: [
+        `Hello ${firstName(o.customerName)}, order ${number} was cancelled.`,
+        o.paid ? 'You already paid for it, so the Shop will contact you about your refund.' : 'You have not been charged.',
+      ],
+    },
+  };
+  const w = words[kind];
+  const full = kind === 'placed' || kind === 'paid' || kind === 'confirmed' || kind === 'dispatched';
+  return build({
+    service: 'Sportech Shop',
+    subject: w.subject,
+    heading: w.heading,
+    paragraphs: w.body,
+    rows: full ? orderRows(o) : undefined,
+    total: full,
+    details: full ? [orderPlace(o)] : undefined,
+    button: { label: 'See my order', url: `${site}/?section=sportech-shop` },
+    reason: 'You received this email because of an order made with your Sportech account.',
+  });
+}
+
+/** Emails to the learner about one paid course. */
+export function courseEmail(kind: CourseEmailKind, c: CourseEmailData, site: string): EmailMessage {
+  const title = line(c.courseTitle, 120) || 'your course';
+  const opened = kind === 'opened';
+  return build({
+    service: 'Sportech Education',
+    subject: opened ? `Your course is open: ${title}` : `We received your request: ${title}`,
+    heading: opened ? 'Your course is open' : 'We received your course request',
+    paragraphs: opened
+      ? [`Welcome, ${firstName(c.learnerName)}. You can start learning ${title} now.`]
+      : [
+          `Thank you, ${firstName(c.learnerName)}. You asked to join ${title}.`,
+          'The course opens once Sportech Education confirms your payment. We will email you when it does.',
+        ],
+    rows: c.amountUgx ? [[opened ? 'Amount paid' : 'Course fee', ugx(c.amountUgx)]] : undefined,
+    button: { label: opened ? 'Start learning' : 'See my courses', url: `${site}/?section=sportech-education` },
+    reason: 'You received this email because of a course request made with your Sportech account.',
+  });
+}
+
+/** Emails to Sportech about something new to handle. */
+export function ownerOrderEmail(o: OrderEmailData, site: string): EmailMessage {
+  const number = line(o.orderNumber, 40);
+  return build({
+    service: 'Sportech Shop',
+    subject: `New order ${number}: ${ugx(o.totalAmount)}`,
+    heading: 'You have a new order',
+    paragraphs: [`Order ${number} is waiting for you to confirm it. ${o.paid ? 'It is already paid.' : 'The customer pays on receiving it.'}`],
+    rows: orderRows(o),
+    total: true,
+    details: [['Customer', line(o.customerName, 100)], ['Phone', line(o.customerPhone, 40) || 'Not given'], orderPlace(o)],
+    button: { label: 'Open the Shop admin', url: `${site}/?section=sportech-shop` },
+    reason: 'You received this email because you manage Sportech Shop.',
+    internal: true,
+  });
+}
+
+export function ownerCourseEmail(c: CourseEmailData, site: string): EmailMessage {
+  const title = line(c.courseTitle, 120) || 'a course';
+  return build({
+    service: 'Sportech Education',
+    subject: `New course request: ${title}`,
+    heading: 'A learner is waiting for you',
+    paragraphs: [`${line(c.learnerName, 100) || 'A learner'} asked to join ${title}. Confirm the payment in the admin page to open the course.`],
+    rows: c.amountUgx ? [['Course fee', ugx(c.amountUgx)]] : undefined,
+    button: { label: 'Open the admin page', url: `${site}/?section=sportech-education` },
+    reason: 'You received this email because you manage Sportech Education.',
+    internal: true,
+  });
+}
