@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Building2, ChevronDown, ClipboardList, Compass, Dumbbell, GraduationCap, HelpCircle, Mic, ShieldCheck, ShoppingBag, X, type LucideIcon } from 'lucide-react';
+import { Activity, ArrowRight, Building2, ChevronDown, ClipboardList, Compass, Dumbbell, GraduationCap, HelpCircle, Mic, ShieldCheck, ShoppingBag, X, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../common/AccountMenuParts';
 import { NotificationBell } from '../common/NotificationBell';
@@ -24,7 +24,7 @@ export interface FitnessNavigation {
 type Menu = '' | 'explore' | 'help' | 'account';
 
 /** The Fitness top bar: the same black bar, buttons and menus as the other services. */
-export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () => void; onOffers?: () => void }> = ({ nav, onProgrammes, onOffers }) => {
+export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () => void; onMy: () => void; onOffers?: () => void }> = ({ nav, onProgrammes, onMy, onOffers }) => {
   const { user, profile, isAdmin, isSuperAdmin, isEducator, logout } = useAuth();
   const [menu, setMenu] = useState<Menu>('');
   const bar = useRef<HTMLDivElement>(null);
@@ -56,6 +56,7 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
       label: 'Sportech Fitness',
       links: [
         { label: 'Training programmes', icon: ClipboardList, fn: onProgrammes },
+        ...(user ? [{ label: 'My fitness', icon: Activity, fn: onMy }] : []),
         ...(onOffers ? [{ label: 'What is coming', icon: Dumbbell, fn: onOffers }] : []),
         { label: 'Fitness admin', icon: ShieldCheck, fn: nav.onAdmin },
       ],
@@ -121,6 +122,9 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
                   {menu === 'account' && (
                     <div className={topBarMenuPanel('16.5rem')}>
                       <AccountMenuHeader name={name} email={user.email} photoURL={photo} roleLabel={accountRoleLabel({ isSuperAdmin, isAdmin, isEducator })} />
+                      <button type="button" onClick={go(onMy)} className={topBarMenuLink}>
+                        <Activity className="h-4 w-4 text-[#245BFF]" aria-hidden="true" /><span>My fitness</span>
+                      </button>
                       <button type="button" onClick={go(nav.onAdmin)} className={topBarMenuLink}>
                         <ShieldCheck className="h-4 w-4 text-[#245BFF]" aria-hidden="true" /><span>Fitness admin</span>
                       </button>

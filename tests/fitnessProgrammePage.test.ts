@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { programmeEquipment, programmeInAddress, toProgrammePage } from '../src/services/fitness/fitnessListService';
+import { addressOf, placeInAddress } from '../src/services/fitness/fitnessAddress';
+import { programmeEquipment, toProgrammePage } from '../src/services/fitness/fitnessListService';
 
 const raw = {
   id: 'p', name: 'Fit', summary: 'Text', level: 'beginner', goal: 'general', audience: 'everyone', checked_by: 'Tom', full: false, open_day: 'd1', plan: [],
@@ -23,12 +24,17 @@ test('a programme is read safely, also with locked exercises', () => {
   assert.equal(toProgrammePage(null), null);
 });
 
-test('only a real programme id in the address is used', () => {
+test('every place in Fitness has its own address, and only a real programme id is used', () => {
   const id = '0b1c2d3e-0000-4000-8000-00000000000a';
-  assert.equal(programmeInAddress(`?section=sportech-fitness&programme=${id}`), id);
-  for (const wrong of ['', '?programme=', '?programme=1', `?programme=${id}'--`]) assert.equal(programmeInAddress(wrong), null, wrong);
+  const base = 'https://example.com/?section=sportech-fitness';
+  for (const place of [{ kind: 'home' }, { kind: 'my' }, { kind: 'programme', id }] as const) {
+    assert.deepEqual(placeInAddress(new URL(addressOf(place, `${base}&programme=${id}&fitness=my`)).search), place);
+  }
+  assert.equal(addressOf({ kind: 'home' }, `${base}&fitness=my`), base);
+  for (const wrong of ['', '?programme=', '?programme=1', `?programme=${id}'--`, '?fitness=other']) assert.deepEqual(placeInAddress(wrong), { kind: 'home' }, wrong);
 });
 
-test('leaving Fitness also takes the programme out of the address', () => {
-  assert.equal(fs.readFileSync('src/App.tsx', 'utf8').match(/searchParams\.delete\('programme'\)/g)?.length, 2);
+test('leaving Fitness also takes its places out of the address', () => {
+  const app = fs.readFileSync('src/App.tsx', 'utf8');
+  for (const name of ['programme', 'fitness']) assert.equal(app.match(new RegExp(`searchParams\\.delete\\('${name}'\\)`, 'g'))?.length, 2, name);
 });
