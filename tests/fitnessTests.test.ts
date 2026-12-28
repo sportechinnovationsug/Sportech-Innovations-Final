@@ -52,6 +52,6 @@ test('a test needs a video, a step and a safety tip before it is shown; a race h
   assert.match(testProblem({ ...draft, videoLink: 'https://example.com' }), /not a YouTube/);
   assert.equal(testToColumns({ ...draft, measure: 'race', timeLimit: '60' }).time_limit, null);
   assert.equal(testToColumns({ ...draft, timeLimit: '' }).time_limit, null);
-  const kept: FitnessTest = { id: 'x', name: 'Run', youtubeId: 'dQw4w9WgXcQ', steps: ['Run'], safetyTips: ['Stop'], measure: 'distance', timeLimit: 720, equipment: 'field', equipmentNote: 'Track', isShown: true };
-  assert.deepEqual(testToColumns(testToInput(kept)), { name: 'Run', youtube_id: 'dQw4w9WgXcQ', steps: ['Run'], safety_tips: ['Stop'], measure: 'distance', time_limit: 720, equipment: 'field', equipment_note: 'Track', is_shown: true });
+  const kept: FitnessTest = { id: 'x', name: 'Run', youtubeId: 'dQw4w9WgXcQ', steps: ['Run'], safetyTips: ['Stop'], measure: 'distance', timeLimit: 720, equipment: 'field', equipmentNote: 'Track', language: 'lg', englishCaptions: true, isShown: true };
+  assert.deepEqual(testToColumns(testToInput(kept)), { name: 'Run', youtube_id: 'dQw4w9WgXcQ', steps: ['Run'], safety_tips: ['Stop'], measure: 'distance', time_limit: 720, equipment: 'field', equipment_note: 'Track', language: 'lg', english_captions: true, is_shown: true });
 });

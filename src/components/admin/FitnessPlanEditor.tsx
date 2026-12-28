@@ -7,6 +7,7 @@ import {
 } from '../../services/fitness/fitnessProgrammesService';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
 import { fieldInput, fieldLabel, fieldSelect } from '../common/formStyles';
+import type { SessionLanguage } from '../../services/fitness/fitnessLanguages';
 import { FitnessExercisePicker } from './FitnessExercisePicker';
 
 const icon = 'inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[#C9CAC4] bg-white text-black hover:bg-[#F7F7F2] disabled:cursor-not-allowed disabled:opacity-40';
@@ -21,7 +22,7 @@ const NumberField: React.FC<{ label: string; name: string; value: number; range:
 );
 
 /** The weeks, days and exercises of one programme. */
-export const FitnessPlanEditor: React.FC<{ plan: PlanWeek[]; exercises: FitnessExercise[]; onChange: (plan: PlanWeek[]) => void }> = ({ plan, exercises, onChange }) => {
+export const FitnessPlanEditor: React.FC<{ plan: PlanWeek[]; exercises: FitnessExercise[]; language: SessionLanguage; onChange: (plan: PlanWeek[]) => void }> = ({ plan, exercises, language, onChange }) => {
   const [openDay, setOpenDay] = useState(plan[0]?.days[0]?.id || '');
   const [picking, setPicking] = useState<{ week: number; day: number } | null>(null);
   const [ask, setAsk] = useState<{ week: number; day?: number } | null>(null);
@@ -123,6 +124,7 @@ export const FitnessPlanEditor: React.FC<{ plan: PlanWeek[]; exercises: FitnessE
         <FitnessExercisePicker
           title={`Week ${picking.week + 1}, day ${picking.day + 1}`}
           exercises={exercises}
+          language={language}
           room={PROGRAMME_LIMITS.items - plan[picking.week].days[picking.day].items.length}
           onAdd={(ids) => {
             setDay(picking.week, picking.day, { items: [...plan[picking.week].days[picking.day].items, ...ids.map(newItem)] });

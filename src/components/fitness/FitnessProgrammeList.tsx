@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, CalendarDays, ClipboardList, Dumbbell, Search } from 'lucide-react';
+import { ArrowRight, CalendarDays, ClipboardList, Dumbbell, Languages, Search } from 'lucide-react';
 import { EXERCISE_EQUIPMENT, EXERCISE_LEVELS } from '../../services/fitness/fitnessExercisesService';
 import {
   NO_CARD_FILTER, filterCards, fitnessListService, isFiltering, type CardFilter, type ProgrammeCard,
 } from '../../services/fitness/fitnessListService';
 import { PROGRAMME_AUDIENCES, PROGRAMME_GOALS } from '../../services/fitness/fitnessProgrammesService';
+import { SESSION_LANGUAGES, languageText, type SessionLanguage } from '../../services/fitness/fitnessLanguages';
 import { cardInteractiveWithin, cardStretchedButton, cardSurface } from '../common/cardStyles';
 import { fieldIconLeft, fieldInput, fieldSelect, fieldWrap } from '../common/formStyles';
+import { LanguageFilter } from './LanguageFilter';
 import { exercisePicture } from './FitnessVideo';
 
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -55,6 +57,7 @@ export const FitnessProgrammeList: React.FC<{ onOpen: (id: string) => void }> = 
   return (
     <div className="mt-4 space-y-4">
       <div className="space-y-2.5">
+        <LanguageFilter value={filter.language} onChange={(language) => setFilter({ ...filter, language })} />
         <div className={fieldWrap}>
           <Search className={fieldIconLeft} aria-hidden="true" />
           <input type="search" aria-label="Search programmes" placeholder="Search programmes" value={filter.search} onChange={(e) => setFilter({ ...filter, search: e.target.value })} className={fieldInput({ iconLeft: true })} />
@@ -70,7 +73,7 @@ export const FitnessProgrammeList: React.FC<{ onOpen: (id: string) => void }> = 
 
       {shown.length === 0 ? (
         <div className={`${cardSurface} p-8 text-center`}>
-          <p className="text-[15px]">No programme fits. Try fewer filters.</p>
+          <p className="text-[15px]">{filter.language && !all.some((p) => p.language === filter.language) ? `There are no programmes in ${SESSION_LANGUAGES[filter.language as SessionLanguage]} yet.` : 'No programme fits. Try fewer filters.'}</p>
           <button type="button" onClick={() => setFilter(NO_CARD_FILTER)} className={`${plainButton} mt-4`}>Show all programmes</button>
         </div>
       ) : (
@@ -88,6 +91,7 @@ export const FitnessProgrammeList: React.FC<{ onOpen: (id: string) => void }> = 
                   <h3 className="break-words text-[18px] font-bold leading-snug"><button type="button" data-card-target onClick={() => onOpen(p.id)} className={cardStretchedButton}>{p.name}</button></h3>
                   <p className="line-clamp-3 flex-1 whitespace-pre-line break-words text-[14px] leading-relaxed text-[#5E6168]">{p.summary}</p>
                   <ul className="mt-1 space-y-1 border-t border-[#EDEDE8] pt-3 text-[14px]">
+                    <li className="flex items-center gap-2"><Languages className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" />{languageText(p.language)}</li>
                     <li className="flex items-center gap-2"><CalendarDays className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" />{count(p.weeks, 'week')}, {count(p.trainingDays, 'training day')}</li>
                     <li className="flex items-center gap-2"><Dumbbell className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" />{EXERCISE_EQUIPMENT[p.equipment]}{p.audience === 'everyone' ? '' : ` · ${PROGRAMME_AUDIENCES[p.audience]}`}</li>
                   </ul>

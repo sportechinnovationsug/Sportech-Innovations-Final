@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, CheckCircle2, Dumbbell, HeartPulse, Lock, ShieldAlert, Trash2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Dumbbell, HeartPulse, Languages, Lock, ShieldAlert, Trash2 } from 'lucide-react';
 import { EXERCISE_EQUIPMENT } from '../../services/fitness/fitnessExercisesService';
+import { languageText } from '../../services/fitness/fitnessLanguages';
 import { fitnessTestsService, type FitnessTest } from '../../services/fitness/fitnessTestsService';
 import { changeText, isBetter, numberOf, resultProblem, resultText, testProgress, timeOf, type TestResult } from '../../services/fitness/testResults';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
@@ -143,10 +144,11 @@ export const FitnessTestView: React.FC<{ id: string; backTo: string; onBack: () 
     <article className="space-y-5">
       {back}
       <header className={`${cardSurface} space-y-4 p-4 sm:p-6 lg:grid lg:grid-cols-2 lg:gap-7 lg:space-y-0`}>
-        <div>{test.youtubeId && <FitnessVideo youtubeId={test.youtubeId} name={test.name} />}</div>
+        <div>{test.youtubeId && <FitnessVideo youtubeId={test.youtubeId} name={test.name} language={test.language} />}</div>
         <div className="space-y-5">
           <div>
             <h2 className="break-words text-[24px] font-extrabold leading-tight sm:text-[30px]">{test.name}</h2>
+            <p className="mt-2 flex items-start gap-2 text-[15px]"><Languages className="mt-0.5 h-5 w-5 shrink-0 text-[#245BFF]" aria-hidden="true" />{languageText(test.language)}</p>
             <p className="mt-2 flex items-start gap-2 text-[15px]"><Dumbbell className="mt-0.5 h-5 w-5 shrink-0 text-[#245BFF]" aria-hidden="true" /><span className="min-w-0 break-words">{EXERCISE_EQUIPMENT[test.equipment]}{test.equipmentNote ? `: ${test.equipmentNote}` : ''}</span></p>
           </div>
           {list('How to do it', test.steps, CheckCircle2, 'text-[#245BFF]')}

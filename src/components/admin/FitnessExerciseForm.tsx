@@ -8,6 +8,7 @@ import { readAndCompressImage } from '../../utils/fileUpload';
 import { extractYouTubeVideoId } from '../../utils/streamEmbed';
 import { fieldHint, fieldInput, fieldLabel, fieldLabelNote, fieldSelect } from '../common/formStyles';
 import { FitnessVideo } from '../fitness/FitnessVideo';
+import { SessionLanguageField } from './SessionLanguageField';
 
 const box = 'space-y-4 rounded-2xl border border-[#E2E2DC] bg-white p-5 sm:p-6';
 const line = 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border px-4 text-[14px] font-semibold disabled:cursor-not-allowed disabled:opacity-50';
@@ -104,7 +105,8 @@ export const FitnessExerciseForm: React.FC<{ exercise: FitnessExercise | null; o
           <input id="ex-video" type="url" inputMode="url" value={form.videoLink} maxLength={300} placeholder="https://youtu.be/…" onChange={(e) => change({ videoLink: e.target.value })} aria-describedby="ex-video-hint" className={fieldInput({ invalid: Boolean(form.videoLink.trim()) && !videoId })} />
           <p id="ex-video-hint" className={fieldHint}>On YouTube, open the video, press Share, then Copy link. Use only your own videos or videos you may use.</p>
         </div>
-        {videoId && <div className="max-w-md"><FitnessVideo youtubeId={videoId} picture={form.picture} name={form.name || 'New exercise'} /></div>}
+        <SessionLanguageField id="ex-language" language={form.language} captions={form.englishCaptions} onChange={change} />
+        {videoId && <div className="max-w-md"><FitnessVideo youtubeId={videoId} picture={form.picture} language={form.language} name={form.name || 'New exercise'} /></div>}
         <div>
           <span className={fieldLabel}>Picture <span className={fieldLabelNote}>(optional; without one, the YouTube picture is used)</span></span>
           {form.picture && !videoId && <img src={form.picture} alt="Picture of the exercise" className="mb-2 aspect-video w-full max-w-md rounded-[14px] object-cover" />}

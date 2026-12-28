@@ -1,5 +1,6 @@
 import { getSupabase } from '../../backend/supabase/client';
 import type { ExerciseLevel, FitnessExercise } from './fitnessExercisesService';
+import { SESSION_LANGUAGES, toLanguage, type SessionLanguage } from './fitnessLanguages';
 
 /** Sportech Fitness, piece F5: training programmes (weeks > days > exercises). */
 export const PROGRAMME_GOALS = {
@@ -24,6 +25,7 @@ export interface ProgrammeInput {
   level: ExerciseLevel;
   goal: ProgrammeGoal;
   audience: ProgrammeAudience;
+  language: SessionLanguage;
   plan: PlanWeek[];
 }
 
@@ -47,7 +49,7 @@ export const newItem = (exercise: string): PlanItem => ({ id: newId(), exercise,
 export const newDay = (): PlanDay => ({ id: newId(), title: '', rest: false, items: [] });
 export const newWeek = (): PlanWeek => ({ id: newId(), days: [newDay()] });
 export const newProgramme = (): ProgrammeInput => ({
-  name: '', summary: '', picture: null, level: 'beginner', goal: 'general', audience: 'everyone', plan: [newWeek()],
+  name: '', summary: '', picture: null, level: 'beginner', goal: 'general', audience: 'everyone', language: 'en', plan: [newWeek()],
 });
 
 /** Copies get their own ids, because people's progress belongs to one day only. */
@@ -92,6 +94,14 @@ export function programmeProblem(p: ProgrammeInput, exercises: Map<string, Fitne
   return '';
 }
 
+/** Exercises whose video is in another language than the programme. A hint only: a trainer may want this. */
+export function otherLanguages(p: Pick<ProgrammeInput, 'plan' | 'language'>, exercises: Map<string, FitnessExercise>): string {
+  const used = new Set(p.plan.flatMap((w) => w.days.flatMap((d) => d.items.map((i) => i.exercise))));
+  const other = [...used].map((id) => exercises.get(id)).filter((e) => e && e.language !== p.language);
+  if (!other.length) return '';
+  return `This programme is in ${SESSION_LANGUAGES[p.language]}, but these videos are not: ${other.map((e) => `${e!.name} (${SESSION_LANGUAGES[e!.language]})`).join(', ')}.`;
+}
+
 export const programmeSize = (plan: PlanWeek[]) => {
   const days = plan.flatMap((w) => w.days);
   return { weeks: plan.length, training: days.filter((d) => !d.rest).length };
@@ -104,6 +114,7 @@ const toColumns = (p: ProgrammeInput) => ({
   level: p.level,
   goal: p.goal,
   audience: p.audience,
+  language: p.language,
   plan: p.plan.map((w) => ({ id: w.id, days: w.days.map((d) => ({ id: d.id, title: d.title.trim(), rest: d.rest, items: d.rest ? [] : d.items })) })),
 });
 
@@ -116,6 +127,7 @@ const fromRow = (r: Row): FitnessProgramme => ({
   level: r.level as ExerciseLevel,
   goal: r.goal as ProgrammeGoal,
   audience: r.audience as ProgrammeAudience,
+  language: toLanguage(r.language),
   plan: (r.plan as PlanWeek[]) || [],
   isShown: r.is_shown === true,
   status: (r.status as ProgrammeStatus) || 'draft',
@@ -127,7 +139,7 @@ const fromRow = (r: Row): FitnessProgramme => ({
 });
 
 function fail(error: { code?: string; message?: string }): never {
-  if (error.code === '23505') throw new Error('There is already a programme with this name. Please choose another name.');
+  if (error.code === '23505') throw new Error('There is already a programme with this name in this language. Please choose another name.');
   if (error.code === '23503') throw new Error('One of the exercises was deleted from the library. Please take it out and save again.');
   if (error.code === '23514') throw new Error('Something is missing or too long. Please check the programme.');
   if (error.code === '55000') throw new Error('This programme changed in the meantime. Please open it again.');

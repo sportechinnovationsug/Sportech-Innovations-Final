@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, Lock } from 'lucide-react';
 import { EXERCISE_EQUIPMENT, type ExerciseEquipment } from '../../services/fitness/fitnessExercisesService';
+import { languageText, type SessionLanguage } from '../../services/fitness/fitnessLanguages';
 import type { PlanItem } from '../../services/fitness/fitnessProgrammesService';
 import { FitnessVideo } from './FitnessVideo';
 
@@ -13,6 +14,7 @@ export interface PlanLineExercise {
   safetyTips: string[];
   equipment: ExerciseEquipment;
   equipmentNote: string;
+  language: SessionLanguage;
 }
 
 /** One exercise of a training day: how much to do, and the video, steps and safety tips when opened. */
@@ -38,8 +40,8 @@ export const FitnessPlanLine: React.FC<{ number: number; item: PlanItem; exercis
       </button>
       {open && exercise && (
         <div className="space-y-3 border-t border-[#E2E2DC] p-3 text-[14px] text-black">
-          {exercise.youtubeId ? <FitnessVideo youtubeId={exercise.youtubeId} picture={exercise.picture} name={exercise.name} /> : <p>No video yet.</p>}
-          <p className="text-[#5E6168]">{EXERCISE_EQUIPMENT[exercise.equipment]}{exercise.equipmentNote ? `: ${exercise.equipmentNote}` : ''}</p>
+          {exercise.youtubeId ? <FitnessVideo youtubeId={exercise.youtubeId} picture={exercise.picture} name={exercise.name} language={exercise.language} /> : <p>No video yet.</p>}
+          <p className="text-[#5E6168]">{EXERCISE_EQUIPMENT[exercise.equipment]}{exercise.equipmentNote ? `: ${exercise.equipmentNote}` : ''} · {languageText(exercise.language)}</p>
           <div><p className="font-bold">Steps</p><ol className="list-decimal space-y-1 pl-5">{exercise.steps.map((s, i) => <li key={i}>{s}</li>)}</ol></div>
           <div className="rounded-[10px] bg-[#FFF6E0] p-3"><p className="font-bold">Safety tips</p><ul className="list-disc space-y-1 pl-5">{exercise.safetyTips.map((s, i) => <li key={i}>{s}</li>)}</ul></div>
         </div>

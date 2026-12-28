@@ -3,8 +3,9 @@ import { ArrowLeft, Check, Undo2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { EXERCISE_LEVELS, fitnessExercisesService, type FitnessExercise } from '../../services/fitness/fitnessExercisesService';
 import {
-  PROGRAMME_AUDIENCES, PROGRAMME_GOALS, PROGRAMME_STATUS, fitnessProgrammesService, type FitnessProgramme,
+  PROGRAMME_AUDIENCES, PROGRAMME_GOALS, PROGRAMME_STATUS, fitnessProgrammesService, otherLanguages, type FitnessProgramme,
 } from '../../services/fitness/fitnessProgrammesService';
+import { SESSION_LANGUAGES } from '../../services/fitness/fitnessLanguages';
 import { fieldInput, fieldLabel } from '../common/formStyles';
 import { FitnessPlanLine } from '../fitness/FitnessPlanLine';
 
@@ -52,7 +53,8 @@ export const FitnessProgrammeReview: React.FC<{ programme: FitnessProgramme; isC
       <section className={box}>
         {p.picture && <img src={p.picture} alt="" className="aspect-video w-full max-w-md rounded-[14px] object-cover" />}
         <p className="whitespace-pre-line text-[15px] text-black">{p.summary || 'No text yet.'}</p>
-        <p className="text-[14px] text-[#5E6168]">{EXERCISE_LEVELS[p.level]} · {PROGRAMME_GOALS[p.goal]} · {PROGRAMME_AUDIENCES[p.audience]}</p>
+        <p className="text-[14px] text-[#5E6168]">{EXERCISE_LEVELS[p.level]} · {PROGRAMME_GOALS[p.goal]} · {PROGRAMME_AUDIENCES[p.audience]} · {SESSION_LANGUAGES[p.language]}</p>
+        {library && otherLanguages(p, library) && <p className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] text-[#6B4500]">{otherLanguages(p, library)}</p>}
         <p className="text-[14px] text-black"><strong>{PROGRAMME_STATUS[p.status]}</strong>{p.checkedByName && p.checkedAt ? ` by ${p.checkedByName}, ${new Date(p.checkedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</p>
         {p.note && <p className="whitespace-pre-line rounded-[12px] bg-[#F7F7F2] p-3 text-[14px] text-black">{p.note}</p>}
       </section>

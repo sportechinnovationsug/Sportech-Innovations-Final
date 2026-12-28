@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Eye, EyeOff, Pencil, Plus, Timer, Trash2 } from 'lucide-react';
 import { EXERCISE_EQUIPMENT } from '../../services/fitness/fitnessExercisesService';
 import { TEST_MEASURES, fitnessTestsAdminService, testProblem, testToInput, type FitnessTest } from '../../services/fitness/fitnessTestsService';
+import { SESSION_LANGUAGES } from '../../services/fitness/fitnessLanguages';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
 import { exercisePicture } from '../fitness/FitnessVideo';
 import { FitnessTestForm } from './FitnessTestForm';
@@ -114,7 +115,7 @@ export const FitnessTestsSection: React.FC = () => {
                 <div className="flex flex-1 flex-col gap-3 p-4">
                   <div className="flex-1">
                     <h4 className="break-words text-[16px] font-bold text-black">{e.name}</h4>
-                    <p className="mt-1 text-[13px] text-[#5E6168]">{TEST_MEASURES[e.measure].replace(/ \(.*/, '')}{e.timeLimit ? ` in ${e.timeLimit} seconds` : ''} · {EXERCISE_EQUIPMENT[e.equipment]}</p>
+                    <p className="mt-1 text-[13px] text-[#5E6168]">{TEST_MEASURES[e.measure].replace(/ \(.*/, '')}{e.timeLimit ? ` in ${e.timeLimit} seconds` : ''} · {EXERCISE_EQUIPMENT[e.equipment]} · {SESSION_LANGUAGES[e.language]}</p>
                   </div>
                   <div className="grid grid-cols-[1fr_1fr_44px] gap-2">
                     <button type="button" onClick={() => { setNote(null); setOpen(e); }} aria-label={`Change ${e.name}`} className={`${act} border-[#245BFF] text-[#245BFF] hover:bg-[#EEF2FF]`}><Pencil className="h-4 w-4" aria-hidden="true" />Change</button>

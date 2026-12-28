@@ -5,6 +5,7 @@ import { NEW_TEST, TEST_MEASURES, fitnessTestsAdminService, hasTimeLimit, testPr
 import { extractYouTubeVideoId } from '../../utils/streamEmbed';
 import { fieldHint, fieldInput, fieldLabel, fieldLabelNote, fieldSelect } from '../common/formStyles';
 import { FitnessVideo } from '../fitness/FitnessVideo';
+import { SessionLanguageField } from './SessionLanguageField';
 import { LineList } from './FitnessExerciseForm';
 
 const box = 'space-y-4 rounded-2xl border border-[#E2E2DC] bg-white p-5 sm:p-6';
@@ -65,7 +66,8 @@ export const FitnessTestForm: React.FC<{ test: FitnessTest | null; onClose: (sav
           <input id="ft-video" type="url" inputMode="url" value={form.videoLink} maxLength={300} placeholder="https://youtu.be/…" onChange={(e) => change({ videoLink: e.target.value })} aria-describedby="ft-video-hint" className={fieldInput({ invalid: Boolean(form.videoLink.trim()) && !videoId })} />
           <p id="ft-video-hint" className={fieldHint}>On YouTube, open the video, press Share, then Copy link. Use only your own videos or videos you may use.</p>
         </div>
-        {videoId && <div className="max-w-md"><FitnessVideo youtubeId={videoId} name={form.name || 'New fitness test'} /></div>}
+        <SessionLanguageField id="ft-language" language={form.language} captions={form.englishCaptions} onChange={change} />
+        {videoId && <div className="max-w-md"><FitnessVideo youtubeId={videoId} language={form.language} name={form.name || 'New fitness test'} /></div>}
       </section>
 
       <section className={box}>

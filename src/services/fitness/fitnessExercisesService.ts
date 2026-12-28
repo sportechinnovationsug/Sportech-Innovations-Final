@@ -1,5 +1,6 @@
 import { getSupabase } from '../../backend/supabase/client';
 import { extractYouTubeVideoId } from '../../utils/streamEmbed';
+import { captionsProblem, needsCaptions, toLanguage, type SessionLanguage } from './fitnessLanguages';
 
 /** Sportech Fitness, piece F4: the exercise library. */
 export const EXERCISE_LEVELS = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' } as const;
@@ -26,6 +27,9 @@ export interface FitnessExercise {
   bodyPart: ExerciseBodyPart;
   equipment: ExerciseEquipment;
   equipmentNote: string;
+  language: SessionLanguage;
+  /** For Luganda and Swahili: the administrator confirmed them. */
+  englishCaptions: boolean;
   isShown: boolean;
 }
 
@@ -34,7 +38,7 @@ export interface ExerciseInput extends Omit<FitnessExercise, 'id' | 'youtubeId'>
 
 export const NEW_EXERCISE: ExerciseInput = {
   name: '', videoLink: '', picture: null, steps: [''], safetyTips: [''], level: 'beginner', bodyPart: 'whole_body',
-  equipment: 'none', equipmentNote: '', isShown: false,
+  equipment: 'none', equipmentNote: '', language: 'en', englishCaptions: false, isShown: false,
 };
 
 export const toInput = ({ id: _id, youtubeId, ...e }: FitnessExercise): ExerciseInput => ({
@@ -56,7 +60,7 @@ export function exerciseProblem(e: ExerciseInput): string {
     ...(lines(e.steps).length ? [] : ['a step']),
     ...(lines(e.safetyTips).length ? [] : ['a safety tip']),
   ];
-  return missing.length ? `Before this exercise can be shown, please add ${missing.join(' and ')}. You can also save it as hidden.` : '';
+  return missing.length ? `Before this exercise can be shown, please add ${missing.join(' and ')}. You can also save it as hidden.` : captionsProblem(e);
 }
 
 export const toColumns = (e: ExerciseInput) => ({
@@ -69,6 +73,8 @@ export const toColumns = (e: ExerciseInput) => ({
   body_part: e.bodyPart,
   equipment: e.equipment,
   equipment_note: e.equipment === 'none' ? null : e.equipmentNote.trim() || null,
+  language: e.language,
+  english_captions: needsCaptions(e.language) && e.englishCaptions,
   is_shown: e.isShown,
 });
 
@@ -84,11 +90,13 @@ const fromRow = (r: Row): FitnessExercise => ({
   bodyPart: r.body_part as ExerciseBodyPart,
   equipment: r.equipment as ExerciseEquipment,
   equipmentNote: (r.equipment_note as string) || '',
+  language: toLanguage(r.language),
+  englishCaptions: r.english_captions === true,
   isShown: r.is_shown === true,
 });
 
-export interface ExerciseFilter { search: string; level: string; bodyPart: string; equipment: string; shown: string }
-export const NO_FILTER: ExerciseFilter = { search: '', level: '', bodyPart: '', equipment: '', shown: '' };
+export interface ExerciseFilter { search: string; level: string; bodyPart: string; equipment: string; language: string; shown: string }
+export const NO_FILTER: ExerciseFilter = { search: '', level: '', bodyPart: '', equipment: '', language: '', shown: '' };
 
 export const filterExercises = (all: FitnessExercise[], f: ExerciseFilter) => {
   const words = f.search.toLowerCase().split(/\s+/).filter(Boolean);
@@ -98,12 +106,13 @@ export const filterExercises = (all: FitnessExercise[], f: ExerciseFilter) => {
       (!f.level || e.level === f.level) &&
       (!f.bodyPart || e.bodyPart === f.bodyPart) &&
       (!f.equipment || e.equipment === f.equipment) &&
+      (!f.language || e.language === f.language) &&
       (!f.shown || e.isShown === (f.shown === 'shown'))
   );
 };
 
 function fail(error: { code?: string; message?: string }): never {
-  if (error.code === '23505') throw new Error('There is already an exercise with this name. Please choose another name.');
+  if (error.code === '23505') throw new Error('There is already an exercise with this name in this language. Please choose another name.');
   if (error.code === '23514') throw new Error('Something is missing or too long. Please check the fields.');
   if (error.code === '23503') throw new Error('This exercise is used in a programme. Take it out of the programme first, or choose Hide.');
   if (error.code === '55006') throw new Error('This exercise is used in a programme that is shown. Hide the programme first, or take the exercise out of it.');

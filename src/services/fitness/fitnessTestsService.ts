@@ -1,6 +1,7 @@
 import { getSupabase } from '../../backend/supabase/client';
 import { extractYouTubeVideoId } from '../../utils/streamEmbed';
 import { EXERCISE_LIMITS, type ExerciseEquipment } from './fitnessExercisesService';
+import { captionsProblem, needsCaptions, toLanguage, type SessionLanguage } from './fitnessLanguages';
 import type { TestMeasure, TestResult } from './testResults';
 
 /** Sportech Fitness, piece F12: fitness tests and the own results. */
@@ -23,6 +24,8 @@ export interface FitnessTest {
   timeLimit: number | null;
   equipment: ExerciseEquipment;
   equipmentNote: string;
+  language: SessionLanguage;
+  englishCaptions: boolean;
   isShown: boolean;
 }
 
@@ -30,7 +33,7 @@ export interface FitnessTest {
 export interface TestInput extends Omit<FitnessTest, 'id' | 'youtubeId' | 'timeLimit'> { videoLink: string; timeLimit: string }
 
 export const NEW_TEST: TestInput = {
-  name: '', videoLink: '', steps: [''], safetyTips: [''], measure: 'times', timeLimit: '60', equipment: 'none', equipmentNote: '', isShown: false,
+  name: '', videoLink: '', steps: [''], safetyTips: [''], measure: 'times', timeLimit: '60', equipment: 'none', equipmentNote: '', language: 'en', englishCaptions: false, isShown: false,
 };
 
 export const testToInput = ({ id: _id, youtubeId, timeLimit, ...t }: FitnessTest): TestInput => ({
@@ -57,7 +60,7 @@ export function testProblem(t: TestInput): string {
     ...(lines(t.steps).length ? [] : ['a step']),
     ...(lines(t.safetyTips).length ? [] : ['a safety tip']),
   ];
-  return missing.length ? `Before this test can be shown, please add ${missing.join(' and ')}. You can also save it as hidden.` : '';
+  return missing.length ? `Before this test can be shown, please add ${missing.join(' and ')}. You can also save it as hidden.` : captionsProblem(t);
 }
 
 export const testToColumns = (t: TestInput) => ({
@@ -69,6 +72,8 @@ export const testToColumns = (t: TestInput) => ({
   time_limit: hasTimeLimit(t.measure) && t.timeLimit.trim() ? Number(t.timeLimit) : null,
   equipment: t.equipment,
   equipment_note: t.equipment === 'none' ? null : t.equipmentNote.trim() || null,
+  language: t.language,
+  english_captions: needsCaptions(t.language) && t.englishCaptions,
   is_shown: t.isShown,
 });
 
@@ -83,11 +88,13 @@ const fromRow = (r: Row): FitnessTest => ({
   timeLimit: r.time_limit === null || r.time_limit === undefined ? null : Number(r.time_limit),
   equipment: r.equipment as ExerciseEquipment,
   equipmentNote: (r.equipment_note as string) || '',
+  language: toLanguage(r.language),
+  englishCaptions: r.english_captions === true,
   isShown: r.is_shown === true,
 });
 
 function fail(error: { code?: string; message?: string }): never {
-  if (error.code === '23505') throw new Error('There is already a test with this name. Please choose another name.');
+  if (error.code === '23505') throw new Error('There is already a test with this name in this language. Please choose another name.');
   if (error.code === '23514') throw new Error('Something is missing or too long. Please check the fields.');
   if (error.code === '55006') throw new Error('People already saved results for this test, so how it is measured and the time limit cannot change. Please add a new test instead.');
   if (error.code === '42501') throw new Error(/confirm your age/i.test(error.message || '') ? error.message : 'Only a Fitness administrator can do this.');
