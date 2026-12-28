@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Clock, X, XCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { checkOnlinePayment, readPaymentReturnId, type OnlinePaymentStatus } from '../../services/paymentsService';
+import { PAYMENT_PAID_EVENT, checkOnlinePayment, readPaymentReturnId, type OnlinePaymentStatus } from '../../services/paymentsService';
 import { NOTIFICATION_NAVIGATE_EVENT } from './NotificationBell';
 import { usePaymentTestMode } from './PaymentTestNotice';
 
@@ -32,7 +32,7 @@ export const PaymentReturnNotice: React.FC = () => {
   const section = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('section') : null;
   const isCourse = section === 'sportech-education';
   const isShop = section === 'sportech-shop';
-  const where = isCourse ? 'the course page' : isShop ? 'My orders' : 'the page you paid from';
+  const where = isCourse ? 'the course page' : isShop ? 'My orders' : section === 'sportech-fitness' ? 'the programme page' : 'the page you paid from';
 
   useEffect(() => {
     if (!paymentId || loading || started.current) return;
@@ -61,6 +61,7 @@ export const PaymentReturnNotice: React.FC = () => {
       if (cancelled) return;
       setState(last);
       clearReturnParams();
+      if (last === 'paid') window.dispatchEvent(new Event(PAYMENT_PAID_EVENT));
     })();
     return () => {
       cancelled = true;
@@ -85,7 +86,7 @@ export const PaymentReturnNotice: React.FC = () => {
       title: testMode ? 'Test payment received' : 'Payment received',
       text: testMode
         ? 'This was a test. No real money was taken.'
-        : isCourse ? 'Thank you. Your course is now open.' : isShop ? 'Thank you. Your order is marked as paid.' : 'Thank you. Your payment is confirmed.',
+        : isCourse ? 'Thank you. Your course is now open.' : isShop ? 'Thank you. Your order is marked as paid.' : section === 'sportech-fitness' ? 'Thank you. The whole programme is open now.' : 'Thank you. Your payment is confirmed.',
     },
     pending: {
       icon: <Clock className="w-5 h-5 text-[#245BFF]" aria-hidden="true" />,

@@ -26,6 +26,8 @@ export interface ProgrammeInput {
   goal: ProgrammeGoal;
   audience: ProgrammeAudience;
   language: SessionLanguage;
+  /** Paid once, in Ugandan shillings; 0 = free. */
+  priceUgx: number;
   plan: PlanWeek[];
 }
 
@@ -49,7 +51,7 @@ export const newItem = (exercise: string): PlanItem => ({ id: newId(), exercise,
 export const newDay = (): PlanDay => ({ id: newId(), title: '', rest: false, items: [] });
 export const newWeek = (): PlanWeek => ({ id: newId(), days: [newDay()] });
 export const newProgramme = (): ProgrammeInput => ({
-  name: '', summary: '', picture: null, level: 'beginner', goal: 'general', audience: 'everyone', language: 'en', plan: [newWeek()],
+  name: '', summary: '', picture: null, level: 'beginner', goal: 'general', audience: 'everyone', language: 'en', priceUgx: 0, plan: [newWeek()],
 });
 
 /** Copies get their own ids, because people's progress belongs to one day only. */
@@ -62,6 +64,15 @@ export const moveItem = <T,>(list: T[], index: number, by: number): T[] => {
   const next = [...list];
   [next[index], next[to]] = [next[to], next[index]];
   return next;
+};
+
+export const PRICE_RANGE = [1000, 5000000] as const;
+/** A typed price: "20,000" or "20 000". Empty = 0 (free); null = not a possible price. */
+export const priceOf = (text: string): number | null => {
+  const t = text.replace(/[\s,]/g, '');
+  if (!t) return 0;
+  const n = /^\d{1,9}$/.test(t) ? Number(t) : NaN;
+  return n === 0 || (n >= PRICE_RANGE[0] && n <= PRICE_RANGE[1]) ? n : null;
 };
 
 const outside = (n: number, [min, max]: readonly [number, number]) => !Number.isInteger(n) || n < min || n > max;
@@ -115,6 +126,7 @@ const toColumns = (p: ProgrammeInput) => ({
   goal: p.goal,
   audience: p.audience,
   language: p.language,
+  price_ugx: p.priceUgx,
   plan: p.plan.map((w) => ({ id: w.id, days: w.days.map((d) => ({ id: d.id, title: d.title.trim(), rest: d.rest, items: d.rest ? [] : d.items })) })),
 });
 
@@ -128,6 +140,7 @@ const fromRow = (r: Row): FitnessProgramme => ({
   goal: r.goal as ProgrammeGoal,
   audience: r.audience as ProgrammeAudience,
   language: toLanguage(r.language),
+  priceUgx: Number(r.price_ugx) || 0,
   plan: (r.plan as PlanWeek[]) || [],
   isShown: r.is_shown === true,
   status: (r.status as ProgrammeStatus) || 'draft',
@@ -184,6 +197,7 @@ export const fitnessProgrammesService = {
   },
   async remove(id: string): Promise<void> {
     const { data, error } = await table().delete().eq('id', id).select('id');
+    if (error?.code === '23503') throw new Error('People have this paid programme, so it cannot be deleted. You can hide it.');
     if (error) fail(error);
     changed(data);
   },

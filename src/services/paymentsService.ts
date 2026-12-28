@@ -4,10 +4,12 @@
 // has asked Pesapal, never by the browser.
 import { auth } from '../backend/compat/instances';
 
-export type OnlinePaymentPurpose = 'shop_order' | 'course_enrolment';
+export type OnlinePaymentPurpose = 'shop_order' | 'course_enrolment' | 'fitness_programme';
 export type OnlinePaymentStatus = 'pending' | 'paid' | 'failed' | 'cancelled' | 'refunded';
 
 export const PAYMENT_RETURN_PARAM = 'payment';
+/** Sent on window when a payment is confirmed, so an open page can load again. */
+export const PAYMENT_PAID_EVENT = 'sportech:payment-paid';
 
 async function postPayments(path: string, body: Record<string, string>): Promise<Record<string, unknown>> {
   const token = await auth?.currentUser?.getIdToken().catch(() => null);
@@ -64,7 +66,7 @@ export type AdminPaymentStatus = 'pending' | 'paid' | 'failed' | 'cancelled' | '
 export interface AdminPayment {
   id: string;
   createdAt: string;
-  service: 'education' | 'shop';
+  service: 'education' | 'shop' | 'fitness';
   purpose: OnlinePaymentPurpose;
   description: string;
   amount: number;
@@ -157,7 +159,7 @@ export function adminPaymentsToCsv(rows: AdminPayment[]): string {
   const header = ['Date', 'Service', 'For', 'Customer', 'Email', 'Amount', 'Currency', 'Status', 'Method', 'Pesapal code', 'Paid', 'Refund reason', 'Refunded', 'Mode'];
   const lines = rows.map((r) =>
     [
-      csvDate(r.createdAt), r.service === 'shop' ? 'Shop' : 'Education', r.description, r.customerName, r.customerEmail,
+      csvDate(r.createdAt), r.service === 'shop' ? 'Shop' : r.service === 'fitness' ? 'Fitness' : 'Education', r.description, r.customerName, r.customerEmail,
       r.amount, r.currency, ADMIN_PAYMENT_STATUS_LABEL[r.status] || r.status, r.paymentMethod, r.confirmationCode,
       csvDate(r.paidAt), r.refundReason, csvDate(r.refundedAt), r.providerMode === 'live' ? 'Live' : 'Test (sandbox)',
     ].map(csvCell).join(',')

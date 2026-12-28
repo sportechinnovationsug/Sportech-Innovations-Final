@@ -36,7 +36,7 @@ const STATUS_STYLE: Record<string, string> = {
 
 type Filter = 'all' | 'paid' | 'refunds' | 'other';
 
-export const AdminPaymentsPanel: React.FC<{ service: 'education' | 'shop' }> = ({ service }) => {
+export const AdminPaymentsPanel: React.FC<{ service: 'education' | 'shop' | 'fitness' }> = ({ service }) => {
   const [rows, setRows] = useState<AdminPayment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -141,7 +141,7 @@ export const AdminPaymentsPanel: React.FC<{ service: 'education' | 'shop' }> = (
             Online payments
           </h3>
           <p className="text-[13px] text-[#6B6B66] mt-0.5">
-            Payments made through Pesapal for {service === 'shop' ? 'Shop orders' : 'courses'}. Refunds are finalised once you approve them in your Pesapal account.
+            Payments made through Pesapal for {service === 'shop' ? 'Shop orders' : service === 'fitness' ? 'Fitness programmes' : 'courses'}. Refunds are finalised once you approve them in your Pesapal account.
           </p>
           {/* Test or live payments (task 8.8) */}
           {modeInfo && (
@@ -245,7 +245,7 @@ export const AdminPaymentsPanel: React.FC<{ service: 'education' | 'shop' }> = (
               )}
               {p.status === 'paid' && p.paidAfterCancel && (
                 <p className="mt-2 text-[12px] font-semibold text-red-700" role="note">
-                  Refund needed: this payment arrived after the order was cancelled. Press "Request refund".
+                  Refund needed: {p.service === 'fitness' ? 'this payment did not open anything new, for example because the programme was already open.' : 'this payment arrived after the order was cancelled.'} Press "Request refund".
                 </p>
               )}
               {p.status === 'paid' && p.refundError && (
@@ -315,7 +315,7 @@ export const AdminPaymentsPanel: React.FC<{ service: 'education' | 'shop' }> = (
                     placeholder="For example: order cancelled, item out of stock"
                   />
                   <p className="text-[12px] text-[#6B6B66]">
-                    The full amount is refunded. The {p.service === 'shop' ? 'order is marked refunded' : 'course is closed for the learner'} once Pesapal confirms it.
+                    The full amount is refunded. The {p.service === 'shop' ? 'order is marked refunded' : p.service === 'fitness' ? 'programme is closed for this person' : 'course is closed for the learner'} once Pesapal confirms it.
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <button

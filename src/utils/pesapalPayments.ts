@@ -16,7 +16,13 @@
 import { SUPER_ADMIN_EMAIL } from './rbac';
 
 export type PaymentMode = 'sandbox' | 'live';
-export type PaymentPurpose = 'course_enrolment' | 'shop_order';
+export type PaymentPurpose = 'course_enrolment' | 'shop_order' | 'fitness_programme';
+
+const SERVICE_FOR_PURPOSE: Record<PaymentPurpose, 'education' | 'shop' | 'fitness'> = {
+  course_enrolment: 'education',
+  shop_order: 'shop',
+  fitness_programme: 'fitness',
+};
 
 export const PESAPAL_BASE_URL: Record<PaymentMode, string> = {
   sandbox: 'https://cybqa.pesapal.com/pesapalv3',
@@ -206,7 +212,7 @@ async function supabaseRest<T>(cfg: PaymentsConfig, path: string, init: { method
 interface PaymentRow {
   id: string;
   user_id: string;
-  service: 'education' | 'shop';
+  service: 'education' | 'shop' | 'fitness';
   status: string;
   provider_tracking_id: string | null;
   amount?: number | string;
@@ -246,6 +252,7 @@ async function confirmedEmailOf(cfg: PaymentsConfig, appUid: string): Promise<st
 const SECTION_FOR_SERVICE: Record<string, string> = {
   shop: 'sportech-shop',
   education: 'sportech-education',
+  fitness: 'sportech-fitness',
 };
 
 /** Starts a Pesapal payment for something the signed-in person owns. */
@@ -253,7 +260,7 @@ export async function startPayment(
   cfg: PaymentsConfig,
   input: { uid: string; verifiedEmail?: string | null; purpose: PaymentPurpose; targetId: string }
 ): Promise<{ paymentId: string; redirectUrl: string }> {
-  if (input.purpose !== 'shop_order' && input.purpose !== 'course_enrolment') {
+  if (!Object.hasOwn(SERVICE_FOR_PURPOSE, input.purpose)) {
     throw new PaymentError('Unknown payment purpose.', 400);
   }
   if (!isSafePaymentId(input.targetId)) throw new PaymentError('Invalid item.', 400);
@@ -275,8 +282,10 @@ export async function startPayment(
   const p = started?.[0];
   if (!p?.payment_id) throw new PaymentError('The payment could not be started.', 400);
 
-  const service = input.purpose === 'shop_order' ? 'shop' : 'education';
-  const callbackUrl = `${cfg.siteOrigin.replace(/\/+$/, '')}/?section=${SECTION_FOR_SERVICE[service]}&payment=${encodeURIComponent(p.payment_id)}`;
+  const service = SERVICE_FOR_PURPOSE[input.purpose];
+  // Back to the programme that was paid: the target starts with its id (36 characters).
+  const place = service === 'fitness' ? `&programme=${encodeURIComponent(input.targetId.slice(0, 36))}` : '';
+  const callbackUrl = `${cfg.siteOrigin.replace(/\/+$/, '')}/?section=${SECTION_FOR_SERVICE[service]}${place}&payment=${encodeURIComponent(p.payment_id)}`;
   const [firstName, ...rest] = String(p.display_name || 'Sportech customer').trim().split(/\s+/);
 
   const token = await pesapalToken(cfg);
