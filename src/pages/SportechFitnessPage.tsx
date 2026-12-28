@@ -61,13 +61,6 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
     setPlace(next);
   };
   const openProgramme = (id: string) => goTo({ kind: 'programme', id });
-  const openFromBell = useRef(openProgramme);
-  openFromBell.current = openProgramme;
-  useEffect(() => {
-    const asked = (e: Event) => openFromBell.current(String((e as CustomEvent).detail));
-    window.addEventListener(FITNESS_PLACE_EVENT, asked);
-    return () => window.removeEventListener(FITNESS_PLACE_EVENT, asked);
-  }, []);
   const openPage = (kind: 'my' | 'tests') => () => (place.kind === kind ? main.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : goTo({ kind }));
   const openMy = openPage('my');
   const openTests = openPage('tests');
@@ -77,6 +70,14 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
     goTo({ kind: 'home' });
     setGoToList(true);
   };
+  // The bell and the Help Centre ask for a place while this page is open.
+  const goAsked = useRef(goTo);
+  goAsked.current = (next) => (next.kind === 'home' ? showProgrammes() : goTo(next));
+  useEffect(() => {
+    const asked = (e: Event) => goAsked.current((e as CustomEvent<FitnessPlace>).detail);
+    window.addEventListener(FITNESS_PLACE_EVENT, asked);
+    return () => window.removeEventListener(FITNESS_PLACE_EVENT, asked);
+  }, []);
   const from = (window.history.state as { fitnessFrom?: FitnessPlace['kind'] } | null)?.fitnessFrom;
   const closeProgramme = () => {
     if (from === 'home' || from === 'my') return window.history.back();
@@ -123,10 +124,10 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
           <button type="button" onClick={nav.onAdmin} className="btn-primary min-h-[44px] shrink-0 gap-2 px-5 text-[14px]"><Pencil className="h-4 w-4" aria-hidden="true" />Change this page</button>
         </aside>
 
-        {place.kind === 'programme' && <FitnessProgrammeView key={place.id} id={place.id} backTo={from === 'my' ? 'My fitness' : 'All programmes'} onBack={closeProgramme} />}
+        {place.kind === 'programme' && <FitnessProgrammeView key={place.id} id={place.id} backTo={from === 'my' ? 'My fitness' : 'All programmes'} onBack={closeProgramme} onProduct={nav.onShopProduct} />}
         {place.kind === 'my' && <MyFitness onOpen={openProgramme} onProgrammes={showProgrammes} onOpenTest={openTest} onTests={openTests} />}
         {place.kind === 'tests' && <FitnessTestList onOpen={openTest} />}
-        {place.kind === 'test' && <FitnessTestView key={place.id} id={place.id} backTo={from === 'my' ? 'My fitness' : 'All fitness tests'} onBack={closeTest} />}
+        {place.kind === 'test' && <FitnessTestView key={place.id} id={place.id} backTo={from === 'my' ? 'My fitness' : 'All fitness tests'} onBack={closeTest} onProduct={nav.onShopProduct} />}
 
         {place.kind === 'home' && (<>
         {failed && (

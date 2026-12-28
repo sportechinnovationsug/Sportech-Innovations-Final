@@ -1,4 +1,4 @@
-import type { HelpService, HelpTopicId } from './helpContent';
+import { mayRead, type HelpService, type HelpTopicId } from './helpContent';
 
 /**
  * Frequently asked questions (task 10.7a): one short answer each, by app and for the whole platform.
@@ -79,6 +79,21 @@ export const FAQ_GROUPS: FaqGroup[] = [
     ]),
   },
   {
+    id: 'fitness', title: 'Fitness', topic: 'fitness',
+    faqs: list('fitness', [
+      ['Do I need an account to train?', 'You can look at the programmes without an account. To train, to do tests and to see your progress you need one. It is free.', 'fitness-start'],
+      ['Are the training programmes free?', 'Some are free, others have a price. The price is on the programme. You pay once and keep it.', 'fitness-pay'],
+      ['Can I try a paid programme before I pay?', 'Yes. The first training day is free with your account.', 'fitness-pay'],
+      ['Do I need a gym or equipment for the programmes?', 'Not always. Use the filter “I have” to find programmes without any equipment.', 'fitness-equipment'],
+      ['Do you save my answers to the health questions?', 'No. We keep only the date when you finished them.', 'fitness-health'],
+      ['I am ill, injured or pregnant. Can I train?', 'Please ask a doctor first, and show the doctor the programme you want to do.', 'fitness-health'],
+      ['Who sees my trainings and test results?', 'Only you. If you are under 18, your parent or guardian sees how many trainings you finished and when the last one was, but not your test results.', 'fitness-progress'],
+      ['I had to stop in the middle of a training. What now?', 'Open the same day again on the same phone within one day and press “Continue training”.', 'fitness-training'],
+      ['Are there trainings in Luganda or Swahili?', 'Our trainers can make sessions in English, Luganda and Swahili. Choose the language above the list to see what there is now.', 'fitness-languages'],
+      ['Who checks the training programmes?', 'A checker chosen by Sportech looks at the videos, steps and safety tips before a programme is shown. The name of the checker is on the programme.', 'fitness-start'],
+    ]),
+  },
+  {
     id: 'innovations', title: 'Innovations', topic: 'work',
     faqs: list('innovations', [
       ['What is the difference between Sportech Innovations and the three services?', 'Sportech Innovations is the parent company. Its pages tell you about the company, the news and the team. Education, Podcast and Shop are its services.', 'what-is-sportech'],
@@ -91,5 +106,6 @@ export const FAQ_GROUPS: FaqGroup[] = [
   },
 ];
 
+export const faqGroups = (showFitness: boolean) => FAQ_GROUPS.filter((g) => mayRead(g.topic, showFitness));
 export const ALL_FAQS: Faq[] = FAQ_GROUPS.flatMap((g) => g.faqs);
 export const findFaqGroup = (id: string | null | undefined) => FAQ_GROUPS.find((g) => g.id === id);

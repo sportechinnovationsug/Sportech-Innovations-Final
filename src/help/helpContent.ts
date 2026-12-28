@@ -7,13 +7,14 @@
  * - The Shop's return and warranty rules are not repeated: `policy` shows the text of ShopPolicyTexts.
  */
 
-export type HelpService = 'innovations' | 'education' | 'podcast' | 'shop';
+export type HelpService = 'innovations' | 'education' | 'podcast' | 'shop' | 'fitness';
 
 /** What a button under an answer does. App.tsx (HelpCentreHost) carries it out. */
 export type HelpAction =
   | 'sign-in' | 'sign-up' | 'reset-password' | 'settings' | 'my-account'
   | 'courses' | 'my-courses' | 'verify' | 'term-dates'
   | 'shop' | 'my-orders' | 'podcast' | 'join-team' | 'innovations'
+  | 'fitness' | 'my-fitness' | 'fitness-tests'
   | 'policy-privacy' | 'policy-terms' | 'policy-safeguarding';
 
 export type HelpBlock =
@@ -38,7 +39,7 @@ export interface HelpArticle {
   related?: string[];
 }
 
-export type HelpTopicId = 'account' | 'learning' | 'payments' | 'shop' | 'podcast' | 'family' | 'safety' | 'problems' | 'work';
+export type HelpTopicId = 'account' | 'learning' | 'payments' | 'shop' | 'podcast' | 'family' | 'safety' | 'problems' | 'work' | 'fitness';
 
 export interface HelpTopic {
   id: HelpTopicId;
@@ -54,6 +55,7 @@ export const HELP_TOPICS: HelpTopic[] = [
   { id: 'shop', title: 'Shop orders and delivery', hint: 'Order, delivery, cancel, returns', serviceId: 'sportech-shop' },
   { id: 'payments', title: 'Payments and refunds', hint: 'How to pay, money back', serviceId: 'general' },
   { id: 'podcast', title: 'Podcast', hint: 'Listen, watch, ask, be a guest', serviceId: 'sportech-podcast' },
+  { id: 'fitness', title: 'Fitness', hint: 'Programmes, training, tests, paying', serviceId: 'sportech-fitness' },
   { id: 'family', title: 'Parents and under 18', hint: 'Permission, My children', serviceId: 'general' },
   { id: 'problems', title: 'Something does not work', hint: 'Page, video, email, sign-in', serviceId: 'general' },
   { id: 'safety', title: 'Safety and privacy', hint: 'Your details, report a concern', serviceId: 'general' },
@@ -564,6 +566,110 @@ export const HELP_ARTICLES: HelpArticle[] = [
     ],
     actions: [{ label: 'Join our team', do: 'join-team' }], related: ['educator-sign-in', 'be-a-guest'],
   },
+
+  // ---------- Fitness (hidden from visitors until Fitness opens) ----------
+  {
+    id: 'fitness-start', topic: 'fitness', title: 'Find and start a training programme',
+    summary: 'Choose, look inside, start the first day', words: 'fitness workout exercise plan begin gym home',
+    body: [
+      { steps: [
+        'Open **Sportech Fitness** and go to **Training programmes**.',
+        'Use the search or the filters: language, level, goal, for whom, and the equipment you have.',
+        'Press a programme to see its weeks and days, the equipment, the price and who checked it.',
+        'Sign in and answer the health questions once.',
+        'Open a training day and press **Start training**.',
+      ] },
+      { p: 'Every programme was checked and approved before we show it. In a paid programme you can try the first training day for free.' },
+    ],
+    actions: [{ label: 'See the programmes', do: 'fitness' }], related: ['fitness-health', 'fitness-training', 'fitness-pay'],
+  },
+  {
+    id: 'fitness-health', topic: 'fitness', title: 'The health questions, and training safely',
+    summary: 'Seven questions, your answers are not saved', words: 'fitness doctor illness injury pain pregnant heart safe private medical',
+    body: [
+      { note: 'Do you have strong chest pain, or is it hard to breathe? Stop, and get medical help right away.' },
+      { p: 'Before your first training you answer 7 short questions with yes or no. They show whether you should ask a doctor first.' },
+      { p: 'If you answer “yes” at least once, please ask a doctor. When the doctor allowed you to train, tick the box and go on.' },
+      { p: '**We do not save your answers.** We keep only the date when you finished. We ask again after one year. Has your health changed? Press **Answer again**.' },
+      { h: 'While you train' },
+      { list: ['Stop when something hurts, or when you feel dizzy or very short of breath.', 'Read the safety tips of each exercise.', 'Are you ill, injured or pregnant? Ask a doctor before you start.'] },
+      { p: 'Our trainers and this website cannot replace a doctor.' },
+    ],
+    related: ['fitness-start', 'fitness-children', 'my-data'],
+  },
+  {
+    id: 'fitness-training', topic: 'fitness', title: 'Do a training: sets, rest, pause and stop',
+    summary: 'What the buttons do, continue later', words: 'fitness timer sound skip workout screen continue',
+    body: [
+      { steps: [
+        'Press **Start training**. You see one exercise at a time, with its video, steps and safety tips.',
+        'For repetitions: do them, then press **Set done**. For an exercise on time: press **Start**, and the clock counts down.',
+        'Between the sets the clock shows your rest. You can press **Start the next set** earlier, or **+15 seconds** to rest longer.',
+        'After the last set the day is marked as done.',
+      ] },
+      { list: ['**Pause** stops the clock. **Skip this exercise** goes to the next one.', 'To leave, press the cross and choose **Stop, and continue later**. Your place is kept on that phone for one day.', 'You can also choose **Finish here and mark the day as done**.', 'You can turn the sound off at the top.'] },
+    ],
+    related: ['fitness-progress', 'video-problem', 'fitness-health'],
+  },
+  {
+    id: 'fitness-progress', topic: 'fitness', title: 'See my progress',
+    summary: 'My fitness: trainings, weeks in a row, history', words: 'fitness history statistics results streak',
+    body: [
+      { p: 'Open **My fitness**. There you find your next training, the trainings of this week, your weeks in a row, your training time, your programmes and your history.' },
+      { p: 'Only you see this page. If you are under 18, your parent or guardian sees how many trainings you finished and when the last one was.' },
+      { p: 'A training counts when you finish it with at least one set done.' },
+    ],
+    actions: [{ label: 'Open My fitness', do: 'my-fitness' }], related: ['fitness-tests', 'fitness-training'],
+  },
+  {
+    id: 'fitness-tests', topic: 'fitness', title: 'Fitness tests',
+    summary: 'Measure yourself, and again in four weeks', words: 'fitness measure push ups plank sprint jump result score delete',
+    body: [
+      { steps: ['Open **Fitness tests** and choose a test.', 'Watch the video and read how to do it.', 'Do the test. For some tests you can use the clock on the page.', 'Write your result and press **Save my result**.'] },
+      { p: 'Do the same test again in about four weeks to see how you change. The page shows your first, your best and your latest result.' },
+      { p: 'Only you see your results. You can delete a result with the bin next to it.' },
+    ],
+    actions: [{ label: 'See the fitness tests', do: 'fitness-tests' }], related: ['fitness-progress', 'fitness-health'],
+  },
+  {
+    id: 'fitness-pay', topic: 'fitness', title: 'Pay for a programme',
+    summary: 'Paid once, no monthly payment', words: 'fitness buy price cost mobile money card pesapal subscription refund money back',
+    body: [
+      { p: 'Some programmes are free, others have a price. You pay **once** for a programme and keep it. There is no monthly payment.' },
+      { steps: ['Sign in and open the programme.', 'Try the first training day for free.', 'Press **Pay now online**. You pay by mobile money or card through Pesapal.', 'The other days open as soon as the payment is confirmed.'] },
+      { p: 'If the page says that online payment is coming soon, or if you want to pay in another way, press **Write to us** on the programme. We open the programme when we have your payment.' },
+      { p: 'Is something wrong with your payment or your programme? Write to us with the name of the programme, the date and the amount. Never send your PIN.' },
+    ],
+    related: ['charged-not-open', 'safe-payment', 'fitness-children'],
+  },
+  {
+    id: 'fitness-children', topic: 'fitness', title: 'Fitness for a child under 18',
+    summary: 'What the parent does, what the parent sees', words: 'fitness parent guardian young kid permission stop buy',
+    body: [
+      { p: 'A young person needs an own Sportech account that a parent or guardian agreed to. The parent then answers the health questions:' },
+      { steps: ['Sign in with your own account, the one of the parent.', 'Open **Profile and settings**, then **My children**.', 'Press **Fitness health questions** and answer them for the child.'] },
+      { list: ['We do not save the answers, only the date. We ask again after one year.', 'You see how many trainings the child finished and when the last one was.', 'To stop, press **Stop Fitness**. The child can then not save new trainings or tests.', 'A child cannot pay. Open the programme with your own account and choose the child under **Who is it for?**'] },
+    ],
+    related: ['my-children', 'parent-agree', 'fitness-health'],
+  },
+  {
+    id: 'fitness-languages', topic: 'fitness', title: 'Trainings in Luganda, Swahili or English',
+    summary: 'Choose the language, English captions', words: 'fitness language luganda swahili kiswahili english captions subtitles video',
+    body: [
+      { p: 'Our trainers make sessions in English, Luganda or Swahili. Above the programmes and the tests you can choose one language, or **All**.' },
+      { p: 'Videos in Luganda and Swahili have English captions. If you do not see them, press the **CC** button in the video.' },
+    ],
+    related: ['fitness-start', 'video-problem'],
+  },
+  {
+    id: 'fitness-equipment', topic: 'fitness', title: 'Which equipment do I need?',
+    summary: 'Often none, and where to buy it', words: 'fitness gear rope ball mat weights shop buy field',
+    body: [
+      { p: 'Each programme says what you need: no equipment, simple equipment or a sports field. With the filter **I have** you see only programmes that fit.' },
+      { p: 'When Sportech Shop sells something you need, you find it on the page of the programme or test. You can of course use your own.' },
+    ],
+    actions: [{ label: 'See the programmes', do: 'fitness' }], related: ['fitness-start', 'place-order'],
+  },
 ];
 
 /** The first answers in the Help menu of each service. */
@@ -572,12 +678,16 @@ export const POPULAR: Record<HelpService, string[]> = {
   education: ['join-course', 'course-locked', 'hand-in', 'certificate', 'pay-course'],
   podcast: ['listen', 'podcast-chat', 'be-a-guest', 'video-problem', 'sign-in-problem'],
   shop: ['place-order', 'order-status', 'delivery', 'returns', 'change-order'],
+  fitness: ['fitness-start', 'fitness-health', 'fitness-training', 'fitness-pay', 'fitness-children'],
 };
 
 /** The topic that comes first in the Help Centre, by service. */
 export const FIRST_TOPIC: Record<HelpService, HelpTopicId> = {
-  innovations: 'account', education: 'learning', podcast: 'podcast', shop: 'shop',
+  innovations: 'account', education: 'learning', podcast: 'podcast', shop: 'shop', fitness: 'fitness',
 };
 
 export const findArticle = (id: string | null | undefined) => HELP_ARTICLES.find((a) => a.id === id);
 export const findTopic = (id: string | null | undefined) => HELP_TOPICS.find((t) => t.id === id);
+
+/** Until Fitness opens (piece F17), only people who may open Fitness read about it here. */
+export const mayRead = (topic: HelpTopicId, showFitness: boolean) => showFitness || topic !== 'fitness';

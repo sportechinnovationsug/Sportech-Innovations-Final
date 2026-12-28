@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { FIRST_TOPIC, HELP_ARTICLES, HELP_TOPICS, POPULAR, findArticle } from '../src/help/helpContent';
-import { ALL_FAQS, FAQ_GROUPS, findFaqGroup } from '../src/help/helpFaqs';
+import { ALL_FAQS, FAQ_GROUPS, faqGroups, findFaqGroup } from '../src/help/helpFaqs';
 import { nearly, searchHelp } from '../src/help/helpSearch';
 import { SHOP_HELP_PAGES } from '../src/help/openHelp';
 import { PASSWORD_MIN_LENGTH, IDLE_TIMEOUT_LEARNER_MS, IDLE_TIMEOUT_PRIVILEGED_MS } from '../src/utils/authSecurity';
@@ -53,7 +53,7 @@ test('people find the right answer with their own words', () => {
 });
 
 test('frequently asked questions cover every app, once each, and lead to full answers', () => {
-  assert.deepEqual(FAQ_GROUPS.map((g) => g.id), ['general', 'education', 'podcast', 'shop', 'innovations']);
+  assert.deepEqual(FAQ_GROUPS.map((g) => g.id), ['general', 'education', 'podcast', 'shop', 'fitness', 'innovations']);
   for (const g of FAQ_GROUPS) {
     assert.ok(g.faqs.length >= 6, g.id);
     assert.ok(HELP_TOPICS.some((t) => t.id === g.topic));
@@ -92,6 +92,13 @@ test('the answers match what the app really does', () => {
     'src/components/common/MyChildrenPanel.tsx': ['My children'],
     'src/components/shop/ShopCheckoutModal.tsx': ['Delivery to your door', 'Collect at a pickup point'],
     'src/components/shop/ShopOrderScheduleView.tsx': ['Cancel order'],
+    'src/components/fitness/FitnessProgrammeView.tsx': ['Start training'],
+    'src/components/fitness/FitnessTraining.tsx': ['Set done', 'Start the next set', '+15 seconds', 'Skip this exercise', 'Stop, and continue later', 'Finish here and mark the day as done'],
+    'src/components/fitness/FitnessHealthCard.tsx': ['Answer again'],
+    'src/components/fitness/ChildFitnessPart.tsx': ['Fitness health questions', 'Stop Fitness'],
+    'src/components/fitness/FitnessBuy.tsx': ['Pay now online', 'Write to us', 'Who is it for?'],
+    'src/components/fitness/FitnessTestView.tsx': ['Save my result'],
+    'src/components/fitness/FitnessTopBar.tsx': ['My fitness', 'Fitness tests', 'Training programmes'],
   };
   const answers = JSON.stringify(HELP_ARTICLES);
   for (const [file, labels] of Object.entries(screens)) {
@@ -106,11 +113,24 @@ test('the answers match what the app really does', () => {
 test('all Help buttons open the same Help Centre, and nothing pretends to be a live chat', () => {
   for (const [file, service] of [
     ['src/components/TopNavbar.tsx', 'education'], ['src/pages/SportechTalksPage.tsx', 'podcast'],
-    ['src/pages/SportechInnovationsPage.tsx', 'innovations'], ['src/components/shop/ShopTopHeader.tsx', 'shop'],
+    ['src/pages/SportechInnovationsPage.tsx', 'innovations'], ['src/components/fitness/FitnessTopBar.tsx', 'fitness'], ['src/components/shop/ShopTopHeader.tsx', 'shop'],
   ]) assert.match(read(file), new RegExp(`<HelpMenuPanel service="${service}"`), file);
   const help = fs.readdirSync('src/components/help').map((f) => read(`src/components/help/${f}`)).join('');
   assert.doesNotMatch(help, /On-Duty|setTimeout|Just now/);
   assert.match(help, /educationService\.submitEnquiry/, 'the message is really sent');
   assert.match(help, /const MAX_MESSAGE = 2000/, 'the longest message that can be saved');
   assert.match(read('supabase/migrations/20261217000006_platform_cms.sql'), /message text not null check \(char_length\(message\) between 1 and 2000\)/);
+});
+
+test('until Fitness opens, visitors find nothing about it', () => {
+  for (const q of ['fitness', 'workout', 'health questions', 'my fitness', 'training programme', 'luganda']) {
+    const r = searchHelp(q);
+    assert.ok(!r.articles.some((a) => a.topic === 'fitness') && !JSON.stringify(r.faqs).includes('fitness-'), q);
+  }
+  assert.ok(!faqGroups(false).some((g) => g.id === 'fitness'));
+  // The other answers do not name it either (piece F17 changes them).
+  assert.doesNotMatch(JSON.stringify([HELP_ARTICLES.filter((a) => a.topic !== 'fitness'), faqGroups(false)]), /fitness/i);
+  for (const [q, id] of [['health questions', 'fitness-health'], ['pause training', 'fitness-training'], ['pay programme', 'fitness-pay'], ['child fitness', 'fitness-children'], ['luganda', 'fitness-languages'], ['equipment', 'fitness-equipment']]) {
+    assert.ok(searchHelp(q, [], true).articles.slice(0, 3).some((a) => a.id === id), q);
+  }
 });

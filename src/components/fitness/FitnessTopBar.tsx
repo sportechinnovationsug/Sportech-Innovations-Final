@@ -16,6 +16,7 @@ export interface FitnessNavigation {
   onEducation: () => void;
   onPodcast: () => void;
   onShop: () => void;
+  onShopProduct: (id: string) => void;
   onMyAccount: () => void;
   onSettings: () => void;
   onAdmin: () => void;
@@ -108,7 +109,7 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
                 <button type="button" onClick={toggle('help')} aria-expanded={menu === 'help'} aria-label="Help" className={`inline-flex ${topBarGhostButton}`}>
                   <HelpCircle className="h-[18px] w-[18px]" aria-hidden="true" /><span className="hidden lg:inline">Help</span>
                 </button>
-                {menu === 'help' && <HelpMenuPanel service="innovations" onClose={close} />}
+                {menu === 'help' && <HelpMenuPanel service="fitness" onClose={close} />}
               </div>
               {user && (
                 <div className="relative flex items-center gap-1.5">

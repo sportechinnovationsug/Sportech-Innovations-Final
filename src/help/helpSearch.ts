@@ -1,5 +1,5 @@
-import { ALL_FAQS } from './helpFaqs';
-import { HELP_ARTICLES, findTopic, type HelpArticle, type HelpBlock } from './helpContent';
+import { faqGroups } from './helpFaqs';
+import { HELP_ARTICLES, findTopic, mayRead, type HelpArticle, type HelpBlock } from './helpContent';
 
 /** A short question and answer: from helpFaqs.ts, or written by the Shop administrator in the admin pages. */
 export interface ShopFaq { id: string; question: string; answer: string; more?: string }
@@ -58,13 +58,14 @@ const match = (query: string, list: string[]) => {
 };
 
 /** Best answers first. Understands small typing mistakes and forgets words such as “how” and “my”. */
-export function searchHelp(query: string, faqs: ShopFaq[] = []): { articles: HelpArticle[]; faqs: ShopFaq[] } {
+export function searchHelp(query: string, faqs: ShopFaq[] = [], showFitness = false): { articles: HelpArticle[]; faqs: ShopFaq[] } {
   const all = plain(query).split(' ').filter(Boolean);
   const useful = all.filter((w) => !SMALL_WORDS.has(w));
   const asked = (useful.length ? useful : all).map(stem);
   if (!asked.length) return { articles: [], faqs: [] };
 
   const found = index
+    .filter(({ article }) => mayRead(article.topic, showFitness))
     .map(({ article, strong, extra, body }) => {
       let score = 0;
       let hits = 0;
@@ -81,7 +82,7 @@ export function searchHelp(query: string, faqs: ShopFaq[] = []): { articles: Hel
 
   return {
     articles: found.filter((r) => r.score >= best * 0.45).slice(0, 8).map((r) => r.article),
-    faqs: [...faqs, ...ALL_FAQS]
+    faqs: [...faqs, ...faqGroups(showFitness).flatMap((g) => g.faqs)]
       .map((faq) => {
         const [q, a] = [words(faq.question), words(faq.answer)];
         const scores = asked.map((w) => Math.max(match(w, q) * 3, match(w, a)));

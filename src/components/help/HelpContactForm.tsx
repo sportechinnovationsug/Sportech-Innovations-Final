@@ -6,7 +6,7 @@ import { shopSiteContentService } from '../../services/shop/shopSiteContent';
 import { sanitizeDisplayNameInput, validateEmailAddress } from '../../utils/authSecurity';
 import { sanitizeSafeHref, sanitizeTelHref } from '../../utils/safeHelpers';
 import { fieldInput, fieldLabel, fieldLabelNote, fieldSelect } from '../common/formStyles';
-import { HELP_TOPICS, findArticle, type HelpTopicId } from '../../help/helpContent';
+import { HELP_TOPICS, findArticle, mayRead, type HelpTopicId } from '../../help/helpContent';
 
 export const HELP_EMAIL = 'sportechinnovationsug@gmail.com';
 /** The saved message may hold 2,000 characters. */
@@ -17,15 +17,17 @@ const HINTS: Partial<Record<HelpTopicId, string>> = {
   payments: 'The course or order number, the amount, the date and the confirmation code. Never your PIN.',
   learning: 'The name of the course and the unit.',
   problems: 'Which page it was, what you pressed, what you saw, and which phone or computer you use.',
+  fitness: 'The name of the programme or test, and what is wrong. Please do not write about your health.',
   safety: 'What happened, when, and where on the website.',
 };
 
-interface Props { topic: HelpTopicId; aboutId?: string }
+interface Props { topic: HelpTopicId; aboutId?: string; showFitness: boolean }
 
-export const HelpContactForm: React.FC<Props> = ({ topic: firstTopic, aboutId }) => {
+export const HelpContactForm: React.FC<Props> = ({ topic: firstTopic, aboutId, showFitness }) => {
   const { user, profile } = useAuth();
-  const about = findArticle(aboutId);
-  const [topic, setTopic] = useState<HelpTopicId>(about?.topic || firstTopic);
+  const found = findArticle(aboutId);
+  const about = found && mayRead(found.topic, showFitness) ? found : undefined;
+  const [topic, setTopic] = useState<HelpTopicId>(about?.topic || (mayRead(firstTopic, showFitness) ? firstTopic : 'account'));
   const [name, setName] = useState(profile?.displayName || user?.displayName || '');
   const [email, setEmail] = useState(user?.email || '');
   const [message, setMessage] = useState('');
@@ -92,7 +94,7 @@ export const HelpContactForm: React.FC<Props> = ({ topic: firstTopic, aboutId })
         <div>
           <label htmlFor="help-topic" className={fieldLabel}>What is it about?</label>
           <select id="help-topic" value={topic} onChange={(e) => setTopic(e.target.value as HelpTopicId)} className={fieldSelect()}>
-            {HELP_TOPICS.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+            {HELP_TOPICS.filter((t) => mayRead(t.id, showFitness)).map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
           </select>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">

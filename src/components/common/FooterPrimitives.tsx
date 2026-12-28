@@ -5,7 +5,7 @@ import { LegalPolicyTab } from '../modals/LegalPolicyModal';
 import { isValidUpdatesEmail, updatesSignupsService, type UpdatesService } from '../../services/updatesSignupsService';
 
 const serviceFromLabel = (label: string): UpdatesService =>
-  /education/i.test(label) ? 'education' : /podcast/i.test(label) ? 'podcast' : /shop/i.test(label) ? 'shop' : 'innovations';
+  /education/i.test(label) ? 'education' : /podcast/i.test(label) ? 'podcast' : /shop/i.test(label) ? 'shop' : /fitness/i.test(label) ? 'fitness' : 'innovations';
 
 interface FooterNewsletterSignupProps {
   title?: string;

@@ -13,7 +13,7 @@ const depth = () => Number((window.history.state as { helpDepth?: number } | nul
  * where they were, for example the checkout. Every help page has its own address (?help=…), so it
  * can be shared, and the Back button of the phone goes back one help page.
  */
-export const HelpCentreHost: React.FC<{ service: HelpService; onAction: (action: HelpAction) => void }> = ({ service, onAction }) => {
+export const HelpCentreHost: React.FC<{ service: HelpService; showFitness: boolean; onAction: (action: HelpAction) => void }> = ({ service, showFitness, onAction }) => {
   const [page, setPage] = useState<string | null>(readPage);
   const [asked, setAsked] = useState<HelpService | null>(null);
   const [policy, setPolicy] = useState<LegalPolicyTab | null>(null);
@@ -76,7 +76,7 @@ export const HelpCentreHost: React.FC<{ service: HelpService; onAction: (action:
     <>
       {page && (
         <Suspense fallback={<div className="fixed inset-0 z-[100] bg-[#F7F7F2] p-8 text-center text-[15px] text-[#5E6168]" role="status">Opening the Help Centre…</div>}>
-          <HelpCentre page={page} service={asked || service} onGo={go} onBack={() => (depth() > 0 && readPage() !== 'home' ? window.history.back() : go('home'))} onClose={() => close()} onAction={act} />
+          <HelpCentre page={page} service={asked || service} showFitness={showFitness} onGo={go} onBack={() => (depth() > 0 && readPage() !== 'home' ? window.history.back() : go('home'))} onClose={() => close()} onAction={act} />
         </Suspense>
       )}
       <LegalPolicyModal isOpen={policy !== null} initialTab={policy || 'privacy'} onClose={() => setPolicy(null)} />

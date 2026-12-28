@@ -5,7 +5,7 @@
  */
 import { getSupabase } from '../backend/supabase/client';
 
-export type UpdatesService = 'education' | 'podcast' | 'shop' | 'innovations';
+export type UpdatesService = 'education' | 'podcast' | 'shop' | 'innovations' | 'fitness';
 
 export interface UpdatesSignup {
   id: string;
@@ -20,6 +20,7 @@ export const UPDATES_SERVICE_LABEL: Record<UpdatesService, string> = {
   podcast: 'Sportech Podcast',
   shop: 'Sportech Shop',
   innovations: 'Sportech Innovations',
+  fitness: 'Sportech Fitness',
 };
 
 /** The admin console's platform id → the sign-up list it looks after. */
@@ -32,7 +33,9 @@ export const updatesServiceForPlatform = (platform: string): UpdatesService | nu
         ? 'shop'
         : platform === 'sportech-innovations'
           ? 'innovations'
-          : null;
+          : platform === 'sportech-fitness'
+            ? 'fitness'
+            : null;
 
 export const isValidUpdatesEmail = (email: string): boolean =>
   /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length >= 6 && email.length <= 254;

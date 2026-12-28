@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { useCallback, useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { NOTIFICATION_NAVIGATE_EVENT } from './components/common/NotificationBell';
 import SkipToContentLink from './components/common/SkipToContentLink';
 import { AgeGate } from './components/common/AgeGate';
@@ -49,7 +49,7 @@ const SportechShopPage = lazy(() =>
   import('./pages/SportechShopPage').then((m) => ({ default: m.SportechShopPage }))
 );
 import { educationService } from './services/educationService';
-import { FITNESS_PARAMS, FITNESS_PLACE_EVENT, addressOf, askAdminSection, bellTarget } from './services/fitness/fitnessAddress';
+import { FITNESS_PARAMS, FITNESS_PLACE_EVENT, addressOf, askAdminSection, bellTarget, type FitnessPlace } from './services/fitness/fitnessAddress';
 import { errorReportService, subscribeErrorReportChanges } from './services/errorReportService';
 import { Service, Sport, Course, CourseCategory, ServiceId } from './types';
 import { INITIAL_SERVICES } from './firebase/seed';
@@ -387,6 +387,8 @@ function AppContent() {
     // Only the next visit to the Shop opens on "My orders".
     if (currentView !== 'sportech-shop') setShopInitialScreen(undefined);
   }, [currentView]);
+  const [shopProductId, setShopProductId] = useState<string | null>(null);
+  const clearShopProduct = useCallback(() => setShopProductId(null), []);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup' | 'reset'>('signin');
   const [authModalService, setAuthModalService] = useState<ServiceId>('code-academy');
@@ -832,6 +834,28 @@ function AppContent() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  /** Opens one place of Fitness, from the bell or the Help Centre. */
+  const openFitness = (place: FitnessPlace) => {
+    if (!canOpenFitness) return;
+    if (currentView === 'sportech-fitness') {
+      window.dispatchEvent(new CustomEvent<FitnessPlace>(FITNESS_PLACE_EVENT, { detail: place }));
+      return;
+    }
+    handleSetCurrentView('sportech-fitness');
+    window.history.replaceState(window.history.state, '', addressOf(place, window.location.href));
+  };
+  // Back and forward between a programme and the product that was opened from it.
+  const backToFitness = useRef<() => void>(() => undefined);
+  backToFitness.current = () => {
+    const section = new URLSearchParams(window.location.search).get('section');
+    if (section === 'sportech-fitness' && currentView === 'sportech-shop' && canOpenFitness) setCurrentView('sportech-fitness');
+    if (section === 'sportech-shop' && currentView === 'sportech-fitness') setCurrentView('sportech-shop');
+  };
+  useEffect(() => {
+    const moved = () => backToFitness.current();
+    window.addEventListener('popstate', moved);
+    return () => window.removeEventListener('popstate', moved);
+  }, []);
   notificationNavigateRef.current = (link: string) => {
     const fitness = bellTarget(link);
     if (fitness) {
@@ -839,12 +863,7 @@ function AppContent() {
       if ('admin' in fitness) {
         askAdminSection(fitness.admin);
         navigateToAdmin('fitness-admin', undefined, 'sportech-fitness');
-      } else if (currentView === 'sportech-fitness') {
-        window.dispatchEvent(new CustomEvent(FITNESS_PLACE_EVENT, { detail: fitness.programme }));
-      } else {
-        handleSetCurrentView('sportech-fitness');
-        window.history.replaceState(window.history.state, '', addressOf({ kind: 'programme', id: fitness.programme }, window.location.href));
-      }
+      } else openFitness({ kind: 'programme', id: fitness.programme });
       return;
     }
     if (link === 'learner-dashboard') {
@@ -884,6 +903,9 @@ function AppContent() {
         setShopScreenRequest((n) => n + 1);
         return handleSetCurrentView('sportech-shop');
       case 'podcast': return handleSetCurrentView('sportech-podcast');
+      case 'fitness': return openFitness({ kind: 'home' });
+      case 'my-fitness': return needsAccount(() => openFitness({ kind: 'my' }));
+      case 'fitness-tests': return needsAccount(() => openFitness({ kind: 'tests' }));
       case 'join-team':
         handleSetCurrentView('innovations');
         return setDeepLinkDivisionSlug('join-our-team');
@@ -2006,6 +2028,8 @@ function AppContent() {
               onOpenAccountSettings={() => setAccountSettingsOpen(true)}
               initialScreen={shopInitialScreen}
               screenRequestId={shopScreenRequest}
+              openProductId={shopProductId}
+              onProductOpened={clearShopProduct}
             />
           )}
 
@@ -2017,6 +2041,12 @@ function AppContent() {
                 onEducation: () => handleSelectPlatform(null, 'gateway'),
                 onPodcast: () => handleSetCurrentView('sportech-podcast'),
                 onShop: () => handleSetCurrentView('sportech-shop'),
+                onShopProduct: (id) => {
+                  setShopProductId(id);
+                  // A step of its own, so the Back button of the phone returns to the programme.
+                  window.history.pushState(null, '', window.location.href);
+                  handleSetCurrentView('sportech-shop');
+                },
                 onMyAccount: () => handleSetCurrentView('my-account'),
                 onSettings: () => setAccountSettingsOpen(true),
                 onAdmin: () => navigateToAdmin('fitness-admin', undefined, 'sportech-fitness'),
@@ -2349,14 +2379,17 @@ function AppContent() {
 
       <HelpCentreHost
         service={
-          currentView === 'innovations' || currentView === 'sportech-fitness'
+          currentView === 'innovations'
             ? 'innovations'
+            : currentView === 'sportech-fitness'
+            ? 'fitness'
             : currentView === 'sportech-podcast' || currentView === 'sportech-talks'
             ? 'podcast'
             : currentView === 'sportech-shop'
             ? 'shop'
             : 'education'
         }
+        showFitness={canOpenFitness}
         onAction={handleHelpAction}
       />
 
