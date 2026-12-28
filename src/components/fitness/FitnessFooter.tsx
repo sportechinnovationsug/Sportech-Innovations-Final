@@ -6,6 +6,7 @@ import { SportechInnovationsLogo } from '../SportechInnovationsLogo';
 import type { LegalPolicyTab } from '../modals/LegalPolicyModal';
 import type { FitnessNavigation } from './FitnessTopBar';
 import { SportechFitnessLogo } from './SportechFitnessLogo';
+import { T } from './FitnessLanguage';
 
 /** The Fitness footer, in the same black design as the Podcast and the Shop. */
 export const FitnessFooter: React.FC<{ nav: FitnessNavigation; onOpenPolicy: (tab: LegalPolicyTab) => void }> = ({ nav, onOpenPolicy }) => {
@@ -31,7 +32,7 @@ export const FitnessFooter: React.FC<{ nav: FitnessNavigation; onOpenPolicy: (ta
           <SocialLinks variant="footer" />
         </div>
         <div>
-          <h2 className="border-b border-[#2E2F33] pb-2.5 text-[14px] font-bold text-white">Other Sportech services</h2>
+          <h2 className="border-b border-[#2E2F33] pb-2.5 text-[14px] font-bold text-white"><T k="Other Sportech services" /></h2>
           <ul className="mt-2">
             {services.map(([label, open]) => (
               <li key={label}>

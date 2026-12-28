@@ -10,6 +10,7 @@ import { FitnessTopBar, type FitnessNavigation } from '../components/fitness/Fit
 import { FITNESS_ICONS } from '../components/fitness/fitnessIcons';
 import { FitnessTestList } from '../components/fitness/FitnessTestList';
 import { FitnessTestView } from '../components/fitness/FitnessTestView';
+import { FitnessLanguageChoice, FitnessLanguageProvider, T, useFitnessLanguage } from '../components/fitness/FitnessLanguage';
 import { MyFitness } from '../components/fitness/MyFitness';
 import { SportechFitnessLogo } from '../components/fitness/SportechFitnessLogo';
 import { LegalPolicyModal, type LegalPolicyTab } from '../components/modals/LegalPolicyModal';
@@ -20,8 +21,11 @@ import { fitnessPageService, type FitnessPageContent } from '../services/fitness
  * Sportech Fitness home page (piece F2). App.tsx opens it for Fitness administrators only,
  * until the service opens for everyone (piece F17).
  */
-export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav }) => {
+export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav }) => <FitnessLanguageProvider><FitnessPage nav={nav} /></FitnessLanguageProvider>;
+
+const FitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav }) => {
   const { user } = useAuth();
+  const { say } = useFitnessLanguage();
   const [content, setContent] = useState<FitnessPageContent | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -116,6 +120,8 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
           <button type="button" onClick={nav.onAdmin} className="btn-primary min-h-[44px] shrink-0 gap-2 px-5 text-[14px]"><Pencil className="h-4 w-4" aria-hidden="true" />Change this page</button>
         </aside>
 
+        <FitnessLanguageChoice />
+
         {place.kind === 'programme' && <FitnessProgrammeView key={place.id} id={place.id} backTo={from === 'my' ? 'My fitness' : 'All programmes'} onBack={closeProgramme} />}
         {place.kind === 'my' && <MyFitness onOpen={openProgramme} onProgrammes={showProgrammes} onOpenTest={openTest} onTests={openTests} />}
         {place.kind === 'tests' && <FitnessTestList onOpen={openTest} />}
@@ -124,11 +130,11 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
         {place.kind === 'home' && (<>
         {failed && (
           <section role="alert" className={`${cardSurface} p-6 text-center`}>
-            <p className="text-[15px]">The page could not be loaded. Please check your connection.</p>
-            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="btn-primary mt-4 min-h-[44px] px-5 text-[14px]">Try again</button>
+            <p className="text-[15px]"><T k="The page could not be loaded. Please check your connection." /></p>
+            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="btn-primary mt-4 min-h-[44px] px-5 text-[14px]"><T k="Try again" /></button>
           </section>
         )}
-        {!content && !failed && <div role="status" aria-label="Loading" className={`${cardSurface} h-40 animate-pulse`} />}
+        {!content && !failed && <div role="status" aria-label={say('Loading')} className={`${cardSurface} h-40 animate-pulse`} />}
 
         {content && (content.noticeTitle.trim() || content.noticeText.trim()) && (
           <section className={`${cardSurface} p-6 text-center sm:p-10`}>
@@ -139,10 +145,10 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
 
         <section ref={programmes} className="scroll-mt-24">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[20px] font-extrabold sm:text-[24px]">Training programmes</h2>
+            <h2 className="text-[20px] font-extrabold sm:text-[24px]"><T k="Training programmes" /></h2>
             {user && (
               <div className="flex flex-wrap gap-2.5">
-                {([['Fitness tests', Timer, openTests], ['My fitness', Activity, openMy]] as const).map(([label, Icon, open]) => <button key={label} type="button" onClick={open} className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#245BFF] bg-white px-5 text-[14px] font-semibold text-[#245BFF] hover:bg-[#EEF2FF]"><Icon className="h-4 w-4" aria-hidden="true" />{label}</button>)}
+                {([['Fitness tests', Timer, openTests], ['My fitness', Activity, openMy]] as const).map(([label, Icon, open]) => <button key={label} type="button" onClick={open} className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#245BFF] bg-white px-5 text-[14px] font-semibold text-[#245BFF] hover:bg-[#EEF2FF]"><Icon className="h-4 w-4" aria-hidden="true" /><T k={label} /></button>)}
               </div>
             )}
           </div>

@@ -1,5 +1,7 @@
 /** Sportech Fitness, piece F12: what results of fitness tests mean. Pure rules, no screen. */
 
+import { sayEnglish, type Say } from './fitnessTexts';
+
 /** times: how many. hold: seconds, longer is better. race: seconds, shorter is better. distance: metres. */
 export type TestMeasure = 'times' | 'hold' | 'race' | 'distance';
 
@@ -21,20 +23,20 @@ const seconds = (n: number) => {
   return `${Math.floor(all / 60)} min${rest ? ` ${tidy(rest)} s` : ''}`;
 };
 
-export const resultText = (m: TestMeasure, value: number) =>
-  m === 'times' ? `${tidy(value)} ${value === 1 ? 'time' : 'times'}` : m === 'distance' ? `${tidy(value)} m` : seconds(value);
+export const resultText = (m: TestMeasure, value: number, say: Say = sayEnglish) =>
+  m === 'times' ? say(value === 1 ? '{n} time' : '{n} times', { n: tidy(value) }) : m === 'distance' ? `${tidy(value)} m` : seconds(value);
 
 export const isBetter = (m: TestMeasure, a: number, b: number) => (m === 'race' ? a < b : a > b);
 
 /** Compared with the time before, without praise or blame. */
-export const changeText = (m: TestMeasure, value: number, before: number) => {
+export const changeText = (m: TestMeasure, value: number, before: number, say: Say = sayEnglish) => {
   const by = Math.round(Math.abs(value - before) * 100) / 100;
-  if (by === 0) return 'The same as last time';
+  if (by === 0) return say('The same as last time');
   const more = value > before;
-  if (m === 'times') return `${tidy(by)} ${more ? 'more' : 'fewer'} than last time`;
-  if (m === 'distance') return `${tidy(by)} m ${more ? 'further' : 'less'} than last time`;
-  if (m === 'race') return `${seconds(by)} ${more ? 'slower' : 'faster'} than last time`;
-  return `${seconds(by)} ${more ? 'longer' : 'shorter'} than last time`;
+  if (m === 'times') return say(more ? '{n} more than last time' : '{n} fewer than last time', { n: tidy(by) });
+  if (m === 'distance') return say(more ? '{n} further than last time' : '{n} less than last time', { n: `${tidy(by)} m` });
+  if (m === 'race') return say(more ? '{n} slower than last time' : '{n} faster than last time', { n: seconds(by) });
+  return say(more ? '{n} longer than last time' : '{n} shorter than last time', { n: seconds(by) });
 };
 
 /** A typed number, with a point or a comma; null when it is not one. */

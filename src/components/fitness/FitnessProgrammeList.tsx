@@ -7,15 +7,18 @@ import {
 import { PROGRAMME_AUDIENCES, PROGRAMME_GOALS } from '../../services/fitness/fitnessProgrammesService';
 import { cardInteractiveWithin, cardStretchedButton, cardSurface } from '../common/cardStyles';
 import { fieldIconLeft, fieldInput, fieldSelect, fieldWrap } from '../common/formStyles';
+import { T, sizeText, useFitnessLanguage, useTwo } from './FitnessLanguage';
 import { exercisePicture } from './FitnessVideo';
 
-const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+const count = (n: number, one: string) => <T k={n === 1 ? `{n} ${one}` : `{n} ${one}s`} v={{ n }} />;
 const plainButton = 'inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-[12px] border border-[#245BFF] bg-white px-5 text-[14px] font-semibold text-[#245BFF] hover:bg-[#EEF2FF]';
 
 /** Sportech Fitness, piece F7: the programmes that are approved and shown, with search and filters. */
 export const FitnessProgrammeList: React.FC<{ onOpen: (id: string) => void }> = ({ onOpen }) => {
   const [all, setAll] = useState<ProgrammeCard[] | null>(null);
   const [failed, setFailed] = useState('');
+  const { lang, say } = useFitnessLanguage();
+  const two = useTwo();
   const [filter, setFilter] = useState<CardFilter>(NO_CARD_FILTER);
 
   const load = useCallback(async () => {
@@ -31,25 +34,29 @@ export const FitnessProgrammeList: React.FC<{ onOpen: (id: string) => void }> = 
   }, [load]);
 
   if (failed) {
-    return <div role="alert" className={`${cardSurface} mt-4 p-6 text-center text-[15px]`}><p>{failed}</p><button type="button" onClick={() => void load()} className={`${plainButton} mt-4`}>Try again</button></div>;
+    return <div role="alert" className={`${cardSurface} mt-4 p-6 text-center text-[15px]`}><p><T k={failed} /></p><button type="button" onClick={() => void load()} className={`${plainButton} mt-4`}><T k="Try again" /></button></div>;
   }
-  if (!all) return <div role="status" aria-label="Loading programmes" className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className={`${cardSurface} h-72 animate-pulse`} />)}</div>;
+  if (!all) return <div role="status" aria-label={say('Loading')} className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className={`${cardSurface} h-72 animate-pulse`} />)}</div>;
   if (all.length === 0) {
     return (
       <div className={`${cardSurface} mt-4 p-8 text-center`}>
         <ClipboardList className="mx-auto h-9 w-9 text-[#245BFF]" aria-hidden="true" />
-        <h3 className="mt-3 text-[17px] font-bold">Our first programmes are on their way</h3>
-        <p className="mt-1 text-[14px] text-[#5E6168]">They will appear here as soon as our trainers have checked them.</p>
+        <h3 className="mt-3 text-[17px] font-bold"><T k="Our first programmes are on their way" /></h3>
+        <p className="mt-1 text-[14px] text-[#5E6168]"><T k="They will appear here as soon as our trainers have checked them." /></p>
       </div>
     );
   }
 
   const shown = filterCards(all, filter);
   const pick = (key: keyof CardFilter, label: string, options: Record<string, string>) => (
-    <select aria-label={label} value={filter[key]} onChange={(e) => setFilter({ ...filter, [key]: e.target.value })} className={fieldSelect()}>
-      <option value="">{label}: all</option>
-      {Object.entries(options).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+    <div className="min-w-0">
+    {/* In Luganda and Swahili the words are longer, so the label stands above the box. */}
+    {lang !== 'en' && <p className="mb-1 text-[13px] font-semibold"><T k={label} /></p>}
+    <select aria-label={say(label)} value={filter[key]} onChange={(e) => setFilter({ ...filter, [key]: e.target.value })} className={fieldSelect()}>
+      <option value="">{lang === 'en' ? `${label}: all` : two('All')}</option>
+      {Object.entries(options).map(([k, v]) => <option key={k} value={k}>{two(v)}</option>)}
     </select>
+    </div>
   );
 
   return (
@@ -57,7 +64,7 @@ export const FitnessProgrammeList: React.FC<{ onOpen: (id: string) => void }> = 
       <div className="space-y-2.5">
         <div className={fieldWrap}>
           <Search className={fieldIconLeft} aria-hidden="true" />
-          <input type="search" aria-label="Search programmes" placeholder="Search programmes" value={filter.search} onChange={(e) => setFilter({ ...filter, search: e.target.value })} className={fieldInput({ iconLeft: true })} />
+          <input type="search" aria-label={say('Search programmes')} placeholder={two('Search programmes')} value={filter.search} onChange={(e) => setFilter({ ...filter, search: e.target.value })} className={fieldInput({ iconLeft: true })} />
         </div>
         <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           {pick('level', 'Level', EXERCISE_LEVELS)}
@@ -65,13 +72,13 @@ export const FitnessProgrammeList: React.FC<{ onOpen: (id: string) => void }> = 
           {pick('audience', 'For whom', { athletes: PROGRAMME_AUDIENCES.athletes, teams: PROGRAMME_AUDIENCES.teams })}
           {pick('equipment', 'I have', { none: 'No equipment', simple: 'Simple equipment', field: 'A sports field' })}
         </div>
-        <p role="status" className="text-[14px] text-[#5E6168]">{isFiltering(filter) ? `${shown.length} of ${count(all.length, 'programme')}` : count(all.length, 'programme')}</p>
+        <p role="status" className="text-[14px] text-[#5E6168]">{isFiltering(filter) ? <T k="{some} of {n} programmes" v={{ some: shown.length, n: all.length }} /> : count(all.length, 'programme')}</p>
       </div>
 
       {shown.length === 0 ? (
         <div className={`${cardSurface} p-8 text-center`}>
-          <p className="text-[15px]">No programme fits. Try fewer filters.</p>
-          <button type="button" onClick={() => setFilter(NO_CARD_FILTER)} className={`${plainButton} mt-4`}>Show all programmes</button>
+          <p className="text-[15px]"><T k="No programme fits. Try fewer filters." /></p>
+          <button type="button" onClick={() => setFilter(NO_CARD_FILTER)} className={`${plainButton} mt-4`}><T k="Show all programmes" /></button>
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -81,17 +88,17 @@ export const FitnessProgrammeList: React.FC<{ onOpen: (id: string) => void }> = 
               <li key={p.id} className={`${cardSurface} ${cardInteractiveWithin()} flex flex-col overflow-hidden`}>
                 <div className="relative aspect-video bg-[#EEF2FF]">
                   {picture ? <img src={picture} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-[#245BFF]"><ClipboardList className="h-10 w-10" aria-hidden="true" /></span>}
-                  <span className="absolute left-3 top-3 rounded-full bg-black px-3 py-1 text-[12px] font-bold text-white">{EXERCISE_LEVELS[p.level]}</span>
+                  <span className="absolute left-3 top-3 rounded-full bg-black px-3 py-1 text-[12px] font-bold text-white"><T k={EXERCISE_LEVELS[p.level]} /></span>
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
-                  <p className="text-[13px] font-semibold text-[#245BFF]">{PROGRAMME_GOALS[p.goal]}</p>
+                  <p className="text-[13px] font-semibold text-[#245BFF]"><T k={PROGRAMME_GOALS[p.goal]} /></p>
                   <h3 className="break-words text-[18px] font-bold leading-snug"><button type="button" data-card-target onClick={() => onOpen(p.id)} className={cardStretchedButton}>{p.name}</button></h3>
                   <p className="line-clamp-3 flex-1 whitespace-pre-line break-words text-[14px] leading-relaxed text-[#5E6168]">{p.summary}</p>
                   <ul className="mt-1 space-y-1 border-t border-[#EDEDE8] pt-3 text-[14px]">
-                    <li className="flex items-center gap-2"><CalendarDays className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" />{count(p.weeks, 'week')}, {count(p.trainingDays, 'training day')}</li>
-                    <li className="flex items-center gap-2"><Dumbbell className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" />{EXERCISE_EQUIPMENT[p.equipment]}{p.audience === 'everyone' ? '' : ` · ${PROGRAMME_AUDIENCES[p.audience]}`}</li>
+                    <li className="flex items-center gap-2"><CalendarDays className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" /><span className="min-w-0">{sizeText(p.weeks, p.trainingDays)}</span></li>
+                    <li className="flex items-center gap-2"><Dumbbell className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" /><T of={(s) => `${s(EXERCISE_EQUIPMENT[p.equipment])}${p.audience === 'everyone' ? '' : ` · ${s(PROGRAMME_AUDIENCES[p.audience])}`}`} /></li>
                   </ul>
-                  <p className="mt-1 flex items-center gap-1.5 text-[14px] font-bold text-[#245BFF]" aria-hidden="true">See the programme<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></p>
+                  <p className="mt-1 flex items-center gap-1.5 text-[14px] font-bold text-[#245BFF]" aria-hidden="true"><T k="See the programme" /><ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></p>
                 </div>
               </li>
             );

@@ -10,6 +10,7 @@ import {
 } from '../common/topBarStyles';
 import { HelpMenuPanel } from '../help/HelpMenu';
 import { SportechInnovationsLogo } from '../SportechInnovationsLogo';
+import { T, useFitnessLanguage } from './FitnessLanguage';
 
 export interface FitnessNavigation {
   onInnovations: () => void;
@@ -26,6 +27,7 @@ type Menu = '' | 'explore' | 'help' | 'account';
 /** The Fitness top bar: the same black bar, buttons and menus as the other services. */
 export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () => void; onMy: () => void; onTests: () => void; onOffers?: () => void }> = ({ nav, onProgrammes, onMy, onTests, onOffers }) => {
   const { user, profile, isAdmin, isSuperAdmin, isEducator, logout } = useAuth();
+  const { say } = useFitnessLanguage();
   const [menu, setMenu] = useState<Menu>('');
   const bar = useRef<HTMLDivElement>(null);
   const close = () => setMenu('');
@@ -81,19 +83,19 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
             <div className="flex min-w-0 shrink items-center gap-1.5 min-[360px]:gap-2.5 min-[414px]:gap-3 sm:gap-4 lg:gap-5">
               <SportechInnovationsLogo variant="dark" size="nav" format="rectangular" showBorder={false} onClick={go(nav.onInnovations)} ariaLabel="Sportech Innovations Home" />
               <div className="relative">
-                <button type="button" onClick={toggle('explore')} aria-expanded={menu === 'explore'} aria-label="Explore" className={topBarMenuButton(menu === 'explore')}>
+                <button type="button" onClick={toggle('explore')} aria-expanded={menu === 'explore'} aria-label={say('Explore')} className={topBarMenuButton(menu === 'explore')}>
                   <Compass className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline">Explore</span>
+                  <span className="hidden sm:inline">{say('Explore')}</span>
                   <ChevronDown className={`hidden h-3.5 w-3.5 shrink-0 transition-transform sm:block ${menu === 'explore' ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
                 {menu === 'explore' && (
                   <div className="absolute left-0 top-full z-50 mt-2 hidden w-[20rem] rounded-[18px] border border-[#E2E2DC] bg-white p-2 text-black shadow-[0_18px_44px_-14px_rgba(0,0,0,0.35)] md:block">
                     {groups.map((g, i) => (
                       <div key={g.label} className={i ? topBarMenuSection : 'space-y-0.5'}>
-                        <p className={topBarMenuLabel}>{g.label}</p>
+                        <p className={topBarMenuLabel}><T k={g.label} /></p>
                         {g.links.map((l) => (
                           <button key={l.label} type="button" onClick={go(l.fn)} className={topBarMenuLink}>
-                            <l.icon className="h-4 w-4 text-[#245BFF]" aria-hidden="true" /><span>{l.label}</span>
+                            <l.icon className="h-4 w-4 text-[#245BFF]" aria-hidden="true" /><span><T k={l.label} /></span>
                           </button>
                         ))}
                       </div>
@@ -105,8 +107,8 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
 
             <div className="flex shrink-0 items-center gap-0.5 min-[360px]:gap-1 min-[414px]:gap-1.5 sm:gap-2 lg:gap-2.5">
               <div className="relative">
-                <button type="button" onClick={toggle('help')} aria-expanded={menu === 'help'} aria-label="Help" className={`inline-flex ${topBarGhostButton}`}>
-                  <HelpCircle className="h-[18px] w-[18px]" aria-hidden="true" /><span className="hidden lg:inline">Help</span>
+                <button type="button" onClick={toggle('help')} aria-expanded={menu === 'help'} aria-label={say('Help')} className={`inline-flex ${topBarGhostButton}`}>
+                  <HelpCircle className="h-[18px] w-[18px]" aria-hidden="true" /><span className="hidden lg:inline">{say('Help')}</span>
                 </button>
                 {menu === 'help' && <HelpMenuPanel service="innovations" onClose={close} />}
               </div>
@@ -118,16 +120,16 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
                       {photo ? <img src={photo} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" /> : name.charAt(0).toUpperCase()}
                     </span>
                     <span className="hidden max-w-[130px] truncate text-sm font-semibold xl:inline">{name.split(' ')[0]}</span>
-                    <span className="sr-only">Account menu</span>
+                    <span className="sr-only">{say('Account menu')}</span>
                   </button>
                   {menu === 'account' && (
                     <div className={topBarMenuPanel('16.5rem')}>
                       <AccountMenuHeader name={name} email={user.email} photoURL={photo} roleLabel={accountRoleLabel({ isSuperAdmin, isAdmin, isEducator })} />
                       <button type="button" onClick={go(onMy)} className={topBarMenuLink}>
-                        <Activity className="h-4 w-4 text-[#245BFF]" aria-hidden="true" /><span>My fitness</span>
+                        <Activity className="h-4 w-4 text-[#245BFF]" aria-hidden="true" /><span><T k="My fitness" /></span>
                       </button>
                       <button type="button" onClick={go(nav.onAdmin)} className={topBarMenuLink}>
-                        <ShieldCheck className="h-4 w-4 text-[#245BFF]" aria-hidden="true" /><span>Fitness admin</span>
+                        <ShieldCheck className="h-4 w-4 text-[#245BFF]" aria-hidden="true" /><span><T k="Fitness admin" /></span>
                       </button>
                       <AccountMenuCommon
                         current="fitness"
@@ -155,16 +157,16 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
                 <span className="font-scoreboard text-[15px] tracking-[0.04em]">EXPLORE</span>
                 <span className="text-[12px] text-[#9A9DA4]">Sportech Fitness</span>
               </div>
-              <button type="button" onClick={close} aria-label="Close menu" className={topBarPhoneMenuClose}><X className="h-5 w-5" aria-hidden="true" /></button>
+              <button type="button" onClick={close} aria-label={say('Close menu')} className={topBarPhoneMenuClose}><X className="h-5 w-5" aria-hidden="true" /></button>
             </div>
             <div className={topBarPhoneMenuBody}>
               {groups.map((g) => (
                 <div key={g.label} className="space-y-2">
-                  <p className="px-1 pt-2 text-[13px] font-semibold text-[#5E6168]">{g.label}</p>
+                  <p className="px-1 pt-2 text-[13px] font-semibold text-[#5E6168]"><T k={g.label} /></p>
                   {g.links.map((l) => (
                     <div key={l.label} className={topBarPhoneMenuSection}>
                       <button type="button" onClick={go(l.fn)} className={topBarPhoneMenuRow(false)}>
-                        <span className="flex items-center gap-3 text-[15px] font-semibold"><l.icon className="h-5 w-5 text-[#245BFF]" aria-hidden="true" />{l.label}</span>
+                        <span className="flex items-center gap-3 text-[15px] font-semibold"><l.icon className="h-5 w-5 text-[#245BFF]" aria-hidden="true" /><T k={l.label} /></span>
                         <ArrowRight className="h-4 w-4 text-[#245BFF]" aria-hidden="true" />
                       </button>
                     </div>

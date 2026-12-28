@@ -4,6 +4,7 @@ import { useScreenOn } from '../../hooks/useScreenOn';
 import type { TestMeasure } from '../../services/fitness/testResults';
 import { PREP_SECONDS, clock } from '../../services/fitness/trainingSession';
 import { isQuiet, setQuiet, signal, unlock } from './trainingSignals';
+import { T, useFitnessLanguage } from './FitnessLanguage';
 
 type Phase = 'idle' | 'prep' | 'running' | 'ended';
 const big = 'flex min-h-[60px] w-full cursor-pointer items-center justify-center gap-3 rounded-[16px] px-6 text-[18px] font-extrabold text-white focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60';
@@ -13,6 +14,7 @@ const big = 'flex min-h-[60px] w-full cursor-pointer items-center justify-center
  * and gives the time to onTime. A race starts at once, because a friend holds the phone.
  */
 export const FitnessTestTimer: React.FC<{ measure: TestMeasure; limit: number | null; disabled: boolean; mayStart: () => boolean; onTime: (seconds: number) => void; onEnd: () => void }> = ({ measure, limit, disabled, mayStart, onTime, onEnd }) => {
+  const { say } = useFitnessLanguage();
   const [phase, setPhase] = useState<Phase>('idle');
   const [from, setFrom] = useState(0);
   const [now, setNow] = useState(0);
@@ -72,13 +74,13 @@ export const FitnessTestTimer: React.FC<{ measure: TestMeasure; limit: number | 
     <div className="rounded-[20px] bg-black p-5 text-center text-white">
       <div className="flex items-center justify-between gap-3">
         <span className="h-11 w-11" aria-hidden="true" />
-        <p role="status" className="text-[16px] font-bold text-[#8FAAFF]">{word}</p>
-        <button type="button" aria-pressed={quiet} aria-label={quiet ? 'Turn the sound on' : 'Turn the sound off'} onClick={() => { setQuiet(!quiet); setQuietState(!quiet); }} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full hover:bg-white/10">{quiet ? <VolumeX className="h-5 w-5" aria-hidden="true" /> : <Volume2 className="h-5 w-5" aria-hidden="true" />}</button>
+        <p role="status" className="text-[16px] font-bold text-[#8FAAFF]"><T k={word} /></p>
+        <button type="button" aria-pressed={quiet} aria-label={say(quiet ? 'Turn the sound on' : 'Turn the sound off')} onClick={() => { setQuiet(!quiet); setQuietState(!quiet); }} className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full hover:bg-white/10">{quiet ? <VolumeX className="h-5 w-5" aria-hidden="true" /> : <Volume2 className="h-5 w-5" aria-hidden="true" />}</button>
       </div>
       <p role="timer" className="my-2 text-[68px] font-extrabold leading-none tabular-nums">{figure}</p>
       {active
-        ? <button type="button" onClick={stop} className={`${big} mt-4 bg-[#D21F2B] hover:bg-[#A5131D]`}><Square className="h-5 w-5" aria-hidden="true" />{phase === 'running' && !limit ? 'Stop' : 'Cancel'}</button>
-        : <button type="button" disabled={disabled} onClick={start} className={`${big} mt-4 bg-[#245BFF] hover:bg-[#1A47CC]`}><Play className="h-5 w-5" aria-hidden="true" />{phase === 'ended' ? 'Start again' : 'Start'}</button>}
+        ? <button type="button" onClick={stop} className={`${big} mt-4 bg-[#D21F2B] hover:bg-[#A5131D]`}><Square className="h-5 w-5" aria-hidden="true" /><T k={phase === 'running' && !limit ? 'Stop' : 'Cancel'} /></button>
+        : <button type="button" disabled={disabled} onClick={start} className={`${big} mt-4 bg-[#245BFF] hover:bg-[#1A47CC]`}><Play className="h-5 w-5" aria-hidden="true" /><T k={phase === 'ended' ? 'Start again' : 'Start'} /></button>}
     </div>
   );
 };
