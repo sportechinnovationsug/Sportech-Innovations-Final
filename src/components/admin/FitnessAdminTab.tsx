@@ -6,18 +6,20 @@ import { FitnessExercisesSection } from './FitnessExercisesSection';
 import { FitnessCheckersSection } from './FitnessCheckersSection';
 import { FitnessHomeSection } from './FitnessHomeSection';
 import { FitnessProgrammesSection } from './FitnessProgrammesSection';
+import { FitnessTestsSection } from './FitnessTestsSection';
 
 const SECTIONS = [
   { id: 'home', label: 'Home page' },
   { id: 'exercises', label: 'Exercises' },
   { id: 'programmes', label: 'Programmes' },
+  { id: 'tests', label: 'Fitness tests' },
   { id: 'checkers', label: 'Checkers' },
   { id: 'brand', label: 'Logo & Slogan' },
 ] as const;
 
 /**
  * The Fitness area of the admin page. Each piece of the plan adds its own section here
- * (checking, tests, classes, trainers, teams).
+ * (classes, trainers, teams).
  */
 export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPage }) => {
   const { isSuperAdmin } = useAuth();
@@ -26,7 +28,7 @@ export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPa
     <div className="space-y-5">
       <p className="flex items-start gap-3 rounded-2xl border border-[#C9D6FF] bg-[#EEF2FF] p-4 text-[14px] leading-relaxed text-black">
         <EyeOff className="mt-0.5 h-5 w-5 shrink-0 text-[#245BFF]" aria-hidden="true" />
-        <span><strong>Sportech Fitness is being built.</strong> Visitors do not see it yet. New parts, such as fitness tests and classes, appear here when they are ready.</span>
+        <span><strong>Sportech Fitness is being built.</strong> Visitors do not see it yet. New parts, such as live classes and coaching, appear here when they are ready.</span>
       </p>
       <div role="group" aria-label="Fitness sections" className="flex flex-wrap gap-2">
         {SECTIONS.filter((s) => s.id !== 'checkers' || isSuperAdmin).map((s) => (
@@ -37,6 +39,7 @@ export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPa
       <div hidden={section !== 'home'}><FitnessHomeSection onOpenPage={onOpenPage} /></div>
       <div hidden={section !== 'exercises'}><FitnessExercisesSection /></div>
       <div hidden={section !== 'programmes'}><FitnessProgrammesSection /></div>
+      <div hidden={section !== 'tests'}><FitnessTestsSection /></div>
       {isSuperAdmin && <div hidden={section !== 'checkers'}><FitnessCheckersSection /></div>}
       <div hidden={section !== 'brand'}><FitnessBrandSection /></div>
     </div>

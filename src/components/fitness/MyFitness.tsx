@@ -5,6 +5,7 @@ import { fitnessTrainingService } from '../../services/fitness/fitnessTrainingSe
 import { isComplete, longTime, progressOf, startedProgrammes, type FinishedTraining, type StartedProgramme } from '../../services/fitness/myFitness';
 import { clock } from '../../services/fitness/trainingSession';
 import { cardSurface } from '../common/cardStyles';
+import { MyTests } from './MyTests';
 
 const FIRST = 10;
 const plain = 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#245BFF] bg-white px-5 text-[14px] font-semibold text-[#245BFF] hover:bg-[#EEF2FF]';
@@ -15,7 +16,7 @@ const Bar: React.FC<{ done: number; of: number; name: string }> = ({ done, of, n
 );
 
 /** Sportech Fitness, piece F11: the own page of a signed-in person. */
-export const MyFitness: React.FC<{ onOpen: (programme: string) => void; onProgrammes: () => void }> = ({ onOpen, onProgrammes }) => {
+export const MyFitness: React.FC<{ onOpen: (programme: string) => void; onProgrammes: () => void; onOpenTest: (test: string) => void; onTests: () => void }> = ({ onOpen, onProgrammes, onOpenTest, onTests }) => {
   const [data, setData] = useState<{ all: FinishedTraining[]; cards: ProgrammeCard[] } | null>(null);
   const [failed, setFailed] = useState('');
   const [next, setNext] = useState('');
@@ -68,6 +69,7 @@ export const MyFitness: React.FC<{ onOpen: (programme: string) => void; onProgra
           <p className="mx-auto mt-1 max-w-md text-[15px] text-[#5E6168]">Choose a programme and finish one training day. Then your progress appears here.</p>
           <button type="button" onClick={onProgrammes} className="btn-primary mt-5 min-h-[48px] px-7 text-[15px]">Choose a programme</button>
         </section>
+        <MyTests onOpen={onOpenTest} onTests={onTests} />
       </div>
     );
   }
@@ -125,6 +127,8 @@ export const MyFitness: React.FC<{ onOpen: (programme: string) => void; onProgra
       </section>
 
       <section aria-label="My programmes"><h3 className="text-[20px] font-extrabold">My programmes</h3><ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{started.map(programme)}</ul></section>
+
+      <MyTests onOpen={onOpenTest} onTests={onTests} />
 
       <section aria-label="My history">
         <h3 className="text-[20px] font-extrabold">My history</h3>
