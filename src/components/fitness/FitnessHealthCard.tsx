@@ -4,10 +4,11 @@ import { fitnessHealthService } from '../../services/fitness/fitnessHealthServic
 import { cardSurface } from '../common/cardStyles';
 import { FitnessHealthDialog } from './FitnessHealthDialog';
 
+/** undefined = loading, null = the questions must be answered. */
+export type HealthDate = string | null | undefined;
+
 /** On the programme page of a signed-in person: answer the health questions, or see that it is done. */
-export const FitnessHealthCard: React.FC = () => {
-  // undefined = loading
-  const [date, setDate] = useState<string | null | undefined>(undefined);
+export const FitnessHealthCard: React.FC<{ date: HealthDate; onDate: (date: HealthDate) => void }> = ({ date, onDate: setDate }) => {
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -18,7 +19,7 @@ export const FitnessHealthCard: React.FC = () => {
     } catch {
       setFailed(true);
     }
-  }, []);
+  }, [setDate]);
   useEffect(() => {
     void load();
   }, [load]);
