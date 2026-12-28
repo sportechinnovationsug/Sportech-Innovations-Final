@@ -1,3 +1,4 @@
+import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
 import React, { useState, useEffect } from 'react';
 import {
   Mail,
@@ -53,6 +54,7 @@ export const Footer: React.FC<FooterProps> = ({
     { id: 'swimming', name: 'Swimming' },
   ];
 
+  const canOpenFitness = useCanOpenFitness();
   const handleNavClick = (view: string) => {
     setCurrentView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -66,6 +68,7 @@ export const Footer: React.FC<FooterProps> = ({
   const quickLinks = [
     { label: 'Sportech Innovations', view: 'innovations' },
     { label: 'Sportech Shop', view: 'sportech-shop' },
+    ...(canOpenFitness ? [{ label: 'Sportech Fitness', view: 'sportech-fitness' }] : []),
     { label: 'Home & Gateway', view: 'gateway' },
     { label: 'Course Catalogue', view: 'courses' },
     { label: 'Verify Certificate', view: 'verify-certificate' },

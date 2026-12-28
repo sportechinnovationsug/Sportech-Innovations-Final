@@ -6,6 +6,8 @@ import { cardSurface } from '../components/common/cardStyles';
 import { FitnessProgrammeView } from '../components/fitness/FitnessProgrammeView';
 import { FitnessProgrammeList } from '../components/fitness/FitnessProgrammeList';
 import { FitnessFooter } from '../components/fitness/FitnessFooter';
+import { FITNESS_IS_OPEN, useIsFitnessAdmin } from '../hooks/useCanOpenFitness';
+import { FitnessJoinCard } from '../components/fitness/FitnessJoinCard';
 import { FitnessTopBar, type FitnessNavigation } from '../components/fitness/FitnessTopBar';
 import { FITNESS_ICONS } from '../components/fitness/fitnessIcons';
 import { FitnessTestList } from '../components/fitness/FitnessTestList';
@@ -22,6 +24,7 @@ import { fitnessPageService, type FitnessPageContent } from '../services/fitness
  */
 export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav }) => {
   const { user } = useAuth();
+  const isFitnessAdmin = useIsFitnessAdmin();
   const [content, setContent] = useState<FitnessPageContent | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -104,6 +107,12 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
     };
   }, [attempt]);
 
+  const needsAccount =
+    user || place.kind === 'home' || place.kind === 'programme'
+      ? null
+      : place.kind === 'my'
+        ? { title: 'See your progress', text: 'With a free Sportech account, your finished trainings and test results are kept here. Only you see them.' }
+        : { title: 'Test your fitness', text: 'With a free Sportech account you can do our fitness tests, save your results and see how you change.' };
   const showOffers = () => offers.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
@@ -119,15 +128,18 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
       />
 
       <div ref={main} className="mx-auto w-full max-w-[1440px] flex-1 scroll-mt-16 space-y-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
+        {isFitnessAdmin && (
         <aside className="flex flex-col gap-3 rounded-[16px] border border-[#C9D6FF] bg-[#EEF2FF] p-4 sm:flex-row sm:items-center">
-          <p className="flex flex-1 items-start gap-3 text-[14px]"><EyeOff className="mt-0.5 h-5 w-5 shrink-0 text-[#245BFF]" aria-hidden="true" /><span><strong>Sportech Fitness is not open yet.</strong> Only Fitness administrators can visit it.</span></p>
+          <p className="flex flex-1 items-start gap-3 text-[14px]"><EyeOff className="mt-0.5 h-5 w-5 shrink-0 text-[#245BFF]" aria-hidden="true" /><span>{FITNESS_IS_OPEN ? <><strong>You look after this page.</strong> Visitors do not see this box.</> : <><strong>Sportech Fitness is not open yet.</strong> Only Fitness administrators can visit it.</>}</span></p>
           <button type="button" onClick={nav.onAdmin} className="btn-primary min-h-[44px] shrink-0 gap-2 px-5 text-[14px]"><Pencil className="h-4 w-4" aria-hidden="true" />Change this page</button>
         </aside>
+        )}
 
-        {place.kind === 'programme' && <FitnessProgrammeView key={place.id} id={place.id} backTo={from === 'my' ? 'My fitness' : 'All programmes'} onBack={closeProgramme} onProduct={nav.onShopProduct} />}
-        {place.kind === 'my' && <MyFitness onOpen={openProgramme} onProgrammes={showProgrammes} onOpenTest={openTest} onTests={openTests} />}
-        {place.kind === 'tests' && <FitnessTestList onOpen={openTest} />}
-        {place.kind === 'test' && <FitnessTestView key={place.id} id={place.id} backTo={from === 'my' ? 'My fitness' : 'All fitness tests'} onBack={closeTest} onProduct={nav.onShopProduct} />}
+        {place.kind === 'programme' && <FitnessProgrammeView key={place.id} id={place.id} backTo={from === 'my' ? 'My fitness' : 'All programmes'} onBack={closeProgramme} onProduct={nav.onShopProduct} onJoin={nav.onJoin} />}
+        {needsAccount && <FitnessJoinCard {...needsAccount} onJoin={nav.onJoin} />}
+        {user && place.kind === 'my' && <MyFitness onOpen={openProgramme} onProgrammes={showProgrammes} onOpenTest={openTest} onTests={openTests} />}
+        {user && place.kind === 'tests' && <FitnessTestList onOpen={openTest} />}
+        {user && place.kind === 'test' && <FitnessTestView key={place.id} id={place.id} backTo={from === 'my' ? 'My fitness' : 'All fitness tests'} onBack={closeTest} onProduct={nav.onShopProduct} />}
 
         {place.kind === 'home' && (<>
         {failed && (

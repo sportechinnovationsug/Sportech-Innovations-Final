@@ -13,6 +13,7 @@ import {
   Settings2,
   ShieldAlert,
   ShoppingBag,
+  Dumbbell,
   UserPlus,
   Users,
   X,
@@ -170,7 +171,7 @@ export const PlatformChooserModal: React.FC<PlatformChooserModalProps> = ({
               >
                 <Users className="w-3.5 h-3.5 shrink-0" />
                 <span>
-                  {isChosenPodcast ? 'Member / Host' : isChosenShop ? 'Shop Customer' : 'Learner / Educator'}
+                  {isChosenPodcast ? 'Member / Host' : isChosenShop ? 'Shop Customer' : chosenPlatform?.id === 'sportech-fitness' ? 'Member' : 'Learner / Educator'}
                 </span>
               </button>
               <button
@@ -217,6 +218,8 @@ export const PlatformChooserModal: React.FC<PlatformChooserModalProps> = ({
               ? Mic
               : isShop
               ? ShoppingBag
+              : svc.id === 'sportech-fitness'
+              ? Dumbbell
               : Layers;
 
             const statusBadgeClass =

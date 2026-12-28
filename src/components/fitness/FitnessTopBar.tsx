@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Activity, ArrowRight, Building2, ChevronDown, ClipboardList, Compass, Dumbbell, GraduationCap, HelpCircle, Mic, ShieldCheck, ShoppingBag, Timer, X, type LucideIcon } from 'lucide-react';
+import { Activity, ArrowRight, Building2, ChevronDown, ClipboardList, Compass, Dumbbell, GraduationCap, HelpCircle, Mic, ShieldCheck, ShoppingBag, Timer, UserPlus, X, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useIsFitnessAdmin } from '../../hooks/useCanOpenFitness';
+import { buildFitnessSharePayload } from '../../utils/shareHelpers';
+import { ShareButton } from '../common/ShareButton';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../common/AccountMenuParts';
 import { NotificationBell } from '../common/NotificationBell';
 import {
   topBarAccountButton, topBarAvatar, topBarCapsule, topBarGhostButton, topBarInset, topBarMenuButton, topBarMenuLabel,
   topBarMenuLink, topBarMenuPanel, topBarMenuSection, topBarPhoneMenu, topBarPhoneMenuBody, topBarPhoneMenuClose,
-  topBarPhoneMenuHeader, topBarPhoneMenuRow, topBarPhoneMenuSection, topBarPhoneMenuTitle, topBarRow, topBarWrapper,
+  topBarPrimaryButton, topBarPhoneMenuHeader, topBarPhoneMenuRow, topBarPhoneMenuSection, topBarPhoneMenuTitle, topBarRow, topBarWrapper,
 } from '../common/topBarStyles';
 import { HelpMenuPanel } from '../help/HelpMenu';
 import { SportechInnovationsLogo } from '../SportechInnovationsLogo';
@@ -20,6 +23,7 @@ export interface FitnessNavigation {
   onMyAccount: () => void;
   onSettings: () => void;
   onAdmin: () => void;
+  onJoin: (mode: 'signin' | 'signup') => void;
 }
 
 type Menu = '' | 'explore' | 'help' | 'account';
@@ -27,6 +31,7 @@ type Menu = '' | 'explore' | 'help' | 'account';
 /** The Fitness top bar: the same black bar, buttons and menus as the other services. */
 export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () => void; onMy: () => void; onTests: () => void; onOffers?: () => void }> = ({ nav, onProgrammes, onMy, onTests, onOffers }) => {
   const { user, profile, isAdmin, isSuperAdmin, isEducator, logout } = useAuth();
+  const isFitnessAdmin = useIsFitnessAdmin();
   const [menu, setMenu] = useState<Menu>('');
   const bar = useRef<HTMLDivElement>(null);
   const close = () => setMenu('');
@@ -60,7 +65,7 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
         ...(user ? [{ label: 'Fitness tests', icon: Timer, fn: onTests }] : []),
         ...(user ? [{ label: 'My fitness', icon: Activity, fn: onMy }] : []),
         ...(onOffers ? [{ label: 'What is coming', icon: Dumbbell, fn: onOffers }] : []),
-        { label: 'Fitness admin', icon: ShieldCheck, fn: nav.onAdmin },
+        ...(isFitnessAdmin ? [{ label: 'Fitness admin', icon: ShieldCheck, fn: nav.onAdmin }] : []),
       ],
     },
     {
@@ -105,12 +110,19 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
             </div>
 
             <div className="flex shrink-0 items-center gap-0.5 min-[360px]:gap-1 min-[414px]:gap-1.5 sm:gap-2 lg:gap-2.5">
+              <ShareButton payload={buildFitnessSharePayload()} variant="topbar" title="Share Sportech Fitness" />
               <div className="relative">
                 <button type="button" onClick={toggle('help')} aria-expanded={menu === 'help'} aria-label="Help" className={`inline-flex ${topBarGhostButton}`}>
                   <HelpCircle className="h-[18px] w-[18px]" aria-hidden="true" /><span className="hidden lg:inline">Help</span>
                 </button>
                 {menu === 'help' && <HelpMenuPanel service="fitness" onClose={close} />}
               </div>
+              {!user && (
+                <button type="button" onClick={go(() => nav.onJoin('signup'))} className={`${topBarPrimaryButton} max-[439px]:!px-3`}>
+                  <UserPlus className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />
+                  <span className="hidden sm:inline">Get started</span><span className="sm:hidden">Join</span>
+                </button>
+              )}
               {user && (
                 <div className="relative flex items-center gap-1.5">
                   <NotificationBell onOpen={close} />
@@ -127,9 +139,9 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
                       <button type="button" onClick={go(onMy)} className={topBarMenuLink}>
                         <Activity className="h-4 w-4 text-[#245BFF]" aria-hidden="true" /><span>My fitness</span>
                       </button>
-                      <button type="button" onClick={go(nav.onAdmin)} className={topBarMenuLink}>
+                      {isFitnessAdmin && <button type="button" onClick={go(nav.onAdmin)} className={topBarMenuLink}>
                         <ShieldCheck className="h-4 w-4 text-[#245BFF]" aria-hidden="true" /><span>Fitness admin</span>
-                      </button>
+                      </button>}
                       <AccountMenuCommon
                         current="fitness"
                         onClose={close}

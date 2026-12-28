@@ -47,3 +47,9 @@ export const takeAdminSection = () => {
   wantedSection = null;
   return section;
 };
+
+/** Opens a place of Fitness from any other page, as openHelp does for the Help Centre. App.tsx listens. */
+export const OPEN_FITNESS_EVENT = 'sportech:open-fitness';
+export const openFitnessPage = (place: FitnessPlace = { kind: 'home' }): void => {
+  window.dispatchEvent(new CustomEvent<FitnessPlace>(OPEN_FITNESS_EVENT, { detail: place }));
+};

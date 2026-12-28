@@ -108,6 +108,17 @@ export const FAQ_GROUPS: FaqGroup[] = [
   },
 ];
 
-export const faqGroups = (showFitness: boolean) => FAQ_GROUPS.filter((g) => mayRead(g.topic, showFitness));
+/** Short answers that name the services: how they read for people who can open Fitness. */
+const WITH_FITNESS: Record<string, Pick<Faq, 'answer'> & Partial<Faq>> = {
+  'What is Sportech?': { answer: 'Sportech Innovations brings sport and technology together. It has four services: Education (courses), Podcast (talks), Shop (sports gear) and Fitness (training programmes).' },
+  'Does an account cost anything?': { answer: 'No. An account is free. You pay only for paid courses, paid training programmes and what you order in the Shop.' },
+  'Can I look around without an account?': { answer: 'Yes. You need an account to join a course, play an episode, place an order or train.' },
+  'What is the difference between Sportech Innovations and the three services?': {
+    question: 'What is the difference between Sportech Innovations and the four services?',
+    answer: 'Sportech Innovations is the parent company. Its pages tell you about the company, the news and the team. Education, Podcast, Shop and Fitness are its services.',
+  },
+};
+export const faqGroups = (showFitness: boolean): FaqGroup[] =>
+  showFitness ? FAQ_GROUPS.map((g) => ({ ...g, faqs: g.faqs.map((f) => ({ ...f, ...WITH_FITNESS[f.question] })) })) : FAQ_GROUPS.filter((g) => mayRead(g.topic, false));
 export const ALL_FAQS: Faq[] = FAQ_GROUPS.flatMap((g) => g.faqs);
 export const findFaqGroup = (id: string | null | undefined) => FAQ_GROUPS.find((g) => g.id === id);

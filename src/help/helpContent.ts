@@ -695,5 +695,51 @@ export const FIRST_TOPIC: Record<HelpService, HelpTopicId> = {
 export const findArticle = (id: string | null | undefined) => HELP_ARTICLES.find((a) => a.id === id);
 export const findTopic = (id: string | null | undefined) => HELP_TOPICS.find((t) => t.id === id);
 
+/** The general answers that name the services: how they read for people who can open Fitness. */
+const WITH_FITNESS: Record<string, Partial<HelpArticle>> = {
+  'what-is-sportech': {
+    summary: 'Education, Podcast, Shop and Fitness with one account',
+    body: [
+      { p: 'Sportech Innovations has four services. You use the same email address and password for all of them. The first time you enter another service or academy, we may ask you to join it.' },
+      { list: [
+        '**Sportech Education:** courses in four academies: Code, Athlete, Coach and Referees.',
+        '**Sportech Podcast:** talks about sport and technology, to watch or listen to.',
+        '**Sportech Shop:** sports gear, delivered to you or collected at a pickup point.',
+        '**Sportech Fitness:** training programmes with videos, and fitness tests.',
+      ] },
+      { p: 'You can look around without an account. You need one to join a course, play an episode, place an order or train.' },
+    ],
+    related: ['create-account', 'join-course', 'place-order', 'fitness-start'],
+  },
+  'emails-and-bell': {
+    summary: 'The bell, and emails about orders, courses and training',
+    body: [
+      { p: 'The **bell** at the top shows news about your courses, your graded work, your orders and your training programmes.' },
+      { p: 'We also email you when your order or course request arrives, when something changes, for example when an order is on its way or a course opens, and when a training programme is paid or refunded.' },
+      { p: 'When you write to us through the website, you get a short email that we received your message. If you write more than once on the same day, you get it only the first time.' },
+      { p: 'News about a service is sent only if you subscribed at the bottom of its page. To stop it, write to us.' },
+    ],
+  },
+  'my-data': {
+    body: [
+      { p: 'We keep what we need for your account, courses, orders and training. The Privacy Policy explains it all.' },
+      { list: ['We do not keep the date of birth of an adult, only that you are 18 or over.', 'We do not keep card numbers or mobile money PINs.', 'We do not keep your answers to the health questions of Fitness, only the date.'] },
+      { p: 'You can ask for a copy of your details, or ask us to correct or delete them. Write to us from the email address of your account.' },
+    ],
+  },
+  'child-limits': {
+    body: [
+      { table: { head: ['A young person can', 'A parent must do it'], rows: [
+        ['Join free courses', 'Place Shop orders'],
+        ['Send a request for a paid course', 'Pay for the course'],
+        ['Write messages, if the parent allows it', 'Allow or stop messages'],
+        ['Train with free programmes and do fitness tests', 'Answer the health questions, and pay for a programme'],
+      ] } },
+    ],
+    related: ['under-18-join', 'my-children', 'fitness-children'],
+  },
+};
+export const readArticle = (a: HelpArticle, showFitness: boolean): HelpArticle => (showFitness ? { ...a, ...WITH_FITNESS[a.id] } : a);
+
 /** Until Fitness opens (piece F17), only people who may open Fitness read about it here. */
 export const mayRead = (topic: HelpTopicId, showFitness: boolean) => showFitness || topic !== 'fitness';

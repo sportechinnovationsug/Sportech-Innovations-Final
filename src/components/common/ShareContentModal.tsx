@@ -25,6 +25,7 @@ import {
 } from '../../utils/shareHelpers';
 import { generateBrandedShareCardBlob } from '../../utils/shareCardGenerator';
 import { SportechInnovationsLogo } from '../SportechInnovationsLogo';
+import { SportechFitnessLogo } from '../fitness/SportechFitnessLogo';
 import { SportechPodcastLogo } from '../SportechPodcastLogo';
 import { SportechLogo } from '../SportechLogo';
 import { sanitizeSafeHref } from '../../utils/safeHelpers';
@@ -223,6 +224,14 @@ export const ShareContentModal: React.FC<ShareContentModalProps> = ({
             size={size}
             className="shrink-0"
           />
+          <span className={textClass}>{theme.brandName}</span>
+        </div>
+      );
+    }
+    if (brandSection === 'sportech-fitness') {
+      return (
+        <div className="flex items-center gap-2 min-w-0">
+          <SportechFitnessLogo variant={variant} size="xs" showSlogan={false} className="shrink-0" />
           <span className={textClass}>{theme.brandName}</span>
         </div>
       );

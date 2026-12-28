@@ -20,12 +20,14 @@ export type ShareContentKind =
   | 'academy'
   | 'certificate'
   | 'transcript'
-  | 'innovations';
+  | 'innovations'
+  | 'fitness';
 
 export type ShareBrandSection =
   | 'sportech-innovations'
   | 'sportech-education'
-  | 'sportech-podcast';
+  | 'sportech-podcast'
+  | 'sportech-fitness';
 
 export interface ShareHookVariant {
   id: string;
@@ -149,6 +151,22 @@ export function getShareBrandTheme(payload: SharePayload): ShareBrandTheme {
     };
   }
 
+  if (section === 'sportech-fitness') {
+    return {
+      section: 'sportech-fitness',
+      brandName: 'Sportech Fitness',
+      shortLabel: 'Training',
+      displayUrlLabel: getSiteHostLabel(),
+      accentHex: '#245BFF',
+      secondaryHex: '#0B0B0C',
+      surfaceClass: 'bg-[#0B0B0C] text-white',
+      accentTextClass: 'text-blue-300',
+      ctaClass: 'bg-[#245BFF] hover:bg-blue-500 text-white',
+      headerBgClass: 'bg-[#0B0B0C]',
+      cardDarkBg: '#0B0B0C',
+    };
+  }
+
   // Sportech Education — academy-tuned accent
   const academyAccent =
     payload.serviceId === 'athlete-education'
@@ -196,6 +214,28 @@ export function buildInnovationsShareUrl(divisionSlug?: string, storySlug?: stri
   if (divisionSlug) params.set('division', divisionSlug);
   if (storySlug) params.set('story', storySlug);
   return `${getOrigin()}/?${params.toString()}`;
+}
+
+/** Sportech Fitness (piece F17b): the whole service, or one programme. */
+export function buildFitnessSharePayload(programme?: { id: string; name: string; summary: string; imageUrl?: string; facts: string }): SharePayload {
+  const url = `${getOrigin()}/?section=sportech-fitness${programme ? `&programme=${encodeURIComponent(programme.id)}` : ''}`;
+  const caption = programme
+    ? `Train with me: "${programme.name}" on Sportech Fitness.`
+    : 'Training programmes with videos, and fitness tests, on Sportech Fitness.';
+  return {
+    kind: 'fitness',
+    brandSection: 'sportech-fitness',
+    title: programme?.name || 'Sportech Fitness',
+    subtitle: programme?.facts || 'Training programmes and fitness tests',
+    metaLine: programme?.facts,
+    description: programme?.summary || 'Programmes checked by trainers, for everyday people, athletes and teams.',
+    ctaLabel: programme ? 'See the programme' : 'Open Sportech Fitness',
+    url,
+    imageUrl: programme?.imageUrl,
+    badgeText: 'Sportech Fitness',
+    hashtags: ['SportechFitness', 'Uganda'],
+    defaultCaption: caption,
+  };
 }
 
 export function buildCourseSharePayload(opts: {

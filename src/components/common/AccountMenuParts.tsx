@@ -1,5 +1,7 @@
 import React from 'react';
-import { Building2, GraduationCap, HelpCircle, LayoutGrid, LogOut, Mic, Settings, ShoppingBag } from 'lucide-react';
+import { Activity, Building2, Dumbbell, GraduationCap, HelpCircle, LayoutGrid, LogOut, Mic, Settings, ShoppingBag } from 'lucide-react';
+import { useCanOpenFitness } from '../../hooks/useCanOpenFitness';
+import { openFitnessPage } from '../../services/fitness/fitnessAddress';
 import { openHelp } from '../../help/openHelp';
 import { topBarMenuLabel, topBarMenuLink, topBarMenuSection } from './topBarStyles';
 
@@ -11,7 +13,7 @@ import { topBarMenuLabel, topBarMenuLink, topBarMenuSection } from './topBarStyl
  * orders, admin console) between the header and these shared parts.
  */
 
-export type SportechSection = 'innovations' | 'education' | 'podcast' | 'shop';
+export type SportechSection = 'innovations' | 'education' | 'podcast' | 'shop' | 'fitness';
 
 export function accountRoleLabel(flags: {
   isSuperAdmin?: boolean;
@@ -51,8 +53,7 @@ export const AccountMenuHeader: React.FC<HeaderProps> = ({ name, email, photoURL
 );
 
 interface CommonProps {
-  /** 'fitness' is not in the list of links until it opens (piece F17). */
-  current: SportechSection | 'fitness';
+  current: SportechSection;
   /** Closes the menu before any action runs. */
   onClose: () => void;
   onMyAccount?: () => void;
@@ -75,6 +76,7 @@ export const AccountMenuCommon: React.FC<CommonProps> = ({
   onInnovations,
   onSignOut,
 }) => {
+  const fitness = useCanOpenFitness();
   const run = (fn?: () => void) => () => {
     onClose();
     fn?.();
@@ -83,6 +85,7 @@ export const AccountMenuCommon: React.FC<CommonProps> = ({
     { key: 'education', label: 'Sportech Education', icon: <GraduationCap className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />, fn: onEducation },
     { key: 'podcast', label: 'Sportech Podcast', icon: <Mic className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />, fn: onPodcast },
     { key: 'shop', label: 'Sportech Shop', icon: <ShoppingBag className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />, fn: onShop },
+    { key: 'fitness', label: 'Sportech Fitness', icon: <Dumbbell className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />, fn: fitness ? () => openFitnessPage() : undefined },
     { key: 'innovations', label: 'Sportech Innovations', icon: <Building2 className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />, fn: onInnovations },
   ];
   const shown = services.filter((s) => s.key !== current && s.fn);
@@ -95,6 +98,12 @@ export const AccountMenuCommon: React.FC<CommonProps> = ({
             <button type="button" onClick={run(onMyAccount)} className={accountMenuItemClass}>
               <LayoutGrid className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
               <span>My account</span>
+            </button>
+          )}
+          {fitness && current !== 'fitness' && (
+            <button type="button" onClick={run(() => openFitnessPage({ kind: 'my' }))} className={accountMenuItemClass}>
+              <Activity className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
+              <span>My fitness</span>
             </button>
           )}
           {onSettings && (
@@ -119,7 +128,7 @@ export const AccountMenuCommon: React.FC<CommonProps> = ({
       )}
 
       <div className={topBarMenuSection}>
-        <button type="button" onClick={run(() => openHelp('home', current === 'fitness' ? 'innovations' : current))} className={accountMenuItemClass}>
+        <button type="button" onClick={run(() => openHelp('home', current))} className={accountMenuItemClass}>
           <HelpCircle className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
           <span>Help Centre</span>
         </button>

@@ -181,6 +181,8 @@ export async function generateBrandedShareCardBlob(
         ? 'SP'
         : theme.section === 'sportech-innovations'
         ? 'SI'
+        : theme.section === 'sportech-fitness'
+        ? 'SF'
         : 'SE';
     ctx.fillText(initials, cx, cy);
 

@@ -57,6 +57,7 @@ import { isAdult } from '../utils/age';
 import { BirthDateCheck } from './common/BirthDateCheck';
 import { BirthDateField } from './common/BirthDateField';
 import { UnderAgeNotice } from './common/UnderAgeNotice';
+import { isStandalonePlatform, standalonePlatformName } from '../utils/standalonePlatforms';
 import { childMayJoin } from '../services/parentConsentService';
 
 interface AuthModalProps {
@@ -394,11 +395,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const activeTargetPlatform = selectedRole === 'admin' ? undefined : selectedPlatform;
   const isPodcastDestination = selectedRole !== 'admin' && selectedPlatform === 'sportech-podcast';
   const isShopDestination = selectedRole !== 'admin' && selectedPlatform === 'sportech-shop';
-  const destinationDisplayName = isPodcastDestination
-    ? 'Sportech Podcast'
-    : isShopDestination
-    ? 'Sportech Shop'
-    : getServiceDisplayName(selectedService);
+  const isFitnessDestination = selectedRole !== 'admin' && selectedPlatform === 'sportech-fitness';
+  // Podcast, Shop and Fitness: no academy to choose.
+  const isStandaloneDestination = selectedRole !== 'admin' && isStandalonePlatform(selectedPlatform);
+  const destinationDisplayName = isStandaloneDestination ? standalonePlatformName(selectedPlatform) : getServiceDisplayName(selectedService);
 
   const handleGoogleSignIn = async () => {
     resetState();
@@ -429,11 +429,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           targetPlatform: err.targetPlatform,
           targetName:
             err.targetName ||
-            (err.targetPlatform === 'sportech-podcast'
-              ? 'Sportech Podcast'
-              : err.targetPlatform === 'sportech-shop'
-              ? 'Sportech Shop'
-              : getServiceDisplayName(err.targetService)),
+            (standalonePlatformName(err.targetPlatform) || getServiceDisplayName(err.targetService)),
           registeredServices: err.registeredServices || [],
           registeredNames: err.registeredNames || 'your registered app',
         });
@@ -576,6 +572,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             ? 'Member'
             : isShopDestination
             ? 'Customer'
+            : isFitnessDestination
+            ? 'Member'
             : 'Learner';
 
         setSuccessMsg(
@@ -605,6 +603,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             ? 'Sportech Podcast Member'
             : isShopDestination
             ? 'Sportech Shop Athlete & Club Customer'
+            : isFitnessDestination
+            ? 'Sportech Fitness Member'
             : learnerCategory,
           activeTargetPlatform,
           {
@@ -660,11 +660,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           targetPlatform: err.targetPlatform,
           targetName:
             err.targetName ||
-            (err.targetPlatform === 'sportech-podcast'
-              ? 'Sportech Podcast'
-              : err.targetPlatform === 'sportech-shop'
-              ? 'Sportech Shop'
-              : getServiceDisplayName(err.targetService)),
+            (standalonePlatformName(err.targetPlatform) || getServiceDisplayName(err.targetService)),
           registeredServices: err.registeredServices || [],
           registeredNames: err.registeredNames || 'your registered app',
         });
@@ -748,6 +744,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       ? 'sportech-podcast'
       : isShopDestination
       ? 'sportech-shop'
+      : isFitnessDestination
+      ? 'sportech-fitness'
       : selectedService;
 
   // Brand panel copy: one service name (Azonix "scoreboard" voice) and one short line.
@@ -758,6 +756,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       ? 'Podcast'
       : isShopDestination
       ? 'Shop'
+      : isFitnessDestination
+      ? 'Fitness'
       : 'Education';
   const brandLine =
     selectedRole === 'admin'
@@ -766,6 +766,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       ? 'Episodes, highlights and live Q&A.'
       : isShopDestination
       ? 'Sports gear, orders and deliveries.'
+      : isFitnessDestination
+      ? 'Training programmes, tests and your progress.'
       : 'Courses, progress and certificates in one place.';
   const headingText = mfaChallenge
     ? 'Two-step verification'
@@ -888,7 +890,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     </div>
                   )}
                 </div>
-              ) : !isPodcastDestination && !isShopDestination ? (
+              ) : !isStandaloneDestination ? (
                 <div>
                   <span className={brandLabel}>Academy</span>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -916,8 +918,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
               ) : null}
 
-              {/* Role: learner / educator (member / host on Podcast). Shop and admin have one role. */}
-              {mode !== 'verify-email' && !isDedicatedAdminAuth && !isShopDestination && (
+              {/* Role: learner / educator (member / host on Podcast). Shop, Fitness and admin have one role. */}
+              {mode !== 'verify-email' && !isDedicatedAdminAuth && !isShopDestination && !isFitnessDestination && (
                 <div>
                   <span className={brandLabel}>Role</span>
                   <div className="grid grid-cols-2 p-0.5 bg-[#E4E4DE]/90 border border-[#D9D9D2] rounded-[10px] gap-0.5">
@@ -1349,7 +1351,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   )}
 
                   {mode === 'signup' && (
-                    <div className={`grid grid-cols-1 ${isPodcastDestination || isShopDestination ? '' : 'sm:grid-cols-2'} gap-2 md:gap-2.5`}>
+                    <div className={`grid grid-cols-1 ${isStandaloneDestination ? '' : 'sm:grid-cols-2'} gap-2 md:gap-2.5`}>
                       <div className="min-w-0">
                         <label htmlFor="sportech-auth-name" className={fieldLabel}>
                           Full name
@@ -1370,7 +1372,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         </div>
                       </div>
 
-                      {!isPodcastDestination && !isShopDestination && (
+                      {!isStandaloneDestination && (
                         <div className="min-w-0">
                           <label htmlFor="sportech-auth-focus" className={fieldLabel}>
                             Focus

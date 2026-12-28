@@ -10,6 +10,9 @@ import { PROGRAMME_AUDIENCES, PROGRAMME_GOALS, programmeSize, type PlanDay } fro
 import { PAYMENT_PAID_EVENT } from '../../services/paymentsService';
 import { formatUGX } from '../../services/shop/shopFormat';
 import { cardSurface } from '../common/cardStyles';
+import { useIsFitnessAdmin } from '../../hooks/useCanOpenFitness';
+import { buildFitnessSharePayload } from '../../utils/shareHelpers';
+import { ShareButton } from '../common/ShareButton';
 import { FitnessBuy } from './FitnessBuy';
 import { FitnessHealthCard, type HealthDate } from './FitnessHealthCard';
 import { FitnessHealthDialog } from './FitnessHealthDialog';
@@ -22,7 +25,7 @@ import { unlock } from './trainingSignals';
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** Sportech Fitness, piece F8: one programme, week by week and day by day. */
-export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack: () => void; onProduct: (id: string) => void }> = ({ id, backTo, onBack, onProduct }) => {
+export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack: () => void; onProduct: (id: string) => void; onJoin: (mode: 'signin' | 'signup') => void }> = ({ id, backTo, onBack, onProduct, onJoin }) => {
   const [asVisitor, setAsVisitor] = useState(false);
   // undefined = loading, null = not there (any more)
   const [page, setPage] = useState<ProgrammePage | null | undefined>(undefined);
@@ -33,6 +36,7 @@ export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack
   // Piece F10: training
   const { user } = useAuth();
   const uid = user?.uid ?? '';
+  const isFitnessAdmin = useIsFitnessAdmin();
   const signedIn = Boolean(uid) && !asVisitor;
   const [health, setHealth] = useState<HealthDate>(undefined);
   const [done, setDone] = useState<Map<string, string>>(new Map());
@@ -118,9 +122,20 @@ export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack
     <article className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {back}
-        <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[14px] font-medium">
-          <input type="checkbox" checked={asVisitor} onChange={(e) => { setJoinNote(false); setAsVisitor(e.target.checked); }} className="h-5 w-5 accent-[#245BFF]" />See it without an account
-        </label>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <ShareButton
+            label="Share"
+            title="Share this programme"
+            size="md"
+            className="!min-h-[44px] !rounded-full !border-[#C9CAC4] !bg-white !px-4 !text-[14px] !text-black hover:!bg-[#EEF2FF]"
+            payload={buildFitnessSharePayload({ id: page.id, name: page.name, summary: page.summary, facts: facts[0][1], imageUrl: exercisePicture(page.picture, firstExercise?.youtubeId ?? null) || undefined })}
+          />
+          {isFitnessAdmin && uid && (
+            <label className="inline-flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[14px] font-medium">
+              <input type="checkbox" checked={asVisitor} onChange={(e) => { setJoinNote(false); setAsVisitor(e.target.checked); }} className="h-5 w-5 accent-[#245BFF]" />See it without an account
+            </label>
+          )}
+        </div>
       </div>
 
       <header className={`${cardSurface} overflow-hidden lg:grid lg:grid-cols-2`}>
@@ -186,8 +201,9 @@ export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack
         <section className={`${cardSurface} p-6 text-center sm:p-8`}>
           <h3 className="text-[20px] font-extrabold">Open all training days</h3>
           <p className="mx-auto mt-1 max-w-md text-[15px] text-[#5E6168]">{page.priceUgx ? `This programme costs ${formatUGX(page.priceUgx)}, paid once. With a free Sportech account you can try the first training day and buy the programme.` : 'With a free Sportech account you see every video, step and safety tip of this programme.'}</p>
-          <button type="button" onClick={() => setJoinNote(true)} className="btn-primary mt-4 min-h-[48px] px-7 text-[15px]">Create free account</button>
-          {joinNote && <p role="status" className="mt-3 text-[14px] text-[#5E6168]">This is a preview. When Fitness is open, this button opens the sign-up window.</p>}
+          <button type="button" onClick={() => (uid ? setJoinNote(true) : onJoin('signup'))} className="btn-primary mt-4 min-h-[48px] px-7 text-[15px]">Create free account</button>
+          {!uid && <button type="button" onClick={() => onJoin('signin')} className="mx-auto mt-2 block min-h-[44px] cursor-pointer px-4 text-[14px] font-semibold text-[#245BFF] hover:underline">I have an account. Sign in</button>}
+          {joinNote && <p role="status" className="mt-3 text-[14px] text-[#5E6168]">This is a preview. For visitors, this button opens the sign-up window.</p>}
         </section>
       )}
       {askHealthFor && (
