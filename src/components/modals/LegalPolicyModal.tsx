@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { useCanOpenFitness } from '../../hooks/useCanOpenFitness';
+import { FitnessPrivacyText, FitnessTermsText } from '../fitness/FitnessLegalTexts';
 import { X, ShieldCheck, Lock, FileText, Cookie, Accessibility, CheckCircle2, Mail } from 'lucide-react';
 
 export type LegalPolicyTab =
@@ -37,6 +39,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
   brandContext = 'Sportech Innovations',
 }) => {
   const [activeTab, setActiveTab] = useState<LegalPolicyTab>(initialTab);
+  const showFitness = useCanOpenFitness();
   const [cookieAckSaved, setCookieAckSaved] = useState<boolean>(() => {
     try {
       return typeof window !== 'undefined' && window.localStorage.getItem(COOKIE_PREF_KEY) === 'accepted';
@@ -141,7 +144,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               </div>
               <h3 className="text-base font-bold text-slate-950">1. Information We Collect</h3>
               <p>
-                Across Sportech Innovations, Sportech Education, Sportech Podcast, and Sportech Shop,
+                Across Sportech Innovations, Sportech Education, Sportech Podcast, {showFitness ? 'Sportech Shop, and Sportech Fitness' : 'and Sportech Shop'},
                 we collect only the information required to deliver accounts, academy enrollment,
                 credential verification, order fulfillment, and learner support: your name, email
                 address, phone number, role selection, submitted coursework, and order delivery
@@ -194,6 +197,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 the child, including results and certificates. We ask the parent again every year; without
                 an answer the account closes in the same way. At 18 the person agrees for themselves. If you believe a child has an account without permission, please tell us.
               </p>
+              {showFitness && <FitnessPrivacyText />}
             </div>
           )}
 
@@ -258,7 +262,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 rules are in the Help Centre. They do not take away your rights under Ugandan law.
               </p>
               <p>
-                To ask for a refund, use Enquire on the site and give your order number or course name.
+                To ask for a refund, use Enquire on the site and give your order number or the name of the course{showFitness ? ' or programme' : ''}.
                 Online payments are refunded in full to the payment method you used, through Pesapal, once
                 Sportech has approved the refund. Pesapal&rsquo;s processing time can vary. When a course is refunded,
                 access to it closes; you can enrol again at any time.
@@ -268,6 +272,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 course or order does not show as paid, contact us through Enquire with your Pesapal
                 confirmation code.
               </p>
+              {showFitness && <FitnessTermsText />}
             </div>
           )}
 
@@ -355,7 +360,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               </div>
               <h3 className="text-base font-bold text-slate-950">Digital Accessibility Standards</h3>
               <p>
-                Sportech Innovations designs every portal—Education, Innovations, Podcast, and Shop—for
+                Sportech Innovations designs every portal—Education, Innovations, Podcast, {showFitness ? 'Shop, and Fitness' : 'and Shop'}—for
                 keyboard navigation, clear focus states, readable color contrast, and responsive layouts
                 across mobile and desktop devices.
               </p>

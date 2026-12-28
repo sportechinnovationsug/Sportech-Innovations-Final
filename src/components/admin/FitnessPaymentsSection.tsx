@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Trash2, UserCheck } from 'lucide-react';
-import { ACCESS_SOURCES, fitnessAccessService, type FitnessAccess } from '../../services/fitness/fitnessAccessService';
+import { ACCESS_SOURCES, fitnessAccessService, type AccessUse, type FitnessAccess } from '../../services/fitness/fitnessAccessService';
 import { fitnessProgrammesService, type FitnessProgramme } from '../../services/fitness/fitnessProgrammesService';
+import { REFUND_RULE, refundFacts } from '../../services/fitness/refundRule';
 import { formatUGX } from '../../services/shop/shopFormat';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
 import { fieldInput, fieldLabel, fieldSelect } from '../common/formStyles';
@@ -14,6 +15,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'n
 export const FitnessPaymentsSection: React.FC = () => {
   const [paid, setPaid] = useState<FitnessProgramme[] | null>(null);
   const [people, setPeople] = useState<FitnessAccess[]>([]);
+  const [use, setUse] = useState<AccessUse[]>([]);
   const [loadError, setLoadError] = useState('');
   const [programme, setProgramme] = useState('');
   const [email, setEmail] = useState('');
@@ -26,6 +28,8 @@ export const FitnessPaymentsSection: React.FC = () => {
     try {
       const [programmes, access] = await Promise.all([fitnessProgrammesService.list(), fitnessAccessService.list()]);
       setPeople(access);
+      // Only extra information: the page works without it.
+      setUse(await fitnessAccessService.use().catch(() => []));
       setPaid(programmes.filter((p) => p.priceUgx > 0));
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'This could not be loaded.');
@@ -34,6 +38,8 @@ export const FitnessPaymentsSection: React.FC = () => {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const rule = (u: AccessUse | undefined) => (u ? refundFacts(u.openedAt, u.trainingDays, new Date()).text : null);
 
   const run = async (work: () => Promise<string>) => {
     setBusy(true);
@@ -89,7 +95,7 @@ export const FitnessPaymentsSection: React.FC = () => {
               <ul className="mt-2 max-h-[480px] divide-y divide-[#EDEDE8] overflow-y-auto">
                 {people.map((a) => (
                   <li key={a.id} className="flex items-center justify-between gap-3 py-2.5 text-[14px]">
-                    <div className="min-w-0"><p className="break-words font-semibold text-black">{a.programme}</p><p className="break-all text-black">{a.name ? `${a.name} · ` : ''}{a.email}</p><p className="text-[13px] text-[#5E6168]">{ACCESS_SOURCES[a.source]}{a.givenBy ? ` by ${a.givenBy}` : ''}, {day(a.at)}</p></div>
+                    <div className="min-w-0"><p className="break-words font-semibold text-black">{a.programme}</p><p className="break-all text-black">{a.name ? `${a.name} · ` : ''}{a.email}</p><p className="text-[13px] text-[#5E6168]">{ACCESS_SOURCES[a.source]}{a.givenBy ? ` by ${a.givenBy}` : ''}, {day(a.at)}</p>{a.source === 'admin' && <p className="text-[13px] text-[#5E6168]">{rule(use.find((u) => u.accessId === a.id))}</p>}</div>
                     {a.source === 'admin' && <button type="button" disabled={busy} onClick={() => setAsk(a)} aria-label={`Close ${a.programme} for ${a.email}`} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[#D21F2B]/40 text-[#D21F2B] hover:bg-[#FBE9EA]"><Trash2 className="h-4 w-4" aria-hidden="true" /></button>}
                   </li>
                 ))}
@@ -98,7 +104,8 @@ export const FitnessPaymentsSection: React.FC = () => {
           </div>
         </section>
       )}
-      <AdminPaymentsPanel service="fitness" />
+      <p className="rounded-2xl border border-[#C9D6FF] bg-[#EEF2FF] p-4 text-[14px] leading-relaxed text-black"><strong>Your refund rule, as buyers read it:</strong> {REFUND_RULE} A payment that opened nothing new is always refunded.</p>
+      <AdminPaymentsPanel service="fitness" noteFor={(id) => rule(use.find((u) => u.paymentId === id))} />
       <ConfirmDialogModal
         isOpen={ask !== null}
         serviceName="Sportech Fitness"

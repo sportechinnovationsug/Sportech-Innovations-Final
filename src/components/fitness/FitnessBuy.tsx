@@ -5,6 +5,7 @@ import { fitnessHealthService } from '../../services/fitness/fitnessHealthServic
 import type { ProgrammePage } from '../../services/fitness/fitnessListService';
 import { myChildren } from '../../services/parentConsentService';
 import { startOnlinePayment } from '../../services/paymentsService';
+import { REFUND_RULE } from '../../services/fitness/refundRule';
 import { formatUGX } from '../../services/shop/shopFormat';
 import { cardSurface } from '../common/cardStyles';
 import { fieldLabel, fieldSelect } from '../common/formStyles';
@@ -75,6 +76,7 @@ export const FitnessBuy: React.FC<{ page: ProgrammePage }> = ({ page }) => {
         </div>
       )}
       <p className="text-[14px] text-[#5E6168]">Please answer the health questions before you pay, so you know if training is safe for {child ? 'your child' : 'you'}.</p>
+      <p className="text-[14px] text-[#5E6168]"><strong className="text-black">Refunds:</strong> {REFUND_RULE}</p>
       {online === 'open' && (
         <div className="space-y-2">
           <PaymentTestNotice />
