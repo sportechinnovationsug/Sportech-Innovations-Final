@@ -47,6 +47,7 @@ import { getReadableErrorMessage } from '../firebase/errors';
 import { firstStandaloneName, isStandalonePlatform, standalonePlatformName } from '../utils/standalonePlatforms';
 import {
   SIGNED_OUT_EVENT,
+  dispatchRuntimeNotice,
   safeParseJson,
   safeStorageGet,
   safeStorageRemove,
@@ -2182,7 +2183,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return;
         }
         console.warn('Google sign-in could not be completed:', err?.code || 'redirect-error');
-        setLogoutReason(getReadableErrorMessage(err));
+        const cancelled = err?.code === 'auth/popup-closed-by-user';
+        dispatchRuntimeNotice({
+          severity: cancelled ? 'info' : 'warning',
+          title: cancelled ? 'Google Sign-In Cancelled' : 'Google Sign-In',
+          message: cancelled ? 'You came back without choosing a Google account, so you are not signed in.' : getReadableErrorMessage(err),
+          userTaskPrompt: 'Try again, or use your email address and password.',
+          actionType: 'signin',
+          actionLabel: 'Sign in',
+          source: 'google-sign-in',
+          dedupeKey: 'google-sign-in-return',
+        });
       })
       .finally(() => {
         activeAuthFlowsRef.current = Math.max(0, activeAuthFlowsRef.current - 1);

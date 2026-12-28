@@ -701,6 +701,19 @@ async function sbSignInWithPopup(authArg: unknown, provider: SbGoogleAuthProvide
   return new Promise<never>(() => undefined);
 }
 
+/** Google and Supabase report a problem in the address: read it, and take it out of the address. */
+function takeReturnError(): string | null {
+  if (typeof window === 'undefined') return null;
+  const url = new URL(window.location.href);
+  const inHash = new URLSearchParams(url.hash.replace(/^#/, ''));
+  const problem = url.searchParams.get('error') || inHash.get('error');
+  if (!problem) return null;
+  for (const key of ['error', 'error_code', 'error_description']) url.searchParams.delete(key);
+  if (inHash.has('error')) url.hash = '';
+  window.history.replaceState(window.history.state, '', url.toString());
+  return problem;
+}
+
 /**
  * After returning from Google: resolves with the signed-in user, rejects with
  * auth/multi-factor-auth-required when a 2-step code is still needed, or
@@ -713,7 +726,13 @@ async function sbGetRedirectResult(authArg: unknown) {
   await sbAuth.whenReady();
   if (sbAuth.pendingMfa) throw new SbMfaRequiredError(sbAuth);
   storage.removeItem(OAUTH_PENDING_KEY);
-  if (!sbAuth.currentUser) return null;
+  const problem = takeReturnError();
+  if (!sbAuth.currentUser) {
+    if (!problem) return null;
+    throw problem === 'access_denied'
+      ? authError('auth/popup-closed-by-user', 'The person went back from Google without signing in.')
+      : authError('auth/google-sign-in-failed', 'Google sign-in did not work this time. Please try again, or use your email address and password.');
+  }
   return { user: sbAuth.currentUser, providerId: 'google.com', operationType: 'signIn' };
 }
 
