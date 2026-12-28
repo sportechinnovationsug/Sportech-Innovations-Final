@@ -50,7 +50,14 @@ test('a Fitness administrator gets Fitness and no other service', () => {
 });
 
 test('visitors see nothing of Fitness until it opens', () => {
-  for (const f of ['src/pages/SportechInnovationsPage.tsx', 'src/pages/SportechShopPage.tsx', 'src/pages/SportechTalksPage.tsx', 'src/components/Footer.tsx', 'src/components/Navbar.tsx', 'src/components/modals/PlatformChooserModal.tsx', 'public/sitemap.xml']) {
+  for (const f of ['src/pages/SportechShopPage.tsx', 'src/components/Navbar.tsx', 'public/sitemap.xml', 'public/robots.txt', 'index.html']) {
     assert.doesNotMatch(read(f), /sportech-fitness|Sportech Fitness/, f);
   }
+  // Piece F17b: the doors are there, and each of them asks who may open Fitness. The opening changes only this line and the database.
+  assert.match(read('src/hooks/useCanOpenFitness.ts'), /export const FITNESS_IS_OPEN: boolean = false;/);
+  for (const f of ['src/pages/SportechInnovationsPage.tsx', 'src/pages/SportechTalksPage.tsx', 'src/pages/MyAccountPage.tsx', 'src/components/Footer.tsx', 'src/components/TopNavbar.tsx', 'src/components/shop/ShopFooter.tsx', 'src/components/shop/ShopTopHeader.tsx', 'src/components/innovations/MembershipPortalView.tsx', 'src/components/common/AccountMenuParts.tsx', 'src/components/common/NotificationBell.tsx']) {
+    assert.match(read(f), /= useCanOpenFitness\(\)/, f);
+  }
+  assert.match(read('src/App.tsx'), /const openFitness = \(place: FitnessPlace\) => \{\s*if \(!canOpenFitness\) return;/);
+  assert.match(read('src/App.tsx'), /targetPlatform === 'sportech-fitness' && canOpenFitness/);
 });

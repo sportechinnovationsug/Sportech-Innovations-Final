@@ -1,3 +1,5 @@
+import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
+import { openFitnessPage } from '../services/fitness/fitnessAddress';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { HelpMenuPanel } from '../components/help/HelpMenu';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../components/common/AccountMenuParts';
@@ -26,6 +28,7 @@ import {
   Newspaper,
   ShieldCheck,
   ShoppingBag,
+  Dumbbell,
   UserPlus,
   Users,
   X,
@@ -157,6 +160,13 @@ const getNavIconBySlug = (slug: string): React.ComponentType<{ className?: strin
   return Compass;
 };
 
+const FITNESS_CARD_TEXT = 'Training programmes with videos, checked by trainers, and tests to follow your progress.';
+/** Fitness in the "Get started" window. */
+const FITNESS_CHOICE: InnovationsServiceItem = {
+  id: 'sportech-fitness', title: 'Sportech Fitness', tagline: 'Train and test yourself', description: FITNESS_CARD_TEXT,
+  status: 'live', actionType: 'open_details', isActive: true,
+} as InnovationsServiceItem;
+
 export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = ({
   onEnterEducation,
   onEnterPodcast,
@@ -176,6 +186,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
   initialDivisionSlug,
 }) => {
   const { user, profile, isAdmin, isSuperAdmin, isEducator, logout } = useAuth();
+  const canOpenFitness = useCanOpenFitness();
 
   const [content, setContent] = useState<SportechInnovationsPageContent>(
     () => getCachedSiteContent().innovations || DEFAULT_INNOVATIONS_PAGE_CONTENT
@@ -435,8 +446,8 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
   );
 
   const authSelectablePlatforms = useMemo(
-    () => buildGetStartedServiceChecklist(activeServices, navItems),
-    [activeServices, navItems]
+    () => [...buildGetStartedServiceChecklist(activeServices, navItems), ...(canOpenFitness ? [FITNESS_CHOICE] : [])],
+    [activeServices, navItems, canOpenFitness]
   );
 
   const openServiceChooser = () => {
@@ -446,7 +457,8 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
 
   const handleChooseServiceAndContinue = (svc: InnovationsServiceItem) => {
     setPlatformPickerOpen(false);
-    handleServiceAction(svc);
+    if (svc.id === FITNESS_CHOICE.id) handleEnterFitnessClean();
+    else handleServiceAction(svc);
   };
 
   const handleFooterAdminSignIn = () => {
@@ -534,6 +546,12 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
     closeMenu();
     syncDivisionQueryParam(null, null);
     onEnterShop?.();
+  };
+
+  const handleEnterFitnessClean = () => {
+    closeMenu();
+    syncDivisionQueryParam(null, null);
+    openFitnessPage();
   };
 
   const navigateToMenuPage = (item: InnovationsNavItem, subTabOverride?: string | null) => {
@@ -2008,6 +2026,16 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   <ShoppingBag className="w-[18px] h-[18px]" aria-hidden="true" />
                   <span>Shop</span>
                 </button>
+                {canOpenFitness && (
+                  <button
+                    type="button"
+                    onClick={handleEnterFitnessClean}
+                    className="min-h-[48px] px-3.5 min-[390px]:px-4 sm:px-6 rounded-full bg-black/40 hover:bg-white hover:text-black text-white font-bold text-sm sm:text-base inline-flex items-center gap-1.5 sm:gap-2 shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.7)] backdrop-blur-sm transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    <Dumbbell className="w-[18px] h-[18px]" aria-hidden="true" />
+                    <span>Fitness</span>
+                  </button>
+                )}
               </div>
             }
           />
@@ -2098,7 +2126,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               ) : (
                 <div className="space-y-4">
                   {/* Built-in service cards, shown until service content is added in the Admin Console. */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                  <div className={`grid grid-cols-1 gap-4 sm:gap-5 ${canOpenFitness ? 'md:grid-cols-2 xl:grid-cols-4' : 'md:grid-cols-3'}`}>
                     {[
                       {
                         id: 'education',
@@ -2124,6 +2152,16 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                         Icon: ShoppingBag,
                         onOpen: handleEnterShopClean,
                       },
+                      ...(canOpenFitness
+                        ? [{
+                            id: 'fitness',
+                            name: 'Sportech Fitness',
+                            text: FITNESS_CARD_TEXT,
+                            cta: 'Open Fitness',
+                            Icon: Dumbbell,
+                            onOpen: handleEnterFitnessClean,
+                          }]
+                        : []),
                     ].map(({ id, name, text, cta, Icon, onOpen }) => (
                       <button
                         key={id}
@@ -2153,6 +2191,25 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                     </p>
                   )}
                 </div>
+              )}
+              {canOpenFitness && (visibleServiceCarousels.length > 0 || serviceCarouselItems.length > 0) && (
+                <button
+                  type="button"
+                  onClick={handleEnterFitnessClean}
+                  className="group mt-6 w-full text-left rounded-[20px] bg-black text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center gap-5 cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
+                >
+                  <span className="w-12 h-12 shrink-0 rounded-full bg-[#1C1C1F] ring-1 ring-[#2E2F33] flex items-center justify-center">
+                    <Dumbbell className="w-[22px] h-[22px]" aria-hidden="true" />
+                  </span>
+                  <span className="flex-1 space-y-1">
+                    <span className="block font-scoreboard text-lg sm:text-xl tracking-[0.03em] leading-tight">Sportech Fitness</span>
+                    <span className="block text-sm text-[#9A9DA4] leading-relaxed">{FITNESS_CARD_TEXT}</span>
+                  </span>
+                  <span className="inline-flex items-center gap-2 self-start sm:self-auto min-h-[44px] px-4 rounded-full bg-[#245BFF] group-hover:bg-[#1A46D6] text-sm font-bold transition-colors">
+                    Open Fitness
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                </button>
               )}
             </div>
           </section>
@@ -2597,6 +2654,24 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 </div>
                 <p className="text-[11px] text-[#9A9DA4]">
                   Sports Gear, Kits &amp; Club Equipment
+                </p>
+              </button>
+            )}
+            {canOpenFitness && (
+              <button
+                type="button"
+                onClick={handleEnterFitnessClean}
+                className="w-full text-left p-3.5 rounded-xl bg-[#1C1C1F] hover:bg-[#2E2F33] border border-[#2E2F33] transition-colors cursor-pointer space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-white">
+                  <span className="flex items-center gap-1.5">
+                    <Dumbbell className="w-3.5 h-3.5 text-[#245BFF]" />
+                    <span>Sportech Fitness</span>
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#245BFF]" />
+                </div>
+                <p className="text-[11px] text-[#9A9DA4]">
+                  Training Programmes &amp; Fitness Tests
                 </p>
               </button>
             )}

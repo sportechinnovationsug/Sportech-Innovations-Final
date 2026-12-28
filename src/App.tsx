@@ -50,7 +50,7 @@ const SportechShopPage = lazy(() =>
 );
 import { educationService } from './services/educationService';
 import { useCanOpenFitness } from './hooks/useCanOpenFitness';
-import { FITNESS_PARAMS, FITNESS_PLACE_EVENT, addressOf, askAdminSection, bellTarget, type FitnessPlace } from './services/fitness/fitnessAddress';
+import { FITNESS_PARAMS, FITNESS_PLACE_EVENT, OPEN_FITNESS_EVENT, addressOf, askAdminSection, bellTarget, type FitnessPlace } from './services/fitness/fitnessAddress';
 import { errorReportService, subscribeErrorReportChanges } from './services/errorReportService';
 import { Service, Sport, Course, CourseCategory, ServiceId } from './types';
 import { INITIAL_SERVICES } from './firebase/seed';
@@ -856,6 +856,14 @@ function AppContent() {
     window.addEventListener('popstate', moved);
     return () => window.removeEventListener('popstate', moved);
   }, []);
+  // Menus and buttons of the other services ask for Fitness.
+  const openFitnessRef = useRef(openFitness);
+  openFitnessRef.current = openFitness;
+  useEffect(() => {
+    const asked = (e: Event) => openFitnessRef.current((e as CustomEvent<FitnessPlace>).detail);
+    window.addEventListener(OPEN_FITNESS_EVENT, asked);
+    return () => window.removeEventListener(OPEN_FITNESS_EVENT, asked);
+  }, []);
   notificationNavigateRef.current = (link: string) => {
     const fitness = bellTarget(link);
     if (fitness) {
@@ -881,7 +889,7 @@ function AppContent() {
   const handleHelpAction = (action: HelpAction) => {
     const service = activePlatform || 'code-academy';
     const target =
-      currentView === 'sportech-shop' || currentView === 'sportech-podcast'
+      currentView === 'sportech-shop' || currentView === 'sportech-podcast' || currentView === 'sportech-fitness'
         ? currentView
         : currentView === 'innovations'
         ? 'sportech-innovations'
@@ -1109,7 +1117,8 @@ function AppContent() {
       nextDesc =
         'Shop elite sports footwear, match balls, wearable tech, recovery tools, and custom club kits across Uganda & East Africa.';
     } else if (currentView === 'sportech-fitness' && canOpenFitness) {
-      nextTitle = 'Sportech Fitness';
+      nextTitle = 'Sportech Fitness | Training Programmes & Fitness Tests';
+      nextDesc = 'Training programmes with videos, checked by trainers, and fitness tests to follow your progress.';
     } else if (currentView === 'course-detail' && selectedCourse) {
       nextTitle = `${selectedCourse.title} | ${getPlatformDisplayTitle(selectedCourse.serviceId)}`;
       nextDesc =
@@ -1246,6 +1255,7 @@ function AppContent() {
   ) => {
     const isPodcastLogin = targetPlatform === 'sportech-podcast';
     const isShopLogin = targetPlatform === 'sportech-shop';
+    const isFitnessLogin = targetPlatform === 'sportech-fitness' && canOpenFitness;
     const resolvedAdminPlatform =
       role === 'admin'
         ? adminPlatform || activeAdminPlatform || 'sportech-education'
@@ -1283,6 +1293,8 @@ function AppContent() {
         ? 'sportech-podcast'
         : isShopLogin
         ? 'sportech-shop'
+        : isFitnessLogin
+        ? 'sportech-fitness'
         : !stillNeedsEmailVerification
         ? 'learner-dashboard'
         : 'gateway';
@@ -1295,7 +1307,7 @@ function AppContent() {
       setAdminActiveTab(isPodcastLogin ? 'sportech-talks' : 'educator-courses');
     }
 
-    const skipEducationOverwrite = (isPodcastLogin || isShopLogin) && role === 'learner';
+    const skipEducationOverwrite = (isPodcastLogin || isShopLogin || isFitnessLogin) && role === 'learner';
     const nextActivePlatform = skipEducationOverwrite ? activePlatform : service;
     pushHistoryBeforeChange({
       currentView: nextView,
@@ -2041,6 +2053,7 @@ function AppContent() {
                 onEducation: () => handleSelectPlatform(null, 'gateway'),
                 onPodcast: () => handleSetCurrentView('sportech-podcast'),
                 onShop: () => handleSetCurrentView('sportech-shop'),
+                onJoin: (mode) => openAuth(mode, activePlatform || 'code-academy', 'learner', undefined, 'sportech-fitness'),
                 onShopProduct: (id) => {
                   setShopProductId(id);
                   // A step of its own, so the Back button of the phone returns to the programme.

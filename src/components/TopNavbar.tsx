@@ -1,3 +1,4 @@
+import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
 import React, { useState, useEffect, useRef } from 'react';
 import { HelpMenuPanel } from './help/HelpMenu';
 import { openHelp } from '../help/openHelp';
@@ -156,6 +157,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     getPlatformDisplayName,
     logout,
   } = useAuth();
+  const canOpenFitness = useCanOpenFitness();
 
   const allowedAdminPlatforms =
     !isAdmin
@@ -1272,6 +1274,19 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       <div className="text-[11px] text-slate-500 truncate">Sports gear, kits &amp; equipment</div>
                     </div>
                   </button>
+                  {canOpenFitness && (
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('sportech-fitness')}
+                      className="w-full text-left px-3.5 py-3 rounded-xl flex items-start gap-3 transition-colors cursor-pointer hover:bg-slate-50 text-slate-800 border border-stone-200/60"
+                    >
+                      <Dumbbell className="w-4 h-4 mt-0.5 shrink-0 text-[#245BFF]" />
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold leading-snug">Sportech Fitness</div>
+                        <div className="text-[11px] text-slate-500 truncate">Training programmes &amp; fitness tests</div>
+                      </div>
+                    </button>
+                  )}
                 </div>
               );
 

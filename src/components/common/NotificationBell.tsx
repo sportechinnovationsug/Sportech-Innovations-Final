@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, BookOpen, Dumbbell, Mic, ShoppingBag } from 'lucide-react';
+import { useCanOpenFitness } from '../../hooks/useCanOpenFitness';
 import { useAuth } from '../../context/AuthContext';
 import { notificationsService, timeAgo, type AppNotification } from '../../services/notificationsService';
 import { topBarIconButton } from './topBarStyles';
@@ -29,6 +30,7 @@ interface Props {
 
 export const NotificationBell: React.FC<Props> = ({ onOpen }) => {
   const { user } = useAuth();
+  const fitness = useCanOpenFitness();
   const [items, setItems] = useState<AppNotification[]>([]);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -139,7 +141,7 @@ export const NotificationBell: React.FC<Props> = ({ onOpen }) => {
             <p className="px-4 py-6 text-sm text-slate-500 text-center">Could not load your notifications. Try again later.</p>
           ) : items.length === 0 ? (
             <p className="px-4 py-6 text-sm text-slate-500 text-center">
-              No notifications yet. Updates about your courses, Podcast work and orders appear here.
+              No notifications yet. Updates about your courses, Podcast work{fitness ? ', orders and training programmes' : ' and orders'} appear here.
             </p>
           ) : (
             <ul className="divide-y divide-stone-100">

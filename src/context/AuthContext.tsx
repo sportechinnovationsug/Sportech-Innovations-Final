@@ -44,6 +44,7 @@ import {
 } from '../types';
 import { educationService, cleanFirestorePayload } from '../services/educationService';
 import { getReadableErrorMessage } from '../firebase/errors';
+import { firstStandaloneName, isStandalonePlatform, standalonePlatformName } from '../utils/standalonePlatforms';
 import {
   SIGNED_OUT_EVENT,
   safeParseJson,
@@ -756,8 +757,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ? data.registeredPlatforms
             : [];
           const hasStandalonePlatform =
-            existingPlatforms.includes('sportech-podcast') ||
-            existingPlatforms.includes('sportech-shop');
+            existingPlatforms.some(isStandalonePlatform);
           let userRegs: ServiceId[] = data.registeredServices || [];
           if (userRegs.length === 0) {
             if (userIsAdmin || userIsEducator) {
@@ -766,8 +766,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               userRegs = [data.targetService as ServiceId];
             } else if (
               hasStandalonePlatform ||
-              fallbackPlatform === 'sportech-podcast' ||
-              fallbackPlatform === 'sportech-shop'
+              isStandalonePlatform(fallbackPlatform)
             ) {
               userRegs = [];
             } else if (fallbackService) {
@@ -1022,7 +1021,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
 
           const isStandalonePlatformSignup =
-            fallbackPlatform === 'sportech-podcast' || fallbackPlatform === 'sportech-shop';
+            isStandalonePlatform(fallbackPlatform);
           const chosenService = fallbackService || 'code-academy';
           const initialRegs: ServiceId[] =
             chosenRole === 'admin' || chosenRole === 'educator'
@@ -1143,7 +1142,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const cachedIsAdmin = isDefaultAdmin || cachedProfile.role === 'admin';
           const cachedIsEducator = !cachedIsAdmin && cachedProfile.role === 'educator';
           const isStandaloneFallback =
-            fallbackPlatform === 'sportech-podcast' || fallbackPlatform === 'sportech-shop';
+            isStandalonePlatform(fallbackPlatform);
           const cachedRegs =
             cachedProfile.registeredServices && cachedProfile.registeredServices.length > 0
               ? cachedProfile.registeredServices
@@ -1191,7 +1190,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         const chosenRole = isDefaultAdmin ? 'admin' : 'learner';
         const isStandaloneFallback =
-          fallbackPlatform === 'sportech-podcast' || fallbackPlatform === 'sportech-shop';
+          isStandalonePlatform(fallbackPlatform);
         const fallbackTarget = isStandaloneFallback ? undefined : (fallbackService || 'code-academy');
         const fallbackRegs: ServiceId[] = isDefaultAdmin
           ? ['code-academy', 'athlete-education', 'coach-education', 'referees-academy']
@@ -1472,6 +1471,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (s === 'referees-academy') return 'Sportech Referees Academy';
     if (s === 'sportech-podcast' || s === 'svc-sportech-podcast') return 'Sportech Podcast';
     if (s === 'sportech-shop' || s === 'svc-sportech-shop') return 'Sportech Shop';
+    if (s === 'sportech-fitness') return 'Sportech Fitness';
     if (s === 'sportech-education' || s === 'svc-sportech-education') return 'Sportech Education';
     return s || 'Sportech Education';
   };
@@ -1596,9 +1596,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (
       actualPrivilege === 'learner' &&
-      (targetPlatform === 'sportech-podcast' || targetPlatform === 'sportech-shop')
+      (isStandalonePlatform(targetPlatform))
     ) {
-      const platformLabel = targetPlatform === 'sportech-shop' ? 'Sportech Shop' : 'Sportech Podcast';
+      const platformLabel = standalonePlatformName(targetPlatform);
       const userPlatforms = prof.registeredPlatforms || [];
       if (!userPlatforms.includes(targetPlatform)) {
         if (allowRegisterForNewApp) {
@@ -1630,11 +1630,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
           const registeredNames =
             (prof.registeredServices || []).map(getAppDisplayName).join(', ') ||
-            (userPlatforms.includes('sportech-podcast')
-              ? 'Sportech Podcast'
-              : userPlatforms.includes('sportech-shop')
-              ? 'Sportech Shop'
-              : 'Sportech Education');
+            firstStandaloneName(userPlatforms) ||
+            'Sportech Education';
           const notRegErr = new Error(
             `Your account is registered for ${registeredNames}, but has not been activated for ${platformLabel} yet. Click Register below to unlock ${platformLabel}.`
           );
@@ -1693,11 +1690,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
           const registeredNames =
             userServices.map(getAppDisplayName).join(', ') ||
-            (prof.registeredPlatforms?.includes('sportech-podcast')
-              ? 'Sportech Podcast'
-              : prof.registeredPlatforms?.includes('sportech-shop')
-              ? 'Sportech Shop'
-              : 'another application');
+            firstStandaloneName(prof.registeredPlatforms) ||
+            'another application';
           const targetName = getAppDisplayName(service);
 
           const notRegErr = new Error(
@@ -1752,7 +1746,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLogoutReason(null);
     setUser(authUser);
     setEmailVerified(Boolean(authUser.emailVerified));
-    if (service && targetPlatform !== 'sportech-podcast' && targetPlatform !== 'sportech-shop') {
+    if (service && !isStandalonePlatform(targetPlatform)) {
       setActiveService(service);
     }
 
@@ -2463,7 +2457,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
           setUser(result.user);
           setEmailVerified(Boolean(result.user.emailVerified));
-          if (targetPlatform !== 'sportech-podcast' && targetPlatform !== 'sportech-shop') {
+          if (!isStandalonePlatform(targetPlatform)) {
             setActiveService(service);
           }
 
@@ -2499,11 +2493,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             recordAuthAttemptFailure('signup', cleanEmail);
             await notifyServerSecurityCheck('signup', cleanEmail, 'failure').catch(() => {});
             const targetDestinationName =
-              targetPlatform === 'sportech-podcast'
-                ? 'Sportech Podcast'
-                : targetPlatform === 'sportech-shop'
-                ? 'Sportech Shop'
-                : getAppDisplayName(service);
+              standalonePlatformName(targetPlatform) || getAppDisplayName(service);
             throw new Error(
               `Unable to complete registration for ${targetDestinationName}. If you already own an account with this email, sign in with your existing password or reset it via "Forgot password?".`
             );
@@ -2582,7 +2572,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
             const existingServices: ServiceId[] = userData?.registeredServices || [];
             const isStandalonePlatReg =
-              targetPlatform === 'sportech-podcast' || targetPlatform === 'sportech-shop';
+              isStandalonePlatform(targetPlatform);
             const updatedServices = isStandalonePlatReg
               ? existingServices
               : Array.from(new Set([...existingServices, service]));
@@ -2736,7 +2726,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       );
     }
     const isStandalonePlatReg =
-      targetPlatform === 'sportech-podcast' || targetPlatform === 'sportech-shop';
+      isStandalonePlatform(targetPlatform);
     if (!isStandalonePlatReg && !EDUCATION_ACADEMY_IDS.includes(service)) {
       throw new Error('Invalid Sportech Education academy requested.');
     }
@@ -2782,15 +2772,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!profile) return false;
     if (profile.role === 'admin') return true;
     if (isEducator || profile.role === 'educator') {
-      if (targetPlatform === 'sportech-podcast' || targetPlatform === 'sportech-shop') return true;
+      if (isStandalonePlatform(targetPlatform)) return true;
       const assigned = profile.assignedServices || (profile.targetService ? [profile.targetService] : ['all']);
       return assigned.includes('all') || (assigned as string[]).includes(service);
     }
-    if (targetPlatform === 'sportech-podcast') {
-      return Boolean(profile.registeredPlatforms?.includes('sportech-podcast'));
-    }
-    if (targetPlatform === 'sportech-shop') {
-      return Boolean(profile.registeredPlatforms?.includes('sportech-shop'));
+    if (targetPlatform && isStandalonePlatform(targetPlatform)) {
+      return Boolean(profile.registeredPlatforms?.includes(targetPlatform));
     }
     if (profile.registeredServices && profile.registeredServices.includes(service)) return true;
     if (profile.targetService === service) return true;

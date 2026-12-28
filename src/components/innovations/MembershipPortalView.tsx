@@ -1,3 +1,5 @@
+import { useCanOpenFitness } from '../../hooks/useCanOpenFitness';
+import { openFitnessPage } from '../../services/fitness/fitnessAddress';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -13,6 +15,7 @@ import {
   Scale,
   ShieldCheck,
   ShoppingBag,
+  Dumbbell,
   Sparkles,
   Trophy,
 } from 'lucide-react';
@@ -21,7 +24,7 @@ import { useAuth } from '../../context/AuthContext';
 import { PopupMessageNotice } from '../PopupMessageNotice';
 import { getReadableErrorMessage } from '../../firebase/errors';
 
-export type MembershipAppTabId = 'all' | 'education' | 'podcast' | 'shop';
+export type MembershipAppTabId = 'all' | 'education' | 'podcast' | 'shop' | 'fitness';
 
 interface MembershipPortalViewProps {
   isAdmin?: boolean;
@@ -46,7 +49,7 @@ interface UserAppSpec {
   id: string;
   appSection: Exclude<MembershipAppTabId, 'all'>;
   serviceId: ServiceId;
-  targetPlatform: 'sportech-education' | 'sportech-podcast' | 'sportech-shop';
+  targetPlatform: 'sportech-education' | 'sportech-podcast' | 'sportech-shop' | 'sportech-fitness';
   learnerFocus: string;
   eyebrow: string;
   title: string;
@@ -213,6 +216,31 @@ const SHOP_APP_SPEC: UserAppSpec = {
   primaryCtaLabel: 'Join Sportech Shop',
 };
 
+const FITNESS_APP_SPEC: UserAppSpec = {
+  id: 'sportech-fitness',
+  appSection: 'fitness',
+  serviceId: 'code-academy',
+  targetPlatform: 'sportech-fitness',
+  learnerFocus: 'Sportech Fitness Member',
+  eyebrow: 'Sportech Fitness · Training',
+  title: 'Sportech Fitness',
+  audience: 'Everyday People, Athletes, Teams, Schools & Clubs',
+  summary: 'Join Sportech Fitness to train with programmes that our trainers checked, do fitness tests and follow your progress.',
+  icon: Dumbbell,
+  requiredInfo: [
+    'Full Name',
+    'Email Address + Password (at least 12 characters, with confirmation)',
+    'Your date of birth, to know if a parent must agree first',
+    'Email Verification confirmation',
+  ],
+  rulesApplied: [
+    'Answer 7 health questions before your first training. We do not save the answers',
+    'Some programmes are free, others are paid once. The first training day is free to try',
+    'Under 18: a parent or guardian answers the health questions',
+  ],
+  primaryCtaLabel: 'Join Sportech Fitness',
+};
+
 const USER_MEMBERSHIP_RULES = [
   {
     number: '01',
@@ -222,7 +250,7 @@ const USER_MEMBERSHIP_RULES = [
   },
   {
     number: '02',
-    title: 'One Verified Email Across All 3 Apps',
+    title: 'One Verified Email Across All Apps',
     detail:
       'Users can use a single verified email address to join Sportech Education academies, Sportech Podcasts, and Sportech Shop, switching or adding apps anytime with 1-Click Enroll.',
   },
@@ -243,6 +271,7 @@ function normalizeTabId(slug?: string | null): MembershipAppTabId {
   if (clean === 'shop' || clean === 'sportech-shop') {
     return 'shop';
   }
+  if (clean === 'fitness' || clean === 'sportech-fitness') return 'fitness';
   return 'all';
 }
 
@@ -266,6 +295,7 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
     registerForApp,
   } = useAuth();
 
+  const canOpenFitness = useCanOpenFitness();
   const [selectedTab, setSelectedTab] = useState<MembershipAppTabId>(() =>
     normalizeTabId(initialSubTabSlug)
   );
@@ -283,6 +313,7 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
   const showEducationSection = selectedTab === 'all' || selectedTab === 'education';
   const showPodcastSection = selectedTab === 'all' || selectedTab === 'podcast';
   const showShopSection = selectedTab === 'all' || selectedTab === 'shop';
+  const showFitnessSection = canOpenFitness && (selectedTab === 'all' || selectedTab === 'fitness');
 
   const joinedAppsCount = useMemo(() => {
     if (!user || !profile) return 0;
@@ -295,8 +326,9 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
     let count = academies.filter((svc) => isRegisteredForApp(svc, 'sportech-education')).length;
     if (isRegisteredForApp('code-academy', 'sportech-podcast')) count += 1;
     if (isRegisteredForApp('code-academy', 'sportech-shop')) count += 1;
+    if (canOpenFitness && isRegisteredForApp('code-academy', 'sportech-fitness')) count += 1;
     return count;
-  }, [user, profile, isRegisteredForApp]);
+  }, [user, profile, isRegisteredForApp, canOpenFitness]);
 
   const canUserSelfEnroll =
     Boolean(user) && !isAdmin && !isEducator && !requiresEmailVerification;
@@ -308,6 +340,10 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
     }
     if (spec.targetPlatform === 'sportech-shop') {
       onEnterShop?.();
+      return;
+    }
+    if (spec.targetPlatform === 'sportech-fitness') {
+      openFitnessPage();
       return;
     }
     if (onSelectEducationTarget) {
@@ -338,6 +374,8 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
               ? 'Your verified user account is now registered for Sportech Podcasts.'
               : spec.targetPlatform === 'sportech-shop'
               ? 'Your verified user account is now registered for Sportech Shop.'
+              : spec.targetPlatform === 'sportech-fitness'
+              ? 'Your verified user account is now registered for Sportech Fitness.'
               : `Your user account is now registered for ${spec.title} `,
         });
       } catch (err) {
@@ -514,12 +552,14 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
                 <span className="text-stone-300" aria-hidden="true">·</span>
                 <span className="text-slate-600 tabular-nums">
                   {selectedTab === 'all'
-                    ? '3 Existing Apps'
+                    ? `${canOpenFitness ? 4 : 3} Existing Apps`
                     : selectedTab === 'education'
                     ? 'Sportech Education'
                     : selectedTab === 'podcast'
                     ? 'Sportech Podcasts'
-                    : 'Sportech Shop'}
+                    : selectedTab === 'shop'
+                    ? 'Sportech Shop'
+                    : 'Sportech Fitness'}
                 </span>
               </div>
 
@@ -530,6 +570,8 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
                   ? 'Join Sportech Podcasts'
                   : selectedTab === 'shop'
                   ? 'Join Sportech Shop'
+                  : selectedTab === 'fitness'
+                  ? 'Join Sportech Fitness'
                   : 'Choose Sportech Education, Podcasts or Shop'}
               </h2>
 
@@ -559,7 +601,7 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
                 <span>Your Active Membership</span>
                 <span className="text-stone-300" aria-hidden="true">·</span>
                 <span className="text-slate-600 tabular-nums">
-                  {joinedAppsCount} of 6 Enrollments Active
+                  {joinedAppsCount} of {canOpenFitness ? 7 : 6} Enrollments Active
                 </span>
               </div>
               <p className="text-sm font-bold text-slate-950">
@@ -698,6 +740,32 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
           </div>
         )}
 
+        {/* SUB-SECTION 4: SPORTECH FITNESS (until it opens: its administrators only) */}
+        {showFitnessSection && (
+          <div className="space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-stone-200 pb-4">
+              <div className="space-y-1">
+                <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#245BFF]">
+                  Existing App 04 · Training &amp; Fitness Tests
+                </div>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">Sportech Fitness</h3>
+                <p className="text-xs sm:text-sm text-slate-600">
+                  Training programmes with videos, and tests to follow your progress.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => openFitnessPage()}
+                className="self-start sm:self-auto text-xs font-bold text-[#245BFF] hover:underline inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+              >
+                <span>Visit Sportech Fitness</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">{renderAppCard(FITNESS_APP_SPEC, true)}</div>
+          </div>
+        )}
+
         {/* USER MEMBERSHIP RULES REFERENCE */}
         <div className="rounded-2xl bg-white border border-stone-200 p-6 sm:p-8 space-y-6">
           <div className="space-y-1.5 max-w-3xl">
@@ -708,7 +776,7 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
               What Applies When Joining Sportech Education, Podcasts or Shop
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Every user account follows these rules so your learning progress, podcast participation, and store orders stay verified and organized across all 3 apps.
+              Every user account follows these rules so your learning progress, podcast participation, and store orders stay verified and organized across all apps.
             </p>
           </div>
 

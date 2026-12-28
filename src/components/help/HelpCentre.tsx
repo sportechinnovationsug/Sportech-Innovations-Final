@@ -7,10 +7,10 @@ import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { shopSiteContentService } from '../../services/shop/shopSiteContent';
 import { ShopReturnsText, ShopWarrantyText } from '../shop/ShopPolicyTexts';
 import {
-  FIRST_TOPIC, HELP_ARTICLES, HELP_TOPICS, POPULAR, findArticle, findTopic, mayRead,
+  FIRST_TOPIC, HELP_ARTICLES, HELP_TOPICS, POPULAR, findArticle, findTopic, mayRead, readArticle,
   type HelpAction, type HelpArticle, type HelpBlock, type HelpService, type HelpTopicId,
 } from '../../help/helpContent';
-import { faqGroups, findFaqGroup } from '../../help/helpFaqs';
+import { faqGroups } from '../../help/helpFaqs';
 import { searchHelp, type ShopFaq } from '../../help/helpSearch';
 import { HelpContactForm } from './HelpContactForm';
 
@@ -113,15 +113,16 @@ export const HelpCentre: React.FC<Props> = ({ page, service, showFitness, onGo, 
   const groups = faqGroups(showFitness);
   const allowed = <T,>(found: T | undefined, about: HelpTopicId | undefined) => (about && mayRead(about, showFitness) ? found : undefined);
   const foundArticle = isContact ? undefined : findArticle(page);
-  const article = allowed(foundArticle, foundArticle?.topic);
+  const article = allowed(foundArticle && readArticle(foundArticle, showFitness), foundArticle?.topic);
   const foundTopic = page.startsWith('topic-') ? findTopic(page.slice(6)) : undefined;
   const topic = allowed(foundTopic, foundTopic?.id);
-  const foundGroup = page === 'faq' ? groups[0] : page.startsWith('faq-') ? findFaqGroup(page.slice(4)) : undefined;
-  const faqGroup = allowed(foundGroup, foundGroup?.topic);
+  const faqGroup = page === 'faq' ? groups[0] : page.startsWith('faq-') ? groups.find((g) => g.id === page.slice(4)) : undefined;
   const isHome = !isContact && !article && !topic && !faqGroup;
   const topics = HELP_TOPICS.filter((t) => mayRead(t.id, showFitness)).sort((a, b) => Number(b.id === FIRST_TOPIC[service]) - Number(a.id === FIRST_TOPIC[service]));
 
-  const row = (a: HelpArticle) => (
+  const row = (raw: HelpArticle) => {
+    const a = readArticle(raw, showFitness);
+    return (
     <li key={a.id}>
       <button type="button" onClick={() => onGo(a.id)} className={`flex min-h-[60px] w-full cursor-pointer items-center gap-3 rounded-[14px] px-3 py-2.5 text-left transition-colors hover:bg-[#F5F5F0] ${focus}`}>
         <span className="min-w-0 flex-1">
@@ -131,7 +132,8 @@ export const HelpCentre: React.FC<Props> = ({ page, service, showFitness, onGo, 
         <ChevronRight className="h-[18px] w-[18px] shrink-0 text-[#245BFF]" aria-hidden="true" />
       </button>
     </li>
-  );
+    );
+  };
   const faqList = (list: ShopFaq[]) => list.map((f) => (
     <li key={f.id}>
       <details className="group rounded-[14px] px-3 py-1 hover:bg-[#F5F5F0]">

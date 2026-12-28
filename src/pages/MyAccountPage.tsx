@@ -1,5 +1,9 @@
+import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
+import { openFitnessPage } from '../services/fitness/fitnessAddress';
+import { fitnessTrainingService } from '../services/fitness/fitnessTrainingService';
+import { progressOf, type FinishedTraining } from '../services/fitness/myFitness';
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, BookOpen, Mic, Settings, ShoppingBag } from 'lucide-react';
+import { ArrowRight, BookOpen, Dumbbell, Mic, Settings, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { educationService } from '../services/educationService';
 import { fetchCustomerShopOrders } from '../services/shop/shopProductsService';
@@ -69,6 +73,17 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
   const [enrolments, setEnrolments] = useState<Enrolment[] | null>(null);
   const [orders, setOrders] = useState<ShopOrder[] | null>(null);
   const uid = user?.uid;
+  const canOpenFitness = useCanOpenFitness();
+  const [trainings, setTrainings] = useState<FinishedTraining[] | null>(null);
+  useEffect(() => {
+    if (!uid || !canOpenFitness) return;
+    let alive = true;
+    fitnessTrainingService.history().then((list) => alive && setTrainings(list)).catch(() => alive && setTrainings([]));
+    return () => {
+      alive = false;
+    };
+  }, [uid, canOpenFitness]);
+  const fitness = trainings && progressOf(trainings, new Date());
 
   useEffect(() => {
     if (!uid) return;
@@ -114,7 +129,7 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
         </button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className={`grid gap-4 ${canOpenFitness ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
         <Card
           icon={<BookOpen className="w-4 h-4" />}
           title="My courses"
@@ -183,6 +198,29 @@ export const MyAccountPage: React.FC<MyAccountPageProps> = ({
               : 'Your Sportech account also works on the Podcast: open it to start listening.'}
           </p>
         </Card>
+
+        {canOpenFitness && (
+          <Card
+            icon={<Dumbbell className="w-4 h-4" />}
+            title="My fitness"
+            action={
+              fitness?.total
+                ? { label: 'Go to My fitness', onClick: () => openFitnessPage({ kind: 'my' }) }
+                : { label: 'Find a programme', onClick: () => openFitnessPage() }
+            }
+          >
+            {!fitness ? (
+              <p className="text-slate-500">Loading…</p>
+            ) : fitness.total === 0 ? (
+              <p className="text-slate-500">You have not finished a training yet.</p>
+            ) : (
+              <p>
+                <strong className="text-[#111111]">{fitness.thisWeek}</strong> {fitness.thisWeek === 1 ? 'training' : 'trainings'} this week,{' '}
+                <strong className="text-[#111111]">{fitness.total}</strong> in total.
+              </p>
+            )}
+          </Card>
+        )}
       </div>
     </div>
   );

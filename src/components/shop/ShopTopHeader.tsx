@@ -1,3 +1,5 @@
+import { useCanOpenFitness } from '../../hooks/useCanOpenFitness';
+import { openFitnessPage } from '../../services/fitness/fitnessAddress';
 import React, { useState, useRef, useEffect } from 'react';
 import { HelpMenuLinks, HelpMenuPanel } from '../help/HelpMenu';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../common/AccountMenuParts';
@@ -5,6 +7,7 @@ import { NotificationBell } from '../common/NotificationBell';
 import {
   Search,
   ShoppingBag,
+  Dumbbell,
   ChevronDown,
   ChevronRight,
   ShieldCheck,
@@ -120,6 +123,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
 }) => {
   const { totalItems, setIsCartOpen } = useCart();
   const { user, profile, isAdmin, isSuperAdmin, logout } = useAuth();
+  const canOpenFitness = useCanOpenFitness();
 
   const [exploreOpen, setExploreOpen] = useState(false);
   const [activeExploreHeading, setActiveExploreHeading] =
@@ -535,6 +539,24 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     </div>
                   </div>
                 </button>
+                {canOpenFitness && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      closeAllMenus();
+                      openFitnessPage();
+                    }}
+                    className="w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#faf8f5] hover:bg-blue-50 text-slate-800 border border-stone-200/70 flex items-center gap-3 cursor-pointer"
+                  >
+                    <Dumbbell className="w-4 h-4 text-[#245BFF] shrink-0" />
+                    <div className="min-w-0">
+                      <div className="font-bold text-slate-900">Sportech Fitness</div>
+                      <div className="text-[11px] text-slate-500 truncate">
+                        Training programmes &amp; fitness tests
+                      </div>
+                    </div>
+                  </button>
+                )}
               </>
             )}
           </div>

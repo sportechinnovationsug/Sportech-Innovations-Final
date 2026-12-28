@@ -1,3 +1,5 @@
+import { useCanOpenFitness } from '../../hooks/useCanOpenFitness';
+import { openFitnessPage } from '../../services/fitness/fitnessAddress';
 import React, { useState, useEffect } from 'react';
 import {
   MapPin,
@@ -34,6 +36,7 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
   onNavigateEcosystem,
 }) => {
   const [content, setContent] = useState(() => shopSiteContentService.getSiteContent());
+  const canOpenFitness = useCanOpenFitness();
   const [legalModalOpen, setLegalModalOpen] = useState(false);
   const [legalTab, setLegalTab] = useState<LegalPolicyTab>('privacy');
 
@@ -406,6 +409,17 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
                         Sportech Podcast
                       </button>
                     </li>
+                    {canOpenFitness && (
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => openFitnessPage()}
+                          className="hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer text-left"
+                        >
+                          Sportech Fitness
+                        </button>
+                      </li>
+                    )}
                   </>
                 )}
                 <li>

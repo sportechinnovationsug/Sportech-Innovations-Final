@@ -1,3 +1,5 @@
+import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
+import { openFitnessPage } from '../services/fitness/fitnessAddress';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { HelpMenuPanel } from '../components/help/HelpMenu';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../components/common/AccountMenuParts';
@@ -50,6 +52,7 @@ import {
   Home,
   Layers,
   ShoppingBag,
+  Dumbbell,
   X,
 } from 'lucide-react';
 import {
@@ -206,6 +209,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
     resendVerificationEmail,
     logout,
   } = useAuth();
+  const canOpenFitness = useCanOpenFitness();
   const isStaff = isAdmin || isEducator;
   const hasPodcastRegistration =
     isStaff || (Boolean(user) && isRegisteredForApp('code-academy', 'sportech-podcast'));
@@ -2064,6 +2068,19 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         <span>Sportech Shop</span>
                       </button>
                     )}
+                    {canOpenFitness && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeAllHeaderMenus();
+                          openFitnessPage();
+                        }}
+                        className="text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-[#faf8f5] hover:bg-blue-50 text-slate-800 border border-stone-200/70 flex items-center gap-2.5 cursor-pointer"
+                      >
+                        <Dumbbell className="w-4 h-4 text-[#245BFF] shrink-0" />
+                        <span>Sportech Fitness</span>
+                      </button>
+                    )}
                     {onBackToInnovations && (
                       <button
                         type="button"
@@ -3249,6 +3266,17 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                   >
                     Sportech Shop
+                  </button>
+                </li>
+              )}
+              {canOpenFitness && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => openFitnessPage()}
+                    className="text-left text-[#9A9DA4] hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
+                  >
+                    Sportech Fitness
                   </button>
                 </li>
               )}

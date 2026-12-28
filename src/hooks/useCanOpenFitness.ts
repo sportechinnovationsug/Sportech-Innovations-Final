@@ -2,10 +2,14 @@ import { useAuth } from '../context/AuthContext';
 import { hasPlatformAdminAccess } from '../utils/rbac';
 
 /**
- * Who may see anything of Sportech Fitness. Until the opening (piece F17c): its administrators only.
- * The database has its own rule for this, private.can_see_fitness(); change both together.
+ * The opening of Sportech Fitness (piece F17c): change this to true, together with the rules in the
+ * database (private.can_see_fitness() and who may read the Fitness page). Until then only its
+ * administrators find Fitness, in every menu, page and answer.
  */
-export function useCanOpenFitness(): boolean {
+export const FITNESS_IS_OPEN: boolean = false;
+
+/** Looks after Fitness: sees the admin links and the preview tools. */
+export function useIsFitnessAdmin(): boolean {
   const { user, profile, isAdmin, isSuperAdmin, isEducator } = useAuth();
   return hasPlatformAdminAccess(
     {
@@ -15,4 +19,9 @@ export function useCanOpenFitness(): boolean {
     },
     'sportech-fitness'
   );
+}
+
+/** Who may see anything of Sportech Fitness. */
+export function useCanOpenFitness(): boolean {
+  return useIsFitnessAdmin() || FITNESS_IS_OPEN;
 }
