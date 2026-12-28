@@ -17,7 +17,7 @@ import { unlock } from './trainingSignals';
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** Sportech Fitness, piece F8: one programme, week by week and day by day. */
-export const FitnessProgrammeView: React.FC<{ id: string; onBack: () => void }> = ({ id, onBack }) => {
+export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack: () => void }> = ({ id, backTo, onBack }) => {
   const [asVisitor, setAsVisitor] = useState(false);
   // undefined = loading, null = not there (any more)
   const [page, setPage] = useState<ProgrammePage | null | undefined>(undefined);
@@ -74,7 +74,7 @@ export const FitnessProgrammeView: React.FC<{ id: string; onBack: () => void }> 
     return () => { document.title = before; };
   }, [page]);
 
-  const back = <button type="button" onClick={onBack} className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#C9CAC4] bg-white px-4 text-[14px] font-semibold text-black hover:bg-[#EEF2FF]"><ArrowLeft className="h-4 w-4" aria-hidden="true" />All programmes</button>;
+  const back = <button type="button" onClick={onBack} className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#C9CAC4] bg-white px-4 text-[14px] font-semibold text-black hover:bg-[#EEF2FF]"><ArrowLeft className="h-4 w-4" aria-hidden="true" />{backTo}</button>;
 
   if (failed || page === null) {
     return (

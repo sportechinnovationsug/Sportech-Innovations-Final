@@ -96,13 +96,6 @@ export function toProgrammePage(raw: unknown): ProgrammePage | null {
   };
 }
 
-/** The address of one programme: ?section=sportech-fitness&programme=<id>. */
-const PROGRAMME_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-export const programmeInAddress = (search: string): string | null => {
-  const id = new URLSearchParams(search).get('programme');
-  return id && PROGRAMME_ID.test(id) ? id : null;
-};
-
 type Row = Record<string, unknown>;
 export const fitnessListService = {
   async page(id: string, asVisitor: boolean): Promise<ProgrammePage | null> {

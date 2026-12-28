@@ -643,8 +643,9 @@ function AppContent() {
           changed = true;
         }
       }
-      if (view !== 'sportech-fitness' && url.searchParams.has('programme')) {
+      if (view !== 'sportech-fitness' && (url.searchParams.has('programme') || url.searchParams.has('fitness'))) {
         url.searchParams.delete('programme');
+        url.searchParams.delete('fitness');
         changed = true;
       }
       if (view !== 'sportech-fitness' && url.searchParams.get('section') === 'sportech-fitness') {
@@ -1111,6 +1112,7 @@ function AppContent() {
     const url = new URL(window.location.href);
     url.searchParams.delete('section');
     url.searchParams.delete('programme');
+    url.searchParams.delete('fitness');
     window.history.replaceState({}, '', url.toString());
     setCurrentView('innovations');
   }, [currentView, authLoading, canOpenFitness]);
