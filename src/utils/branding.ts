@@ -75,7 +75,7 @@ export const SITE_BRANDING_KEYS = [
   'sportech-innovations',
   'sportech-podcast',
   'sportech-shop',
-  // Not public yet: built piece by piece (Sportech Fitness, F1).
+  // Sportech Fitness.
   'sportech-fitness',
 ] as const;
 

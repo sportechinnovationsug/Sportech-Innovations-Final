@@ -348,7 +348,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       {
         id: 'sportech-fitness',
         label: 'Sportech Fitness',
-        badge: 'Soon',
+        badge: 'Live',
         icon: Dumbbell,
       },
     ];

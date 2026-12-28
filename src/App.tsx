@@ -190,7 +190,7 @@ const formatNavHistoryItem = (snap: NavSnapshot): NavHistoryItem => {
     case 'sportech-shop':
       return { label: 'Sportech Shop', subtitle: 'Gear, Kits & Equipment' };
     case 'sportech-fitness':
-      return { label: 'Sportech Fitness', subtitle: 'Not open yet' };
+      return { label: 'Sportech Fitness', subtitle: 'Training & Fitness Tests' };
     case 'learner-dashboard':
       return { label: 'Learner Dashboard', subtitle: platformTitle };
     case 'my-account':
@@ -2045,7 +2045,7 @@ function AppContent() {
             />
           )}
 
-          {/* Sportech Fitness: administrators only until it opens */}
+          {/* Sportech Fitness: open for everyone; useCanOpenFitness can hide it */}
           {currentView === 'sportech-fitness' && canOpenFitness && (
             <SportechFitnessPage
               nav={{

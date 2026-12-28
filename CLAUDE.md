@@ -1,8 +1,8 @@
 # Sportech Innovations: project guide for Claude
 
-Sportech Innovations is a sports-technology ecosystem: a parent site plus three services:
-**Sportech Education** (Code, Athlete, Coach and Referees academies), **Sportech Podcast** and
-**Sportech Shop**. This repository holds all of them in one web app.
+Sportech Innovations is a sports-technology ecosystem: a parent site plus four services:
+**Sportech Education** (Code, Athlete, Coach and Referees academies), **Sportech Podcast**,
+**Sportech Shop** and **Sportech Fitness** (training programmes and fitness tests). This repository holds all of them in one web app.
 
 ## How we work (owner's rules; always follow)
 
@@ -35,7 +35,7 @@ Sportech Innovations is a sports-technology ecosystem: a parent site plus three 
 
 ## Project structure
 
-- `src/App.tsx`: top-level app and section switching (`?section=sportech-education|sportech-podcast|sportech-shop|sportech-innovations`).
+- `src/App.tsx`: top-level app and section switching (`?section=sportech-education|sportech-podcast|sportech-shop|sportech-fitness|sportech-innovations`).
 - `src/pages/`: page-level views (academies, courses, dashboard, shop, podcast, admin).
 - `src/components/`: UI, grouped by area (`admin/`, `education/`, `educator/`, `talks/` = Podcast, `shop/`, `innovations/`, `common/`, `modals/`).
 - `src/context/AuthContext.tsx`: sign-in state, roles and profile. `CartContext.tsx`: Shop cart.

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { EyeOff } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { FITNESS_ADMIN_EVENT, takeAdminSection } from '../../services/fitness/fitnessAddress';
 import { FitnessBrandSection } from './FitnessBrandSection';
 import { FitnessExercisesSection } from './FitnessExercisesSection';
@@ -40,8 +40,8 @@ export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPa
   return (
     <div className="space-y-5">
       <p className="flex items-start gap-3 rounded-2xl border border-[#C9D6FF] bg-[#EEF2FF] p-4 text-[14px] leading-relaxed text-black">
-        <EyeOff className="mt-0.5 h-5 w-5 shrink-0 text-[#245BFF]" aria-hidden="true" />
-        <span><strong>Sportech Fitness is being built.</strong> Visitors do not see it yet. New parts, such as live classes and coaching, appear here when they are ready.</span>
+        <Eye className="mt-0.5 h-5 w-5 shrink-0 text-[#245BFF]" aria-hidden="true" />
+        <span><strong>Sportech Fitness is open.</strong> Everyone sees what you show. New parts, such as live classes and coaching, appear here when they are ready.</span>
       </p>
       <div role="group" aria-label="Fitness sections" className="flex flex-wrap gap-2">
         {SECTIONS.filter((s) => s.id !== 'checkers' || isSuperAdmin).map((s) => (

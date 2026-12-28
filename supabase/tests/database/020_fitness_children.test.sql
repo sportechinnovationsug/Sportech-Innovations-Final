@@ -1,6 +1,8 @@
 -- Sportech Fitness, piece F14: under 18.
 begin;
 create extension if not exists pgtap with schema extensions;
+-- As if Fitness were closed (this test changes nothing for good). The opening is tested in 026.
+create or replace function private.can_see_fitness() returns boolean language sql stable set search_path = '' as $$ select private.is_fitness_admin() $$;
 select plan(33);
 create or replace function pg_temp.login(p text) returns void language plpgsql as $$
 begin

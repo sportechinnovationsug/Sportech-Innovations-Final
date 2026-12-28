@@ -764,7 +764,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       {
         id: 'sportech-fitness',
         label: 'Sportech Fitness',
-        subtitle: 'Home page, exercises, programmes, tests, logo and enquiries. Not public yet',
+        subtitle: 'Home page, exercises, programmes, tests, logo and enquiries.',
       },
     ];
     innovationsServices
@@ -6158,7 +6158,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           <ShopAdminWorkspace embedded />
         )}
 
-      {/* SPORTECH FITNESS ADMIN AREA (not public yet) */}
+      {/* SPORTECH FITNESS ADMIN AREA */}
       {isAdmin && effectiveAdminPlatform === 'sportech-fitness' && activeTab === 'fitness-admin' && (
         <FitnessAdminTab
           onOpenPage={() => {

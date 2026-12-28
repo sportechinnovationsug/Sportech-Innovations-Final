@@ -9,10 +9,10 @@ const sitemap = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 
 const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, '&'));
 
-test('the sitemap lists the home page, the three services and the four academies', () => {
-  assert.equal(locs.length, 8);
+test('the sitemap lists the home page, the four services and the four academies', () => {
+  assert.equal(locs.length, 9);
   assert.ok(locs.includes(`${PUBLIC_SITE_ORIGIN}/`));
-  for (const s of ['sportech-education', 'sportech-podcast', 'sportech-shop']) {
+  for (const s of ['sportech-education', 'sportech-podcast', 'sportech-shop', 'sportech-fitness']) {
     assert.ok(locs.includes(`${PUBLIC_SITE_ORIGIN}/?section=${s}`), s);
   }
   for (const a of ['code-academy', 'athlete-education', 'coach-education', 'referees-academy']) {
