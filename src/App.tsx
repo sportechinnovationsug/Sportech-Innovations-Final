@@ -49,7 +49,7 @@ const SportechShopPage = lazy(() =>
   import('./pages/SportechShopPage').then((m) => ({ default: m.SportechShopPage }))
 );
 import { educationService } from './services/educationService';
-import { FITNESS_PARAMS } from './services/fitness/fitnessAddress';
+import { FITNESS_PARAMS, FITNESS_PLACE_EVENT, addressOf, askAdminSection, bellTarget } from './services/fitness/fitnessAddress';
 import { errorReportService, subscribeErrorReportChanges } from './services/errorReportService';
 import { Service, Sport, Course, CourseCategory, ServiceId } from './types';
 import { INITIAL_SERVICES } from './firebase/seed';
@@ -833,6 +833,20 @@ function AppContent() {
   };
 
   notificationNavigateRef.current = (link: string) => {
+    const fitness = bellTarget(link);
+    if (fitness) {
+      if (!canOpenFitness) return;
+      if ('admin' in fitness) {
+        askAdminSection(fitness.admin);
+        navigateToAdmin('fitness-admin', undefined, 'sportech-fitness');
+      } else if (currentView === 'sportech-fitness') {
+        window.dispatchEvent(new CustomEvent(FITNESS_PLACE_EVENT, { detail: fitness.programme }));
+      } else {
+        handleSetCurrentView('sportech-fitness');
+        window.history.replaceState(window.history.state, '', addressOf({ kind: 'programme', id: fitness.programme }, window.location.href));
+      }
+      return;
+    }
     if (link === 'learner-dashboard') {
       handleSetCurrentView('learner-dashboard');
     } else if (link === 'shop-orders') {

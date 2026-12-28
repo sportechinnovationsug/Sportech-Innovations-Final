@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { EyeOff } from 'lucide-react';
+import { FITNESS_ADMIN_EVENT, takeAdminSection } from '../../services/fitness/fitnessAddress';
 import { FitnessBrandSection } from './FitnessBrandSection';
 import { FitnessExercisesSection } from './FitnessExercisesSection';
 import { FitnessCheckersSection } from './FitnessCheckersSection';
@@ -26,6 +27,16 @@ const SECTIONS = [
 export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPage }) => {
   const { isSuperAdmin } = useAuth();
   const [section, setSection] = useState<(typeof SECTIONS)[number]['id']>('home');
+  // A message under the bell can ask for a section.
+  useEffect(() => {
+    const go = () => {
+      const wanted = takeAdminSection();
+      if (wanted) setSection(wanted);
+    };
+    go();
+    window.addEventListener(FITNESS_ADMIN_EVENT, go);
+    return () => window.removeEventListener(FITNESS_ADMIN_EVENT, go);
+  }, []);
   return (
     <div className="space-y-5">
       <p className="flex items-start gap-3 rounded-2xl border border-[#C9D6FF] bg-[#EEF2FF] p-4 text-[14px] leading-relaxed text-black">

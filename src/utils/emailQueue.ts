@@ -1,6 +1,6 @@
-/** Sends the waiting emails about orders, courses, parents and questions (tasks 10.6b, 10.5b, 10.7b). Runs on the server's timer. */
-import { childGrownEmail, courseEmail, orderEmail, ownerCourseEmail, ownerOrderEmail, ownerParentEmail, ownerQuestionEmail, parentEmail, questionReceivedEmail } from './emailTemplates';
-import type { CourseEmailData, EmailMessage, OrderEmailData, OrderEmailKind, ParentEmailData, QuestionEmailData } from './emailTemplates';
+/** Sends the waiting emails about orders, courses, Fitness, parents and questions (tasks 10.6b, 10.5b, 10.7b, Fitness F16a). Runs on the server's timer. */
+import { childGrownEmail, courseEmail, fitnessEmail, orderEmail, ownerCourseEmail, ownerFitnessEmail, ownerOrderEmail, ownerParentEmail, ownerQuestionEmail, parentEmail, questionReceivedEmail } from './emailTemplates';
+import type { CourseEmailData, EmailMessage, FitnessEmailData, FitnessEmailKind, OrderEmailData, OrderEmailKind, ParentEmailData, QuestionEmailData } from './emailTemplates';
 import { SUPER_ADMIN_EMAIL } from './rbac';
 import { PUBLIC_SITE_ORIGIN } from './siteOrigin';
 import { sendBatch } from './smtpClient';
@@ -17,7 +17,7 @@ interface QueuedEmail {
   id: string;
   kind: string;
   to_email: string | null;
-  details: OrderEmailData & CourseEmailData & ParentEmailData & QuestionEmailData;
+  details: OrderEmailData & CourseEmailData & ParentEmailData & QuestionEmailData & FitnessEmailData;
 }
 
 export const emailsConfigured = (env: EmailEnv): boolean =>
@@ -29,6 +29,8 @@ export function designFor(mail: Pick<QueuedEmail, 'kind' | 'details'>, site: str
       return ownerOrderEmail(mail.details, site);
     case 'owner_course':
       return ownerCourseEmail(mail.details, site);
+    case 'owner_fitness':
+      return ownerFitnessEmail(mail.details, site);
     case 'owner_question':
       return ownerQuestionEmail(mail.details, site);
     case 'question_received':
@@ -54,6 +56,7 @@ export function designFor(mail: Pick<QueuedEmail, 'kind' | 'details'>, site: str
     case 'course_opened':
       return courseEmail('opened', mail.details, site);
     default:
+      if (/^fitness_(paid|given|refunded|waiting|approved|returned)$/.test(mail.kind)) return fitnessEmail(mail.kind.slice(8) as FitnessEmailKind, mail.details, site);
       return /^order_(placed|paid|confirmed|processing|dispatched|delivered|cancelled)$/.test(mail.kind)
         ? orderEmail(mail.kind.slice(6) as OrderEmailKind, mail.details, site)
         : null;

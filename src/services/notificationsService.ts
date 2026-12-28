@@ -1,11 +1,11 @@
 /**
  * In-app notifications (task 7.4). The database writes them by itself when a
- * person's course, Podcast work or Shop order changes; a person can only read,
+ * person's course, Podcast work, Shop order or Fitness programme changes; a person can only read,
  * mark as read and delete their own (table `notifications`).
  */
 import { getSupabase } from '../backend/supabase/client';
 
-export type NotificationService = 'education' | 'podcast' | 'shop' | 'innovations';
+export type NotificationService = 'education' | 'podcast' | 'shop' | 'innovations' | 'fitness';
 
 export interface AppNotification {
   id: string;
@@ -13,7 +13,7 @@ export interface AppNotification {
   kind: string;
   title: string;
   body: string;
-  /** Where to go: 'learner-dashboard', 'shop-orders' or 'podcast-studio'. */
+  /** Where to go: 'learner-dashboard', 'shop-orders', 'podcast-studio', 'fitness-programmes', 'fitness-payments' or 'fitness-programme:<id>'. */
   link: string | null;
   readAt: string | null;
   createdAt: string;
