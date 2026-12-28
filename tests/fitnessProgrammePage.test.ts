@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { addressOf, placeInAddress } from '../src/services/fitness/fitnessAddress';
+import { FITNESS_PARAMS, addressOf, placeInAddress } from '../src/services/fitness/fitnessAddress';
 import { programmeEquipment, toProgrammePage } from '../src/services/fitness/fitnessListService';
 
 const raw = {
@@ -24,11 +24,11 @@ test('a programme is read safely, also with locked exercises', () => {
   assert.equal(toProgrammePage(null), null);
 });
 
-test('every place in Fitness has its own address, and only a real programme id is used', () => {
+test('every place in Fitness has its own address, and only a real id is used', () => {
   const id = '0b1c2d3e-0000-4000-8000-00000000000a';
   const base = 'https://example.com/?section=sportech-fitness';
-  for (const place of [{ kind: 'home' }, { kind: 'my' }, { kind: 'programme', id }] as const) {
-    assert.deepEqual(placeInAddress(new URL(addressOf(place, `${base}&programme=${id}&fitness=my`)).search), place);
+  for (const place of [{ kind: 'home' }, { kind: 'my' }, { kind: 'tests' }, { kind: 'programme', id }, { kind: 'test', id }] as const) {
+    assert.deepEqual(placeInAddress(new URL(addressOf(place, `${base}&programme=${id}&test=${id}&fitness=my`)).search), place);
   }
   assert.equal(addressOf({ kind: 'home' }, `${base}&fitness=my`), base);
   for (const wrong of ['', '?programme=', '?programme=1', `?programme=${id}'--`, '?fitness=other']) assert.deepEqual(placeInAddress(wrong), { kind: 'home' }, wrong);
@@ -36,5 +36,6 @@ test('every place in Fitness has its own address, and only a real programme id i
 
 test('leaving Fitness also takes its places out of the address', () => {
   const app = fs.readFileSync('src/App.tsx', 'utf8');
-  for (const name of ['programme', 'fitness']) assert.equal(app.match(new RegExp(`searchParams\\.delete\\('${name}'\\)`, 'g'))?.length, 2, name);
+  assert.equal(app.match(/FITNESS_PARAMS\.forEach\(\(p\) => url\.searchParams\.delete\(p\)\)/g)?.length, 2);
+  assert.deepEqual([...FITNESS_PARAMS], ['programme', 'test', 'fitness']);
 });

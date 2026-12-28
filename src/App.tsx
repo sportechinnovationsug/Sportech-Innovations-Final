@@ -49,6 +49,7 @@ const SportechShopPage = lazy(() =>
   import('./pages/SportechShopPage').then((m) => ({ default: m.SportechShopPage }))
 );
 import { educationService } from './services/educationService';
+import { FITNESS_PARAMS } from './services/fitness/fitnessAddress';
 import { errorReportService, subscribeErrorReportChanges } from './services/errorReportService';
 import { Service, Sport, Course, CourseCategory, ServiceId } from './types';
 import { INITIAL_SERVICES } from './firebase/seed';
@@ -643,9 +644,8 @@ function AppContent() {
           changed = true;
         }
       }
-      if (view !== 'sportech-fitness' && (url.searchParams.has('programme') || url.searchParams.has('fitness'))) {
-        url.searchParams.delete('programme');
-        url.searchParams.delete('fitness');
+      if (view !== 'sportech-fitness' && FITNESS_PARAMS.some((p) => url.searchParams.has(p))) {
+        FITNESS_PARAMS.forEach((p) => url.searchParams.delete(p));
         changed = true;
       }
       if (view !== 'sportech-fitness' && url.searchParams.get('section') === 'sportech-fitness') {
@@ -1111,8 +1111,7 @@ function AppContent() {
     if (currentView !== 'sportech-fitness' || authLoading || canOpenFitness) return;
     const url = new URL(window.location.href);
     url.searchParams.delete('section');
-    url.searchParams.delete('programme');
-    url.searchParams.delete('fitness');
+    FITNESS_PARAMS.forEach((p) => url.searchParams.delete(p));
     window.history.replaceState({}, '', url.toString());
     setCurrentView('innovations');
   }, [currentView, authLoading, canOpenFitness]);

@@ -12,7 +12,7 @@ import { FitnessVideo } from '../fitness/FitnessVideo';
 const box = 'space-y-4 rounded-2xl border border-[#E2E2DC] bg-white p-5 sm:p-6';
 const line = 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border px-4 text-[14px] font-semibold disabled:cursor-not-allowed disabled:opacity-50';
 
-const LineList: React.FC<{ id: string; label: string; one: string; hint: string; list: string[]; most: number; onChange: (list: string[]) => void }> = ({ id, label, one, hint, list, most, onChange }) => (
+export const LineList: React.FC<{ id: string; label: string; one: string; hint: string; list: string[]; most: number; onChange: (list: string[]) => void }> = ({ id, label, one, hint, list, most, onChange }) => (
   <fieldset>
     <legend className={fieldLabel}>{label}</legend>
     <p className={`${fieldHint} !mt-0 mb-2`}>{hint}</p>

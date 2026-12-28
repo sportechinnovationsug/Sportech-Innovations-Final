@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Pause, Play, SkipForward, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { useScreenOn } from '../../hooks/useScreenOn';
 import type { ProgrammePage } from '../../services/fitness/fitnessListService';
 import type { PlanDay } from '../../services/fitness/fitnessProgrammesService';
 import { fitnessTrainingService } from '../../services/fitness/fitnessTrainingService';
@@ -83,22 +84,7 @@ export const FitnessTraining: React.FC<{
     if (running && left > 0 && left <= 3) signal('soon', quiet);
   }, [running, left, quiet]);
 
-  // Keep the screen on, where the phone allows it.
-  useEffect(() => {
-    let lock: WakeLockSentinel | null = null;
-    let left = false;
-    const ask = () => {
-      if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
-      navigator.wakeLock.request('screen').then((l) => { if (left) void l.release(); else lock = l; }).catch(() => undefined);
-    };
-    ask();
-    document.addEventListener('visibilitychange', ask);
-    return () => {
-      left = true;
-      document.removeEventListener('visibilitychange', ask);
-      void lock?.release().catch(() => undefined);
-    };
-  }, []);
+  useScreenOn(true);
 
   const save = useCallback(async () => {
     setSaved('saving');

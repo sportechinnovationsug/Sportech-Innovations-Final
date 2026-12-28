@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Activity, EyeOff, Pencil } from 'lucide-react';
+import { Activity, EyeOff, Pencil, Timer } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { PageHeroBanner } from '../components/common/PageHeroBanner';
 import { cardSurface } from '../components/common/cardStyles';
@@ -8,6 +8,8 @@ import { FitnessProgrammeList } from '../components/fitness/FitnessProgrammeList
 import { FitnessFooter } from '../components/fitness/FitnessFooter';
 import { FitnessTopBar, type FitnessNavigation } from '../components/fitness/FitnessTopBar';
 import { FITNESS_ICONS } from '../components/fitness/fitnessIcons';
+import { FitnessTestList } from '../components/fitness/FitnessTestList';
+import { FitnessTestView } from '../components/fitness/FitnessTestView';
 import { MyFitness } from '../components/fitness/MyFitness';
 import { SportechFitnessLogo } from '../components/fitness/SportechFitnessLogo';
 import { LegalPolicyModal, type LegalPolicyTab } from '../components/modals/LegalPolicyModal';
@@ -40,7 +42,7 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
     return () => window.removeEventListener('popstate', moved);
   }, []);
   useEffect(() => {
-    const changed = last.current !== place.kind || place.kind === 'programme';
+    const changed = last.current !== place.kind || place.kind === 'programme' || place.kind === 'test';
     last.current = place.kind;
     if (place.kind === 'home' && goToList) {
       // A moment later, because the browser first puts its own old scroll place back.
@@ -59,7 +61,10 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
     setPlace(next);
   };
   const openProgramme = (id: string) => goTo({ kind: 'programme', id });
-  const openMy = () => (place.kind === 'my' ? main.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : goTo({ kind: 'my' }));
+  const openPage = (kind: 'my' | 'tests') => () => (place.kind === kind ? main.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : goTo({ kind }));
+  const openMy = openPage('my');
+  const openTests = openPage('tests');
+  const openTest = (id: string) => goTo({ kind: 'test', id });
   const showProgrammes = () => {
     if (place.kind === 'home') return programmes.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     goTo({ kind: 'home' });
@@ -72,6 +77,11 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
     window.history.replaceState(window.history.state, '', addressOf({ kind: 'home' }, window.location.href));
     setPlace({ kind: 'home' });
     setGoToList(true);
+  };
+  const closeTest = () => {
+    if (from === 'tests' || from === 'my') return window.history.back();
+    window.history.replaceState(window.history.state, '', addressOf({ kind: 'tests' }, window.location.href));
+    setPlace({ kind: 'tests' });
   };
 
   useEffect(() => {
@@ -90,7 +100,7 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip bg-[#F7F7F2] text-black">
-      <FitnessTopBar nav={nav} onProgrammes={showProgrammes} onMy={openMy} onOffers={place.kind === 'home' && content?.offers.length ? showOffers : undefined} />
+      <FitnessTopBar nav={nav} onProgrammes={showProgrammes} onMy={openMy} onTests={openTests} onOffers={place.kind === 'home' && content?.offers.length ? showOffers : undefined} />
       <PageHeroBanner
         variant="podcast"
         imageUrl={content?.heroImageUrl || ''}
@@ -107,7 +117,9 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
         </aside>
 
         {place.kind === 'programme' && <FitnessProgrammeView key={place.id} id={place.id} backTo={from === 'my' ? 'My fitness' : 'All programmes'} onBack={closeProgramme} />}
-        {place.kind === 'my' && <MyFitness onOpen={openProgramme} onProgrammes={showProgrammes} />}
+        {place.kind === 'my' && <MyFitness onOpen={openProgramme} onProgrammes={showProgrammes} onOpenTest={openTest} onTests={openTests} />}
+        {place.kind === 'tests' && <FitnessTestList onOpen={openTest} />}
+        {place.kind === 'test' && <FitnessTestView key={place.id} id={place.id} backTo={from === 'my' ? 'My fitness' : 'All fitness tests'} onBack={closeTest} />}
 
         {place.kind === 'home' && (<>
         {failed && (
@@ -128,7 +140,11 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
         <section ref={programmes} className="scroll-mt-24">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-[20px] font-extrabold sm:text-[24px]">Training programmes</h2>
-            {user && <button type="button" onClick={openMy} className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#245BFF] bg-white px-5 text-[14px] font-semibold text-[#245BFF] hover:bg-[#EEF2FF]"><Activity className="h-4 w-4" aria-hidden="true" />My fitness</button>}
+            {user && (
+              <div className="flex flex-wrap gap-2.5">
+                {([['Fitness tests', Timer, openTests], ['My fitness', Activity, openMy]] as const).map(([label, Icon, open]) => <button key={label} type="button" onClick={open} className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-[#245BFF] bg-white px-5 text-[14px] font-semibold text-[#245BFF] hover:bg-[#EEF2FF]"><Icon className="h-4 w-4" aria-hidden="true" />{label}</button>)}
+              </div>
+            )}
           </div>
           <FitnessProgrammeList onOpen={openProgramme} />
         </section>
