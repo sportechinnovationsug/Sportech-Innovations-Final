@@ -1,25 +1,34 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { fitnessHealthService, type ChildFitness } from '../../services/fitness/fitnessHealthService';
 import { closeChildAccount, consentMessage, myChildren, renewChild, setChildChat, type ChildRow } from '../../services/parentConsentService';
+import { ChildFitnessPart } from '../fitness/ChildFitnessPart';
 
 const day = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Kampala' }) : '';
 
 /** A parent's view of the accounts they gave permission for (task 10.5c). */
 export const MyChildrenPanel: React.FC<{ hideWhenEmpty?: boolean }> = ({ hideWhenEmpty = false }) => {
+  const [fitness, setFitness] = useState<ChildFitness[]>([]);
   const [rows, setRows] = useState<ChildRow[] | null>(null);
   const [asking, setAsking] = useState<{ id: string; what: 'close' | 'renew' } | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const loadFitness = useCallback(async () => {
+    // Fitness is an extra here: without it, the rest of the panel works as always.
+    setFitness(await fitnessHealthService.children().catch(() => []));
+  }, []);
   const load = useCallback(async () => {
     try {
-      setRows(await myChildren());
+      const children = await myChildren();
+      setRows(children);
+      if (children.some((c) => c.status === 'approved' && c.has_account)) void loadFitness();
     } catch {
       setRows([]);
       if (!hideWhenEmpty) setError('This could not be loaded. Please try again.');
     }
-  }, [hideWhenEmpty]);
+  }, [hideWhenEmpty, loadFitness]);
   useEffect(() => void load(), [load]);
 
   const act = async (work: () => Promise<void>) => {
@@ -52,6 +61,7 @@ export const MyChildrenPanel: React.FC<{ hideWhenEmpty?: boolean }> = ({ hideWhe
       {rows.map((r) => {
         const closed = r.status === 'closed';
         const waiting = r.status === 'waiting';
+        const inFitness = r.status === 'approved' ? fitness.find((f) => f.id === r.id) : undefined;
         return (
           <article key={r.id} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
             <div>
@@ -76,6 +86,7 @@ export const MyChildrenPanel: React.FC<{ hideWhenEmpty?: boolean }> = ({ hideWhe
                 <span>The child may write messages in Podcast chats and live classes. Other people can read them.</span>
               </label>
             )}
+            {inFitness && <ChildFitnessPart child={inFitness} name={r.child_name} onChanged={loadFitness} />}
             {asking?.id === r.id && asking.what === 'close' && (
               <div className="space-y-2 rounded-xl bg-red-50 p-3 text-red-800">
                 <p>

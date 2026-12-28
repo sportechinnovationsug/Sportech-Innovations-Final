@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, CalendarCheck, CheckCircle2, Clock, Dumbbell, Flame, Lock, Play, Trophy, type LucideIcon } from 'lucide-react';
+import { useAccountRules } from '../../hooks/useAccountRules';
 import { fitnessListService, type ProgrammeCard } from '../../services/fitness/fitnessListService';
 import { fitnessTrainingService } from '../../services/fitness/fitnessTrainingService';
 import { isComplete, longTime, progressOf, startedProgrammes, type FinishedTraining, type StartedProgramme } from '../../services/fitness/myFitness';
@@ -17,6 +18,7 @@ const Bar: React.FC<{ done: number; of: number; name: string }> = ({ done, of, n
 
 /** Sportech Fitness, piece F11: the own page of a signed-in person. */
 export const MyFitness: React.FC<{ onOpen: (programme: string) => void; onProgrammes: () => void; onOpenTest: (test: string) => void; onTests: () => void }> = ({ onOpen, onProgrammes, onOpenTest, onTests }) => {
+  const { isChild } = useAccountRules();
   const [data, setData] = useState<{ all: FinishedTraining[]; cards: ProgrammeCard[] } | null>(null);
   const [failed, setFailed] = useState('');
   const [next, setNext] = useState('');
@@ -54,7 +56,7 @@ export const MyFitness: React.FC<{ onOpen: (programme: string) => void; onProgra
   const heading = (
     <div>
       <h2 className="text-[26px] font-extrabold sm:text-[32px]">My fitness</h2>
-      <p className="mt-1 flex items-center gap-1.5 text-[14px] text-[#5E6168]"><Lock className="h-4 w-4 shrink-0" aria-hidden="true" />Only you see this page.</p>
+      <p className="mt-1 flex items-center gap-1.5 text-[14px] text-[#5E6168]"><Lock className="h-4 w-4 shrink-0" aria-hidden="true" />{isChild ? 'Only you see this page. Your parent or guardian sees how many trainings you finished, and when the last one was.' : 'Only you see this page.'}</p>
     </div>
   );
   if (failed) return <div className="space-y-5">{heading}<section role="alert" className={`${cardSurface} p-8 text-center text-[15px]`}><p>{failed}</p><button type="button" onClick={() => void load()} className={`${plain} mt-4`}>Try again</button></section></div>;
