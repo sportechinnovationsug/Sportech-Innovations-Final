@@ -1,3 +1,4 @@
+import { REFUND_RULE } from '../services/fitness/refundRule';
 import { mayRead, type HelpService, type HelpTopicId } from './helpContent';
 
 /**
@@ -84,10 +85,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
       ['Do I need an account to train?', 'You can look at the programmes without an account. To train, to do tests and to see your progress you need one. It is free.', 'fitness-start'],
       ['Are the training programmes free?', 'Some are free, others have a price. The price is on the programme. You pay once and keep it.', 'fitness-pay'],
       ['Can I try a paid programme before I pay?', 'Yes. The first training day is free with your account.', 'fitness-pay'],
+      ['Can I get my money back for a programme?', REFUND_RULE, 'fitness-pay'],
       ['Do I need a gym or equipment for the programmes?', 'Not always. Use the filter “I have” to find programmes without any equipment.', 'fitness-equipment'],
       ['Do you save my answers to the health questions?', 'No. We keep only the date when you finished them.', 'fitness-health'],
       ['I am ill, injured or pregnant. Can I train?', 'Please ask a doctor first, and show the doctor the programme you want to do.', 'fitness-health'],
-      ['Who sees my trainings and test results?', 'Only you. If you are under 18, your parent or guardian sees how many trainings you finished and when the last one was, but not your test results.', 'fitness-progress'],
+      ['Who sees my trainings and test results?', 'Only you. If you are under 18, your parent or guardian sees how many trainings you finished and when the last one was, but not your test results. For a refund, our team sees how many training days you finished after paying.', 'fitness-progress'],
       ['I had to stop in the middle of a training. What now?', 'Open the same day again on the same phone within one day and press “Continue training”.', 'fitness-training'],
       ['Are there trainings in Luganda or Swahili?', 'Our trainers can make sessions in English, Luganda and Swahili. Choose the language above the list to see what there is now.', 'fitness-languages'],
       ['Who checks the training programmes?', 'A checker chosen by Sportech looks at the videos, steps and safety tips before a programme is shown. The name of the checker is on the programme.', 'fitness-start'],

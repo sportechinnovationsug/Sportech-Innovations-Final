@@ -49,6 +49,7 @@ const SportechShopPage = lazy(() =>
   import('./pages/SportechShopPage').then((m) => ({ default: m.SportechShopPage }))
 );
 import { educationService } from './services/educationService';
+import { useCanOpenFitness } from './hooks/useCanOpenFitness';
 import { FITNESS_PARAMS, FITNESS_PLACE_EVENT, addressOf, askAdminSection, bellTarget, type FitnessPlace } from './services/fitness/fitnessAddress';
 import { errorReportService, subscribeErrorReportChanges } from './services/errorReportService';
 import { Service, Sport, Course, CourseCategory, ServiceId } from './types';
@@ -271,8 +272,7 @@ function AppContent() {
   const hasInnovationsAdmin = hasPlatformAdminAccess(rbacCtx, 'sportech-innovations');
   const hasPodcastAdmin = hasPlatformAdminAccess(rbacCtx, 'sportech-podcast');
   const hasShopAdmin = hasPlatformAdminAccess(rbacCtx, 'sportech-shop');
-  // Fitness is open to its administrators only, until piece F17.
-  const canOpenFitness = hasPlatformAdminAccess(rbacCtx, 'sportech-fitness');
+  const canOpenFitness = useCanOpenFitness();
   const canEditInnovations = isSuperAdmin || hasInnovationsAdmin;
   const [checkingEmailVerify, setCheckingEmailVerify] = useState(false);
   const [resendingEmailVerify, setResendingEmailVerify] = useState(false);

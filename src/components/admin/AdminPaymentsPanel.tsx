@@ -36,7 +36,7 @@ const STATUS_STYLE: Record<string, string> = {
 
 type Filter = 'all' | 'paid' | 'refunds' | 'other';
 
-export const AdminPaymentsPanel: React.FC<{ service: 'education' | 'shop' | 'fitness' }> = ({ service }) => {
+export const AdminPaymentsPanel: React.FC<{ service: 'education' | 'shop' | 'fitness'; /** A line under a paid payment, for example what the refund rule says. */ noteFor?: (paymentId: string) => string | null }> = ({ service, noteFor }) => {
   const [rows, setRows] = useState<AdminPayment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -248,6 +248,7 @@ export const AdminPaymentsPanel: React.FC<{ service: 'education' | 'shop' | 'fit
                   Refund needed: {p.service === 'fitness' ? 'this payment did not open anything new, for example because the programme was already open.' : 'this payment arrived after the order was cancelled.'} Press "Request refund".
                 </p>
               )}
+              {p.status === 'paid' && !p.paidAfterCancel && noteFor?.(p.id) && <p className="mt-2 text-[13px] text-[#4A4A45]">Refund rule: {noteFor(p.id)}</p>}
               {p.status === 'paid' && p.refundError && (
                 <p className="mt-2 text-[12px] text-red-700">Last refund request was not accepted: {p.refundError}</p>
               )}

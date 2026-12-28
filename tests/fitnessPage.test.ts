@@ -37,7 +37,8 @@ test('wrong values are repaired', () => {
 
 test('only Fitness administrators can open the page; everyone else goes to the start page', () => {
   const app = read('src/App.tsx');
-  assert.match(app, /canOpenFitness = hasPlatformAdminAccess\(rbacCtx, 'sportech-fitness'\)/);
+  assert.match(app, /canOpenFitness = useCanOpenFitness\(\)/);
+  assert.match(read('src/hooks/useCanOpenFitness.ts'), /return hasPlatformAdminAccess\([\s\S]*'sportech-fitness'\s*\)/);
   assert.match(app, /currentView === 'sportech-fitness' && canOpenFitness && \(\s*<SportechFitnessPage/);
   assert.match(app, /currentView !== 'sportech-fitness' \|\| authLoading \|\| canOpenFitness\) return;/);
   const sql = read('supabase/migrations/20261227000044_fitness_page.sql');

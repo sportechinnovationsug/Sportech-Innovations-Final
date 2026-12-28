@@ -7,6 +7,8 @@
  * - The Shop's return and warranty rules are not repeated: `policy` shows the text of ShopPolicyTexts.
  */
 
+import { REFUND_RULE } from '../services/fitness/refundRule';
+
 export type HelpService = 'innovations' | 'education' | 'podcast' | 'shop' | 'fitness';
 
 /** What a button under an answer does. App.tsx (HelpCentreHost) carries it out. */
@@ -616,7 +618,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     summary: 'My fitness: trainings, weeks in a row, history', words: 'fitness history statistics results streak',
     body: [
       { p: 'Open **My fitness**. There you find your next training, the trainings of this week, your weeks in a row, your training time, your programmes and your history.' },
-      { p: 'Only you see this page. If you are under 18, your parent or guardian sees how many trainings you finished and when the last one was.' },
+      { p: 'Only you see this page. If you are under 18, your parent or guardian sees how many trainings you finished and when the last one was. For a refund, our team sees how many training days you finished after paying.' },
       { p: 'A training counts when you finish it with at least one set done.' },
     ],
     actions: [{ label: 'Open My fitness', do: 'my-fitness' }], related: ['fitness-tests', 'fitness-training'],
@@ -638,9 +640,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { p: 'Some programmes are free, others have a price. You pay **once** for a programme and keep it. There is no monthly payment.' },
       { steps: ['Sign in and open the programme.', 'Try the first training day for free.', 'Press **Pay now online**. You pay by mobile money or card through Pesapal.', 'The other days open as soon as the payment is confirmed.'] },
       { p: 'If the page says that online payment is coming soon, or if you want to pay in another way, press **Write to us** on the programme. We open the programme when we have your payment.' },
-      { p: 'Is something wrong with your payment or your programme? Write to us with the name of the programme, the date and the amount. Never send your PIN.' },
+      { h: 'Refunds' },
+      { p: REFUND_RULE },
+      { p: 'You always get the full amount back if you paid twice. After a refund the programme closes.' },
+      { p: 'Is something wrong with your payment or your programme? Do you want a refund? Write to us with the name of the programme, the date and the amount. Never send your PIN.' },
     ],
-    related: ['charged-not-open', 'safe-payment', 'fitness-children'],
+    actions: [{ label: 'Read the terms', do: 'policy-terms' }], related: ['charged-not-open', 'safe-payment', 'fitness-children'],
   },
   {
     id: 'fitness-children', topic: 'fitness', title: 'Fitness for a child under 18',
