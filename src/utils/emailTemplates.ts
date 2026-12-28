@@ -512,3 +512,111 @@ export function ownerParentEmail(site: string): EmailMessage {
     internal: true,
   });
 }
+
+export interface FitnessEmailData {
+  programmeId?: string;
+  programme?: string | null;
+  name?: string;
+  amountUgx?: number | string | null;
+  /** Paid with the test version of Pesapal: no real money. */
+  test?: boolean;
+  /** Paid, but nothing new opened: the money goes back. */
+  refundNeeded?: boolean;
+  /** Set when a parent paid. Only ever sent to that parent. */
+  childName?: string | null;
+  checkedBy?: string;
+  note?: string;
+}
+export type FitnessEmailKind = 'paid' | 'given' | 'refunded' | 'waiting' | 'approved' | 'returned';
+
+/** Emails about one Fitness programme (Fitness piece F16a). Nothing about health is ever in them. */
+export function fitnessEmail(kind: FitnessEmailKind, d: FitnessEmailData, site: string): EmailMessage {
+  const title = line(d.programme, 120) || 'your programme';
+  const child = line(d.childName, 80);
+  const hello = `Hello ${firstName(d.name || '')}.`;
+  const home = `${site}/?section=sportech-fitness`;
+  const page = d.programmeId ? `${home}&programme=${encodeURIComponent(d.programmeId)}` : home;
+  const amount = Number(d.amountUgx) || 0;
+  const testNote = d.test && amount ? ['This was a test payment. No real money was used.'] : [];
+  const words: Record<FitnessEmailKind, { subject: string; heading: string; body: string[]; button: string }> = {
+    paid: {
+      subject: `Payment received: ${title}`,
+      heading: child ? `The programme is open for ${child}` : 'Your programme is open',
+      body: [
+        `${hello} We received your payment. Thank you.`,
+        child ? `${child} can now train with the whole programme, signed in with the child's own account.` : `You can now train with the whole programme ${title}. You pay once and keep it.`,
+        ...testNote,
+      ],
+      button: child ? 'See the programme' : 'Start training',
+    },
+    given: {
+      subject: `Your programme is open: ${title}`,
+      heading: 'Your programme is open',
+      body: [`${hello} Sportech Fitness opened the whole programme ${title} for you.`],
+      button: 'Start training',
+    },
+    refunded: {
+      subject: `Your refund: ${title}`,
+      heading: 'Your payment was refunded',
+      body: [`${hello} We refunded your payment for ${title}. It goes back the way you paid, which can take a few days.`, ...testNote],
+      button: 'Open Sportech Fitness',
+    },
+    waiting: {
+      subject: `Please check a programme: ${title}`,
+      heading: 'A programme waits for your check',
+      body: [
+        `${title} is ready to be checked. Visitors cannot see it until a checker approves it.`,
+        'Sign in, open the Fitness admin page and choose Programmes. Look at the videos, steps and safety tips, then approve it or send it back with a note.',
+      ],
+      button: 'Open Sportech Fitness',
+    },
+    approved: {
+      subject: `Approved: ${title}`,
+      heading: 'Your programme is approved',
+      body: [`${line(d.checkedBy, 80) || 'A checker'} approved ${title}. You can show it now: open the Fitness admin page and choose Programmes.`],
+      button: 'Open Sportech Fitness',
+    },
+    returned: {
+      subject: `Please change something: ${title}`,
+      heading: 'Your programme was sent back',
+      body: [`${line(d.checkedBy, 80) || 'A checker'} looked at ${title} and asks you to change something. Then send it for checking again.`],
+      button: 'Open Sportech Fitness',
+    },
+  };
+  const w = words[kind];
+  const aboutMoney = kind === 'paid' || kind === 'refunded';
+  const team = kind === 'waiting' || kind === 'approved' || kind === 'returned';
+  return build({
+    service: 'Sportech Fitness',
+    subject: w.subject,
+    heading: w.heading,
+    paragraphs: w.body,
+    rows: aboutMoney && amount ? [[title, ugx(amount)]] : undefined,
+    message: kind === 'returned' ? lines(d.note, 500) || undefined : undefined,
+    button: { label: w.button, url: kind === 'paid' || kind === 'given' ? page : home },
+    reason: team ? 'You received this email because you work on Sportech Fitness.' : 'You received this email because of a programme opened with your Sportech account.',
+    internal: team,
+  });
+}
+
+/** Tells Sportech about an online payment. A child is never named. */
+export function ownerFitnessEmail(d: FitnessEmailData, site: string): EmailMessage {
+  const title = line(d.programme, 120) || 'a programme';
+  const amount = Number(d.amountUgx) || 0;
+  return build({
+    service: 'Sportech Fitness',
+    subject: d.refundNeeded ? `Refund needed: ${title}` : `New payment: ${title}, ${ugx(amount)}`,
+    heading: d.refundNeeded ? 'A payment must be refunded' : 'Someone paid for a programme',
+    paragraphs: [
+      d.refundNeeded
+        ? 'This payment opened nothing new: the programme was already open for the person, or it is no longer there. Open the Fitness admin page, choose Payments and press “Request refund”.'
+        : 'The programme opened by itself. You do not need to do anything.',
+      ...(d.test ? ['This was a test payment. No real money was used.'] : []),
+    ],
+    rows: [[title, ugx(amount)]],
+    details: [['Paid by', line(d.name, 100) || 'No name']],
+    button: { label: 'Open Sportech Fitness', url: `${site}/?section=sportech-fitness` },
+    reason: 'You received this email because you manage Sportech Fitness.',
+    internal: true,
+  });
+}

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Bell, BookOpen, Mic, ShoppingBag } from 'lucide-react';
+import { Bell, BookOpen, Dumbbell, Mic, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { notificationsService, timeAgo, type AppNotification } from '../../services/notificationsService';
 import { topBarIconButton } from './topBarStyles';
@@ -16,6 +16,7 @@ const ICON: Record<string, React.ReactNode> = {
   education: <BookOpen className="w-4 h-4" />,
   podcast: <Mic className="w-4 h-4" />,
   shop: <ShoppingBag className="w-4 h-4" />,
+  fitness: <Dumbbell className="w-4 h-4" />,
 };
 
 /** The app listens for this event and opens the page a notification points to. */

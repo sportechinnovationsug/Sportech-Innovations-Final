@@ -13,7 +13,7 @@ import { FitnessTestView } from '../components/fitness/FitnessTestView';
 import { MyFitness } from '../components/fitness/MyFitness';
 import { SportechFitnessLogo } from '../components/fitness/SportechFitnessLogo';
 import { LegalPolicyModal, type LegalPolicyTab } from '../components/modals/LegalPolicyModal';
-import { addressOf, placeInAddress, type FitnessPlace } from '../services/fitness/fitnessAddress';
+import { FITNESS_PLACE_EVENT, addressOf, placeInAddress, type FitnessPlace } from '../services/fitness/fitnessAddress';
 import { fitnessPageService, type FitnessPageContent } from '../services/fitness/fitnessPageService';
 
 /**
@@ -61,6 +61,13 @@ export const SportechFitnessPage: React.FC<{ nav: FitnessNavigation }> = ({ nav 
     setPlace(next);
   };
   const openProgramme = (id: string) => goTo({ kind: 'programme', id });
+  const openFromBell = useRef(openProgramme);
+  openFromBell.current = openProgramme;
+  useEffect(() => {
+    const asked = (e: Event) => openFromBell.current(String((e as CustomEvent).detail));
+    window.addEventListener(FITNESS_PLACE_EVENT, asked);
+    return () => window.removeEventListener(FITNESS_PLACE_EVENT, asked);
+  }, []);
   const openPage = (kind: 'my' | 'tests') => () => (place.kind === kind ? main.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : goTo({ kind }));
   const openMy = openPage('my');
   const openTests = openPage('tests');

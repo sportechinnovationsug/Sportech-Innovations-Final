@@ -21,3 +21,29 @@ export const addressOf = (place: FitnessPlace, current: string): string => {
   if (place.kind === 'my' || place.kind === 'tests') url.searchParams.set('fitness', place.kind);
   return url.toString();
 };
+
+/** A bell message asks the open Fitness page, or the Fitness admin page, to go somewhere. */
+export const FITNESS_PLACE_EVENT = 'sportech:fitness-place';
+export const FITNESS_ADMIN_EVENT = 'sportech:fitness-admin';
+
+export type FitnessBellTarget = { programme: string } | { admin: 'programmes' | 'payments' };
+
+/** The place a bell message points to, or null when it is not about Fitness. */
+export const bellTarget = (link: string): FitnessBellTarget | null => {
+  if (link === 'fitness-programmes') return { admin: 'programmes' };
+  if (link === 'fitness-payments') return { admin: 'payments' };
+  const id = link.startsWith('fitness-programme:') ? link.slice(18) : '';
+  return REAL_ID.test(id) ? { programme: id } : null;
+};
+
+let wantedSection: 'programmes' | 'payments' | null = null;
+/** Remembered until the admin page is open, because it may still have to load. */
+export const askAdminSection = (section: 'programmes' | 'payments'): void => {
+  wantedSection = section;
+  window.dispatchEvent(new Event(FITNESS_ADMIN_EVENT));
+};
+export const takeAdminSection = () => {
+  const section = wantedSection;
+  wantedSection = null;
+  return section;
+};
