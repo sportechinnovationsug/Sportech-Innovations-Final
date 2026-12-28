@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, ClipboardList, Dumbbell, Languages, Search } from 'lucide-react';
 import { EXERCISE_EQUIPMENT, EXERCISE_LEVELS } from '../../services/fitness/fitnessExercisesService';
 import {
-  NO_CARD_FILTER, filterCards, fitnessListService, isFiltering, type CardFilter, type ProgrammeCard,
+  NO_CARD_FILTER, filterCards, fitnessListService, isFiltering, priceText, type CardFilter, type ProgrammeCard,
 } from '../../services/fitness/fitnessListService';
 import { PROGRAMME_AUDIENCES, PROGRAMME_GOALS } from '../../services/fitness/fitnessProgrammesService';
 import { SESSION_LANGUAGES, languageText, type SessionLanguage } from '../../services/fitness/fitnessLanguages';
@@ -85,6 +85,7 @@ export const FitnessProgrammeList: React.FC<{ onOpen: (id: string) => void }> = 
                 <div className="relative aspect-video bg-[#EEF2FF]">
                   {picture ? <img src={picture} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-[#245BFF]"><ClipboardList className="h-10 w-10" aria-hidden="true" /></span>}
                   <span className="absolute left-3 top-3 rounded-full bg-black px-3 py-1 text-[12px] font-bold text-white">{EXERCISE_LEVELS[p.level]}</span>
+                  <span className={`absolute right-3 top-3 rounded-full px-3 py-1 text-[12px] font-bold ${p.mine || p.priceUgx === 0 ? 'bg-[#0B7A3B] text-white' : 'bg-white text-black'}`}>{priceText(p)}</span>
                 </div>
                 <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
                   <p className="text-[13px] font-semibold text-[#245BFF]">{PROGRAMME_GOALS[p.goal]}</p>

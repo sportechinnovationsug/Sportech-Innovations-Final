@@ -6,6 +6,7 @@ import {
   PROGRAMME_AUDIENCES, PROGRAMME_GOALS, PROGRAMME_STATUS, fitnessProgrammesService, programmeSize, type FitnessProgramme,
 } from '../../services/fitness/fitnessProgrammesService';
 import { SESSION_LANGUAGES } from '../../services/fitness/fitnessLanguages';
+import { formatUGX } from '../../services/shop/shopFormat';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
 import { FitnessProgrammeForm } from './FitnessProgrammeForm';
 import { FitnessProgrammeReview } from './FitnessProgrammeReview';
@@ -88,7 +89,7 @@ export const FitnessProgrammesSection: React.FC = () => {
           programme={open === 'new' ? null : open}
           onClose={(saved) => {
             setOpen(null);
-            setNote(saved ? { ok: true, text: saved === 'sent' ? 'The programme is saved and waits for checking.' : 'The programme is saved. Send it for checking when it is finished.' } : null);
+            setNote(saved ? { ok: true, text: saved === 'price' ? 'The new price is saved.' : saved === 'sent' ? 'The programme is saved and waits for checking.' : 'The programme is saved. Send it for checking when it is finished.' } : null);
             if (saved) void load();
           }}
         />
@@ -127,7 +128,7 @@ export const FitnessProgrammesSection: React.FC = () => {
                 <div className="flex flex-1 flex-col gap-3 p-4">
                   <div className="flex-1">
                     <h4 className="break-words text-[16px] font-bold text-black">{p.name}</h4>
-                    <p className="mt-1 text-[14px] font-medium text-black">{count(size.weeks, 'week')}, {count(size.training, 'training day')}</p>
+                    <p className="mt-1 text-[14px] font-medium text-black">{count(size.weeks, 'week')}, {count(size.training, 'training day')} · {p.priceUgx ? formatUGX(p.priceUgx) : 'Free'}</p>
                     <p className="mt-1 text-[13px] text-[#5E6168]">{EXERCISE_LEVELS[p.level]} · {PROGRAMME_GOALS[p.goal]} · {PROGRAMME_AUDIENCES[p.audience]} · {SESSION_LANGUAGES[p.language]}</p>
                     {p.note && p.status !== 'approved' && <p className="mt-2 line-clamp-3 whitespace-pre-line text-[13px] text-[#A5131D]">{p.note}</p>}
                   </div>

@@ -1,4 +1,5 @@
 import { getSupabase } from '../../backend/supabase/client';
+import { formatUGX } from '../shop/shopFormat';
 import { EXERCISE_LEVELS, type ExerciseEquipment, type ExerciseLevel } from './fitnessExercisesService';
 import { toLanguage, type SessionLanguage } from './fitnessLanguages';
 import type { ProgrammeAudience, ProgrammeGoal, PlanWeek } from './fitnessProgrammesService';
@@ -17,6 +18,10 @@ export interface ProgrammeCard {
   weeks: number;
   trainingDays: number;
   language: SessionLanguage;
+  /** 0 = free. */
+  priceUgx: number;
+  /** A paid programme this person has. */
+  mine: boolean;
 }
 
 export interface CardFilter { search: string; level: string; goal: string; audience: string; equipment: string; language: string }
@@ -59,6 +64,8 @@ export interface ProgrammePage {
   goal: ProgrammeGoal;
   audience: ProgrammeAudience;
   language: SessionLanguage;
+  priceUgx: number;
+  mine: boolean;
   checkedBy: string;
   checkedAt: string;
   plan: PlanWeek[];
@@ -97,10 +104,14 @@ export function toProgrammePage(raw: unknown): ProgrammePage | null {
   return {
     id: String(r.id), name: String(r.name), summary: String(r.summary ?? ''), picture: (r.picture as string) || null,
     level: r.level as ExerciseLevel, goal: r.goal as ProgrammeGoal, audience: r.audience as ProgrammeAudience, language: toLanguage(r.language),
+    priceUgx: Number(r.price_ugx) || 0, mine: r.mine === true,
     checkedBy: (r.checked_by as string) || '', checkedAt: (r.checked_at as string) || '',
     plan: (r.plan as PlanWeek[]) || [], full: r.full === true, openDay: (r.open_day as string) || '', exercises, needs: [...needs.values()],
   };
 }
+
+/** "Free", "USh 20,000", or "Yours" for a paid programme the person has. */
+export const priceText = (p: { priceUgx: number; mine: boolean }) => (p.priceUgx === 0 ? 'Free' : p.mine ? 'Yours' : formatUGX(p.priceUgx));
 
 type Row = Record<string, unknown>;
 export const fitnessListService = {
@@ -127,6 +138,8 @@ export const fitnessListService = {
         weeks: Number(r.weeks) || 0,
         trainingDays: Number(r.training_days) || 0,
         language: toLanguage(r.language),
+        priceUgx: Number(r.price_ugx) || 0,
+        mine: r.mine === true,
       }))
       .sort((a, b) => levels.indexOf(a.level) - levels.indexOf(b.level) || a.name.localeCompare(b.name));
   },

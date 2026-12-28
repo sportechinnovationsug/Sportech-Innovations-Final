@@ -5,6 +5,7 @@ import { FitnessBrandSection } from './FitnessBrandSection';
 import { FitnessExercisesSection } from './FitnessExercisesSection';
 import { FitnessCheckersSection } from './FitnessCheckersSection';
 import { FitnessHomeSection } from './FitnessHomeSection';
+import { FitnessPaymentsSection } from './FitnessPaymentsSection';
 import { FitnessProgrammesSection } from './FitnessProgrammesSection';
 import { FitnessTestsSection } from './FitnessTestsSection';
 
@@ -13,6 +14,7 @@ const SECTIONS = [
   { id: 'exercises', label: 'Exercises' },
   { id: 'programmes', label: 'Programmes' },
   { id: 'tests', label: 'Fitness tests' },
+  { id: 'payments', label: 'Payments' },
   { id: 'checkers', label: 'Checkers' },
   { id: 'brand', label: 'Logo & Slogan' },
 ] as const;
@@ -40,6 +42,8 @@ export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPa
       <div hidden={section !== 'exercises'}><FitnessExercisesSection /></div>
       <div hidden={section !== 'programmes'}><FitnessProgrammesSection /></div>
       <div hidden={section !== 'tests'}><FitnessTestsSection /></div>
+      {/* Opened fresh each time, so new payments and prices show. */}
+      {section === 'payments' && <FitnessPaymentsSection />}
       {isSuperAdmin && <div hidden={section !== 'checkers'}><FitnessCheckersSection /></div>}
       <div hidden={section !== 'brand'}><FitnessBrandSection /></div>
     </div>

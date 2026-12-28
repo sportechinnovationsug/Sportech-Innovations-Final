@@ -3,10 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { NO_CARD_FILTER, filterCards, isFiltering, type ProgrammeCard } from '../src/services/fitness/fitnessListService';
+import { priceText, NO_CARD_FILTER, filterCards, isFiltering, type ProgrammeCard } from '../src/services/fitness/fitnessListService';
 
 const card = (name: string, part: Partial<ProgrammeCard> = {}): ProgrammeCard => ({
-  id: name, name, summary: '', picture: null, youtubeId: null, level: 'beginner', goal: 'general', audience: 'everyone', equipment: 'none', weeks: 4, trainingDays: 12, language: 'en', ...part,
+  id: name, name, summary: '', picture: null, youtubeId: null, level: 'beginner', goal: 'general', audience: 'everyone', equipment: 'none', weeks: 4, trainingDays: 12, language: 'en', priceUgx: 0, mine: false, ...part,
 });
 const all = [
   card('Home start', { summary: 'Easy training at home.' }),
@@ -42,4 +42,10 @@ test('until Fitness opens, the list is empty for everyone but its administrators
   const sql = fs.readFileSync('supabase/migrations/20261228000048_fitness_programme_list.sql', 'utf8');
   assert.match(sql, /can_see_fitness\(\)[\s\S]{0,120}select private\.is_fitness_admin\(\)/);
   assert.match(sql, /where p\.is_shown and p\.status = 'approved' and \(select private\.can_see_fitness\(\)\)/);
+});
+
+test('a card says what the programme costs', () => {
+  assert.equal(priceText({ priceUgx: 0, mine: false }), 'Free');
+  assert.match(priceText({ priceUgx: 20000, mine: false }), /20,000/);
+  assert.equal(priceText({ priceUgx: 20000, mine: true }), 'Yours');
 });

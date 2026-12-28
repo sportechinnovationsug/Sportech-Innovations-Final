@@ -2,11 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Save, Send, Trash2, Upload } from 'lucide-react';
 import { EXERCISE_LEVELS, EXERCISE_LIMITS, fitnessExercisesService, type FitnessExercise } from '../../services/fitness/fitnessExercisesService';
 import {
-  PROGRAMME_AUDIENCES, PROGRAMME_GOALS, PROGRAMME_LIMITS, fitnessProgrammesService, newProgramme, otherLanguages, programmeProblem,
+  PROGRAMME_AUDIENCES, PROGRAMME_GOALS, PROGRAMME_LIMITS, fitnessProgrammesService, newProgramme, otherLanguages, priceOf, programmeProblem,
   type FitnessProgramme, type ProgrammeInput,
 } from '../../services/fitness/fitnessProgrammesService';
 import { readAndCompressImage } from '../../utils/fileUpload';
-import { fieldInput, fieldLabel, fieldLabelNote, fieldSelect } from '../common/formStyles';
+import { fieldHint, fieldInput, fieldLabel, fieldLabelNote, fieldSelect } from '../common/formStyles';
 import { FitnessPlanEditor } from './FitnessPlanEditor';
 import { SessionLanguageField } from './SessionLanguageField';
 
@@ -14,7 +14,7 @@ const box = 'space-y-4 rounded-2xl border border-[#E2E2DC] bg-white p-5 sm:p-6';
 const line = 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border px-4 text-[14px] font-semibold';
 
 /** Add or change one programme. */
-export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null; onClose: (saved: '' | 'saved' | 'sent') => void }> = ({ programme, onClose }) => {
+export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null; onClose: (saved: '' | 'saved' | 'sent' | 'price') => void }> = ({ programme, onClose }) => {
   const [form, setForm] = useState<ProgrammeInput>(() => programme ?? newProgramme());
   const [library, setLibrary] = useState<FitnessExercise[] | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -22,6 +22,9 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
   const [busy, setBusy] = useState<'' | 'file' | 'save'>('');
   const [error, setError] = useState('');
   const [changed, setChanged] = useState(false);
+  // The price is not part of the check, so a new price alone needs no new approval.
+  const [price, setPrice] = useState(() => (programme?.priceUgx ? programme.priceUgx.toLocaleString('en-US') : ''));
+  const [newPrice, setNewPrice] = useState(false);
   const [leaving, setLeaving] = useState(false);
   // Set when a new programme was saved but sending it for checking failed: the next try changes that one.
   const [savedId, setSavedId] = useState<string | null>(null);
@@ -61,14 +64,19 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
 
   const save = async (send: boolean) => {
     // Nothing changed on a programme that already waits or is approved: nothing to send again.
-    if (!changed && (programme?.status === 'waiting' || programme?.status === 'approved')) return onClose('');
-    const problem = programmeProblem(form, byId, send);
+    const checked = !changed && (programme?.status === 'waiting' || programme?.status === 'approved');
+    if (checked && !newPrice) return onClose('');
+    const priceUgx = priceOf(price);
+    if (priceUgx === null) return setError('The price must be between 1,000 and 5,000,000 shillings. Leave it empty for a free programme.');
+    const problem = programmeProblem(form, byId, send && !checked);
     if (problem) return setError(problem);
+    const input = { ...form, priceUgx };
     setBusy('save');
     try {
-      const id = programme?.id ?? savedId ?? (await fitnessProgrammesService.create(form));
+      const id = programme?.id ?? savedId ?? (await fitnessProgrammesService.create(input));
       setSavedId(id);
-      if (programme || savedId) await fitnessProgrammesService.update(id, form);
+      if (programme || savedId) await fitnessProgrammesService.update(id, input);
+      if (checked) return onClose('price');
       if (send) await fitnessProgrammesService.sendForCheck(id);
       onClose(send ? 'sent' : 'saved');
     } catch (err) {
@@ -87,19 +95,24 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
   return (
     <form onSubmit={(e) => { e.preventDefault(); void save(false); }} noValidate className="space-y-5">
       <div className="flex items-center gap-3">
-        <button type="button" onClick={() => (changed && !leaving ? setLeaving(true) : onClose(''))} aria-label="Back to all programmes" className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#C9CAC4] bg-white hover:bg-[#F7F7F2]"><ArrowLeft className="h-5 w-5" aria-hidden="true" /></button>
+        <button type="button" onClick={() => ((changed || newPrice) && !leaving ? setLeaving(true) : onClose(''))} aria-label="Back to all programmes" className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#C9CAC4] bg-white hover:bg-[#F7F7F2]"><ArrowLeft className="h-5 w-5" aria-hidden="true" /></button>
         <h3 className="min-w-0 break-words text-[18px] font-bold text-black">{programme ? programme.name : 'New programme'}</h3>
       </div>
       {leaving && <p role="alert" className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] font-medium text-[#6B4500]">Your changes are not saved. Press the arrow again to leave without saving.</p>}
 
       {programme?.status === 'returned' && <p className="whitespace-pre-line rounded-[12px] bg-[#FBE9EA] p-3 text-[14px] text-[#A5131D]"><strong>Sent back by {programme.checkedByName || 'the checker'}:</strong> {programme.note}</p>}
-      {programme?.status === 'approved' && <p className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] text-[#6B4500]">This programme is approved. If you change it, it is hidden until it is checked again.</p>}
+      {programme?.status === 'approved' && <p className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] text-[#6B4500]">This programme is approved. If you change it, it is hidden until it is checked again. Only the price can change without a new check.</p>}
 
       <section className={box}>
         <div><label htmlFor="pr-name" className={fieldLabel}>Name</label><input id="pr-name" value={form.name} maxLength={PROGRAMME_LIMITS.name} onChange={(e) => change({ name: e.target.value })} className={fieldInput()} /></div>
         <div><label htmlFor="pr-summary" className={fieldLabel}>Short text</label><textarea id="pr-summary" rows={3} value={form.summary} maxLength={PROGRAMME_LIMITS.summary} placeholder="What do people get, in one or two sentences?" onChange={(e) => change({ summary: e.target.value })} className={fieldInput({ extra: '!h-auto min-h-[88px] py-2.5' })} /></div>
         <SessionLanguageField id="pr-language" language={form.language} onChange={change} />
         <div className="grid gap-4 sm:grid-cols-3">{choice('level', 'Level', EXERCISE_LEVELS)}{choice('goal', 'Goal', PROGRAMME_GOALS)}{choice('audience', 'For whom', PROGRAMME_AUDIENCES)}</div>
+        <div>
+          <label htmlFor="pr-price" className={fieldLabel}>Price in shillings <span className={fieldLabelNote}>(leave empty: free)</span></label>
+          <input id="pr-price" inputMode="numeric" value={price} maxLength={12} placeholder="For example: 20,000" aria-describedby="pr-price-hint" onChange={(e) => { setPrice(e.target.value); setNewPrice(true); setLeaving(false); setError(''); }} className={fieldInput()} />
+          <p id="pr-price-hint" className={fieldHint}>People pay once and keep the programme. The first training day is always free to try. Who trained with it while it was free keeps it.</p>
+        </div>
         <div>
           <span className={fieldLabel}>Picture <span className={fieldLabelNote}>(optional)</span></span>
           {form.picture && <img src={form.picture} alt="Picture of the programme" className="mb-2 aspect-video w-full max-w-md rounded-[14px] object-cover" />}
