@@ -4,6 +4,7 @@ import { EXERCISE_EQUIPMENT, EXERCISE_LEVELS } from '../../services/fitness/fitn
 import { fitnessListService, programmeEquipment, type ProgrammePage } from '../../services/fitness/fitnessListService';
 import { PROGRAMME_AUDIENCES, PROGRAMME_GOALS, programmeSize } from '../../services/fitness/fitnessProgrammesService';
 import { cardSurface } from '../common/cardStyles';
+import { FitnessHealthCard } from './FitnessHealthCard';
 import { FitnessPlanLine } from './FitnessPlanLine';
 import { exercisePicture } from './FitnessVideo';
 
@@ -91,6 +92,8 @@ export const FitnessProgrammeView: React.FC<{ id: string; onBack: () => void }> 
       </header>
 
       <p className="flex items-start gap-3 rounded-[16px] bg-[#FFF6E0] p-4 text-[14px] leading-relaxed"><HeartPulse className="mt-0.5 h-5 w-5 shrink-0 text-[#8A5A00]" aria-hidden="true" /><span><strong>Train safely.</strong> Stop when something hurts, or when you feel dizzy or very short of breath. If you are ill, injured or pregnant, ask a doctor before you start.</span></p>
+
+      {page.full && <FitnessHealthCard />}
 
       <section aria-label="Training plan" className="space-y-3">
         <h3 className="text-[20px] font-extrabold sm:text-[24px]">The plan</h3>
