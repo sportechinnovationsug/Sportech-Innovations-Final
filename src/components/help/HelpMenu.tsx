@@ -12,9 +12,10 @@ const SUBTITLES: Record<HelpService, string> = {
   education: 'Courses, hand-ins and certificates',
   podcast: 'Listening and taking part',
   shop: 'Orders, delivery and returns',
+  fitness: 'Programmes, training and tests',
 };
 
-/** The links of the Help button. The same in all four services; the first answers fit the service. */
+/** The links of the Help button. The same in all services; the first answers fit the service. */
 export const HelpMenuLinks: React.FC<{ service: HelpService; onClose: () => void }> = ({ service, onClose }) => {
   const go = (page: string) => () => {
     onClose();

@@ -13,6 +13,7 @@ import { cardSurface } from '../common/cardStyles';
 import { FitnessBuy } from './FitnessBuy';
 import { FitnessHealthCard, type HealthDate } from './FitnessHealthCard';
 import { FitnessHealthDialog } from './FitnessHealthDialog';
+import { FitnessShopLinks } from './FitnessShopLinks';
 import { FitnessPlanLine } from './FitnessPlanLine';
 import { FitnessTraining } from './FitnessTraining';
 import { exercisePicture } from './FitnessVideo';
@@ -21,7 +22,7 @@ import { unlock } from './trainingSignals';
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** Sportech Fitness, piece F8: one programme, week by week and day by day. */
-export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack: () => void }> = ({ id, backTo, onBack }) => {
+export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack: () => void; onProduct: (id: string) => void }> = ({ id, backTo, onBack, onProduct }) => {
   const [asVisitor, setAsVisitor] = useState(false);
   // undefined = loading, null = not there (any more)
   const [page, setPage] = useState<ProgrammePage | null | undefined>(undefined);
@@ -176,6 +177,8 @@ export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack
           })}
         </ol>
       </section>
+
+      <FitnessShopLinks things={page.needs} onOpen={onProduct} />
 
       {!page.full && !signedIn && (
         <section className={`${cardSurface} p-6 text-center sm:p-8`}>

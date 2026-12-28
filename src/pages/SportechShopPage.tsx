@@ -42,6 +42,9 @@ interface SportechShopPageProps {
   initialScreen?: ShopActiveScreen;
   /** Task 7.4: changes each time the app asks an open Shop to show initialScreen. */
   screenRequestId?: number;
+  /** Fitness piece F16b: open this product once the catalogue is there. */
+  openProductId?: string | null;
+  onProductOpened?: () => void;
 }
 
 export const SportechShopPage: React.FC<SportechShopPageProps> = ({
@@ -52,6 +55,8 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
   onOpenAccountSettings,
   initialScreen,
   screenRequestId,
+  openProductId,
+  onProductOpened,
 }) => {
   const { user, profile, isAdmin, isSuperAdmin, isEducator } = useAuth();
   const rbacCtx: RbacContext = {
@@ -86,6 +91,13 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
   );
 
   const [selectedProduct, setSelectedProduct] = useState<ShopProduct | null>(null);
+  useEffect(() => {
+    if (!openProductId || loading) return;
+    const wanted = products.find((p) => p.id === openProductId && p.isActive);
+    setActiveScreen('catalog');
+    if (wanted) setSelectedProduct(wanted);
+    onProductOpened?.();
+  }, [openProductId, loading, products, onProductOpened]);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [checkoutAfterSignIn, setCheckoutAfterSignIn] = useState(false);
 

@@ -10,6 +10,7 @@ import { fieldInput, fieldLabel } from '../common/formStyles';
 import { FitnessHealthCard, type HealthDate } from './FitnessHealthCard';
 import { FitnessHealthDialog } from './FitnessHealthDialog';
 import { FitnessTestTimer } from './FitnessTestTimer';
+import { FitnessShopLinks } from './FitnessShopLinks';
 import { FitnessVideo } from './FitnessVideo';
 import { TestProgressLine } from './TestProgressLine';
 
@@ -18,7 +19,7 @@ const EMPTY = { value: '', minutes: '', seconds: '' };
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** Sportech Fitness, piece F12: one test, with its clock, the place for the result, and the own results. */
-export const FitnessTestView: React.FC<{ id: string; backTo: string; onBack: () => void }> = ({ id, backTo, onBack }) => {
+export const FitnessTestView: React.FC<{ id: string; backTo: string; onBack: () => void; onProduct: (id: string) => void }> = ({ id, backTo, onBack, onProduct }) => {
   // undefined = loading, null = not there (any more)
   const [test, setTest] = useState<FitnessTest | null | undefined>(undefined);
   const [results, setResults] = useState<TestResult[] | null>(null);
@@ -221,6 +222,7 @@ export const FitnessTestView: React.FC<{ id: string; backTo: string; onBack: () 
         onConfirm={() => { if (ask) void removeResult(ask); }}
         onClose={() => setAsk(null)}
       />
+      <FitnessShopLinks things={test.equipmentNote ? [test.equipmentNote] : []} onOpen={onProduct} />
     </article>
   );
 };

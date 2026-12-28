@@ -1,22 +1,22 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle, ArrowLeft, BookOpen, Briefcase, ChevronRight, GraduationCap, LifeBuoy, MessageCircleQuestion, Mic, Search,
+  AlertTriangle, ArrowLeft, BookOpen, Briefcase, ChevronRight, Dumbbell, GraduationCap, LifeBuoy, MessageCircleQuestion, Mic, Search,
   ShieldCheck, ShoppingBag, UserRound, Users, Wallet, X,
 } from 'lucide-react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { shopSiteContentService } from '../../services/shop/shopSiteContent';
 import { ShopReturnsText, ShopWarrantyText } from '../shop/ShopPolicyTexts';
 import {
-  FIRST_TOPIC, HELP_ARTICLES, HELP_TOPICS, POPULAR, findArticle, findTopic,
+  FIRST_TOPIC, HELP_ARTICLES, HELP_TOPICS, POPULAR, findArticle, findTopic, mayRead,
   type HelpAction, type HelpArticle, type HelpBlock, type HelpService, type HelpTopicId,
 } from '../../help/helpContent';
-import { FAQ_GROUPS, findFaqGroup } from '../../help/helpFaqs';
+import { faqGroups, findFaqGroup } from '../../help/helpFaqs';
 import { searchHelp, type ShopFaq } from '../../help/helpSearch';
 import { HelpContactForm } from './HelpContactForm';
 
 const TOPIC_ICONS: Record<HelpTopicId, React.ComponentType<{ className?: string }>> = {
   account: UserRound, learning: GraduationCap, shop: ShoppingBag, payments: Wallet, podcast: Mic,
-  family: Users, problems: AlertTriangle, safety: ShieldCheck, work: Briefcase,
+  family: Users, problems: AlertTriangle, safety: ShieldCheck, work: Briefcase, fitness: Dumbbell,
 };
 
 const focus = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]';
@@ -67,13 +67,15 @@ interface Props {
   /** home, topic-…, faq, faq-…, contact, contact-…, or the id of an answer. */
   page: string;
   service: HelpService;
+  /** False until Fitness opens: its answers do not exist for visitors. */
+  showFitness: boolean;
   onGo: (page: string) => void;
   onBack: () => void;
   onClose: () => void;
   onAction: (action: HelpAction) => void;
 }
 
-export const HelpCentre: React.FC<Props> = ({ page, service, onGo, onBack, onClose, onAction }) => {
+export const HelpCentre: React.FC<Props> = ({ page, service, showFitness, onGo, onBack, onClose, onAction }) => {
   const box = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [query, setQuery] = useState('');
@@ -105,14 +107,19 @@ export const HelpCentre: React.FC<Props> = ({ page, service, onGo, onBack, onClo
     first.current = false;
   }, [page]);
 
-  const results = useMemo(() => searchHelp(query, faqs), [query, faqs]);
+  const results = useMemo(() => searchHelp(query, faqs, showFitness), [query, faqs, showFitness]);
   const searching = query.trim().length > 1;
   const isContact = page === 'contact' || page.startsWith('contact-');
-  const article = isContact ? undefined : findArticle(page);
-  const topic = page.startsWith('topic-') ? findTopic(page.slice(6)) : undefined;
-  const faqGroup = page === 'faq' ? FAQ_GROUPS[0] : page.startsWith('faq-') ? findFaqGroup(page.slice(4)) : undefined;
+  const groups = faqGroups(showFitness);
+  const allowed = <T,>(found: T | undefined, about: HelpTopicId | undefined) => (about && mayRead(about, showFitness) ? found : undefined);
+  const foundArticle = isContact ? undefined : findArticle(page);
+  const article = allowed(foundArticle, foundArticle?.topic);
+  const foundTopic = page.startsWith('topic-') ? findTopic(page.slice(6)) : undefined;
+  const topic = allowed(foundTopic, foundTopic?.id);
+  const foundGroup = page === 'faq' ? groups[0] : page.startsWith('faq-') ? findFaqGroup(page.slice(4)) : undefined;
+  const faqGroup = allowed(foundGroup, foundGroup?.topic);
   const isHome = !isContact && !article && !topic && !faqGroup;
-  const topics = [...HELP_TOPICS].sort((a, b) => Number(b.id === FIRST_TOPIC[service]) - Number(a.id === FIRST_TOPIC[service]));
+  const topics = HELP_TOPICS.filter((t) => mayRead(t.id, showFitness)).sort((a, b) => Number(b.id === FIRST_TOPIC[service]) - Number(a.id === FIRST_TOPIC[service]));
 
   const row = (a: HelpArticle) => (
     <li key={a.id}>
@@ -171,7 +178,7 @@ export const HelpCentre: React.FC<Props> = ({ page, service, onGo, onBack, onClo
             <button type="button" onClick={() => onGo(`topic-${article.topic}`)} className={`mb-2 inline-flex min-h-[32px] cursor-pointer items-center text-[14px] font-semibold text-[#245BFF] hover:underline ${focus}`}>{findTopic(article.topic)?.title}</button>
           )}
           <h1 ref={heading} tabIndex={-1} data-autofocus className={`outline-none ${isHome ? 'scoreboard-section !text-white' : 'text-[24px] font-bold leading-tight sm:text-[30px]'}`}>{title}</h1>
-          {isHome && <p className="mt-2.5 text-[15px] text-[#C9CAC4]">Answers for Education, Podcast, Shop and your account.</p>}
+          {isHome && <p className="mt-2.5 text-[15px] text-[#C9CAC4]">Answers for Education, Podcast, Shop{showFitness ? ', Fitness' : ''} and your account.</p>}
           {!isContact && (
             <div className="relative mt-5" role="search">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E6168]" aria-hidden="true" />
@@ -194,7 +201,7 @@ export const HelpCentre: React.FC<Props> = ({ page, service, onGo, onBack, onClo
             {contactCard}
           </>
         ) : isContact ? (
-          <HelpContactForm key={page} topic={contactTopic} aboutId={contactAbout} />
+          <HelpContactForm key={page} showFitness={showFitness} topic={contactTopic} aboutId={contactAbout} />
         ) : article ? (
           <>
             <article className={`${card} space-y-4 p-5 text-[16px] leading-relaxed text-[#3A3B40] sm:p-8`}>
@@ -224,7 +231,7 @@ export const HelpCentre: React.FC<Props> = ({ page, service, onGo, onBack, onClo
         ) : faqGroup ? (
           <>
             <nav aria-label="Questions by app" className="flex flex-wrap gap-2">
-              {FAQ_GROUPS.map((g) => (
+              {groups.map((g) => (
                 <button key={g.id} type="button" onClick={() => onGo(`faq-${g.id}`)} aria-current={g.id === faqGroup.id ? 'page' : undefined} className={`min-h-[44px] cursor-pointer rounded-full border px-4 text-[14px] font-semibold transition-colors ${focus} ${g.id === faqGroup.id ? 'border-[#245BFF] bg-[#245BFF] text-white' : 'border-[#C9CAC4] bg-white text-black hover:border-[#245BFF]'}`}>{g.title}</button>
               ))}
             </nav>
@@ -252,7 +259,7 @@ export const HelpCentre: React.FC<Props> = ({ page, service, onGo, onBack, onClo
               <h2 className="flex items-center gap-2 text-[16px] font-bold"><MessageCircleQuestion className="h-[18px] w-[18px] text-[#245BFF]" aria-hidden="true" />Frequently asked questions</h2>
               <p className="mt-1 text-[14px] text-[#5E6168]">Short answers for each app and for the whole platform.</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                {[...FAQ_GROUPS].sort((a, b) => Number(b.id === service) - Number(a.id === service)).map((g) => (
+                {[...groups].sort((a, b) => Number(b.id === service) - Number(a.id === service)).map((g) => (
                   <button key={g.id} type="button" onClick={() => onGo(`faq-${g.id}`)} className={`min-h-[44px] cursor-pointer rounded-full border border-[#C9CAC4] bg-white px-4 text-[14px] font-semibold text-black transition-colors hover:border-[#245BFF] ${focus}`}>{g.title}</button>
                 ))}
               </div>

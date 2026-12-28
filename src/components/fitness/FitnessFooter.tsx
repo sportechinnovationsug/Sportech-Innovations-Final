@@ -1,6 +1,6 @@
 import React from 'react';
 import { Mail, MapPin } from 'lucide-react';
-import { FooterLegalBar } from '../common/FooterPrimitives';
+import { FooterLegalBar, FooterNewsletterSignup } from '../common/FooterPrimitives';
 import { SocialLinks } from '../SocialLinks';
 import { SportechInnovationsLogo } from '../SportechInnovationsLogo';
 import type { LegalPolicyTab } from '../modals/LegalPolicyModal';
@@ -17,7 +17,7 @@ export const FitnessFooter: React.FC<{ nav: FitnessNavigation; onOpenPolicy: (ta
   ];
   return (
     <footer className="border-t border-[#2E2F33] bg-black text-white">
-      <div className="mx-auto grid max-w-[1680px] grid-cols-1 items-start gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 sm:py-12 lg:px-10">
+      <div className="mx-auto grid max-w-[1680px] grid-cols-1 items-start gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 sm:py-12 lg:grid-cols-3 lg:px-10">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-4">
             <SportechFitnessLogo variant="dark" size="md" />
@@ -40,6 +40,7 @@ export const FitnessFooter: React.FC<{ nav: FitnessNavigation; onOpenPolicy: (ta
             ))}
           </ul>
         </div>
+        <FooterNewsletterSignup sourceLabel="Sportech Fitness" title="Fitness updates" description="New programmes, tests and trainings by email." />
       </div>
       <FooterLegalBar onOpenPolicy={onOpenPolicy} containerClassName="max-w-[1680px]" />
     </footer>
