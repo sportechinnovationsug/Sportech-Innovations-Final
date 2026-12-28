@@ -64,7 +64,7 @@ export const FitnessProgrammeList: React.FC<{ onOpen: (id: string) => void }> = 
       <div className="space-y-2.5">
         <div className={fieldWrap}>
           <Search className={fieldIconLeft} aria-hidden="true" />
-          <input type="search" aria-label={say('Search programmes')} placeholder={two('Search programmes')} value={filter.search} onChange={(e) => setFilter({ ...filter, search: e.target.value })} className={fieldInput({ iconLeft: true })} />
+          <input type="search" aria-label={say('Search programmes')} placeholder={lang === 'en' ? 'Search programmes' : two('Search')} value={filter.search} onChange={(e) => setFilter({ ...filter, search: e.target.value })} className={fieldInput({ iconLeft: true })} />
         </div>
         <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           {pick('level', 'Level', EXERCISE_LEVELS)}

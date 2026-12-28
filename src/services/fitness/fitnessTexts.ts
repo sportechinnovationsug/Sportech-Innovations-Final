@@ -106,6 +106,7 @@ export const SCREEN_TEXTS: readonly Text[] = [
   ['For whom', 'Y’ani', 'Kwa nani'],
   ['I have', 'Nnina', 'Nina'],
   ['All', 'Byonna', 'Zote'],
+  ['Search', 'Noonya', 'Tafuta'],
   ['Search programmes', 'Noonya enteekateeka', 'Tafuta programu'],
   ['{n} programme', 'Enteekateeka {n}', 'Programu {n}'],
   ['{n} programmes', 'Enteekateeka {n}', 'Programu {n}'],
