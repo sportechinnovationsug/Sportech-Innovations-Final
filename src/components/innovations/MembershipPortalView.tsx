@@ -77,7 +77,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
     requiredInfo: [
       'Full Name (displayed on course roster & certificates)',
       'Learner Focus: Youth Tech Innovator or Diploma Learner',
-      'Email Address + Password (minimum 6 chars + confirm password) or Google Sign-In',
+      'Email Address + Password (at least 12 characters, with confirmation) or Google Sign-In',
       'Email Verification confirmation (required for email/password signups)',
     ],
     rulesApplied: [
@@ -102,7 +102,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
     requiredInfo: [
       'Full Name (athlete profile & verified academic transcript)',
       'Learner Focus: Competitive Athlete (Student)',
-      'Email Address + Password (minimum 6 chars + confirm password) or Google Sign-In',
+      'Email Address + Password (at least 12 characters, with confirmation) or Google Sign-In',
       'Email Verification confirmation prior to first workspace entry',
     ],
     rulesApplied: [
@@ -127,7 +127,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
     requiredInfo: [
       'Full Name (coaching record & assessment identity)',
       'Learner Focus: Grassroots Coach',
-      'Email Address + Password (minimum 6 chars + confirm password) or Google Sign-In',
+      'Email Address + Password (at least 12 characters, with confirmation) or Google Sign-In',
       'Email Verification link confirmed prior to submitting drills',
     ],
     rulesApplied: [
@@ -152,7 +152,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
     requiredInfo: [
       'Full Name (officiating registry & QR certificate verification)',
       'Learner Focus: Match Official',
-      'Email Address + Password (minimum 6 chars + confirm password) or Google Sign-In',
+      'Email Address + Password (at least 12 characters, with confirmation) or Google Sign-In',
       'Email Verification required unless signing in with Google OAuth',
     ],
     rulesApplied: [
@@ -178,7 +178,7 @@ const PODCAST_APP_SPEC: UserAppSpec = {
   icon: Mic,
   requiredInfo: [
     'Full Name (displayed in community Q&A & listener profile)',
-    'Email Address + Password (minimum 6 chars + confirm password) or Google Sign-In',
+    'Email Address + Password (at least 12 characters, with confirmation) or Google Sign-In',
     'No Learner Focus field required — registered automatically as a Podcast Member',
     'Email Verification confirmation (or instant access with Google Sign-In)',
   ],
@@ -204,7 +204,7 @@ const SHOP_APP_SPEC: UserAppSpec = {
   icon: ShoppingBag,
   requiredInfo: [
     'Full Name (recipient name for dispatch & hub pickup receipts)',
-    'Email Address + Password (minimum 6 chars + confirm password) or Google Sign-In',
+    'Email Address + Password (at least 12 characters, with confirmation) or Google Sign-In',
     'Delivery address or hub pickup selection during checkout',
     'Email Verification confirmation (or instant access with Google Sign-In)',
   ],

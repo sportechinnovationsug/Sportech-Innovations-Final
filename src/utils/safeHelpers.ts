@@ -22,7 +22,7 @@ export function inferErrorLocationAndFix(
   if (lower.includes('password') && (lower.includes('6 character') || lower.includes('weak'))) {
     return {
       locationLabel: 'Password Field',
-      userTaskPrompt: 'Enter a password with at least 6 characters (combine letters and numbers).',
+      userTaskPrompt: 'Enter a password with at least 12 characters (combine letters and numbers).',
     };
   }
   if (lower.includes('password')) {
