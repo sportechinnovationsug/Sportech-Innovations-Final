@@ -28,8 +28,8 @@ test('every usual YouTube link works, other links are refused', () => {
 test('empty lines are left out when saving, and an opened exercise saves back the same', () => {
   const row = toColumns({ ...full, equipmentNote: 'ball' });
   assert.deepEqual([row.name, row.steps, row.equipment_note], ['Squat', ['Down', 'Up'], null]);
-  const saved: FitnessExercise = { id: '1', name: 'Squat', youtubeId: 'dQw4w9WgXcQ', picture: null, steps: ['Down', 'Up'], safetyTips: [], level: 'beginner', bodyPart: 'legs', equipment: 'field', equipmentNote: 'ball', isShown: false };
-  assert.deepEqual(toColumns(toInput(saved)), { name: 'Squat', youtube_id: 'dQw4w9WgXcQ', picture: null, steps: ['Down', 'Up'], safety_tips: [], level: 'beginner', body_part: 'legs', equipment: 'field', equipment_note: 'ball', is_shown: false });
+  const saved: FitnessExercise = { id: '1', name: 'Squat', youtubeId: 'dQw4w9WgXcQ', picture: null, steps: ['Down', 'Up'], safetyTips: [], level: 'beginner', bodyPart: 'legs', equipment: 'field', equipmentNote: 'ball', language: 'en', englishCaptions: false, isShown: false };
+  assert.deepEqual(toColumns(toInput(saved)), { name: 'Squat', youtube_id: 'dQw4w9WgXcQ', picture: null, steps: ['Down', 'Up'], safety_tips: [], level: 'beginner', body_part: 'legs', equipment: 'field', equipment_note: 'ball', language: 'en', english_captions: false, is_shown: false });
   assert.deepEqual(filterExercises([saved], NO_FILTER), [saved]);
   assert.equal(filterExercises([saved], { ...NO_FILTER, search: 'squ', level: 'beginner', shown: 'hidden' }).length, 1);
   assert.equal(filterExercises([saved], { ...NO_FILTER, shown: 'shown' }).length, 0);

@@ -162,7 +162,7 @@ export const FitnessTraining: React.FC<{
             <p role="timer" aria-label="Time left" className="text-[76px] font-extrabold leading-none tabular-nums">{s.phase === 'prep' ? left : clock(left)}</p>
           </div>
         )}
-        {exercise?.youtubeId && <FitnessVideo youtubeId={exercise.youtubeId} picture={exercise.picture} name={exercise.name} />}
+        {exercise?.youtubeId && <FitnessVideo youtubeId={exercise.youtubeId} picture={exercise.picture} name={exercise.name} language={exercise.language} />}
         {exercise && exercise.steps.length > 0 && <ol className="list-decimal space-y-1.5 pl-6 text-[16px] leading-snug">{exercise.steps.map((t, i) => <li key={i}>{t}</li>)}</ol>}
         {exercise && exercise.safetyTips.length > 0 && <div className="rounded-[14px] bg-[#FFF6E0] p-3.5 text-[15px] text-black"><p className="font-bold">Safety tips</p><ul className="list-disc space-y-1 pl-5">{exercise.safetyTips.map((t, i) => <li key={i}>{t}</li>)}</ul></div>}
       </div>

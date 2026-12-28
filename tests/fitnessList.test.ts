@@ -6,12 +6,12 @@ import fs from 'node:fs';
 import { NO_CARD_FILTER, filterCards, isFiltering, type ProgrammeCard } from '../src/services/fitness/fitnessListService';
 
 const card = (name: string, part: Partial<ProgrammeCard> = {}): ProgrammeCard => ({
-  id: name, name, summary: '', picture: null, youtubeId: null, level: 'beginner', goal: 'general', audience: 'everyone', equipment: 'none', weeks: 4, trainingDays: 12, ...part,
+  id: name, name, summary: '', picture: null, youtubeId: null, level: 'beginner', goal: 'general', audience: 'everyone', equipment: 'none', weeks: 4, trainingDays: 12, language: 'en', ...part,
 });
 const all = [
   card('Home start', { summary: 'Easy training at home.' }),
   card('Strong legs', { goal: 'strength', equipment: 'simple', audience: 'athletes' }),
-  card('Match speed', { goal: 'speed', level: 'advanced', equipment: 'field', audience: 'teams' }),
+  card('Match speed', { goal: 'speed', level: 'advanced', equipment: 'field', audience: 'teams', language: 'lg' }),
 ];
 const names = (part: object) => filterCards(all, { ...NO_CARD_FILTER, ...part }).map((p) => p.name);
 
@@ -22,6 +22,12 @@ test('search looks at the name and the text, in any order of words', () => {
   assert.equal(isFiltering(NO_CARD_FILTER), false);
   assert.equal(isFiltering({ ...NO_CARD_FILTER, search: ' ' }), false);
   assert.equal(isFiltering({ ...NO_CARD_FILTER, goal: 'speed' }), true);
+});
+
+test('people choose the language of the session', () => {
+  assert.deepEqual(names({ language: 'lg' }), ['Match speed']);
+  assert.deepEqual(names({ language: 'sw' }), []);
+  assert.deepEqual(names({ language: 'en', goal: 'strength' }), ['Strong legs']);
 });
 
 test('filters are kind: what needs less equipment, or is for everyone, also fits', () => {

@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { ArrowLeft, CalendarDays, CheckCircle2, ChevronDown, Dumbbell, HeartPulse, Lock, Play, ShieldCheck, Target, Users } from 'lucide-react';
+import { ArrowLeft, CalendarDays, CheckCircle2, ChevronDown, Dumbbell, HeartPulse, Languages, Lock, Play, ShieldCheck, Target, Users } from 'lucide-react';
 import { EXERCISE_EQUIPMENT, EXERCISE_LEVELS } from '../../services/fitness/fitnessExercisesService';
+import { languageText } from '../../services/fitness/fitnessLanguages';
 import { fitnessListService, programmeEquipment, type ProgrammePage } from '../../services/fitness/fitnessListService';
 import { fitnessTrainingService } from '../../services/fitness/fitnessTrainingService';
 import { canContinue, keptTraining, startTraining, type TrainingSession } from '../../services/fitness/trainingSession';
@@ -99,6 +100,7 @@ export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack
     [CalendarDays, `${count(size.weeks, 'week')}, ${count(size.training, 'training day')}`],
     [Target, `${EXERCISE_LEVELS[page.level]} · ${PROGRAMME_GOALS[page.goal]}`],
     [Users, PROGRAMME_AUDIENCES[page.audience]],
+    [Languages, languageText(page.language)],
     [Dumbbell, `${EXERCISE_EQUIPMENT[programmeEquipment(page)]}${page.needs.length ? `: ${page.needs.join(', ')}` : ''}`],
   ] as const;
 

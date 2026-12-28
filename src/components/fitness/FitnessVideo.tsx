@@ -1,18 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { Play } from 'lucide-react';
+import { needsCaptions, type SessionLanguage } from '../../services/fitness/fitnessLanguages';
 
 export const exercisePicture = (picture: string | null, youtubeId: string | null) =>
   picture || (youtubeId ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg` : '');
 
-/** An exercise video. Shows the picture first; YouTube loads only after pressing play (saves data). */
-export const FitnessVideo: React.FC<{ youtubeId: string; picture?: string | null; name: string }> = ({ youtubeId, picture = null, name }) => {
+/** An exercise video. Shows the picture first; YouTube loads only after pressing play (saves data).
+ *  Videos in Luganda or Swahili start with their English captions on. */
+export const FitnessVideo: React.FC<{ youtubeId: string; picture?: string | null; name: string; language?: SessionLanguage }> = ({ youtubeId, picture = null, name, language = 'en' }) => {
   const [playing, setPlaying] = useState(false);
   useEffect(() => setPlaying(false), [youtubeId]);
   return (
     <div className="relative aspect-video w-full overflow-hidden rounded-[14px] bg-black">
       {playing ? (
         <iframe
-          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1&rel=0`}
+          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&playsinline=1&rel=0${needsCaptions(language) ? '&cc_load_policy=1&cc_lang_pref=en' : ''}`}
           title={`Video: ${name}`}
           allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
           allowFullScreen

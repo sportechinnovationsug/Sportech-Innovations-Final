@@ -1,5 +1,6 @@
 import { getSupabase } from '../../backend/supabase/client';
 import { EXERCISE_LEVELS, type ExerciseEquipment, type ExerciseLevel } from './fitnessExercisesService';
+import { toLanguage, type SessionLanguage } from './fitnessLanguages';
 import type { ProgrammeAudience, ProgrammeGoal, PlanWeek } from './fitnessProgrammesService';
 
 /** Sportech Fitness, piece F7: the programmes people can choose from. */
@@ -15,10 +16,11 @@ export interface ProgrammeCard {
   equipment: ExerciseEquipment;
   weeks: number;
   trainingDays: number;
+  language: SessionLanguage;
 }
 
-export interface CardFilter { search: string; level: string; goal: string; audience: string; equipment: string }
-export const NO_CARD_FILTER: CardFilter = { search: '', level: '', goal: '', audience: '', equipment: '' };
+export interface CardFilter { search: string; level: string; goal: string; audience: string; equipment: string; language: string }
+export const NO_CARD_FILTER: CardFilter = { search: '', level: '', goal: '', audience: '', equipment: '', language: '' };
 export const isFiltering = (f: CardFilter) => Object.values(f).some((v) => v.trim() !== '');
 
 /** A programme for everyone also fits athletes and teams; one that needs less also fits people who have more. */
@@ -29,6 +31,7 @@ export const filterCards = (all: ProgrammeCard[], f: CardFilter) => {
   return all.filter(
     (p) =>
       words.every((w) => `${p.name} ${p.summary}`.toLowerCase().includes(w)) &&
+      (!f.language || p.language === f.language) &&
       (!f.level || p.level === f.level) &&
       (!f.goal || p.goal === f.goal) &&
       (!f.audience || p.audience === f.audience || p.audience === 'everyone') &&
@@ -45,6 +48,7 @@ export interface PageExercise {
   safetyTips: string[];
   equipment: ExerciseEquipment;
   equipmentNote: string;
+  language: SessionLanguage;
 }
 export interface ProgrammePage {
   id: string;
@@ -54,6 +58,7 @@ export interface ProgrammePage {
   level: ExerciseLevel;
   goal: ProgrammeGoal;
   audience: ProgrammeAudience;
+  language: SessionLanguage;
   checkedBy: string;
   checkedAt: string;
   plan: PlanWeek[];
@@ -82,6 +87,7 @@ export function toProgrammePage(raw: unknown): ProgrammePage | null {
       safetyTips: (e.safety_tips as string[]) || [],
       equipment: (e.equipment as ExerciseEquipment) || 'none',
       equipmentNote: (e.equipment_note as string) || '',
+      language: toLanguage(e.language),
     };
   }
   const needs = new Map<string, string>();
@@ -90,7 +96,7 @@ export function toProgrammePage(raw: unknown): ProgrammePage | null {
   }
   return {
     id: String(r.id), name: String(r.name), summary: String(r.summary ?? ''), picture: (r.picture as string) || null,
-    level: r.level as ExerciseLevel, goal: r.goal as ProgrammeGoal, audience: r.audience as ProgrammeAudience,
+    level: r.level as ExerciseLevel, goal: r.goal as ProgrammeGoal, audience: r.audience as ProgrammeAudience, language: toLanguage(r.language),
     checkedBy: (r.checked_by as string) || '', checkedAt: (r.checked_at as string) || '',
     plan: (r.plan as PlanWeek[]) || [], full: r.full === true, openDay: (r.open_day as string) || '', exercises, needs: [...needs.values()],
   };
@@ -120,6 +126,7 @@ export const fitnessListService = {
         equipment: (r.equipment as ExerciseEquipment) || 'none',
         weeks: Number(r.weeks) || 0,
         trainingDays: Number(r.training_days) || 0,
+        language: toLanguage(r.language),
       }))
       .sort((a, b) => levels.indexOf(a.level) - levels.indexOf(b.level) || a.name.localeCompare(b.name));
   },

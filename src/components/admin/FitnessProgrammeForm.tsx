@@ -2,12 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Save, Send, Trash2, Upload } from 'lucide-react';
 import { EXERCISE_LEVELS, EXERCISE_LIMITS, fitnessExercisesService, type FitnessExercise } from '../../services/fitness/fitnessExercisesService';
 import {
-  PROGRAMME_AUDIENCES, PROGRAMME_GOALS, PROGRAMME_LIMITS, fitnessProgrammesService, newProgramme, programmeProblem,
+  PROGRAMME_AUDIENCES, PROGRAMME_GOALS, PROGRAMME_LIMITS, fitnessProgrammesService, newProgramme, otherLanguages, programmeProblem,
   type FitnessProgramme, type ProgrammeInput,
 } from '../../services/fitness/fitnessProgrammesService';
 import { readAndCompressImage } from '../../utils/fileUpload';
 import { fieldInput, fieldLabel, fieldLabelNote, fieldSelect } from '../common/formStyles';
 import { FitnessPlanEditor } from './FitnessPlanEditor';
+import { SessionLanguageField } from './SessionLanguageField';
 
 const box = 'space-y-4 rounded-2xl border border-[#E2E2DC] bg-white p-5 sm:p-6';
 const line = 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border px-4 text-[14px] font-semibold';
@@ -25,6 +26,8 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
   // Set when a new programme was saved but sending it for checking failed: the next try changes that one.
   const [savedId, setSavedId] = useState<string | null>(null);
   const byId = useMemo(() => new Map((library ?? []).map((e) => [e.id, e])), [library]);
+
+  const mixed = library ? otherLanguages(form, byId) : '';
 
   useEffect(() => {
     let left = false;
@@ -95,6 +98,7 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
       <section className={box}>
         <div><label htmlFor="pr-name" className={fieldLabel}>Name</label><input id="pr-name" value={form.name} maxLength={PROGRAMME_LIMITS.name} onChange={(e) => change({ name: e.target.value })} className={fieldInput()} /></div>
         <div><label htmlFor="pr-summary" className={fieldLabel}>Short text</label><textarea id="pr-summary" rows={3} value={form.summary} maxLength={PROGRAMME_LIMITS.summary} placeholder="What do people get, in one or two sentences?" onChange={(e) => change({ summary: e.target.value })} className={fieldInput({ extra: '!h-auto min-h-[88px] py-2.5' })} /></div>
+        <SessionLanguageField id="pr-language" language={form.language} onChange={change} />
         <div className="grid gap-4 sm:grid-cols-3">{choice('level', 'Level', EXERCISE_LEVELS)}{choice('goal', 'Goal', PROGRAMME_GOALS)}{choice('audience', 'For whom', PROGRAMME_AUDIENCES)}</div>
         <div>
           <span className={fieldLabel}>Picture <span className={fieldLabelNote}>(optional)</span></span>
@@ -106,11 +110,12 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
         </div>
       </section>
 
-      {library ? <FitnessPlanEditor plan={form.plan} exercises={library} onChange={(plan) => change({ plan })} /> : (
+      {library ? <FitnessPlanEditor plan={form.plan} exercises={library} language={form.language} onChange={(plan) => change({ plan })} /> : (
         <section className={`${box} text-center text-[14px]`}>{loadError ? <><p role="alert">{loadError}</p><button type="button" onClick={() => setAttempt((n) => n + 1)} className="btn-primary min-h-[44px] px-5 text-[14px]">Try again</button></> : <p role="status">Loading your exercises…</p>}</section>
       )}
 
       <section className={box}>
+        {mixed && <p className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] text-[#6B4500]">{mixed} You can still save it.</p>}
         {error && <p role="alert" className="rounded-[12px] bg-[#FBE9EA] p-3 text-[14px] font-medium text-[#A5131D]">{error}</p>}
         <div className="flex flex-col gap-2.5 sm:flex-row">
           <button type="button" onClick={() => void save(true)} disabled={busy !== '' || !library} className="btn-primary min-h-[46px] gap-2 px-6 text-[14px] disabled:opacity-60"><Send className="h-4 w-4" aria-hidden="true" />{busy === 'save' ? 'Saving…' : 'Save and send for checking'}</button>

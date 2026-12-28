@@ -5,6 +5,7 @@ import { EXERCISE_LEVELS } from '../../services/fitness/fitnessExercisesService'
 import {
   PROGRAMME_AUDIENCES, PROGRAMME_GOALS, PROGRAMME_STATUS, fitnessProgrammesService, programmeSize, type FitnessProgramme,
 } from '../../services/fitness/fitnessProgrammesService';
+import { SESSION_LANGUAGES } from '../../services/fitness/fitnessLanguages';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
 import { FitnessProgrammeForm } from './FitnessProgrammeForm';
 import { FitnessProgrammeReview } from './FitnessProgrammeReview';
@@ -127,7 +128,7 @@ export const FitnessProgrammesSection: React.FC = () => {
                   <div className="flex-1">
                     <h4 className="break-words text-[16px] font-bold text-black">{p.name}</h4>
                     <p className="mt-1 text-[14px] font-medium text-black">{count(size.weeks, 'week')}, {count(size.training, 'training day')}</p>
-                    <p className="mt-1 text-[13px] text-[#5E6168]">{EXERCISE_LEVELS[p.level]} · {PROGRAMME_GOALS[p.goal]} · {PROGRAMME_AUDIENCES[p.audience]}</p>
+                    <p className="mt-1 text-[13px] text-[#5E6168]">{EXERCISE_LEVELS[p.level]} · {PROGRAMME_GOALS[p.goal]} · {PROGRAMME_AUDIENCES[p.audience]} · {SESSION_LANGUAGES[p.language]}</p>
                     {p.note && p.status !== 'approved' && <p className="mt-2 line-clamp-3 whitespace-pre-line text-[13px] text-[#A5131D]">{p.note}</p>}
                   </div>
                   <button type="button" onClick={() => { setNote(null); setLooking(p); }} aria-label={`${p.status === 'waiting' && isChecker ? 'Check' : 'Look at'} ${p.name}`} className={p.status === 'waiting' && isChecker ? 'btn-primary min-h-[44px] gap-2 text-[14px]' : `${act} border-[#C9CAC4] text-black hover:bg-[#F7F7F2]`}><ClipboardCheck className="h-4 w-4" aria-hidden="true" />{p.status === 'waiting' && isChecker ? 'Check this programme' : 'Look at it'}</button>
