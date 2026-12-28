@@ -246,13 +246,13 @@ const USER_MEMBERSHIP_RULES = [
     number: '01',
     title: 'Separate Registration Per App',
     detail:
-      'Sportech Education, Sportech Podcasts, and Sportech Shop maintain separate app registrations (and each Education academy keeps its own isolated transcript). Joining one does not auto-enroll you in the others.',
+      'Sportech Education, Sportech Podcasts, Sportech Shop, and Sportech Fitness maintain separate app registrations (and each Education academy keeps its own isolated transcript). Joining one does not auto-enroll you in the others.',
   },
   {
     number: '02',
     title: 'One Verified Email Across All Apps',
     detail:
-      'Users can use a single verified email address to join Sportech Education academies, Sportech Podcasts, and Sportech Shop, switching or adding apps anytime with 1-Click Enroll.',
+      'Users can use a single verified email address to join Sportech Education academies, Sportech Podcasts, Sportech Shop, and Sportech Fitness, switching or adding apps anytime with 1-Click Enroll.',
   },
   {
     number: '03',
@@ -572,11 +572,11 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
                   ? 'Join Sportech Shop'
                   : selectedTab === 'fitness'
                   ? 'Join Sportech Fitness'
-                  : 'Choose Sportech Education, Podcasts or Shop'}
+                  : 'Choose Sportech Education, Podcasts, Shop or Fitness'}
               </h2>
 
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Join the existing Sportech app you need as a user. Review the exact required signup fields and registration rules for Sportech Education, Sportech Podcasts, and Sportech Shop below.
+                Join the existing Sportech app you need as a user. Review the exact required signup fields and registration rules for Sportech Education, Sportech Podcasts, Sportech Shop, and Sportech Fitness below.
               </p>
             </div>
 
@@ -612,8 +612,8 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
               </p>
               <p className="text-xs text-slate-600">
                 {requiresEmailVerification
-                  ? 'Verify the link sent to your email inbox before entering your Sportech Education, Podcasts, or Shop workspace.'
-                  : 'You can add any remaining Sportech Education academy, Sportech Podcasts, or Sportech Shop below in 1 click using this verified email.'}
+                  ? 'Verify the link sent to your email inbox before entering your Sportech Education, Podcasts, Shop, or Fitness workspace.'
+                  : 'You can add any remaining Sportech Education academy, Sportech Podcasts, Sportech Shop, or Sportech Fitness below in 1 click using this verified email.'}
               </p>
             </div>
 
@@ -773,10 +773,10 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
               Existing User Rules
             </div>
             <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
-              What Applies When Joining Sportech Education, Podcasts or Shop
+              What Applies When Joining Sportech Education, Podcasts, Shop or Fitness
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Every user account follows these rules so your learning progress, podcast participation, and store orders stay verified and organized across all apps.
+              Every user account follows these rules so your learning progress, podcast participation, store orders, and training stay verified and organized across all apps.
             </p>
           </div>
 

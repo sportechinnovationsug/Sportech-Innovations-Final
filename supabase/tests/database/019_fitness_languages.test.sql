@@ -1,6 +1,8 @@
 -- Sportech Fitness, piece F13: the language of a session.
 begin;
 create extension if not exists pgtap with schema extensions;
+-- As if Fitness were closed (this test changes nothing for good). The opening is tested in 026.
+create or replace function private.can_see_fitness() returns boolean language sql stable set search_path = '' as $$ select private.is_fitness_admin() $$;
 select plan(18);
 
 create or replace function pg_temp.login(p_email text) returns void language plpgsql as $$
