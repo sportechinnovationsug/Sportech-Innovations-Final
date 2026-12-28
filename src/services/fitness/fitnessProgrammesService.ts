@@ -44,6 +44,10 @@ export interface FitnessProgramme extends ProgrammeInput {
   checkedByName: string;
   checkedAt: string;
   updatedAt: string;
+  /** When the version was approved that people with this programme keep. '' = never. */
+  keptAt: string;
+  /** Closed for everyone, because something was not safe. The next approval opens it. */
+  closedAt: string;
 }
 
 const newId = () => crypto.randomUUID();
@@ -149,6 +153,8 @@ const fromRow = (r: Row): FitnessProgramme => ({
   checkedByName: (r.checked_by_name as string) || '',
   checkedAt: (r.checked_at as string) || '',
   updatedAt: String(r.updated_at ?? ''),
+  keptAt: (r.kept_at as string) || '',
+  closedAt: (r.closed_at as string) || '',
 });
 
 function fail(error: { code?: string; message?: string }): never {
@@ -190,6 +196,11 @@ export const fitnessProgrammesService = {
     const { error } = await getSupabase().rpc('fitness_check_programme', { p_id: id, p_approve: approve, p_note: note.trim() || null, p_seen: seen });
     if (error) fail(error);
   },
+  /** For safety: also the people who have it cannot open it until the next approval. */
+  async close(id: string, note: string): Promise<void> {
+    const { error } = await getSupabase().rpc('fitness_close_programme', { p_id: id, p_note: note.trim() });
+    if (error) fail(error);
+  },
   async setShown(id: string, isShown: boolean): Promise<void> {
     const { data, error } = await table().update({ is_shown: isShown }).eq('id', id).select('id');
     if (error) fail(error);
@@ -197,7 +208,7 @@ export const fitnessProgrammesService = {
   },
   async remove(id: string): Promise<void> {
     const { data, error } = await table().delete().eq('id', id).select('id');
-    if (error?.code === '23503') throw new Error('People have this paid programme, so it cannot be deleted. You can hide it.');
+    if (error?.code === '23503') throw new Error('People have this paid programme, so it cannot be deleted. You can take it off the list with Hide.');
     if (error) fail(error);
     changed(data);
   },

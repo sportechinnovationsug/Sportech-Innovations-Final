@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, ClipboardCheck, ClipboardList, Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
 import { fitnessCheckersService } from '../../services/fitness/fitnessCheckersService';
+import { fitnessAccessService } from '../../services/fitness/fitnessAccessService';
 import { EXERCISE_LEVELS } from '../../services/fitness/fitnessExercisesService';
 import {
   PROGRAMME_AUDIENCES, PROGRAMME_GOALS, PROGRAMME_STATUS, fitnessProgrammesService, programmeSize, type FitnessProgramme,
@@ -23,6 +24,8 @@ export const FitnessProgrammesSection: React.FC = () => {
   const [failed, setFailed] = useState('');
   const [open, setOpen] = useState<FitnessProgramme | 'new' | null>(null);
   const [looking, setLooking] = useState<FitnessProgramme | null>(null);
+  /** How many people have each paid programme. */
+  const [owners, setOwners] = useState<Map<string, number>>(new Map());
   const [isChecker, setIsChecker] = useState(false);
   const [ask, setAsk] = useState<FitnessProgramme | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,8 +40,11 @@ export const FitnessProgrammesSection: React.FC = () => {
   const load = useCallback(async () => {
     setFailed('');
     try {
-      const [list, checker] = await Promise.all([fitnessProgrammesService.list(), fitnessCheckersService.amIChecker()]);
+      const [list, checker, access] = await Promise.all([fitnessProgrammesService.list(), fitnessCheckersService.amIChecker(), fitnessAccessService.list().catch(() => [])]);
       setAll(list);
+      const have = new Map<string, number>();
+      access.forEach((a) => have.set(a.programmeId, (have.get(a.programmeId) ?? 0) + 1));
+      setOwners(have);
       setIsChecker(checker);
     } catch (err) {
       setFailed(err instanceof Error ? err.message : 'The programmes could not be loaded.');
@@ -64,7 +70,7 @@ export const FitnessProgrammesSection: React.FC = () => {
   const toggle = (p: FitnessProgramme) =>
     run(async () => {
       await fitnessProgrammesService.setShown(p.id, !p.isShown);
-      return p.isShown ? `“${p.name}” is hidden.` : `“${p.name}” is ready to be shown.`;
+      return p.isShown ? `“${p.name}” is hidden.${owners.get(p.id) ? ' People who have it keep it.' : ''}` : `“${p.name}” is ready to be shown.`;
     });
 
   if (looking) {
@@ -73,6 +79,7 @@ export const FitnessProgrammesSection: React.FC = () => {
         <FitnessProgrammeReview
           programme={looking}
           isChecker={isChecker}
+          owners={owners.get(looking.id) ?? 0}
           onClose={(done) => {
             setLooking(null);
             setNote(done ? { ok: true, text: done } : null);
@@ -123,13 +130,14 @@ export const FitnessProgrammesSection: React.FC = () => {
               <li key={p.id} className="flex flex-col overflow-hidden rounded-2xl border border-[#E2E2DC] bg-white">
                 <div className="relative aspect-video bg-[#EEF2FF]">
                   {p.picture ? <img src={p.picture} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-[#245BFF]"><ClipboardList className="h-10 w-10" aria-hidden="true" /></span>}
-                  <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[12px] font-bold text-white ${p.isShown ? 'bg-[#0B7A3B]' : STATUS_COLOUR[p.status]}`}>{p.isShown ? 'Approved and shown' : p.status === 'approved' ? 'Approved, hidden' : PROGRAMME_STATUS[p.status]}</span>
+                  <span className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[12px] font-bold text-white ${p.isShown ? 'bg-[#0B7A3B]' : p.closedAt ? 'bg-[#A5131D]' : STATUS_COLOUR[p.status]}`}>{p.closedAt ? 'Closed for everyone' : p.isShown ? 'Approved and shown' : p.status === 'approved' ? 'Approved, hidden' : PROGRAMME_STATUS[p.status]}</span>
                 </div>
                 <div className="flex flex-1 flex-col gap-3 p-4">
                   <div className="flex-1">
                     <h4 className="break-words text-[16px] font-bold text-black">{p.name}</h4>
                     <p className="mt-1 text-[14px] font-medium text-black">{count(size.weeks, 'week')}, {count(size.training, 'training day')} · {p.priceUgx ? formatUGX(p.priceUgx) : 'Free'}</p>
                     <p className="mt-1 text-[13px] text-[#5E6168]">{EXERCISE_LEVELS[p.level]} · {PROGRAMME_GOALS[p.goal]} · {PROGRAMME_AUDIENCES[p.audience]} · {SESSION_LANGUAGES[p.language]}</p>
+                    {Boolean(owners.get(p.id)) && !p.isShown && <p className="mt-2 text-[13px] text-black">{p.closedAt ? `${count(owners.get(p.id)!, 'buyer')} cannot open it now. The next approval opens it again.` : `${count(owners.get(p.id)!, 'buyer')} still ${owners.get(p.id) === 1 ? 'trains' : 'train'} with the version approved on ${new Date(p.keptAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`}</p>}
                     {p.note && p.status !== 'approved' && <p className="mt-2 line-clamp-3 whitespace-pre-line text-[13px] text-[#A5131D]">{p.note}</p>}
                   </div>
                   <button type="button" onClick={() => { setNote(null); setLooking(p); }} aria-label={`${p.status === 'waiting' && isChecker ? 'Check' : 'Look at'} ${p.name}`} className={p.status === 'waiting' && isChecker ? 'btn-primary min-h-[44px] gap-2 text-[14px]' : `${act} border-[#C9CAC4] text-black hover:bg-[#F7F7F2]`}><ClipboardCheck className="h-4 w-4" aria-hidden="true" />{p.status === 'waiting' && isChecker ? 'Check this programme' : 'Look at it'}</button>

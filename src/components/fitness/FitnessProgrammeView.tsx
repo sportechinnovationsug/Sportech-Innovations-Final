@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { ArrowLeft, CalendarDays, CheckCircle2, ChevronDown, Dumbbell, HeartPulse, Languages, Lock, Play, ShieldCheck, Tag, Target, Users } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, CalendarDays, CheckCircle2, ChevronDown, Dumbbell, HeartPulse, Languages, Lock, Play, ShieldCheck, Tag, Target, Users } from 'lucide-react';
 import { EXERCISE_EQUIPMENT, EXERCISE_LEVELS } from '../../services/fitness/fitnessExercisesService';
 import { languageText } from '../../services/fitness/fitnessLanguages';
 import { fitnessListService, programmeEquipment, type ProgrammePage } from '../../services/fitness/fitnessListService';
@@ -136,6 +136,8 @@ export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack
       </header>
 
       <p className="flex items-start gap-3 rounded-[16px] bg-[#FFF6E0] p-4 text-[14px] leading-relaxed"><HeartPulse className="mt-0.5 h-5 w-5 shrink-0 text-[#8A5A00]" aria-hidden="true" /><span><strong>Train safely.</strong> Stop when something hurts, or when you feel dizzy or very short of breath. If you are ill, injured or pregnant, ask a doctor before you start.</span></p>
+
+      {page.kept && <p role="status" className="flex items-start gap-3 rounded-[16px] border border-[#C9D6FF] bg-[#EEF2FF] p-4 text-[14px] leading-relaxed"><BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#245BFF]" aria-hidden="true" /><span><strong>You have this programme, so you keep it.</strong> It is not in the list at the moment, for example because our trainers are improving it. You train with the last version that was checked.</span></p>}
 
       {signedIn && <FitnessHealthCard date={health} onDate={setHealth} />}
       {signedIn && page.priceUgx > 0 && <FitnessBuy page={page} />}

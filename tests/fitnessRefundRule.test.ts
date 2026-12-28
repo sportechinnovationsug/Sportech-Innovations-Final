@@ -34,3 +34,10 @@ test('the legal texts name Fitness only for people who can open it', () => {
   const open = modal.replace(/import [^;]+;/g, '').replace(/\{showFitness \?[^}]+\}/g, '').replace(/\{showFitness && <\w+ \/>\}/g, '').replace(/const showFitness = useCanOpenFitness\(\);/, '');
   assert.doesNotMatch(open, /fitness/i);
 });
+
+test('piece F17a-2: "You keep it" is what the screens and the Terms say', () => {
+  assert.match(read('src/components/fitness/FitnessLegalTexts.tsx'), /take it off the list, you keep the last checked version/);
+  assert.match(JSON.stringify(findArticle('fitness-pay')), /you keep the last checked version/);
+  assert.match(read('src/components/fitness/FitnessProgrammeView.tsx'), /page\.kept && [\s\S]*You have this programme, so you keep it\./);
+  assert.match(read('src/components/admin/FitnessProgrammeReview.tsx'), /isChecker && p\.keptAt && !p\.closedAt/);
+});

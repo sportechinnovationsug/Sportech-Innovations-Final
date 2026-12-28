@@ -638,6 +638,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     summary: 'Paid once, no monthly payment', words: 'fitness buy price cost mobile money card pesapal subscription refund money back',
     body: [
       { p: 'Some programmes are free, others have a price. You pay **once** for a programme and keep it. There is no monthly payment.' },
+      { p: 'When our trainers improve a programme or take it off the list, you keep the last checked version. You find it in the list and in **My fitness**. Only if something may not be safe do we close it until it is checked again; then you get a message under the bell.' },
       { steps: ['Sign in and open the programme.', 'Try the first training day for free.', 'Press **Pay now online**. You pay by mobile money or card through Pesapal.', 'The other days open as soon as the payment is confirmed.'] },
       { p: 'If the page says that online payment is coming soon, or if you want to pay in another way, press **Write to us** on the programme. We open the programme when we have your payment.' },
       { h: 'Refunds' },

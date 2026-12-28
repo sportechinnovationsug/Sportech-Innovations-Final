@@ -69,6 +69,8 @@ export interface ProgrammePage {
   checkedBy: string;
   checkedAt: string;
   plan: PlanWeek[];
+  /** Not in the list now: the last approved version, for a person who has it. */
+  kept: boolean;
   full: boolean;
   openDay: string;
   exercises: Record<string, PageExercise>;
@@ -106,7 +108,7 @@ export function toProgrammePage(raw: unknown): ProgrammePage | null {
     level: r.level as ExerciseLevel, goal: r.goal as ProgrammeGoal, audience: r.audience as ProgrammeAudience, language: toLanguage(r.language),
     priceUgx: Number(r.price_ugx) || 0, mine: r.mine === true,
     checkedBy: (r.checked_by as string) || '', checkedAt: (r.checked_at as string) || '',
-    plan: (r.plan as PlanWeek[]) || [], full: r.full === true, openDay: (r.open_day as string) || '', exercises, needs: [...needs.values()],
+    plan: (r.plan as PlanWeek[]) || [], full: r.full === true, kept: r.kept === true, openDay: (r.open_day as string) || '', exercises, needs: [...needs.values()],
   };
 }
 
