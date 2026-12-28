@@ -211,6 +211,7 @@ Planned with the owner on 27 Dec 2026: 31 small pieces, F1 to F31, each approved
 | F17a-2 | Who has a paid programme keeps the last approved version while it is changed, checked again or taken off the list; a checker can close it for everyone when something is unsafe, with a message to the people who have it. Database change `20261228000059_fitness_keep_programme.sql` | ✅ live 28 Dec 2026 (PR #142) |
 | F17b | Doors, hidden until the opening: Fitness on the start page, in all menus, footers, the "Get started" window, Membership and My account; joining and signing in from Fitness (back to the same programme); share button for Fitness and each programme; Fitness in the general Help answers and the bell. No database change | ✅ live 28 Dec 2026 (PR #143) |
 | F17c | Opening: Fitness is open for everyone. Database change `20261228000060_fitness_opening.sql`; the same switch, `private.can_see_fitness()`, closes it again. Still to do by the owner: first programmes, own header picture, health questions read by a trainer or doctor, legal texts read by a lawyer before real payments | ✅ opened 28 Dec 2026 (PR #145) |
+| F17c-2 | Membership page and one error hint name the real password length (12 characters). No database change | ✅ live 28 Dec 2026 (PR #144) |
 | F18–F31 | Live classes, coaching, teams, other trainers | ⬜ |
 
 ## Outstanding bugs
