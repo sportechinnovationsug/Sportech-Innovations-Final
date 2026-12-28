@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Check, Undo2 } from 'lucide-react';
+import { ArrowLeft, Check, OctagonX, Undo2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { EXERCISE_LEVELS, fitnessExercisesService, type FitnessExercise } from '../../services/fitness/fitnessExercisesService';
 import {
@@ -12,7 +12,7 @@ import { FitnessPlanLine } from '../fitness/FitnessPlanLine';
 const box = 'space-y-4 rounded-2xl border border-[#E2E2DC] bg-white p-5 sm:p-6';
 
 /** Sportech Fitness, piece F6: the whole programme to read, and for a checker: approve it or send it back. */
-export const FitnessProgrammeReview: React.FC<{ programme: FitnessProgramme; isChecker: boolean; onClose: (done: string) => void }> = ({ programme: p, isChecker, onClose }) => {
+export const FitnessProgrammeReview: React.FC<{ programme: FitnessProgramme; isChecker: boolean; owners: number; onClose: (done: string) => void }> = ({ programme: p, isChecker, owners, onClose }) => {
   const { user, isSuperAdmin } = useAuth();
   const [library, setLibrary] = useState<Map<string, FitnessExercise> | null>(null);
   const [loadError, setLoadError] = useState('');
@@ -21,6 +21,9 @@ export const FitnessProgrammeReview: React.FC<{ programme: FitnessProgramme; isC
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [closing, setClosing] = useState(false);
+  const [reason, setReason] = useState('');
+  const [closeError, setCloseError] = useState('');
   const own = !isSuperAdmin && p.changedBy === user?.uid;
 
   useEffect(() => {
@@ -40,6 +43,19 @@ export const FitnessProgrammeReview: React.FC<{ programme: FitnessProgramme; isC
       onClose(approve ? `“${p.name}” is approved. Press Show when people may see it.` : `“${p.name}” is sent back with your note.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'This did not work. Please try again.');
+      setBusy(false);
+    }
+  };
+
+  const closeForAll = async () => {
+    if (reason.trim().length < 3) return setCloseError('Please write what is not safe.');
+    setBusy(true);
+    setCloseError('');
+    try {
+      await fitnessProgrammesService.close(p.id, reason);
+      onClose(`“${p.name}” is closed for everyone. After a change and a new approval it opens again.`);
+    } catch (err) {
+      setCloseError(err instanceof Error ? err.message : 'This did not work. Please try again.');
       setBusy(false);
     }
   };
@@ -96,6 +112,30 @@ export const FitnessProgrammeReview: React.FC<{ programme: FitnessProgramme; isC
             </section>
           )}
         </>
+      )}
+
+      {isChecker && p.keptAt && !p.closedAt && (
+        <section aria-label="Close for everyone" className={box}>
+          <div>
+            <h4 className="text-[17px] font-bold text-black">Is something in it not safe?</h4>
+            <p className="mt-1 text-[14px] text-[#5E6168]">Hide only takes a programme off the list: people who bought it keep it. This closes it for them too, at once{owners > 0 ? ` (${owners} ${owners === 1 ? 'person' : 'people'})` : ''}. They get a message under the bell, without your reason.</p>
+          </div>
+          {!closing ? (
+            <button type="button" onClick={() => setClosing(true)} className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#D21F2B]/40 px-6 text-[14px] font-semibold text-[#D21F2B] hover:bg-[#FBE9EA]"><OctagonX className="h-4 w-4" aria-hidden="true" />Close for everyone</button>
+          ) : (
+            <>
+              <div>
+                <label htmlFor="close-reason" className={fieldLabel}>What is not safe? (for your team)</label>
+                <textarea id="close-reason" rows={3} maxLength={500} value={reason} onChange={(e) => { setReason(e.target.value); setCloseError(''); }} className={fieldInput({ extra: '!h-auto min-h-[88px] py-2.5' })} />
+              </div>
+              {closeError && <p role="alert" className="rounded-[12px] bg-[#FBE9EA] p-3 text-[14px] font-medium text-[#A5131D]">{closeError}</p>}
+              <div className="flex flex-col gap-2.5 sm:flex-row">
+                <button type="button" disabled={busy} onClick={() => void closeForAll()} className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[12px] bg-[#A5131D] px-6 text-[14px] font-semibold text-white hover:bg-[#8A0F18] disabled:opacity-60"><OctagonX className="h-4 w-4" aria-hidden="true" />{busy ? 'One moment…' : 'Yes, close it now'}</button>
+                <button type="button" disabled={busy} onClick={() => { setClosing(false); setCloseError(''); }} className="min-h-[46px] cursor-pointer rounded-[12px] border border-[#C9CAC4] px-6 text-[14px] font-semibold text-black hover:bg-[#F7F7F2]">Keep it open</button>
+              </div>
+            </>
+          )}
+        </section>
       )}
     </div>
   );

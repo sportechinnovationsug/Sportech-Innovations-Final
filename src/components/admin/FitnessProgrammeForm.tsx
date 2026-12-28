@@ -101,7 +101,7 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
       {leaving && <p role="alert" className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] font-medium text-[#6B4500]">Your changes are not saved. Press the arrow again to leave without saving.</p>}
 
       {programme?.status === 'returned' && <p className="whitespace-pre-line rounded-[12px] bg-[#FBE9EA] p-3 text-[14px] text-[#A5131D]"><strong>Sent back by {programme.checkedByName || 'the checker'}:</strong> {programme.note}</p>}
-      {programme?.status === 'approved' && <p className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] text-[#6B4500]">This programme is approved. If you change it, it is hidden until it is checked again. Only the price can change without a new check.</p>}
+      {programme?.status === 'approved' && <p className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] text-[#6B4500]">This programme is approved. If you change it, it is hidden until it is checked again. People who bought it keep the version of now until then. Only the price can change without a new check.</p>}
 
       <section className={box}>
         <div><label htmlFor="pr-name" className={fieldLabel}>Name</label><input id="pr-name" value={form.name} maxLength={PROGRAMME_LIMITS.name} onChange={(e) => change({ name: e.target.value })} className={fieldInput()} /></div>

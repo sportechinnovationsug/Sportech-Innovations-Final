@@ -46,7 +46,9 @@ export const FitnessTermsText: React.FC = () => (
     <p>
       <strong className="text-slate-950">Paid programmes.</strong> A programme is paid once, for one account, and there is no monthly
       payment. The first training day is free to try. The whole programme opens once Pesapal has confirmed the payment and the amount
-      matches the price, or when an administrator confirms a payment made in another way. Programmes and videos are for your own
+      matches the price, or when an administrator confirms a payment made in another way. When we
+      improve a programme or take it off the list, you keep the last checked version. If something in it may not be safe, we can close it
+      until it is checked again. Programmes and videos are for your own
       training: please do not copy, share or sell them.
     </p>
     <p>
