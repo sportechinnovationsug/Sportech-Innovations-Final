@@ -1998,7 +1998,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
             title={content.heroTitle}
             subtitle={
               content.heroSubtitle?.trim() ||
-              'Sports education, podcasts and gear in one ecosystem, from Kampala to the world.'
+              'Education, Podcast, Shop and Fitness in one ecosystem, from Kampala to the world.'
             }
           />
 
