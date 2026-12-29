@@ -2000,44 +2000,6 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               content.heroSubtitle?.trim() ||
               'Sports education, podcasts and gear in one ecosystem, from Kampala to the world.'
             }
-            actions={
-              <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 pt-3">
-                <button
-                  type="button"
-                  onClick={handleEnterEducationClean}
-                  className="min-h-[48px] px-3.5 min-[390px]:px-4 sm:px-6 rounded-full bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-sm sm:text-base inline-flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  <GraduationCap className="w-[18px] h-[18px]" aria-hidden="true" />
-                  <span>Education</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleEnterPodcastClean}
-                  className="min-h-[48px] px-3.5 min-[390px]:px-4 sm:px-6 rounded-full bg-black/40 hover:bg-white hover:text-black text-white font-bold text-sm sm:text-base inline-flex items-center gap-1.5 sm:gap-2 shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.7)] backdrop-blur-sm transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  <Mic className="w-[18px] h-[18px]" aria-hidden="true" />
-                  <span>Podcast</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleEnterShopClean}
-                  className="min-h-[48px] px-3.5 min-[390px]:px-4 sm:px-6 rounded-full bg-black/40 hover:bg-white hover:text-black text-white font-bold text-sm sm:text-base inline-flex items-center gap-1.5 sm:gap-2 shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.7)] backdrop-blur-sm transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  <ShoppingBag className="w-[18px] h-[18px]" aria-hidden="true" />
-                  <span>Shop</span>
-                </button>
-                {canOpenFitness && (
-                  <button
-                    type="button"
-                    onClick={handleEnterFitnessClean}
-                    className="min-h-[48px] px-3.5 min-[390px]:px-4 sm:px-6 rounded-full bg-black/40 hover:bg-white hover:text-black text-white font-bold text-sm sm:text-base inline-flex items-center gap-1.5 sm:gap-2 shadow-[inset_0_0_0_1.5px_rgba(255,255,255,0.7)] backdrop-blur-sm transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
-                  >
-                    <Dumbbell className="w-[18px] h-[18px]" aria-hidden="true" />
-                    <span>Fitness</span>
-                  </button>
-                )}
-              </div>
-            }
           />
 
           {/* 1B. OUR SPORTS OFFER HORIZONTAL MARQUEE (LEFT TO RIGHT), JUST BEFORE OUR SERVICES.

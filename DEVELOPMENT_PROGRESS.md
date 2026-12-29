@@ -216,6 +216,7 @@ Planned with the owner on 27 Dec 2026: 31 small pieces, F1 to F31, each approved
 | F17c-4 | Logo pop-up: white title on dark blue. No database change | ✅ live 29 Dec 2026 (PR #148) |
 | F17c-5 | White titles on dark backgrounds: certificate check, lesson media window, admin panel (11 titles). No database change | ✅ live 29 Dec 2026 (PR #149) |
 | F17c-6 | How text appears on the public pages: a title rises once into its place, its small text follows (`src/utils/textMotion.ts`, `data-text-motion` in `src/App.tsx`). A first version tied to the scroll was dropped (owner: shaky and unclear). Off for reduced motion, windows, forms, footers and working pages. No database change | ✅ live 29 Dec 2026 (PR #150) |
+| F17c-7 | Start page: the four service buttons on the opening picture are removed (owner's wish); the service cards, menu and footer stay. No database change | 🟡 waiting for approval |
 | F18–F31 | Live classes, coaching, teams, other trainers | ⬜ |
 
 ## Outstanding bugs
