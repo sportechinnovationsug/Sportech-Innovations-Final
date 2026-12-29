@@ -86,6 +86,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     body: [
       { steps: [
         'Press **Join** or **Get started** at the top of the page.',
+        'The sign-in form opens first. Press **Create an account**.',
         'Fill in your name, your email address and your date of birth.',
         'Choose a password (see the rules below) and press **Create account**.',
         'Open the email we send you and press the link in it. This shows that the address is yours.',
@@ -457,7 +458,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'under-18-join', topic: 'family', title: 'I am under 18. How do I join?',
     summary: 'A parent or guardian agrees first', words: 'child kid young teenager minor age permission parent consent birth date',
     body: [
-      { steps: ['Press **Join** and give your real date of birth.', 'Write the email address of your parent or guardian. We send them a message.', 'They read it, use their own account and agree.', 'Sportech phones them to check.', 'After that call they get an email. Now you can create your account.'] },
+      { steps: ['Press **Join**, then **Create an account**, and give your real date of birth.', 'Write the email address of your parent or guardian. We send them a message.', 'They read it, use their own account and agree.', 'Sportech phones them to check.', 'After that call they get an email. Now you can create your account.'] },
       { p: 'Tell your parent that a message is coming, and ask them to look in the Spam folder too.' },
       { p: 'Did you choose the wrong date by mistake? You can correct it on the same screen.' },
     ],

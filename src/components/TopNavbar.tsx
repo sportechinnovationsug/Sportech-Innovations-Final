@@ -709,7 +709,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 type="button"
                 onClick={() => {
                   closeAllMenus();
-                  openAuthModal('signup');
+                  openAuthModal('signin');
                 }}
                 className={topBarPrimaryButton}
               >
@@ -1434,7 +1434,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       type="button"
                       onClick={() => {
                         closeAllMenus();
-                        openAuthModal('signup');
+                        openAuthModal('signin');
                       }}
                       className="w-full text-left px-3.5 py-3 rounded-xl text-xs font-bold text-white bg-slate-950 hover:bg-[#245BFF] flex items-center gap-3 transition-colors cursor-pointer"
                     >

@@ -256,8 +256,11 @@ export function computeCertificateSecurityFingerprint(input: {
 }
 
 
+/** A course that has nothing to do with a sport, such as Mathematics. */
+export const NO_SPORT_ID = 'no-sport';
+
 export function formatSportDisciplineLabel(sportId?: string): string | null {
-  if (!sportId || !sportId.trim()) return null;
+  if (!sportId || !sportId.trim() || sportId === NO_SPORT_ID) return null;
   return sportId
     .trim()
     .split(/[-_\s]+/)

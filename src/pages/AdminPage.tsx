@@ -1,3 +1,4 @@
+import { courseSportLabel, NO_SPORT_ID, NO_SPORT_NAME } from '../utils/catalogueView';
 import { AcademyPicker, academyLabel } from '../components/admin/AcademyPicker';
 import { academyScope, categoryAcademies, categoryInAcademy } from '../utils/categoryAcademies';
 import React, { useEffect, useState, useMemo } from 'react';
@@ -4221,6 +4222,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 className="px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-800 shadow-xs focus:outline-none focus:ring-2 focus:ring-blue-100 cursor-pointer"
               >
                 <option value="all">Sport Discipline: All</option>
+                <option value={NO_SPORT_ID}>{NO_SPORT_NAME}</option>
                 {sports.map((sp) => (
                   <option key={sp.id} value={sp.id}>
                     Sport: {sp.name}
@@ -4231,7 +4233,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
             {selectedSportFilter !== 'all' && (
               <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 text-amber-900 border border-amber-200 rounded-xl text-xs font-semibold">
-                <span>Sport: {sports.find((s) => s.id === selectedSportFilter)?.name || selectedSportFilter}</span>
+                <span>Sport: {courseSportLabel(selectedSportFilter, sports)}</span>
                 <button
                   type="button"
                   onClick={() => setSelectedSportFilter('all')}
@@ -4354,7 +4356,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                   )}
                                   <span>•</span>
                                   <span className="px-1.5 py-0.5 rounded font-semibold text-amber-900 bg-amber-50 border border-amber-200">
-                                    {sports.find((s) => s.id === course.sportId)?.name || (course.sportId === 'all-sports' || !course.sportId ? 'All Sports' : course.sportId)}
+                                    {courseSportLabel(course.sportId, sports)}
                                   </span>
                                   <span>•</span>
                                   <span>{course.level}</span>
@@ -5057,7 +5059,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           </td>
                           <td className="py-3.5 px-4">
                             <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-900 border border-amber-200">
-                              {sports.find((s) => s.id === course.sportId)?.name || (course.sportId === 'all-sports' || !course.sportId ? 'All Sports' : course.sportId)}
+                              {courseSportLabel(course.sportId, sports)}
                             </span>
                           </td>
                           <td className="py-3.5 px-4">
@@ -5223,7 +5225,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   </div>
                   <p className="text-xs text-slate-600 line-clamp-2">{sport.description}</p>
                   <div className="text-[11px] text-teal-800 line-clamp-1 font-medium">
-                    Topics: {sport.coachingTopics?.join(', ')}
+                    {sport.coachingTopics?.length ? `Topics: ${sport.coachingTopics.join(', ')}` : 'No coaching topics yet'}
                   </div>
                 </div>
               ))}
@@ -6401,6 +6403,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     onChange={(e) => setCourseForm({ ...courseForm, sportId: e.target.value })}
                     className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600 font-medium"
                   >
+                    <option value={NO_SPORT_ID}>{NO_SPORT_NAME}</option>
                     <option value="all-sports">Cross-Discipline / All Sports</option>
                     {sports.map((sp) => (
                       <option key={sp.id} value={sp.id}>

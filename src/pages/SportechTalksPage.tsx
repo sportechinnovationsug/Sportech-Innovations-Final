@@ -1602,7 +1602,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     type="button"
                     onClick={() => {
                       closeAllHeaderMenus();
-                      onOpenAuthModal('signup');
+                      onOpenAuthModal('signin');
                     }}
                     className={topBarPrimaryButton}
                   >
@@ -3399,7 +3399,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             ) : onOpenAuthModal && !hasPodcastAccess ? (
               <button
                 type="button"
-                onClick={() => onOpenAuthModal('signup')}
+                onClick={() => onOpenAuthModal('signin')}
                 className="w-full text-left p-3.5 rounded-xl bg-[#1C1C1F] hover:bg-[#2E2F33] border border-[#2E2F33] transition-colors cursor-pointer space-y-1"
               >
                 <div className="flex items-center justify-between gap-2 text-xs font-bold text-white">
