@@ -2643,7 +2643,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
         {!loading && currentHeroSlide && (
           <section
             aria-label="Featured"
-            className={`${cardSurface} !rounded-[28px] overflow-clip grid grid-cols-1 lg:grid-cols-2 ${heroHasTarget ? 'relative group' : ''}`}
+            className={`${cardSurface} !rounded-[28px] overflow-hidden grid grid-cols-1 lg:grid-cols-2 ${heroHasTarget ? 'relative group' : ''}`}
           >
             <div className="relative h-56 sm:h-72 lg:h-auto lg:min-h-[400px] bg-[#F3F3EF] overflow-hidden">
               {currentHeroSlide.inlineVideoSrc && hasPodcastAccess ? (

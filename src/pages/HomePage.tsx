@@ -443,7 +443,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* 3. START LEARNING PANEL: milky brand side with the chosen academy's logo,
             then the academy choice and Get started (or, when signed in, the way back in). */}
         <section id="signin-section" className="scroll-mt-20" aria-labelledby="start-learning-heading">
-          <div className="max-w-5xl mx-auto rounded-[28px] bg-white border border-[#E2E2DC] overflow-clip grid grid-cols-1 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] shadow-[0_28px_60px_-36px_rgba(0,0,0,0.4)]">
+          <div className="max-w-5xl mx-auto rounded-[28px] bg-white border border-[#E2E2DC] overflow-hidden grid grid-cols-1 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] shadow-[0_28px_60px_-36px_rgba(0,0,0,0.4)]">
             <div className="relative overflow-hidden bg-[#F3F3EF] border-b md:border-b-0 md:border-r border-[#E2E2DC] px-6 py-7 sm:p-8 flex items-center gap-5 md:flex-col md:justify-center md:text-center">
               <MilkTexture idPrefix="st-home-milk" />
               <BrandMedallion

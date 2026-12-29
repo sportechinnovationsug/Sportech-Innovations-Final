@@ -292,7 +292,7 @@ export const CourseCategoriesCarousel: React.FC<CourseCategoriesCarouselProps> =
 
   return (
     <div
-      className={`relative rounded-2xl sm:rounded-3xl ${containerBgClass} p-4 sm:p-6 lg:p-8 text-white shadow-xl overflow-clip transition-all duration-300`}
+      className={`relative rounded-2xl sm:rounded-3xl ${containerBgClass} p-4 sm:p-6 lg:p-8 text-white shadow-xl overflow-hidden transition-all duration-300`}
     >
       {/* Subtle ambient lighting */}
       <div className="absolute top-0 right-0 w-64 sm:w-96 h-64 sm:h-96 bg-white/10 rounded-full blur-3xl pointer-events-none" />
