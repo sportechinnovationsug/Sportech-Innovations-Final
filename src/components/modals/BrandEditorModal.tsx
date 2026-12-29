@@ -308,7 +308,7 @@ export const BrandEditorModal: React.FC<BrandEditorModalProps> = ({
               <Edit3 className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold leading-tight">
+              <h2 className="text-lg font-bold leading-tight text-white">
                 Edit Top-Left Logo, Brand & Slogan
               </h2>
               <p className="text-xs text-slate-300 mt-0.5">
