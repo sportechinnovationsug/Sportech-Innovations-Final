@@ -148,7 +148,7 @@ export const PlatformServiceAdminTab: React.FC<PlatformServiceAdminTabProps> = (
                 {status === 'live' ? 'Live Platform' : status === 'beta' ? 'Beta Preview' : 'Upcoming'}
               </span>
             </div>
-            <h2 className="text-lg sm:text-xl font-bold mt-1 truncate">
+            <h2 className="text-lg sm:text-xl font-bold mt-1 truncate text-white">
               {serviceItem.title} — Admin Console
             </h2>
             <p className="text-xs text-blue-100/85 mt-0.5 truncate">{serviceItem.tagline}</p>

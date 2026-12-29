@@ -522,7 +522,7 @@ export const InnovationsAdminTab: React.FC<InnovationsAdminTabProps> = ({
             </span>
             <span className="text-xs text-rose-400 font-bold">Parent Portal &amp; Pages CMS</span>
           </div>
-          <h2 className="text-lg sm:text-xl font-bold mt-2">
+          <h2 className="text-lg sm:text-xl font-bold mt-2 text-white">
             3-Line Menu Pages, Visual Carousels &amp; Services CRUD
           </h2>
           <p className="text-xs text-slate-300 mt-1">
