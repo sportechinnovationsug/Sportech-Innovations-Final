@@ -181,7 +181,7 @@ certificate/share links on workers.dev. Details: `docs/SUPABASE_MIGRATION.md`. P
 | 10.4 | Search engines: sitemap, page addresses, share pictures, Search Console | ⬜ |
 | 10.5 | Legal check: privacy policy and terms with real details, lawyer review list, PDPO registration | ⬜ |
 | 10.6 | Watching the live site: error alerts by email, uptime check, cookie-free visitor numbers, undo procedure | ⬜ |
-| 10.7 | Google sign-in (owner chose it, 28 Dec 2026). Web app checked with a pretend Google in all four services, a message after cancelling added; waiting for the owner's Google credentials in Supabase, then a real test | 🟡 |
+| 10.7 | Google sign-in in all four services. The owner set it up in Google and Supabase and signed in with it on the live site | ✅ live 29 Dec 2026 (PR #146) |
 | 10.8 | Remove demo content; add real content | ⬜ |
 | 10.9 | Live payments (after Pesapal approval) | ⬜ |
 | 10.10 | Launch day check | ⬜ |
