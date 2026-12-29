@@ -772,7 +772,7 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
             <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#245BFF]">
               Existing User Rules
             </div>
-            <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight line-clamp-none">
               What Applies When Joining Sportech Education, Podcasts, Shop or Fitness
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">

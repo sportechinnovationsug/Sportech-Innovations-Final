@@ -1,3 +1,5 @@
+import { AcademyPicker, academyLabel } from '../components/admin/AcademyPicker';
+import { academyScope, categoryAcademies, categoryInAcademy } from '../utils/categoryAcademies';
 import React, { useEffect, useState, useMemo } from 'react';
 import { ParentRequestsPanel } from '../components/admin/ParentRequestsPanel';
 import { UpdatesSignupsPanel } from '../components/admin/UpdatesSignupsPanel';
@@ -2065,7 +2067,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     setCategoryModalError(null);
     setSavingCategory(true);
     try {
-      const assignedApp = (categoryForm.serviceId as ServiceId | 'all') || 'all';
       const slugBase = trimmedName
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
@@ -2102,7 +2103,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         name: trimmedName,
         slug: slugBase || catId,
         description: categoryForm.description?.trim() || `Specialized educational curriculum track in ${trimmedName}.`,
-        serviceId: assignedApp,
+        ...academyScope(categoryAcademies(categoryForm)),
         icon: categoryForm.icon || 'BookOpen',
         color: categoryForm.color || 'teal',
         sortOrder: editingCategory?.sortOrder ?? categories.length + 1,
@@ -2373,8 +2374,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const filteredCategories = selectedAdminService === 'all'
     ? categories
     : categories.filter((c) => {
-        const app = resolveCategoryApp(c);
-        return app === 'all' || app === selectedAdminService;
+        return categoryInAcademy(c, selectedAdminService);
       });
 
   // Task 4.1: an Education admin confirms a learner's payment request, which unlocks the course.
@@ -4736,9 +4736,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     const targetServiceId: ServiceId =
                       catApp !== 'all'
                         ? catApp
-                        : selectedAdminService !== 'all'
+                        : selectedAdminService !== 'all' && categoryInAcademy(cat, selectedAdminService)
                         ? selectedAdminService
-                        : 'code-academy';
+                        : categoryAcademies(cat)[0];
                     setCourseForm({
                       title: '',
                       serviceId: targetServiceId,
@@ -4802,15 +4802,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                   ? 'bg-amber-50 text-amber-700 border-amber-200'
                                   : 'bg-teal-50 text-teal-800 border-teal-200'
                               }`}>
-                                {resolveCategoryApp(cat) === 'all'
-                                  ? 'All Academies'
-                                  : resolveCategoryApp(cat) === 'code-academy'
-                                  ? 'App: Code Academy'
-                                  : resolveCategoryApp(cat) === 'athlete-education'
-                                  ? 'App: Athlete Education'
-                                  : resolveCategoryApp(cat) === 'referees-academy'
-                                  ? 'App: Referees Academy'
-                                  : 'App: Coach Education'}
+                                {academyLabel(cat)}
                               </span>
                             </div>
                             <p className="text-xs text-slate-500 mt-0.5">
@@ -6370,8 +6362,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     onChange={(e) => {
                       const newService = e.target.value as ServiceId;
                       const appCats = categories.filter((c) => {
-                        const app = resolveCategoryApp(c);
-                        return app === 'all' || app === newService;
+                        return categoryInAcademy(c, newService);
                       });
                       const currentStillValid = appCats.some((c) => (c.name || '').toLowerCase() === (courseForm.category || '').toLowerCase());
                       const nextCat = currentStillValid
@@ -6472,8 +6463,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       {categories
                         .filter((c) => {
                           if (!courseForm.serviceId) return true;
-                          const app = resolveCategoryApp(c);
-                          return app === 'all' || app === courseForm.serviceId;
+                          return categoryInAcademy(c, courseForm.serviceId);
                         })
                         .map((cat) => (
                           <option key={cat.id} value={cat.name}>
@@ -7550,30 +7540,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">Category Availability (Academy Scope)</label>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                  {[
-                    { id: 'all', label: 'All Academies', desc: 'Available everywhere' },
-                    { id: 'code-academy', label: 'Code Academy', desc: 'Software & Tech' },
-                    { id: 'athlete-education', label: 'Athlete Academy', desc: 'Dual-Career & Health' },
-                    { id: 'coach-education', label: 'Coach Academy', desc: 'Tactical & Sports' },
-                    { id: 'referees-academy', label: 'Referees Academy', desc: 'Laws & VAR' },
-                  ].map((app) => (
-                    <button
-                      key={app.id}
-                      type="button"
-                      onClick={() => setCategoryForm({ ...categoryForm, serviceId: app.id as any })}
-                      className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
-                        (categoryForm.serviceId || 'all') === app.id
-                          ? 'bg-blue-50 border-blue-600 text-blue-900 shadow-xs ring-1 ring-blue-500'
-                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      <div className="font-bold text-[11px]">{app.label}</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">{app.desc}</div>
-                    </button>
-                  ))}
-                </div>
+                <AcademyPicker value={categoryForm} onChange={(scope) => setCategoryForm({ ...categoryForm, ...scope })} />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

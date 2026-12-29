@@ -38,7 +38,8 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "subcategories",
     "created_at",
     "updated_at",
-    "extra"
+    "extra",
+    "service_ids"
   ],
   "certificate_verifications": [
     "cert_id",

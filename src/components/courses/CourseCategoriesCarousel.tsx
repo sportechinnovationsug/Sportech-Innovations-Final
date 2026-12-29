@@ -301,7 +301,7 @@ export const CourseCategoriesCarousel: React.FC<CourseCategoriesCarouselProps> =
       {/* Header Container: Title, Quick Slide Arrows, Manage Categories (Admin), and See All Button */}
       <div className="relative flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 mb-4 sm:mb-6 z-10 min-w-0">
         <div className="min-w-0 flex-1">
-          <h2 className="text-[20px] sm:text-[24px] lg:text-[28px] font-extrabold tracking-tight text-white leading-[1.15]">
+          <h2 className="text-[20px] sm:text-[24px] lg:text-[28px] font-extrabold tracking-tight text-white leading-[1.15] pb-[0.15em] -mb-[0.15em]">
             Course categories
           </h2>
           <p className="text-[13px] sm:text-[14px] text-white/80 mt-0.5">

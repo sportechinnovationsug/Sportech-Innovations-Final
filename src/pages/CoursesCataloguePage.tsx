@@ -1,3 +1,4 @@
+import { categoryInAcademy } from '../utils/categoryAcademies';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { EmptyState } from '../components/common/EmptyState';
 import { BrandMedallion, MilkTexture, useServiceBrand } from '../components/common/BrandSurfaces';
@@ -242,17 +243,11 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     return <BookOpen className={className} />;
   };
 
-  const resolveCategoryServiceId = (cat: CourseCategory): ServiceId | 'all' => {
-    if (!cat.serviceId || cat.serviceId === 'all') return 'all';
-    return cat.serviceId;
-  };
-
   // Categories filtered to current active platform / app (universal categories always show)
   const appCategories = useMemo(() => {
     return categories.filter((c) => {
       if (!activePlatform) return true;
-      const resolved = resolveCategoryServiceId(c);
-      return resolved === 'all' || resolved === activePlatform;
+      return categoryInAcademy(c, activePlatform);
     });
   }, [categories, activePlatform]);
 
