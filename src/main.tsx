@@ -1,3 +1,4 @@
+import './utils/emailReturnStart';
 import {createRoot} from 'react-dom/client';
 import { initRuntimeMonitoring } from './utils/runtimeMonitor';
 import { installStaleDeployHandler } from './utils/staleDeployReload';
