@@ -1,3 +1,4 @@
+import { NO_SPORT_ID } from '../../utils/catalogueView';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Award,
@@ -537,7 +538,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                           </span>
                         );
                       })()}
-                      {sports.length > 0 && activeCourse.sportId && activeCourse.sportId !== 'all-sports' && (
+                      {sports.length > 0 && activeCourse.sportId && activeCourse.sportId !== 'all-sports' && activeCourse.sportId !== NO_SPORT_ID && (
                         <>
                           <span aria-hidden="true">&middot;</span>
                           <span>

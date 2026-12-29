@@ -118,7 +118,7 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
                 {menu === 'help' && <HelpMenuPanel service="fitness" onClose={close} />}
               </div>
               {!user && (
-                <button type="button" onClick={go(() => nav.onJoin('signup'))} className={`${topBarPrimaryButton} max-[439px]:!px-3`}>
+                <button type="button" onClick={go(() => nav.onJoin('signin'))} className={`${topBarPrimaryButton} max-[439px]:!px-3`}>
                   <UserPlus className="hidden h-3.5 w-3.5 shrink-0 sm:block" aria-hidden="true" />
                   <span className="hidden sm:inline">Get started</span><span className="sm:hidden">Join</span>
                 </button>

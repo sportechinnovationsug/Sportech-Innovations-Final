@@ -627,14 +627,14 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => openAuthModal('signup', selectedService, 'learner')}
+                    onClick={() => openAuthModal('signin', selectedService, 'learner')}
                     className="w-full bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-[15px] rounded-[12px] min-h-[52px] px-6 flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-[0_10px_24px_-12px_rgba(36,91,255,0.7)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245BFF]"
                   >
                     <UserPlus className="w-4 h-4" aria-hidden="true" />
                     <span>Get started</span>
                   </button>
                   <p className="text-[13px] text-[#5E6168] text-center -mt-2">
-                    Already have an account? You can sign in from the same window.
+                    New to Sportech? You can create an account in the same window.
                   </p>
                 </div>
               )}

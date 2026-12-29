@@ -1,3 +1,4 @@
+import { NO_SPORT_ID } from '../utils/catalogueView';
 import React, { useEffect, useState } from 'react';
 import { EmptyState } from '../components/common/EmptyState';
 import { AcademyCourseCard } from '../components/courses/AcademyCourseCard';
@@ -75,7 +76,7 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
 
   const activeSport = sports.find((s) => s.id === activeSportId) || sports[0];
   const sportCourses = courses.filter(
-    (c) => c.serviceId === 'coach-education' && (!activeSportId || !c.sportId || c.sportId === activeSportId)
+    (c) => c.serviceId === 'coach-education' && (!activeSportId || !c.sportId || c.sportId === activeSportId || c.sportId === 'all-sports' || c.sportId === NO_SPORT_ID)
   );
 
   return (
@@ -209,6 +210,7 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
                   </p>
                 </div>
 
+                {(activeSport.coachingTopics?.length ?? 0) > 0 && (
                 <div className="space-y-3">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
                     Core Coaching Topics in {activeSport.name}
@@ -225,6 +227,7 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
                     ))}
                   </div>
                 </div>
+                )}
 
                 {activeSport.keyCompetencies && activeSport.keyCompetencies.length > 0 && (
                   <div>

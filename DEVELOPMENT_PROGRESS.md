@@ -219,8 +219,10 @@ Planned with the owner on 27 Dec 2026: 31 small pieces, F1 to F31, each approved
 | F17c-7 | Start page: the four service buttons on the opening picture are removed (owner's wish); the service cards, menu and footer stay. No database change | ✅ live 29 Dec 2026 (PR #151) |
 | F17c-8 | Start page sentence names all four services: "Education, Podcast, Shop and Fitness in one ecosystem, from Kampala to the world." No database change | ✅ live 29 Dec 2026 |
 | F17c-9 | "Partner with…" sentence at the bottom of the start page names fitness. No database change | ✅ live 29 Dec 2026 |
-| EDU-1 | 12 course categories entered on the live site (owner's choice); SubCategories follow. Open: Coaching and Management are for Code, Coaches and Referees only, but a category can belong to one academy or to all, so they are set to all for now | 🟡 SubCategories next |
-| EDU-2 | A category can belong to two or three academies (`service_ids`, `20261230000061_category_academies.sql`, `src/utils/categoryAcademies.ts`); cut letters in the academy titles; two long titles no longer cut on phones | 🟡 waiting for approval |
+| EDU-1 | 12 course categories entered on the live site, divided over the academies as the owner chose: Code 10, Athlete 6, Coaches 7, Referees 8. SubCategories only when the owner asks | ✅ 30 Dec 2026 |
+| EDU-2 | A category can belong to two or three academies (`service_ids`, `20261230000061_category_academies.sql`, `src/utils/categoryAcademies.ts`); cut letters in the academy titles; two long titles no longer cut on phones | ✅ live 30 Dec 2026 (PR #154) |
+| EDU-3 | Sports list as in "Our sports offer" (7), and "Not a sport" for courses without a sport. No database change, only rows | 🟡 waiting for approval |
+| ACC-1 | Join and Get started open the sign-in form first; "Create an account" is one press away | 🟡 waiting for approval |
 | F18–F31 | Live classes, coaching, teams, other trainers | ⬜ |
 
 ## Outstanding bugs

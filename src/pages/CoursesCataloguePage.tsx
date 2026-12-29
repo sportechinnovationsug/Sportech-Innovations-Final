@@ -24,7 +24,7 @@ import {
 import { Course, Sport, CourseCategory, ServiceId } from '../types';
 import { educationService } from '../services/educationService';
 import { useAuth } from '../context/AuthContext';
-import { catalogueSportOptions, defaultCatalogueView, sportDisplayName } from '../utils/catalogueView';
+import { catalogueSportOptions, courseSportLabel, defaultCatalogueView, NO_SPORT_ID, sportDisplayName } from '../utils/catalogueView';
 import { getCourseCoverImage } from '../utils/courseImages';
 import { resolveCoursePricing, useForexRate } from '../utils/forex';
 import { getReadableErrorMessage } from '../firebase/errors';
@@ -279,7 +279,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
       const matchesSport =
         selectedSport === 'all' ||
         c.sportId === selectedSport ||
-        c.sportId === 'all-sports';
+        (c.sportId === 'all-sports' && selectedSport !== NO_SPORT_ID);
 
       // 5. Level filter
       const matchesLevel = selectedLevel === 'all' || c.level === selectedLevel;
@@ -362,7 +362,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
   if (searchTerm) activeFilters.push({ key: 'search', label: `“${searchTerm}”`, clear: () => setSearchTerm('') });
   if (selectedCategory !== 'all') activeFilters.push({ key: 'category', label: selectedCategory, clear: () => changeCategory('all') });
   if (selectedSubcategory !== 'all') activeFilters.push({ key: 'subcategory', label: selectedSubcategory, clear: () => setSelectedSubcategory('all') });
-  if (selectedSport !== 'all') activeFilters.push({ key: 'sport', label: sportDisplayName(selectedSport, sports), clear: () => changeSport('all') });
+  if (selectedSport !== 'all') activeFilters.push({ key: 'sport', label: courseSportLabel(selectedSport, sports), clear: () => changeSport('all') });
   if (selectedLevel !== 'all') activeFilters.push({ key: 'level', label: selectedLevel, clear: () => setSelectedLevel('all') });
 
   // The category menu closes on Escape (focus returns to its button) or a click outside it.
@@ -534,7 +534,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
               <button
                 type="button"
-                onClick={() => openAuthModal && openAuthModal('signup', activePlatform, 'learner')}
+                onClick={() => openAuthModal && openAuthModal('signin', activePlatform, 'learner')}
                 className="btn-primary min-h-[44px] px-5 text-[14px]"
               >
                 Get started
