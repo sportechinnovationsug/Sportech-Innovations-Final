@@ -13,6 +13,7 @@
  *  - Password-reset links come back to the app, which shows its own
  *    "choose a new password" screen (PASSWORD_RECOVERY_EVENT).
  */
+import { emailReturnPath } from '../../utils/emailReturn';
 import type * as fa from 'firebase/auth';
 import type { SupabaseClient, User as SbUser, Factor } from '@supabase/supabase-js';
 import { BACKEND_PROVIDER, createIsolatedAuthClient, getSupabase, isSupabaseConfigured } from '../supabase/client';
@@ -548,6 +549,15 @@ function redirectUrl(settings?: { url?: string } | null): string | undefined {
   return typeof window !== 'undefined' ? window.location.origin + window.location.pathname : undefined;
 }
 
+/** The confirmation email brings a person who joined inside Sportech Fitness back to that place. */
+function confirmUrl(settings?: { url?: string } | null): string | undefined {
+  if (typeof window !== 'undefined') {
+    const path = emailReturnPath(window.location.search);
+    if (path !== '/') return window.location.origin + path;
+  }
+  return redirectUrl(settings);
+}
+
 async function finishPasswordSignIn(sbAuth: SbAuth, sbUser: SbUser | null) {
   await sbAuth.adoptUser(sbUser);
   if (sbAuth.pendingMfa) throw new SbMfaRequiredError(sbAuth);
@@ -571,7 +581,7 @@ async function sbCreateUserWithEmailAndPassword(authArg: unknown, email: string,
     email,
     password,
     options: {
-      emailRedirectTo: redirectUrl(),
+      emailRedirectTo: confirmUrl(),
       ...(choices ? { data: { sportech_signup: choices, ...(choices.name ? { display_name: choices.name } : {}) } } : {}),
     },
   });
@@ -622,7 +632,7 @@ async function sbSendEmailVerification(user: CompatUser, settings?: { url?: stri
   const { error } = await getSupabaseAuth().client.auth.resend({
     type: 'signup',
     email: user.email,
-    options: { emailRedirectTo: redirectUrl(settings) },
+    options: { emailRedirectTo: confirmUrl(settings) },
   });
   if (error) throw toAppError(error);
 }
@@ -780,7 +790,7 @@ export async function resendSignUpConfirmation(email: string): Promise<void> {
   const { error } = await getSupabaseAuth().client.auth.resend({
     type: 'signup',
     email,
-    options: { emailRedirectTo: redirectUrl() },
+    options: { emailRedirectTo: confirmUrl() },
   });
   if (error) throw toAppError(error);
 }
