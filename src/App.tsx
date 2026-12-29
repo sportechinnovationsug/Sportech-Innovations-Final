@@ -1,4 +1,5 @@
 import { useCallback, useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { startTextMotion } from './utils/textMotion';
 import { NOTIFICATION_NAVIGATE_EVENT } from './components/common/NotificationBell';
 import SkipToContentLink from './components/common/SkipToContentLink';
 import { AgeGate } from './components/common/AgeGate';
@@ -211,7 +212,14 @@ const formatNavHistoryItem = (snap: NavSnapshot): NavHistoryItem => {
   }
 };
 
+/** Pages where people work: their text does not move (see src/utils/textMotion.ts). */
+const WORKING_VIEWS = new Set(['admin', 'learner-dashboard', 'my-account', 'verify-certificate']);
+
 function AppContent() {
+  useEffect(() => {
+    const root = document.getElementById('root');
+    return root ? startTextMotion(root) : undefined;
+  }, []);
   const {
     user,
     profile,
@@ -1648,7 +1656,7 @@ function AppContent() {
         )}
 
         {/* Main Content Area */}
-        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 w-full max-w-full relative focus:outline-none">
+        <main id="main-content" tabIndex={-1} data-text-motion={WORKING_VIEWS.has(currentView) ? undefined : ''} className="flex-1 min-w-0 w-full max-w-full relative focus:outline-none">
           {/* Top-Most Left Corner Back Arrow Control (Floats cleanly beneath the floating pill navbar on hero pages) */}
           {currentView !== 'innovations' &&
             currentView !== 'sportech-podcast' &&
