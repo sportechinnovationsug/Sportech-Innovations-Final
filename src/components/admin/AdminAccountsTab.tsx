@@ -458,7 +458,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
                   Public Admin Registration Blocked
                 </span>
               </div>
-              <h2 className="text-lg sm:text-xl font-bold mt-1">
+              <h2 className="text-lg sm:text-xl font-bold mt-1 text-white">
                 Administrator Accounts &amp; Password Issuance
               </h2>
               <p className="text-xs text-slate-300 mt-1 leading-relaxed max-w-3xl">

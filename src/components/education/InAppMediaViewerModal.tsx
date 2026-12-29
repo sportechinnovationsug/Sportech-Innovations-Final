@@ -1423,7 +1423,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-white bg-slate-950 space-y-2">
                         <AlertCircle className="w-8 h-8 text-amber-400" />
-                        <h4 className="text-sm font-bold">Video Preview Restricted</h4>
+                        <h4 className="text-sm font-bold text-white">Video Preview Restricted</h4>
                         <p className="text-xs text-slate-300 max-w-md">
                           This video link did not pass safe embed verification and cannot be loaded inside the frame.
                         </p>
@@ -1491,7 +1491,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
                   Audio Study Session
                 </span>
-                <h4 className="text-lg sm:text-xl font-bold">{media.title}</h4>
+                <h4 className="text-lg sm:text-xl font-bold text-white">{media.title}</h4>
                 {media.description && (
                   <p className="text-xs text-slate-300 leading-relaxed">{media.description}</p>
                 )}
@@ -1672,7 +1672,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
                     {iframeError && (
                       <div className="absolute inset-0 bg-slate-900/90 flex flex-col items-center justify-center text-center p-6 text-white space-y-2">
                         <AlertCircle className="w-8 h-8 text-amber-400" />
-                        <h4 className="text-sm font-bold">Embedded Preview Notice</h4>
+                        <h4 className="text-sm font-bold text-white">Embedded Preview Notice</h4>
                         <p className="text-xs text-slate-300 max-w-md">
                           Review the complete instructional notes and curriculum directives below, then scroll to the bottom landmark to verify completion.
                         </p>

@@ -398,7 +398,7 @@ export const CompanyAdminTab: React.FC<CompanyAdminTabProps> = ({
             </span>
             <span className="text-xs text-sky-300 font-bold">Company Sub-Tabs &amp; Entries CMS</span>
           </div>
-          <h2 className="text-lg sm:text-xl font-bold mt-2">
+          <h2 className="text-lg sm:text-xl font-bold mt-2 text-white">
             Company Tab CRUD — Story, Leadership, Careers, Press, Partners &amp; Locations
           </h2>
           <p className="text-xs text-slate-300 mt-1">

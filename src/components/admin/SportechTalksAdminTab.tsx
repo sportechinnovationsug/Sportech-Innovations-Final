@@ -1860,7 +1860,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                 ) : (
                   <Film className="w-5 h-5 text-blue-400" />
                 )}
-                <h3 className="text-base font-bold">
+                <h3 className="text-base font-bold text-white">
                   {editingTalk
                     ? `Edit ${mediaKind === 'audio' ? 'Audio Podcast' : 'Video Podcast'}: ${editingTalk.title}`
                     : `Create or Record ${mediaKind === 'audio' ? 'Audio Podcast' : 'Video Podcast'}`}

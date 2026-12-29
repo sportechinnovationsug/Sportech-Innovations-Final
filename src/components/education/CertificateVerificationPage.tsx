@@ -188,7 +188,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
               <QrCode className="w-3.5 h-3.5 text-amber-300" />
               <span>Official Credential &amp; Transcript Registry</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               Certificate &amp; Academic Transcript Verification
             </h1>
             <p className="text-xs sm:text-sm text-blue-100 mt-1.5 max-w-2xl leading-relaxed">
@@ -608,7 +608,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                         ? 'Full Official Transcript'
                         : 'Partial Official Transcript'}
                     </div>
-                    <h3 className="text-base sm:text-lg font-bold">
+                    <h3 className="text-base sm:text-lg font-bold text-white">
                       {transcript.studentName}
                     </h3>
                     <p className="text-xs text-slate-300">{transcript.scopeLabel}</p>
