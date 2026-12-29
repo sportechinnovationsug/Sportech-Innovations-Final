@@ -215,6 +215,7 @@ Planned with the owner on 27 Dec 2026: 31 small pieces, F1 to F31, each approved
 | F17c-3 | The confirmation email brings a new member back to the Fitness place where they joined (`src/utils/emailReturn.ts`, address `/back/fitness/...`). No database change, no change to the email template | ✅ live 29 Dec 2026 (PR #147) |
 | F17c-4 | Logo pop-up: white title on dark blue. No database change | ✅ live 29 Dec 2026 (PR #148) |
 | F17c-5 | White titles on dark backgrounds: certificate check, lesson media window, admin panel (11 titles). No database change | 🟡 waiting for approval |
+| F17c-6 | Text that answers the scroll on the public pages: titles fill with ink, small text catches up, the opening text leaves in layers (`src/index.css`, `data-scroll-text` in `src/App.tsx`). Still for reduced motion, windows, forms and working pages. No database change | 🟡 waiting for approval |
 | F18–F31 | Live classes, coaching, teams, other trainers | ⬜ |
 
 ## Outstanding bugs

@@ -63,7 +63,7 @@ export const PartnerLogosMarquee: React.FC<PartnerLogosMarqueeProps> = ({
   return (
     <section
       aria-label={ariaLabel}
-      className="rounded-[16px] bg-white border border-[#E6E6E0] overflow-hidden"
+      className="rounded-[16px] bg-white border border-[#E6E6E0] overflow-clip"
     >
       {title && (
         <div className="px-6 pt-6 pb-1 text-center">

@@ -217,7 +217,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
 
   return (
     <div
-      className={`relative rounded-[24px] ${containerBgClass} border border-[#E6E6E0] p-4 sm:p-6 lg:p-7 text-black overflow-hidden`}
+      className={`relative rounded-[24px] ${containerBgClass} border border-[#E6E6E0] p-4 sm:p-6 lg:p-7 text-black overflow-clip`}
     >
 
       {/* Header Container: App Title, Quick Slide Arrows, Add Course (Admin), and See All Button */}

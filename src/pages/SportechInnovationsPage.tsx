@@ -2063,7 +2063,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
           {/* 2. OUR SERVICES — DEDICATED PER-SERVICE HIGHLIGHT CAROUSELS */}
           <section
             id="innovations-services"
-            className="py-14 sm:py-20 bg-white border-t border-stone-200 overflow-x-hidden"
+            className="py-14 sm:py-20 bg-white border-t border-stone-200 overflow-x-clip"
           >
             <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8 sm:space-y-10">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">

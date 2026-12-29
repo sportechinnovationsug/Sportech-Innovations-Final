@@ -64,19 +64,19 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
         } mx-auto px-4 sm:px-6 lg:px-10 space-y-3 sm:space-y-4`}
       >
         {serviceLogo && (
-          <div className="flex items-center justify-center pb-1">
+          <div className="hero-leave [--leave:-2.25rem] flex items-center justify-center pb-1">
             {serviceLogo}
           </div>
         )}
 
         {eyebrow && eyebrow.trim() && (
-          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-sky-200 drop-shadow-[0_2px_10px_rgba(12,20,39,0.85)]">
+          <p className="hero-leave [--leave:-1.75rem] text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-sky-200 drop-shadow-[0_2px_10px_rgba(12,20,39,0.85)]">
             {eyebrow}
           </p>
         )}
 
         <h1
-          className={`font-scoreboard tracking-[0.03em] text-white text-[clamp(1.35rem,3.6vw,3.25rem)] leading-[1.2] text-balance drop-shadow-[0_4px_20px_rgba(12,20,39,0.8)] ${
+          className={`hero-leave [--leave:-1.25rem] font-scoreboard tracking-[0.03em] text-white text-[clamp(1.35rem,3.6vw,3.25rem)] leading-[1.2] text-balance drop-shadow-[0_4px_20px_rgba(12,20,39,0.8)] ${
             emphasizeFirstLine ? 'heading-first-line-lg' : 'line-clamp-2'
           }`}
         >
@@ -84,7 +84,7 @@ export const PageHeroBanner: React.FC<PageHeroBannerProps> = ({
         </h1>
 
         {subtitle && subtitle.trim() && (
-          <p className="text-sm sm:text-lg text-white/95 leading-relaxed max-w-2xl mx-auto text-balance drop-shadow-[0_2px_12px_rgba(12,20,39,0.8)]">
+          <p className="hero-leave [--leave:-0.5rem] text-sm sm:text-lg text-white/95 leading-relaxed max-w-2xl mx-auto text-balance drop-shadow-[0_2px_12px_rgba(12,20,39,0.8)]">
             {subtitle}
           </p>
         )}

@@ -211,6 +211,9 @@ const formatNavHistoryItem = (snap: NavSnapshot): NavHistoryItem => {
   }
 };
 
+/** Pages where people work: their text stands still while scrolling (see src/index.css). */
+const WORKING_VIEWS = new Set(['admin', 'learner-dashboard', 'my-account', 'verify-certificate']);
+
 function AppContent() {
   const {
     user,
@@ -1648,7 +1651,7 @@ function AppContent() {
         )}
 
         {/* Main Content Area */}
-        <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 w-full max-w-full relative focus:outline-none">
+        <main id="main-content" tabIndex={-1} data-scroll-text={WORKING_VIEWS.has(currentView) ? undefined : ''} className="flex-1 min-w-0 w-full max-w-full relative focus:outline-none">
           {/* Top-Most Left Corner Back Arrow Control (Floats cleanly beneath the floating pill navbar on hero pages) */}
           {currentView !== 'innovations' &&
             currentView !== 'sportech-podcast' &&
