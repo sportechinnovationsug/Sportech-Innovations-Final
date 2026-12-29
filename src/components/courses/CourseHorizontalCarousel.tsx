@@ -225,7 +225,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
         <div className="min-w-0 flex-1 flex items-center gap-3 sm:gap-4">
           <BrandMedallion src={academyLogo} zoom={academyZoom} className="w-12 h-12 sm:w-14 sm:h-14 shadow-[0_6px_16px_-8px_rgba(0,0,0,0.35)]" />
           <div className="min-w-0">
-            <h2 className="text-[20px] sm:text-[24px] lg:text-[28px] font-extrabold tracking-tight text-black leading-[1.15]">
+            <h2 className="text-[20px] sm:text-[24px] lg:text-[28px] font-extrabold tracking-tight text-black leading-[1.15] pb-[0.15em] -mb-[0.15em]">
               {title}
             </h2>
             <p className="text-[13px] sm:text-[14px] text-[#5E6168] mt-0.5 leading-snug">

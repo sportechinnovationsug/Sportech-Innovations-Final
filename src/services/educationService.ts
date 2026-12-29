@@ -1,3 +1,4 @@
+import { categoryInAcademy } from '../utils/categoryAcademies';
 import {
   collection,
   doc,
@@ -350,7 +351,7 @@ export const educationService = {
         });
 
       if (serviceId && serviceId !== 'all') {
-        list = list.filter((c) => !c.serviceId || c.serviceId === 'all' || c.serviceId === serviceId);
+        list = list.filter((c) => categoryInAcademy(c, serviceId as ServiceId));
       }
 
       return list.sort((a, b) => {

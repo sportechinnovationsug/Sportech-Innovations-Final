@@ -2389,7 +2389,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               <p className="text-xs font-semibold text-white tracking-wide">
                 Kampala, Uganda · East Africa Sports Technology Group
               </p>
-              <h2 className="text-white font-bold text-lg sm:text-xl lg:text-2xl tracking-tight leading-snug text-balance max-w-2xl">
+              <h2 className="text-white font-bold text-lg sm:text-xl lg:text-2xl tracking-tight leading-snug text-balance max-w-2xl line-clamp-none">
                 Partner with Sportech Innovations across education, media broadcasting, sports commerce and fitness.
               </h2>
               <div className="pt-1 flex flex-wrap items-center gap-3">

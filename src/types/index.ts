@@ -42,6 +42,8 @@ export interface CourseCategory {
   icon?: string;
   color?: string;
   serviceId?: ServiceId | 'all';
+  /** Two or three academies (see src/utils/categoryAcademies.ts); empty for one or all. */
+  serviceIds?: ServiceId[];
   sortOrder?: number;
   courseCount?: number;
   subcategories?: CourseSubcategory[];

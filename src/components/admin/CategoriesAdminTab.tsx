@@ -1,3 +1,5 @@
+import { AcademyPicker, academyLabel } from './AcademyPicker';
+import { academyScope, categoryAcademies, categoryInAcademy } from '../../utils/categoryAcademies';
 import React, { useMemo, useState } from 'react';
 import {
   Atom,
@@ -121,6 +123,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
     name: string;
     description: string;
     serviceId: ServiceId | 'all';
+    serviceIds: ServiceId[];
     icon: string;
     color: string;
     sortOrder: number;
@@ -129,6 +132,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
     name: '',
     description: '',
     serviceId: 'all',
+    serviceIds: [],
     icon: 'BookOpen',
     color: 'blue',
     sortOrder: categories.length + 1,
@@ -158,9 +162,8 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
   const visibleCategories = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return sortedCategories.filter((cat) => {
-      const appScope = cat.serviceId || 'all';
       if (scopeFilter === 'workspace' && selectedService !== 'all') {
-        if (appScope !== 'all' && appScope !== selectedService) return false;
+        if (!categoryInAcademy(cat, selectedService)) return false;
       }
       if (!q) return true;
       const inName = (cat.name || '').toLowerCase().includes(q);
@@ -186,6 +189,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
       name: '',
       description: '',
       serviceId: selectedService !== 'all' ? selectedService : 'all',
+      serviceIds: [],
       icon: 'BookOpen',
       color: 'blue',
       sortOrder: sortedCategories.length + 1,
@@ -202,7 +206,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
     setFormState({
       name: cat.name || '',
       description: cat.description || '',
-      serviceId: (cat.serviceId as ServiceId | 'all') || 'all',
+      ...academyScope(categoryAcademies(cat)),
       icon: cat.icon || 'BookOpen',
       color: cat.color || 'blue',
       sortOrder: typeof cat.sortOrder === 'number' ? cat.sortOrder : 1,
@@ -292,7 +296,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
         description:
           formState.description.trim() ||
           `Specialized educational curriculum track in ${trimmedName}.`,
-        serviceId: formState.serviceId || 'all',
+        ...academyScope(categoryAcademies(formState)),
         icon: formState.icon || 'BookOpen',
         color: formState.color || 'blue',
         sortOrder: Number.isFinite(Number(formState.sortOrder))
@@ -567,7 +571,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
                       <span
                         className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${serviceMeta.badgeClass}`}
                       >
-                        {serviceMeta.label}
+                        {academyLabel(cat)}
                       </span>
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                         {subs.length} {subs.length === 1 ? 'Subcategory' : 'Subcategories'}
@@ -719,29 +723,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
                 />
               </div>
 
-              {/* Academy Scope */}
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1.5">
-                  Academy Availability Scope
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                  {SERVICE_OPTIONS.map((app) => (
-                    <button
-                      key={app.id}
-                      type="button"
-                      onClick={() => setFormState((prev) => ({ ...prev, serviceId: app.id }))}
-                      className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
-                        formState.serviceId === app.id
-                          ? 'bg-blue-50 border-blue-600 text-blue-900 ring-1 ring-blue-500'
-                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                      }`}
-                    >
-                      <div className="font-bold text-[11px]">{app.label}</div>
-                      <div className="text-[10px] text-slate-500 mt-0.5">{app.shortLabel}</div>
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <AcademyPicker value={formState} onChange={(scope) => setFormState((prev) => ({ ...prev, ...scope }))} />
 
               {/* Icon & Color Theme */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">

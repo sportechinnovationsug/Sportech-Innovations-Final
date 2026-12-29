@@ -1,3 +1,4 @@
+import { categoryInAcademy } from '../utils/categoryAcademies';
 import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
 import React, { useState, useEffect, useRef } from 'react';
 import { HelpMenuPanel } from './help/HelpMenu';
@@ -425,7 +426,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     const filteredAdminCats = categories
       .filter((cat) => {
         if (!activePlatform) return true;
-        return !cat.serviceId || cat.serviceId === 'all' || cat.serviceId === activePlatform;
+        return categoryInAcademy(cat, activePlatform);
       })
       .sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
 
