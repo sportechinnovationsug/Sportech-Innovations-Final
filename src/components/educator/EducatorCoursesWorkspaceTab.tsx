@@ -1,3 +1,4 @@
+import { courseCategories, courseInCategory, placementLines, placementSummary } from '../../utils/educationLevels';
 import { NO_SPORT_ID } from '../../utils/catalogueView';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -139,21 +140,21 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
   };
 
   const categoryOptions = useMemo(() => {
-    return Array.from(new Set(courses.map((c) => c.category).filter(Boolean))).sort();
+    return Array.from(new Set(courses.flatMap(courseCategories))).sort();
   }, [courses]);
 
   const filteredCourses = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return courses.filter((c) => {
       if (selectedService !== 'all' && c.serviceId !== selectedService) return false;
-      if (categoryFilter !== 'all' && (c.category || '').toLowerCase() !== categoryFilter.toLowerCase()) {
+      if (categoryFilter !== 'all' && !courseInCategory(c, categoryFilter)) {
         return false;
       }
       if (assignmentFilter === 'lead_only' && getCourseAssignmentRole(c) !== 'lead') {
         return false;
       }
       if (q) {
-        const hay = `${c.title} ${c.category} ${c.subcategory || ''} ${c.description || ''} ${c.instructorName || ''}`.toLowerCase();
+        const hay = `${c.title} ${placementLines(c).join(' ')} ${c.description || ''} ${c.instructorName || ''}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -430,13 +431,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                       <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
                         <span>{getAcademyShortLabel(course.serviceId)}</span>
                         <span aria-hidden="true">&middot;</span>
-                        <span>{course.category}</span>
-                        {course.subcategory && (
-                          <>
-                            <span aria-hidden="true">&middot;</span>
-                            <span>{course.subcategory}</span>
-                          </>
-                        )}
+                        <span>{placementSummary(course)}</span>
                       </div>
                       <div className="text-[11px] text-slate-600 mt-1.5 flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-slate-700">
@@ -495,13 +490,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                         {getAcademyShortLabel(activeCourse.serviceId)}
                       </span>
                       <span aria-hidden="true">&middot;</span>
-                      <span>{activeCourse.category}</span>
-                      {activeCourse.subcategory && (
-                        <>
-                          <span aria-hidden="true">&middot;</span>
-                          <span>{activeCourse.subcategory}</span>
-                        </>
-                      )}
+                      <span>{placementLines(activeCourse).join('; ')}</span>
                       <span aria-hidden="true">&middot;</span>
                       <span>{activeCourse.level}</span>
                     </div>

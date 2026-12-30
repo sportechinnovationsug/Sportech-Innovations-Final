@@ -1,3 +1,4 @@
+import { courseCategories } from './educationLevels';
 import { Course, Sport } from '../types';
 import { formatSportDisciplineLabel, NO_SPORT_ID } from './certificateConfig';
 
@@ -40,11 +41,13 @@ export function catalogueSportOptions(
  * How the catalogue opens: one grid when most categories hold a single course (headings would
  * leave one card per row), otherwise grouped by category.
  */
-export function defaultCatalogueView(courses: Pick<Course, 'category'>[]): 'grouped' | 'grid' {
+export function defaultCatalogueView(courses: Partial<Pick<Course, 'category' | 'placements'>>[]): 'grouped' | 'grid' {
   const counts = new Map<string, number>();
   courses.forEach((c) => {
-    const key = (c.category || '').trim().toLowerCase();
-    if (key) counts.set(key, (counts.get(key) || 0) + 1);
+    courseCategories(c).forEach((name) => {
+      const key = name.trim().toLowerCase();
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
   });
   const single = Array.from(counts.values()).filter((n) => n === 1).length;
   return single > counts.size / 2 ? 'grid' : 'grouped';

@@ -1,3 +1,4 @@
+import { courseCategories, courseInCategory, courseInSubcategory, courseSubcategories, placementSummary } from '../../utils/educationLevels';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   X,
@@ -110,22 +111,20 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
     : courses;
 
   const categoryFilterOptions = useMemo(() => {
-    return Array.from(new Set(serviceScopedCourses.map(c => c.category).filter(Boolean)));
+    return Array.from(new Set(serviceScopedCourses.flatMap(courseCategories)));
   }, [serviceScopedCourses]);
 
   const subcategoryFilterOptions = useMemo(() => {
-    const base = selectedCategoryFilter === 'all'
-      ? serviceScopedCourses
-      : serviceScopedCourses.filter(c => (c.category || '').toLowerCase() === selectedCategoryFilter.toLowerCase());
-    return Array.from(new Set(base.map(c => c.subcategory || '').filter(Boolean)));
+    const category = selectedCategoryFilter === 'all' ? undefined : selectedCategoryFilter;
+    return Array.from(new Set(serviceScopedCourses.flatMap(c => courseSubcategories(c, category).map(s => s.name))));
   }, [serviceScopedCourses, selectedCategoryFilter]);
 
   const availableCourses = useMemo(() => {
     return serviceScopedCourses.filter((c) => {
-      if (selectedCategoryFilter !== 'all' && (c.category || '').toLowerCase() !== selectedCategoryFilter.toLowerCase()) {
+      if (selectedCategoryFilter !== 'all' && !courseInCategory(c, selectedCategoryFilter)) {
         return false;
       }
-      if (selectedSubcategoryFilter !== 'all' && (c.subcategory || '').toLowerCase() !== selectedSubcategoryFilter.toLowerCase()) {
+      if (selectedSubcategoryFilter !== 'all' && !courseInSubcategory(c, selectedSubcategoryFilter, [], selectedCategoryFilter === 'all' ? undefined : selectedCategoryFilter)) {
         return false;
       }
       return true;
@@ -738,7 +737,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                     setSelectedCategoryFilter(nextCat);
                     setSelectedSubcategoryFilter('all');
                     const firstMatching = serviceScopedCourses.find(
-                      (c) => nextCat === 'all' || (c.category || '').toLowerCase() === nextCat.toLowerCase()
+                      (c) => nextCat === 'all' || courseInCategory(c, nextCat)
                     );
                     if (firstMatching && firstMatching.id !== courseId) {
                       setCourseId(firstMatching.id);
@@ -762,8 +761,8 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                     setSelectedSubcategoryFilter(nextSub);
                     const firstMatching = serviceScopedCourses.find(
                       (c) =>
-                        (selectedCategoryFilter === 'all' || (c.category || '').toLowerCase() === selectedCategoryFilter.toLowerCase()) &&
-                        (nextSub === 'all' || (c.subcategory || '').toLowerCase() === nextSub.toLowerCase())
+                        (selectedCategoryFilter === 'all' || courseInCategory(c, selectedCategoryFilter)) &&
+                        (nextSub === 'all' || courseInSubcategory(c, nextSub, [], selectedCategoryFilter === 'all' ? undefined : selectedCategoryFilter))
                     );
                     if (firstMatching && firstMatching.id !== courseId) {
                       setCourseId(firstMatching.id);
@@ -803,7 +802,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
               >
                 {availableCourses.map((c) => (
                   <option key={c.id} value={c.id}>
-                    [{c.category}{c.subcategory ? ` › ${c.subcategory}` : ''}] {c.title}
+                    [{placementSummary(c)}] {c.title}
                   </option>
                 ))}
               </select>

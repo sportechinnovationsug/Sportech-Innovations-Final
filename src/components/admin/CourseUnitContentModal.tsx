@@ -1,3 +1,4 @@
+import { placementSummary } from '../../utils/educationLevels';
 import React, { useState, useEffect } from 'react';
 import {
   X,
@@ -784,7 +785,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
               </span>
               {course.category && (
                 <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">
-                  {course.category}{course.subcategory ? ` › ${course.subcategory}` : ''}
+                  {placementSummary(course)}
                 </span>
               )}
               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200">

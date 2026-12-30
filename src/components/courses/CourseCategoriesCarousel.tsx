@@ -1,3 +1,4 @@
+import { courseCategories, courseInCategory, courseSubcategories } from '../../utils/educationLevels';
 import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import {
   Atom,
@@ -109,7 +110,7 @@ export const CourseCategoriesCarousel: React.FC<CourseCategoriesCarouselProps> =
     const merged: CourseCategory[] = [...sorted];
 
     courses.forEach((course) => {
-      const catName = (course.category || '').trim();
+      courseCategories(course).forEach((catName) => {
       if (catName && !seen.has(catName.toLowerCase())) {
         seen.add(catName.toLowerCase());
         merged.push({
@@ -123,19 +124,19 @@ export const CourseCategoriesCarousel: React.FC<CourseCategoriesCarouselProps> =
           subcategories: [],
         });
       }
+      });
     });
 
     return merged.map((cat) => {
-      const catLower = cat.name.trim().toLowerCase();
       const catCourses = courses.filter(
-        (c) => (c.category || '').trim().toLowerCase() === catLower
+        (c) => courseInCategory(c, cat.name)
       );
       const subNames = new Set<string>();
       (cat.subcategories || []).forEach((s) => {
         if (s.name?.trim()) subNames.add(s.name.trim());
       });
       catCourses.forEach((c) => {
-        if (c.subcategory?.trim()) subNames.add(c.subcategory.trim());
+        courseSubcategories(c, cat.name).forEach((s) => subNames.add(s.name.trim()));
       });
 
       return {

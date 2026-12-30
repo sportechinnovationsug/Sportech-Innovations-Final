@@ -1,3 +1,4 @@
+import { courseInCategory, courseSubcategories } from '../utils/educationLevels';
 import { categoryInAcademy } from '../utils/categoryAcademies';
 import {
   collection,
@@ -462,14 +463,13 @@ export const educationService = {
         courses = courses.filter(c => c.level === filters.level);
       }
       if (filters?.category && filters.category !== 'All') {
-        courses = courses.filter(c => c.category?.toLowerCase() === filters.category!.toLowerCase());
+        courses = courses.filter(c => courseInCategory(c, filters.category!));
       }
       if (filters?.subcategory && filters.subcategory !== 'All') {
         const subLower = filters.subcategory.toLowerCase();
         courses = courses.filter(
           c =>
-            c.subcategory?.toLowerCase() === subLower ||
-            c.subcategoryId?.toLowerCase() === subLower
+            courseSubcategories(c).some((s) => s.name.toLowerCase() === subLower || s.id.toLowerCase() === subLower)
         );
       }
 

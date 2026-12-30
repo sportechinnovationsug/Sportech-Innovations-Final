@@ -1,3 +1,4 @@
+import { certificateSubcategory } from '../../utils/educationLevels';
 import React, { useEffect, useState } from 'react';
 import { ExternalLink, Loader2, QrCode, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { Course } from '../../types';
@@ -172,7 +173,7 @@ export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
 
   const metadataItems: string[] = [
     theme.academyDefaultName,
-    course.subcategory ? `${course.category} · ${course.subcategory}` : course.category,
+    certificateSubcategory(course) ? `${course.category} · ${course.subcategory}` : course.category,
     sportDiscipline ? `Sport: ${sportDiscipline}` : '',
     course.level ? `Level: ${course.level}` : '',
     course.duration ? `Duration: ${course.duration}` : '',

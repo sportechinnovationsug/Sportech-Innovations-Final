@@ -221,7 +221,8 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "created_at",
     "updated_at",
     "extra",
-    "included_in_trial"
+    "included_in_trial",
+    "placements"
   ],
   "educator_usernames": [
     "username",

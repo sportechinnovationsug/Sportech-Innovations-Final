@@ -1,3 +1,5 @@
+import { courseInCategory, coursesToRename, coursesUsing } from '../../utils/educationLevels';
+import { StandardLevelsPicker } from './StandardLevelsPicker';
 import { AcademyPicker, academyLabel } from './AcademyPicker';
 import { academyScope, categoryAcademies, categoryInAcademy } from '../../utils/categoryAcademies';
 import React, { useMemo, useState } from 'react';
@@ -307,18 +309,9 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
 
       await educationService.saveCategory(savedCat);
 
-      // Keep course records synced if category was renamed
-      if (editingCategory && editingCategory.name.toLowerCase() !== trimmedName.toLowerCase()) {
-        const affectedCourses = courses.filter(
-          (c) => (c.category || '').trim().toLowerCase() === editingCategory.name.trim().toLowerCase()
-        );
-        if (affectedCourses.length > 0) {
-          await Promise.all(
-            affectedCourses.map((c) =>
-              educationService.saveCourse({ ...c, category: trimmedName })
-            )
-          );
-        }
+      // Courses follow a new name of the category or of a subcategory
+      if (editingCategory) {
+        await Promise.all(coursesToRename(editingCategory, savedCat, courses).map((c) => educationService.saveCourse(c)));
       }
 
       setModalOpen(false);
@@ -381,7 +374,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
   };
 
   const getCoursesForCategory = (catName: string) =>
-    courses.filter((c) => (c.category || '').trim().toLowerCase() === catName.trim().toLowerCase());
+    courses.filter((c) => courseInCategory(c, catName));
 
   return (
     <div className="space-y-6">
@@ -840,14 +833,16 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
                   </div>
                 </div>
 
+                <StandardLevelsPicker value={formState.subcategories} onChange={(subcategories) => setFormState((prev) => ({ ...prev, subcategories }))} />
+
                 {formState.subcategories.length > 0 && (
-                  <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
+                  <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                     {formState.subcategories.map((sub, idx) => (
                       <div
                         key={sub.id}
-                        className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-slate-200"
+                        className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-2 p-2 rounded-xl bg-white border border-slate-200"
                       >
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <div className="flex items-center gap-2 basis-full sm:basis-0 sm:flex-1 min-w-0">
                           <span className="w-5 h-5 rounded-md bg-indigo-100 text-indigo-800 font-bold text-[10px] flex items-center justify-center shrink-0">
                             {idx + 1}
                           </span>
@@ -897,6 +892,11 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
                           <button
                             type="button"
                             onClick={() => {
+                              const used = editingCategory ? coursesUsing(sub, editingCategory.name, courses) : 0;
+                              if (used > 0) {
+                                setModalError(`"${sub.name}" has ${used} ${used === 1 ? 'course' : 'courses'}. Move ${used === 1 ? 'it' : 'them'} to another subcategory first, or give this one a new name.`);
+                                return;
+                              }
                               setFormState((prev) => ({
                                 ...prev,
                                 subcategories: prev.subcategories.filter((_, i) => i !== idx),

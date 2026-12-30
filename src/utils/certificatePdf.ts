@@ -1,3 +1,4 @@
+import { certificateSubcategory } from './educationLevels';
 import { jsPDF } from 'jspdf';
 import { Course } from '../types';
 import {
@@ -415,7 +416,7 @@ export async function downloadCertificateAwardPdf(
 
   const metaStartY = titleLines.length > 1 ? 126.5 : 122.5;
   const sportLabel = formatSportDisciplineLabel(course.sportId);
-  const categoryLine = course.subcategory
+  const categoryLine = certificateSubcategory(course)
     ? `${course.category} > ${course.subcategory}`
     : course.category;
 
