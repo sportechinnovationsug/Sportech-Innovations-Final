@@ -1,3 +1,4 @@
+import { courseTerms } from '../utils/academicStructure';
 import {
   courseCategories, courseInCategory, courseInSubcategory, courseSubcategories, isInformal, levelTabs, placementLines, subcategoryFilterOptions, subcategoryLabels,
 } from '../utils/educationLevels';
@@ -417,9 +418,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
       ...subcategoryLabels(course).slice(0, 3),
       subcategoryLabels(course).length > 3 ? `+${subcategoryLabels(course).length - 3} more` : '',
       sportName,
-      course.year || course.semester
-        ? `${course.year || 'Year 1'}${course.semester ? `, ${course.semester}` : ''}`
-        : '',
+      courseTerms(course),
     ].filter(Boolean);
     const pricing = resolveCoursePricing(course, rateData.ugxPerUsd);
 

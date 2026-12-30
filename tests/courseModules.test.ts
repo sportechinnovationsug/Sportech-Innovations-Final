@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { groupUnitsByYearAndSemester, modulesLabel, moveModule, moveUnit, orderedModules, partNumber, partsLabel, unitNumber, unitsInOrder } from '../src/utils/academicStructure';
+import { courseTerms, groupUnitsByYearAndSemester, modulesLabel, moveModule, moveUnit, orderedModules, partNumber, partsLabel, unitNumber, unitsInOrder } from '../src/utils/academicStructure';
 import { formatUnitLabel } from '../src/utils/unitPricing';
 import type { CourseModule, Lesson } from '../src/types';
 
@@ -81,4 +81,12 @@ test('no screen says "unit" to people any more', () => {
   const files = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
   const found = files('src').filter((f) => f.endsWith('.tsx') && !/shop/i.test(f)).flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').filter((l) => />[^<>{}=]*\b[Uu]nits?\b[^<>{}=]*</.test(l)).map((l) => `${f}: ${l.trim()}`));
   assert.deepEqual(found, []);
+});
+
+test('the label of a course covers all its modules', () => {
+  assert.equal(courseTerms(course), 'Year 1 to Year 2');
+  assert.equal(courseTerms({ year: 'Year 1', semester: 'Semester 1', modules: course.modules.slice(0, 2) }), 'Year 1');
+  assert.equal(courseTerms({ modules: [mod('a', 'Year 2', 'Semester 1')] }), 'Year 2, Semester 1');
+  assert.equal(courseTerms({ year: 'Year 1', semester: 'Semester 2' }), 'Year 1, Semester 2');
+  assert.equal(courseTerms({}), '');
 });

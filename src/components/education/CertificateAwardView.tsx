@@ -1,3 +1,4 @@
+import { courseTerms } from '../../utils/academicStructure';
 import { certificateSubcategory } from '../../utils/educationLevels';
 import React, { useEffect, useState } from 'react';
 import { ExternalLink, Loader2, QrCode, ShieldAlert, ShieldCheck } from 'lucide-react';
@@ -187,8 +188,8 @@ export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
   ) {
     performanceItems.push(`Modules Completed: ${completedUnitsCount}/${totalUnitsCount}`);
   }
-  if (course.year || course.semester) {
-    performanceItems.push([course.year, course.semester].filter(Boolean).join(' · '));
+  if (courseTerms(course)) {
+    performanceItems.push(courseTerms(course));
   }
   if (typeof approvedScorePercent === 'number' && Number.isFinite(approvedScorePercent)) {
     performanceItems.push(
