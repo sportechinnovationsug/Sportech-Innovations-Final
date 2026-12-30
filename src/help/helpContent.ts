@@ -182,7 +182,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'join-course', topic: 'learning', title: 'Join a course',
     summary: 'Free and paid courses, whole or by module', words: 'enrol enroll start class study academy request unlock',
     body: [
-      { steps: ['Open **Sportech Education** and choose an academy.', 'Open a course and read what you will learn.', 'Sign in, if you have not yet.', 'Free course: press **Enrol for free**. It opens at once.', 'Paid course: choose the whole course, or press **Pay per module** to choose single modules.'] },
+      { steps: ['Open **Sportech Education** and choose an academy.', 'Open a course and read what you will learn.', 'Sign in, if you have not yet.', 'Free course: press **Enrol for free**. It opens at once.', 'Paid course: choose the whole course, or press **Pay per module** to choose modules. A module comes with everything inside it.'] },
       { p: 'After you send a request for a paid course, we confirm your payment with you. Then the course or the modules open, and you get an email.' },
       { p: 'You find your courses under **My courses**.' },
     ],
@@ -203,8 +203,8 @@ export const HELP_ARTICLES: HelpArticle[] = [
     body: [
       { list: [
         '**“Awaiting payment confirmation”:** we have your request but have not confirmed the payment yet. You get an email when it opens.',
-        '**You paid for single modules:** the other modules stay locked until you add them with **Unlock more**.',
-        '**The module before is not finished:** modules and their sub-modules open in order. Finish the checklist of the part you are in and press **Complete module** or **Complete sub-module**.',
+        '**You paid for some modules:** the other modules stay locked until you add them with **Unlock more**.',
+        '**The sub-module before is not finished:** you can start with any module you have, but the sub-modules inside it open in order. Finish the checklist of the sub-module before it and press **Complete sub-module**.',
       ] },
       { p: 'You paid and it is still locked? Write to us with the course name, the date you paid and the confirmation code of the payment.' },
     ],
@@ -214,7 +214,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'study-unit', topic: 'learning', title: 'Study a module and mark it as finished',
     summary: 'Readings, videos, audio and tasks', words: 'lesson progress complete checklist learn material notes unit sub-module topic',
     body: [
-      { steps: ['Open **My courses** and choose the course.', 'Go through the readings, videos, audio and tasks of the module or sub-module.', 'When the checklist is done, press **Complete module** or **Complete sub-module**. The next one opens.'] },
+      { steps: ['Open **My courses** and choose the course.', 'Go through the readings, videos, audio and tasks of the module or sub-module.', 'When the checklist is done, press **Complete module** or **Complete sub-module**. The next sub-module of that module opens. You can go to another module at any time.'] },
       { p: '**Study Material** is only for reading or watching; you hand in nothing. A task has the button **Submit Task**, a quiz has **Take Quiz**.' },
       { p: 'A question about the content? Use **Ask Instructor** beside the material.' },
     ],
@@ -389,7 +389,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         '**Online:** when online payment is open, press the pay button on the course page. You pay with mobile money or a card through Pesapal, and the course opens when the payment is confirmed.',
         '**Another way:** press **Pay another way**. This sends a request and charges nothing. Our team agrees the payment with you, and the course opens when we have confirmed it.',
       ] },
-      { p: 'You can also pay for single modules with **Pay per module** and add more later.' },
+      { p: 'You can also pay per whole module with **Pay per module** and add more later.' },
     ],
     actions: [{ label: 'See the courses', do: 'courses' }], related: ['course-locked', 'refund-course', 'safe-payment'],
   },

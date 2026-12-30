@@ -2,7 +2,7 @@ import React from 'react';
 import type { ModuleUnitGroup } from '../../utils/academicStructure';
 
 /** "Module 2: Computer Networking" above its sub-modules. A module with topics only shows its name in the row below. A course without modules shows no heading. */
-export const ModuleHeading: React.FC<{ group: ModuleUnitGroup; hasModules: boolean; small?: boolean; children?: React.ReactNode }> = ({ group, hasModules, small = false, children }) => {
+export const ModuleHeading: React.FC<{ group: ModuleUnitGroup; hasModules: boolean; small?: boolean; note?: string; children?: React.ReactNode }> = ({ group, hasModules, small = false, note = '', children }) => {
   if (!hasModules) return null;
   const count = group.units.length;
   const topics = group.units[0]?.unit.topics?.length || 0;
@@ -17,7 +17,7 @@ export const ModuleHeading: React.FC<{ group: ModuleUnitGroup; hasModules: boole
         </p>
         {!small && (
           <p className="text-[12px] text-[#5E6168]">
-            {[group.module?.code, inside].filter(Boolean).join(' · ')}
+            {[group.module?.code, inside, note].filter(Boolean).join(' · ')}
           </p>
         )}
       </div>

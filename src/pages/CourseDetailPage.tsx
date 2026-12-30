@@ -50,7 +50,8 @@ import { UnitRichContentViewer } from '../components/education/UnitRichContentVi
 import { CourseUnitOrderModal } from '../components/education/CourseUnitOrderModal';
 import { ConfirmDialogModal } from '../components/ConfirmDialogModal';
 import { getCourseCoverImage } from '../utils/courseImages';
-import { countModules, courseTerms, groupUnitsByYearAndSemester, modulesLabel, partsLabel, partWord, unitNumber, wordFor } from '../utils/academicStructure';
+import { countModules, courseTerms, groupUnitsByYearAndSemester, modulesLabel, partWord, unitNumber, wordFor } from '../utils/academicStructure';
+import { lockedModules, moduleFee, payableModuleOf, payableModules } from '../utils/modulePayment';
 import { ModuleHeading } from '../components/courses/ModuleHeading';
 import { isMaterialVisibleToLearner } from '../utils/approvalHelpers';
 import { resolveCoursePricing, useForexRate } from '../utils/forex';
@@ -347,6 +348,13 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
   const unitAllocations = resolveUnitFeeAllocations(course, lessons, rateData.ugxPerUsd);
   const numberAt = (i: number) => (lessons[i] ? unitNumber(lessons[i].id, lessons, course) : String(i + 1));
   const accessInfo = getEnrolmentUnitAccess(activeEnrolment, lessons, hasCourseStaffPrivilege);
+  const payable = payableModules(lessons, course);
+  const lockedPayable = lockedModules(payable, accessInfo.ownedUnitIds);
+  /** The module a part belongs to, with its price, while the learner does not have it. */
+  const moduleToUnlock = (unitId: string) => {
+    const module = payableModuleOf(unitId, lockedPayable);
+    return module && { ...module, fee: moduleFee(module, course, lessons, accessInfo.ownedUnitIds, rateData.ugxPerUsd) };
+  };
   const canViewContent = isEnrolled || hasCourseStaffPrivilege;
 
   // Academy logo for the course cover when there is no picture (follows "Logos & Slogans").
@@ -731,7 +739,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                       <Check className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
                       <span>
                         {accessInfo.accessScope === 'partial_units'
-                          ? `Enrolled: ${accessInfo.ownedCount} of ${partsLabel(accessInfo.totalUnitsCount, course)} unlocked`
+                          ? `Enrolled: ${payable.length - lockedPayable.length} of ${payable.length} modules unlocked`
                           : 'Enrolled: the whole course is unlocked'}
                       </span>
                     </div>
@@ -743,7 +751,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         className="min-h-[48px] px-4 rounded-[12px] bg-white border border-[#245BFF] text-[#245BFF] hover:bg-[#EEF2FF] font-semibold text-[14px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Layers className="w-4 h-4" aria-hidden="true" />
-                        <span>Unlock more {partWord(course)}s ({accessInfo.remainingUnitsCount})</span>
+                        <span>Unlock more modules ({lockedPayable.length})</span>
                       </button>
                     )}
 
@@ -759,7 +767,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <span className="text-[13px] text-[#5E6168]">
                       {accessInfo.accessScope === 'partial_units'
-                        ? `Unlock more ${partWord(course)}s one at a time, or all at once, whenever you like.`
+                        ? `Unlock more modules one at a time, or all at once, whenever you like.`
                         : 'Everything in this course is open to you.'}
                     </span>
                     <button
@@ -804,7 +812,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         <div className="flex items-center justify-between text-[12px] text-black bg-[#F5F5F0] border border-[#E6E6E0] px-3 py-1.5 rounded-lg font-medium flex-wrap gap-1.5">
                           <span className="flex items-center gap-1.5">
                             <Percent className="w-3.5 h-3.5 text-[#245BFF]" aria-hidden="true" />
-                            <span>{isChild ? 'Request' : 'Pay for'} the whole course or {partWord(course)} by {partWord(course)} ({partsLabel(lessons.length, course)})</span>
+                            <span>{isChild ? 'Request' : 'Pay for'} the whole course or module by module ({modulesLabel(lessons, course)})</span>
                           </span>
                         </div>
                       )}
@@ -1147,10 +1155,26 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                           <div className="space-y-3">
                             {semGroup.modules.map((group) => (
                               <React.Fragment key={group.module?.id || 'other'}>
-                                <ModuleHeading group={group} hasModules={Boolean(course.modules?.length)} />
+                                {(() => {
+                                  const locked = !unitAllocations.coursePricing.isFree && !isEducator && !isAdmin && group.module && !group.direct ? moduleToUnlock(group.units[0].unit.id) : undefined;
+                                  return (
+                                    <ModuleHeading group={group} hasModules={Boolean(course.modules?.length)} note={locked?.fee.ugxFormatted}>
+                                      {locked && (
+                                        <button
+                                          type="button"
+                                          onClick={() => openOrderModal('selected_units', [locked.units[0].id])}
+                                          className="btn-secondary min-h-[40px] px-3 gap-1.5 text-[13px]"
+                                        >
+                                          <Unlock className="w-3.5 h-3.5 text-[#245BFF]" aria-hidden="true" />
+                                          <span>Unlock module {group.number}</span>
+                                        </button>
+                                      )}
+                                    </ModuleHeading>
+                                  );
+                                })()}
                                 {group.units.map(({ unit: lesson, globalIndex: idx, number }) => {
                               const isExpanded = expandedLessonId === lesson.id;
-                              const unitAlloc = unitAllocations.allocationsByLessonId[lesson.id];
+                              const toUnlock = moduleToUnlock(lesson.id);
                               const {
                                 isOwned,
                                 isSequentiallyUnlocked,
@@ -1182,7 +1206,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                                       <div className="min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
                                           <h4 className="text-[15px] font-semibold text-black">{lesson.title}</h4>
-                                          {isOwned && isEnrolled && !hasCourseStaffPrivilege && (
+                                          {canAccessThisUnit && isEnrolled && !hasCourseStaffPrivilege && (
                                             <span className="px-2 py-0.5 rounded-full text-[12px] font-semibold bg-emerald-50 text-emerald-800 flex items-center gap-1">
                                               <Unlock className="w-3 h-3" aria-hidden="true" />
                                               <span>Unlocked</span>
@@ -1206,10 +1230,10 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                                         </div>
                                         <div className="flex items-center gap-2 text-[13px] text-[#5E6168] mt-0.5 flex-wrap">
                                           <span>{lesson.estimatedDuration}</span>
-                                          {unitAlloc && !unitAllocations.coursePricing.isFree && !isOwned && (
+                                          {toUnlock && (!group.module || group.direct) && !unitAllocations.coursePricing.isFree && !isOwned && (
                                             <>
                                               <span aria-hidden="true">·</span>
-                                              <span className="font-semibold text-black">{unitAlloc.ugxFormatted}</span>
+                                              <span className="font-semibold text-black">{toUnlock.fee.ugxFormatted}</span>
                                             </>
                                           )}
                                           <span aria-hidden="true">·</span>
@@ -1291,9 +1315,9 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                               <div>
                                 <div className="font-bold text-black text-[15px]">This {wordFor(number)} is locked</div>
                                 <p className="text-[14px] text-[#5E6168] mt-0.5 leading-relaxed">
-                                  {unitAlloc && !unitAllocations.coursePricing.isFree
-                                    ? `Unlock just this ${wordFor(number)} for ${unitAlloc.ugxFormatted} (about ${unitAlloc.usdFormatted}), or the whole course.`
-                                    : `Unlock just this ${wordFor(number)}, or the whole course.`}
+                                  {toUnlock && !unitAllocations.coursePricing.isFree
+                                    ? `It opens with ${toUnlock.title}: ${toUnlock.fee.ugxFormatted} (about ${toUnlock.fee.usdFormatted}) for the whole module. You can also unlock the whole course.`
+                                    : 'It opens with its module, or with the whole course.'}
                                 </p>
                               </div>
                             </div>
@@ -1304,7 +1328,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                                 className="btn-primary min-h-[44px] px-4 gap-1.5 text-[14px]"
                               >
                                 <Unlock className="w-4 h-4" aria-hidden="true" />
-                                <span>Unlock this {wordFor(number)}</span>
+                                <span>Unlock this module</span>
                               </button>
                               <button
                                 type="button"
@@ -1327,7 +1351,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                                   Opens after {numberAt(blockingUnitIndex ?? idx - 1)}
                                 </div>
                                 <p className="text-[14px] text-[#5E6168] mt-0.5 leading-relaxed">
-                                  You study in order. Finish {numberAt(blockingUnitIndex ?? idx - 1)} in your study room to open this one.
+                                  Inside a module you study in order. Finish {numberAt(blockingUnitIndex ?? idx - 1)} in your study room to open this one.
                                 </p>
                               </div>
                             </div>

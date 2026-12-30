@@ -1,3 +1,4 @@
+import { moduleFee, payableModuleOf, payableModules } from '../utils/modulePayment';
 import { ModuleHeading } from '../components/courses/ModuleHeading';
 import { CourseModuleDialog } from '../components/admin/CourseModuleDialog';
 import { ModuleActions, MoveButtons } from '../components/admin/ModuleActions';
@@ -2310,6 +2311,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     });
   };
 
+  /** "2 modules" for the sub-modules of an order, which always holds whole modules. */
+  const moduleCountText = (courseId: string, unitIds: string[] = []): string => {
+    const units = courseLessonsMap[courseId] || [];
+    if (units.length === 0) return `${unitIds.length} parts`;
+    const n = payableModules(units, courses.find((c) => c.id === courseId)).filter((m) => m.units.some((u) => unitIds.includes(u.id))).length;
+    return `${n} module${n === 1 ? '' : 's'}`;
+  };
+
   const handleSplitCourseUnitFeesEqually = async (course: Course) => {
     if (!isAdmin || accountSuspended || !hasAcademyAdminAccess(rbacCtx, course.serviceId)) {
       setActionError('Access denied: insufficient academy privileges to adjust course fee divisions.');
@@ -4548,7 +4557,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
                                             {semGroup.modules.map((group) => (
                                               <React.Fragment key={group.module?.id || 'other'}>
-                                                <ModuleHeading group={group} hasModules={Boolean(course.modules?.length)}>
+                                                <ModuleHeading
+                                                  group={group}
+                                                  hasModules={Boolean(course.modules?.length)}
+                                                  note={(() => {
+                                                    const module = !feeAlloc.coursePricing.isFree && group.units.length > 0 ? payableModuleOf(group.units[0].unit.id, payableModules(units, course)) : undefined;
+                                                    return module && `Learners pay ${moduleFee(module, course, units, new Set(), forexRateData.ugxPerUsd).ugxFormatted}`;
+                                                  })()}
+                                                >
                                                 {group.module && (
                                                   <ModuleActions
                                                     group={group}
@@ -5330,13 +5346,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           {!isAwaitingPayment && (
                           <div className="font-semibold text-slate-800">
                             {isPartial
-                              ? `${enr.paidUnitIds?.length || 0} Modules (${enr.paidPercentage ?? 0}%)`
+                              ? `${moduleCountText(enr.courseId, enr.paidUnitIds)} (${enr.paidPercentage ?? 0}%)`
                               : 'Full Course (100%)'}
                           </div>
                           )}
                           {paymentRequest && (
                             <div className="text-[11px] text-black mt-0.5">
-                              Requested: {paymentRequest.scope === 'full' ? 'full course' : `${paymentRequest.unitIds?.length || 0} module${(paymentRequest.unitIds?.length || 0) === 1 ? '' : 's'}`}
+                              Requested: {paymentRequest.scope === 'full' ? 'full course' : moduleCountText(enr.courseId, paymentRequest.unitIds)}
                               {' · '}{formatUgx(paymentRequest.amountUgx || 0)}
                             </div>
                           )}

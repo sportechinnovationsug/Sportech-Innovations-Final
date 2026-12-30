@@ -1,0 +1,49 @@
+// A learner pays for a whole module, opens any module they have, and follows the order inside it (owner's wish, 30 Dec 2026).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { lockedModules, moduleFee, payableModuleOf, payableModules, wholeModules } from '../src/utils/modulePayment';
+import { computeUnitOrderSummary, getEnrolmentUnitAccess, isOwnedUnitSequentiallyUnlocked } from '../src/utils/unitPricing';
+import type { CourseModule, Enrolment, Lesson, Progress } from '../src/types';
+
+const mod = (id: string, direct = false): CourseModule => ({ id, title: id, year: 'Year 1', semester: 'Semester 1', direct });
+const course = { isFree: false, priceUgx: 100000, priceUsd: 0, modules: [mod('lit'), mod('math'), mod('project', true)] };
+const unit = (id: string, moduleId?: string) => ({ id, title: id, moduleId, year: 'Year 1', semester: 'Semester 1' }) as Lesson;
+const units = [unit('l1', 'lit'), unit('l2', 'lit'), unit('m1', 'math'), unit('m2', 'math'), unit('p', 'project')];
+const enrolment = (paidUnitIds?: string[]) => ({ status: 'active', accessScope: paidUnitIds ? 'partial_units' : 'full', paidUnitIds }) as Enrolment;
+const done = (...ids: string[]) => ids.map((lessonId) => ({ lessonId, completionStatus: 'completed' })) as Progress[];
+const open = (list: Lesson[], progress: Progress[], e: Enrolment | null) =>
+  list.filter((_, i) => { const r = isOwnedUnitSequentiallyUnlocked(i, list, progress, e); return r.isOwned && r.isSequentiallyUnlocked; }).map((u) => u.id);
+
+test('every module of the course can be started, and only its sub-modules wait for each other', () => {
+  assert.deepEqual(open(units, [], enrolment()), ['l1', 'm1', 'p']);
+  assert.deepEqual(open(units, done('m1'), enrolment()), ['l1', 'm1', 'm2', 'p']);
+  assert.equal(isOwnedUnitSequentiallyUnlocked(3, units, [], enrolment()).blockingUnitIndex, 2);
+  assert.deepEqual(open(units, [], null), []);
+  assert.deepEqual(open([unit('a'), unit('b')], [], enrolment()), ['a', 'b']);
+});
+
+test('a paid module opens, the other modules do not', () => {
+  assert.deepEqual(open(units, done('m1'), enrolment(['m1', 'm2'])), ['m1', 'm2']);
+  // A sub-module added to the module after paying belongs to the learner too.
+  assert.ok(getEnrolmentUnitAccess(enrolment(['m1']), units).ownedUnitIds.has('m2'));
+  assert.ok(!getEnrolmentUnitAccess(enrolment(['m1']), units).ownedUnitIds.has('l1'));
+});
+
+test('an order holds whole modules', () => {
+  const modules = payableModules(units, course);
+  assert.deepEqual(modules.map((m) => m.title), ['Module 1: lit', 'Module 2: math', 'Module 3: project']);
+  assert.deepEqual(wholeModules(['l2'], modules, new Set()), ['l1', 'l2']);
+  assert.deepEqual(wholeModules(['l2', 'p'], modules, new Set(['p'])), ['l1', 'l2']);
+  assert.deepEqual(lockedModules(modules, new Set(['l1', 'l2'])).map((m) => m.id), ['math', 'project']);
+  assert.equal(payableModuleOf('m2', modules)?.id, 'math');
+  assert.deepEqual(payableModules([unit('a'), unit('b')], {}).map((m) => m.title), ['Module 1: a', 'Module 2: b']);
+});
+
+test('the module prices add up to the course price', () => {
+  const modules = payableModules(units, course);
+  const fees = modules.map((m) => moduleFee(m, course, units, new Set()).amountUgx);
+  assert.deepEqual(fees, [40000, 40000, 20000]);
+  // The last module costs what is left, and completes the course.
+  const last = computeUnitOrderSummary(course, 'selected_units', ['p'], units, new Set(['l1', 'l2', 'm1', 'm2']));
+  assert.deepEqual([last.amountUgx, last.willCompleteFullCourse], [20000, true]);
+});
