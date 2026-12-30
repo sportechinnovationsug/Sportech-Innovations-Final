@@ -1,3 +1,4 @@
+import { partsLabel, partWord, unitNumber } from '../../utils/academicStructure';
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
@@ -73,8 +74,8 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
     setErrorMsgState(msg);
     if (msg) {
       notifyPopupError({
-        title: 'Enrolment & Unit Order Issue',
-        where: 'Course Enrolment · Unit Selection',
+        title: 'Enrolment & Module Order Issue',
+        where: 'Course Enrolment · Module Selection',
         message: msg,
         source: 'CourseUnitOrderModal',
       });
@@ -139,7 +140,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
     setErrorMsg(null);
 
     if (mode === 'selected_units' && lessons.length > 0 && orderSummary.newUnitIds.length === 0) {
-      setErrorMsg('Please select at least one course unit to unlock, or switch to Full Course.');
+      setErrorMsg('Please select at least one module to unlock, or switch to Full Course.');
       return;
     }
 
@@ -164,7 +165,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
       }
     } catch (err: any) {
       console.info('Order checkout notice:', err);
-      setErrorMsg(getReadableErrorMessage(err, 'Unable to process unit order. Please try again.'));
+      setErrorMsg(getReadableErrorMessage(err, 'Unable to process module order. Please try again.'));
     } finally {
       setSubmitting(false);
     }
@@ -182,13 +183,13 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
         <div className="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 block">
-              Flexible Course &amp; Unit Enrolment Order
+              Flexible Course &amp; Module Enrolment Order
             </span>
             <h3 className="font-bold text-base sm:text-lg text-slate-900 truncate">
               {course.title}
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Select individual course units to enrol in, or unlock all course units together.
+              Select individual modules to enrol in, or unlock all modules together.
             </p>
           </div>
           <button
@@ -227,10 +228,10 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="font-bold text-xs text-slate-900">
-                    Enrol in Individual Units
+                    Enrol in Individual Modules
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Pick specific units you want to study now and review each unit&apos;s fee allocation.
+                    Pick specific modules you want to study now and review each module&apos;s fee allocation.
                   </p>
                 </div>
               </button>
@@ -258,12 +259,12 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="font-bold text-xs text-slate-900">
-                    {accessInfo.ownedCount > 0 ? 'Unlock All Remaining Units' : 'Full Course (All Units 100%)'}
+                    {accessInfo.ownedCount > 0 ? 'Unlock All Remaining Modules' : 'Full Course (All Modules 100%)'}
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     {accessInfo.ownedCount > 0
-                      ? `Unlock remaining ${remainingUnitIds.length} units without paying again for owned units.`
-                      : `Complete syllabus (${lessons.length} units) for ${allocations.coursePricing.isFree ? 'Free' : `${allocations.coursePricing.ugxFormatted} / ${allocations.coursePricing.usdFormatted}`}.`}
+                      ? `Unlock the other ${partsLabel(remainingUnitIds.length, course)} without paying again for the ones you have.`
+                      : `Complete syllabus (${partsLabel(lessons.length, course)}) for ${allocations.coursePricing.isFree ? 'Free' : `${allocations.coursePricing.ugxFormatted} / ${allocations.coursePricing.usdFormatted}`}.`}
                   </p>
                 </div>
               </button>
@@ -276,7 +277,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="font-bold text-slate-800 flex items-center gap-1.5">
                   <BookOpen className="w-4 h-4 text-blue-600" />
-                  <span>Select Course Units in Your Order ({lessons.length})</span>
+                  <span>Select {partWord(course)}s in your order ({lessons.length})</span>
                 </span>
 
                 <div className="flex items-center gap-2">
@@ -344,7 +345,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-bold text-slate-900">
-                              {formatUnitLabel(idx, unit.title)}
+                              {formatUnitLabel(idx, unit.title, unitNumber(unit.id, lessons, course))}
                             </span>
                             {isOwned && (
                               <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 text-[9px] font-bold uppercase inline-flex items-center gap-0.5">
@@ -408,11 +409,11 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <div className="text-[10px] text-slate-500 font-semibold">Units in Order</div>
+                <div className="text-[10px] text-slate-500 font-semibold">Modules in Order</div>
                 <div className="font-bold text-sm text-slate-900 mt-0.5">
                   {lessons.length === 0
                     ? 'Full Course'
-                    : `${orderSummary.selectedUnitsCount} of ${orderSummary.totalUnitsCount} units`}
+                    : `${orderSummary.selectedUnitsCount} of ${partsLabel(orderSummary.totalUnitsCount, course)}`}
                 </div>
               </div>
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
@@ -453,8 +454,8 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
               {!isFreeOrder
                 ? 'Nothing is charged here. We confirm your payment with you, then the course unlocks.'
                 : orderSummary.willCompleteFullCourse
-                  ? 'Unlocks full course access across all units.'
-                  : 'Unlocks selected units immediately; add remaining units anytime.'}
+                  ? 'Unlocks full course access across all modules.'
+                  : 'Unlocks selected modules immediately; add remaining modules anytime.'}
             </span>
           </div>
           <div className="flex items-center justify-end gap-2">
@@ -482,8 +483,8 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                   <CheckCircle2 className="w-4 h-4" />
                   <span>
                     {isFreeOrder
-                      ? `Enrol Now (${orderSummary.willCompleteFullCourse ? 'All Units' : `${orderSummary.selectedUnitsCount} Unit${orderSummary.selectedUnitsCount === 1 ? '' : 's'}`})`
-                      : `Send enrolment request (${orderSummary.willCompleteFullCourse ? 'All Units' : `${orderSummary.selectedUnitsCount} Unit${orderSummary.selectedUnitsCount === 1 ? '' : 's'}`})`}
+                      ? `Enrol Now (${orderSummary.willCompleteFullCourse ? 'All Modules' : partsLabel(orderSummary.selectedUnitsCount, course)})`
+                      : `Send enrolment request (${orderSummary.willCompleteFullCourse ? 'All Modules' : partsLabel(orderSummary.selectedUnitsCount, course)})`}
                   </span>
                 </>
               )}

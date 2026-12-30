@@ -180,10 +180,10 @@ export const HELP_ARTICLES: HelpArticle[] = [
   // ---------- Learning ----------
   {
     id: 'join-course', topic: 'learning', title: 'Join a course',
-    summary: 'Free and paid courses, whole or by unit', words: 'enrol enroll start class study academy request unlock',
+    summary: 'Free and paid courses, whole or by module', words: 'enrol enroll start class study academy request unlock',
     body: [
-      { steps: ['Open **Sportech Education** and choose an academy.', 'Open a course and read what you will learn.', 'Sign in, if you have not yet.', 'Free course: press **Enrol for free**. It opens at once.', 'Paid course: choose the whole course, or press **Pay per unit** to choose single units.'] },
-      { p: 'After you send a request for a paid course, we confirm your payment with you. Then the course or the units open, and you get an email.' },
+      { steps: ['Open **Sportech Education** and choose an academy.', 'Open a course and read what you will learn.', 'Sign in, if you have not yet.', 'Free course: press **Enrol for free**. It opens at once.', 'Paid course: choose the whole course, or press **Pay per module** to choose single modules.'] },
+      { p: 'After you send a request for a paid course, we confirm your payment with you. Then the course or the modules open, and you get an email.' },
       { p: 'You find your courses under **My courses**.' },
     ],
     actions: [{ label: 'See the courses', do: 'courses' }], related: ['free-trial', 'pay-course', 'course-locked'],
@@ -198,23 +198,23 @@ export const HELP_ARTICLES: HelpArticle[] = [
     actions: [{ label: 'See the courses', do: 'courses' }], related: ['pay-course', 'join-course', 'certificate'],
   },
   {
-    id: 'course-locked', topic: 'learning', title: 'My course or unit is locked',
-    summary: 'Three reasons and what to do', words: 'closed cannot open unlock waiting payment confirm next unit',
+    id: 'course-locked', topic: 'learning', title: 'My course or module is locked',
+    summary: 'Three reasons and what to do', words: 'closed cannot open unlock waiting payment confirm next module sub-module unit',
     body: [
       { list: [
         '**“Awaiting payment confirmation”:** we have your request but have not confirmed the payment yet. You get an email when it opens.',
-        '**You paid for single units:** the other units stay locked until you add them with **Unlock more units**.',
-        '**The unit before is not finished:** units open in order. Finish the checklist of the unit you are in and press **Complete unit**.',
+        '**You paid for single modules:** the other modules stay locked until you add them with **Unlock more**.',
+        '**The module before is not finished:** modules and their sub-modules open in order. Finish the checklist of the module you are in and press **Complete module**.',
       ] },
       { p: 'You paid and it is still locked? Write to us with the course name, the date you paid and the confirmation code of the payment.' },
     ],
     actions: [{ label: 'My courses', do: 'my-courses' }], related: ['pay-course', 'study-unit', 'charged-not-open'],
   },
   {
-    id: 'study-unit', topic: 'learning', title: 'Study a unit and mark it as finished',
-    summary: 'Readings, videos, audio and tasks', words: 'lesson progress complete checklist learn material notes',
+    id: 'study-unit', topic: 'learning', title: 'Study a module and mark it as finished',
+    summary: 'Readings, videos, audio and tasks', words: 'lesson progress complete checklist learn material notes unit sub-module topic',
     body: [
-      { steps: ['Open **My courses** and choose the course.', 'Go through the readings, videos, audio and tasks of the unit.', 'When the checklist is done, press **Complete unit**. The next unit opens.'] },
+      { steps: ['Open **My courses** and choose the course.', 'Go through the readings, videos, audio and tasks of the module.', 'When the checklist is done, press **Complete module**. The next module opens.'] },
       { p: '**Study Material** is only for reading or watching; you hand in nothing. A task has the button **Submit Task**, a quiz has **Take Quiz**.' },
       { p: 'A question about the content? Use **Ask Instructor** beside the material.' },
     ],
@@ -224,7 +224,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'hand-in', topic: 'learning', title: 'Hand in an assignment',
     summary: 'File, link or text, and the largest file size', words: 'submit upload homework task file size too big large assignment quiz',
     body: [
-      { steps: ['Open the unit and press **Submit Task**.', 'Choose how you hand in: **Upload File**, **Share Link** or a written text.', 'Press the button to send it. You see a message when it has arrived.'] },
+      { steps: ['Open the module and press **Submit Task**.', 'Choose how you hand in: **Upload File**, **Share Link** or a written text.', 'Press the button to send it. You see a message when it has arrived.'] },
       { h: 'Good to know' },
       { list: ['A file can be up to 750 KB, for example PDF, Word, Excel or ZIP.', 'For a larger file, put it in Google Drive or OneDrive and use **Share Link**. Set the link so that anyone with the link can view it.', 'If your educator asks for changes, you see **Revision Requested**. Then you can hand in again.'] },
       { p: 'Hand in your own work, and say where you took something from.' },
@@ -246,7 +246,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     summary: 'When you get it and where to find it', words: 'diploma completion award finish download pdf name',
     body: [
       { p: 'You get a certificate when both are true:' },
-      { list: ['You finished every unit of the course.', 'The course is free, or it is paid (not only on the free 7 days).'] },
+      { list: ['You finished every module of the course.', 'The course is free, or it is paid (not only on the free 7 days).'] },
       { steps: ['Check the name in **Profile and settings**. The certificate uses it.', 'Open **My courses**.', 'Press **View completion certificate** on the finished course and download it.'] },
       { note: 'After a certificate has been issued, we can no longer refund the course.' },
     ],
@@ -254,9 +254,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
   {
     id: 'transcript', topic: 'learning', title: 'Get a transcript of my results',
-    summary: 'A list of your units and grades', words: 'record results gpa partial full document',
+    summary: 'A list of your modules and grades', words: 'record results gpa partial full document',
     body: [
-      { p: 'A transcript lists the units you finished and your grades. You can open one as soon as you have finished one unit of a course that is free or paid.' },
+      { p: 'A transcript lists the modules you finished and your grades. You can open one as soon as you have finished one module of a course that is free or paid.' },
       { steps: ['Open **My courses**.', 'On the course, press **Partial transcript** or, when everything is finished, **Full transcript (GPA)**.'] },
     ],
     actions: [{ label: 'My courses', do: 'my-courses' }], related: ['grades', 'certificate', 'verify-certificate'],
@@ -383,13 +383,13 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
   {
     id: 'pay-course', topic: 'payments', title: 'Pay for a course',
-    summary: 'Online, or another way with our team', words: 'payment fee price mobile money card pesapal unit course cost',
+    summary: 'Online, or another way with our team', words: 'payment fee price mobile money card pesapal module course cost',
     body: [
       { list: [
         '**Online:** when online payment is open, press the pay button on the course page. You pay with mobile money or a card through Pesapal, and the course opens when the payment is confirmed.',
         '**Another way:** press **Pay another way**. This sends a request and charges nothing. Our team agrees the payment with you, and the course opens when we have confirmed it.',
       ] },
-      { p: 'You can also pay for single units with **Pay per unit** and add more later.' },
+      { p: 'You can also pay for single modules with **Pay per module** and add more later.' },
     ],
     actions: [{ label: 'See the courses', do: 'courses' }], related: ['course-locked', 'refund-course', 'safe-payment'],
   },

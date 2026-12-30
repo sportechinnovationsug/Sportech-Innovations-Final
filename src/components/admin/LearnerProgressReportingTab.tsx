@@ -285,7 +285,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Track learner unit completion, study material verification, approved grade averages, active study hours, and export PDF/CSV progress reports ({scopeTitle}).
+            Track learner module completion, study material verification, approved grade averages, active study hours, and export PDF/CSV progress reports ({scopeTitle}).
           </p>
         </div>
 
@@ -502,7 +502,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
             <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold">
               <th className="py-3 px-4">Learner</th>
               <th className="py-3 px-3">Enrolled Courses</th>
-              <th className="py-3 px-3">Unit Progress</th>
+              <th className="py-3 px-3">Module Progress</th>
               <th className="py-3 px-3">Materials</th>
               <th className="py-3 px-3">Approved Grade</th>
               <th className="py-3 px-3">Study Time</th>
@@ -545,7 +545,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
                   <td className="py-3 px-3 min-w-[140px]">
                     <div className="flex items-center justify-between text-[11px] mb-1">
                       <span className="font-semibold text-slate-700">
-                        {rep.completedUnitsTotal}/{rep.totalUnitsAcrossCourses} units
+                        {rep.completedUnitsTotal}/{rep.totalUnitsAcrossCourses} modules
                       </span>
                       <span className="font-bold text-blue-700">
                         {rep.overallCompletionPercent}%

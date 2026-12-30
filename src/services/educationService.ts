@@ -616,7 +616,7 @@ export const educationService = {
       if (isAlreadyFull) {
         return {
           success: false,
-          message: 'All course units are already unlocked under your active enrolment.',
+          message: 'All modules are already unlocked under your active enrolment.',
           enrolment: existingData || undefined,
         };
       }
@@ -715,13 +715,13 @@ export const educationService = {
       await setDoc(enrolmentRef, updatedEnrolment, { merge: true });
 
       const message = completesAllUnits
-        ? `All course units unlocked for "${course.title}"!`
-        : `Successfully unlocked ${options.unitIds.length} unit${options.unitIds.length === 1 ? '' : 's'} in "${course.title}".`;
+        ? `All modules unlocked for "${course.title}"!`
+        : `Successfully unlocked ${options.unitIds.length} module${options.unitIds.length === 1 ? '' : 's'} in "${course.title}".`;
 
       return { success: true, message, enrolment: updatedEnrolment };
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, `enrolments/${enrolmentId}`);
-      return { success: false, message: 'Unable to complete your unit order. Please try again.' };
+      return { success: false, message: 'Unable to complete your module order. Please try again.' };
     }
   },
 
@@ -1043,7 +1043,7 @@ export const educationService = {
     requireAuthUid('save course structure');
     await callFunction('save_course_structure', {
       p_course_id: courseId,
-      p_modules: modules.map((m) => ({ id: m.id, title: m.title.trim(), code: m.code?.trim() || '', year: m.year, semester: m.semester })),
+      p_modules: modules.map((m) => ({ id: m.id, title: m.title.trim(), code: m.code?.trim() || '', year: m.year, semester: m.semester, ...(m.direct ? { direct: true } : {}) })),
       p_units: units.map((u) => ({ id: u.id, moduleId: u.moduleId || null })),
     });
     window.dispatchEvent(new CustomEvent('sportech_courses_changed'));
@@ -1535,7 +1535,7 @@ export const educationService = {
         cleanFirestorePayload({
           instructorId: instructor.instructorId,
           instructorName: instructor.instructorName,
-          instructorRole: instructor.instructorRole || 'Course Unit Instructor',
+          instructorRole: instructor.instructorRole || 'Module Instructor',
           instructorEmail: instructor.instructorEmail || '',
           updatedAt: nowIso,
         }),
@@ -3616,11 +3616,11 @@ export const educationService = {
     const scheduleLabel = safeFormatDateTime(session.scheduledStart, undefined, session.scheduledStart || 'Scheduled Session');
 
     const topicInfoLine = effectiveSubtopicTitle
-      ? `Topic: ${effectiveTopicTitle || 'Unit'} • Subtopic: ${effectiveSubtopicTitle}`
+      ? `Topic: ${effectiveTopicTitle || 'Module'} • Subtopic: ${effectiveSubtopicTitle}`
       : effectiveTopicTitle
       ? `Topic: ${effectiveTopicTitle}`
       : effectiveLessonTitle
-      ? `Unit: ${effectiveLessonTitle}`
+      ? `Module: ${effectiveLessonTitle}`
       : 'Course General Lecture';
 
     const materialRecord: LearningMaterial = cleanFirestorePayload({
@@ -3654,7 +3654,7 @@ export const educationService = {
         `Recorded Live Lecture Archive`,
         `Lecturer: ${session.instructorName}`,
         `Delivered: ${scheduleLabel} (${session.durationMinutes} mins)`,
-        effectiveLessonTitle ? `Unit: ${effectiveLessonTitle}` : undefined,
+        effectiveLessonTitle ? `Module: ${effectiveLessonTitle}` : undefined,
         effectiveTopicTitle ? `Topic: ${effectiveTopicTitle}` : undefined,
         effectiveSubtopicTitle ? `Subtopic: ${effectiveSubtopicTitle}` : undefined,
       ]

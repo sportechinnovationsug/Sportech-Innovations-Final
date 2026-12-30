@@ -1156,7 +1156,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     <BookOpen className={`w-4 h-4 mt-0.5 shrink-0 ${isCoursesActive ? 'text-[#245BFF]' : 'text-slate-500'}`} />
                     <div className="min-w-0">
                       <div className="text-xs font-bold leading-snug">Courses Catalogue</div>
-                      <div className="text-[11px] text-slate-500 truncate">Browse courses &amp; units</div>
+                      <div className="text-[11px] text-slate-500 truncate">Browse courses &amp; modules</div>
                     </div>
                   </button>
 

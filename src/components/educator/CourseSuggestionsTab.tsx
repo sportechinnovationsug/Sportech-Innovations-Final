@@ -223,7 +223,7 @@ export const CourseSuggestionsTab: React.FC<CourseSuggestionsTabProps> = ({
             Course &amp; Material Suggestions (Admin Review)
           </h2>
           <p className="text-xs text-slate-600 mt-0.5">
-            Comment on courses, units, or materials uploaded by administrators to request an addition, correction, or curriculum improvement. All proposals require Administrator approval before taking effect.
+            Comment on courses, modules, or materials uploaded by administrators to request an addition, correction, or curriculum improvement. All proposals require Administrator approval before taking effect.
           </p>
         </div>
       </div>
@@ -281,7 +281,7 @@ export const CourseSuggestionsTab: React.FC<CourseSuggestionsTabProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Specific Course Unit (Optional)
+              Specific Module (Optional)
             </label>
             <select
               value={selectedLessonId}
@@ -294,7 +294,7 @@ export const CourseSuggestionsTab: React.FC<CourseSuggestionsTabProps> = ({
               <option value="">Entire Course (General)</option>
               {courseUnits.map((u, idx) => (
                 <option key={u.id} value={u.id}>
-                  Unit {idx + 1}: {u.title}
+                  Module {idx + 1}: {u.title}
                 </option>
               ))}
             </select>
@@ -382,7 +382,7 @@ export const CourseSuggestionsTab: React.FC<CourseSuggestionsTabProps> = ({
             required
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
-            placeholder="e.g. Update offside law diagram in Unit 2 or add goalkeeper distribution drill"
+            placeholder="e.g. Update offside law diagram in Module 2 or add goalkeeper distribution drill"
             className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
           />
         </div>

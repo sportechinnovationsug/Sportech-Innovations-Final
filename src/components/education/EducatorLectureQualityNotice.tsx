@@ -112,7 +112,7 @@ export const EducatorLectureQualityNotice: React.FC<EducatorLectureQualityNotice
     mode === 'live_lecture'
       ? 'Pre-Live Lecture Quality & Curriculum Notice'
       : mode === 'unit_video'
-      ? 'Pre-Upload Unit Video Quality & Curriculum Notice'
+      ? 'Pre-Upload Module Video Quality & Curriculum Notice'
       : 'Pre-Upload Video Lecture Quality & Curriculum Notice';
 
   return (
@@ -178,7 +178,7 @@ export const EducatorLectureQualityNotice: React.FC<EducatorLectureQualityNotice
           <div>
             <span className="font-semibold">Admin Curriculum Advisory:</span>{' '}
             {brief.completeness.missingAdminSpecs.join(', ')}{' '}
-            {brief.completeness.missingAdminSpecs.length === 1 ? 'has' : 'have'} not yet been explicitly filled for this exact node. Apply general Course/Unit guidance and Sportech QA delivery standards during your lecture.
+            {brief.completeness.missingAdminSpecs.length === 1 ? 'has' : 'have'} not yet been explicitly filled for this exact node. Apply general Course/Module guidance and Sportech QA delivery standards during your lecture.
           </div>
         </div>
       )}
@@ -189,7 +189,7 @@ export const EducatorLectureQualityNotice: React.FC<EducatorLectureQualityNotice
           {brief.aggregated.aboutSummaries.length > 0 && (
             <div className="rounded-lg border border-slate-200 bg-white p-3">
               <h5 className="text-xs font-bold text-slate-900 mb-1.5">
-                &ldquo;About&rdquo; This Course / Unit / Topic / Subtopic
+                &ldquo;About&rdquo; This Course / Module / Topic / Subtopic
               </h5>
               <div className="space-y-1.5">
                 {brief.aggregated.aboutSummaries.map((summary, idx) => (

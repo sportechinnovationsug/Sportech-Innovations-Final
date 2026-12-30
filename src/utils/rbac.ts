@@ -120,7 +120,7 @@ export const ROLE_PERMISSION_MATRIX: RolePermissionMatrixRow[] = [
       'manage_own_talks',
     ],
     explicitRestrictions: [
-      'Cannot create/delete courses, units, categories, sports, branding, admins, or educators',
+      'Cannot create/delete courses, modules, categories, sports, branding, admins, or educators',
       'Draft materials and graded scores remain pending_approval until Education Admin approves',
       'Cannot access courses, live sessions, or grading outside assignedServices',
       'Cannot edit or delete another educator’s live sessions or Sportech Talks',

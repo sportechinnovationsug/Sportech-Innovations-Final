@@ -122,7 +122,7 @@ export const CURRICULUM_DIMENSION_META: {
     key: 'prerequisites',
     label: 'Prerequisites & Prior Knowledge',
     shortLabel: 'Prerequisites',
-    placeholder: 'e.g., Completion of Unit 1 defensive shape principles',
+    placeholder: 'e.g., Completion of Module 1 defensive shape principles',
     guidance:
       'Clarify concepts, safety rules, or setup steps learners must already grasp before starting.',
   },
@@ -264,7 +264,7 @@ export function resolveCurriculumHierarchyBrief(params: {
   if (lesson && (lesson.title || lesson.description || lesson.content)) {
     layers.push({
       level: 'unit',
-      title: lesson.title || 'Course Unit',
+      title: lesson.title || 'Module',
       aboutSummary: (lesson.description || lesson.content)?.trim()?.slice(0, 500) || undefined,
       duration: lesson.estimatedDuration?.trim() || undefined,
       spec: extractNormalizedQualitySpec(lesson),
@@ -413,7 +413,7 @@ export function buildPreLectureQAChecklist(params: {
         : `Verify recorded lecture matches the "About" scope for "${focusName}"`,
       detail:
         aggregated.aboutSummaries[0]?.text ||
-        'Stay aligned with the authored Course, Unit, Topic, and Subtopic boundaries without drifting off-syllabus.',
+        'Stay aligned with the authored Course, Module, Topic, and Subtopic boundaries without drifting off-syllabus.',
       dimension: 'about',
       required: true,
     },
@@ -497,7 +497,7 @@ export function formatLevelTag(level: CurriculumHierarchyLevel): string {
     case 'course':
       return 'Course';
     case 'unit':
-      return 'Course Unit';
+      return 'Module';
     case 'topic':
       return 'Topic';
     case 'subtopic':
@@ -620,7 +620,7 @@ export function buildEducationalistStarterSpec(params: {
           'Learner reflection check or scenario quiz confirming safe execution standards',
         ],
         prerequisites: [
-          'Review prior unit safety briefing and baseline readiness guidelines',
+          'Review prior module safety briefing and baseline readiness guidelines',
         ],
         qualityWatchpoints: [
           'Include clear medical/injury disclaimers, correct form cues, and avoid unverified performance myths',

@@ -133,7 +133,7 @@ export const StudentInstructorFeedbackModal: React.FC<StudentInstructorFeedbackM
             instructorId: target.instructorId,
             instructorName: target.instructorName,
             instructorEmail: target.instructorEmail,
-            instructorRole: target.instructorRole || 'Course Unit Instructor',
+            instructorRole: target.instructorRole || 'Module Instructor',
             source: 'unit',
           },
         ];
@@ -247,7 +247,7 @@ export const StudentInstructorFeedbackModal: React.FC<StudentInstructorFeedbackM
               {target.materialTitle || target.topicTitle || target.lessonTitle}
             </h3>
             <p className="text-[11px] text-slate-500 truncate">
-              Unit: {target.lessonTitle}
+              Module: {target.lessonTitle}
               {target.topicTitle ? ` • Topic: ${target.topicTitle}` : ''}
             </p>
           </div>
@@ -277,7 +277,7 @@ export const StudentInstructorFeedbackModal: React.FC<StudentInstructorFeedbackM
                     {chosenInstructor.source === 'material'
                       ? 'Material Instructor'
                       : chosenInstructor.source === 'unit'
-                      ? 'Course Unit Instructor'
+                      ? 'Module Instructor'
                       : 'Course Lead Instructor'}
                   </span>
                 </div>
@@ -303,7 +303,7 @@ export const StudentInstructorFeedbackModal: React.FC<StudentInstructorFeedbackM
                 >
                   {instructorOptions.map((opt, idx) => (
                     <option key={`${opt.instructorName}_${idx}`} value={idx}>
-                      {opt.instructorName} ({opt.source === 'material' ? 'Material Author' : opt.source === 'unit' ? 'Unit Lead' : 'Course Lead'})
+                      {opt.instructorName} ({opt.source === 'material' ? 'Material Author' : opt.source === 'unit' ? 'Module Lead' : 'Course Lead'})
                     </option>
                   ))}
                 </select>
@@ -372,7 +372,7 @@ export const StudentInstructorFeedbackModal: React.FC<StudentInstructorFeedbackM
             {target.unitTopics && target.unitTopics.length > 0 && (
               <div>
                 <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1.5">
-                  Related Topic Inside This Unit (Optional)
+                  Related Topic Inside This Module (Optional)
                 </label>
                 <select
                   value={selectedTopicTitle}
@@ -384,7 +384,7 @@ export const StudentInstructorFeedbackModal: React.FC<StudentInstructorFeedbackM
                   }}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-800 focus:outline-none focus:border-blue-600"
                 >
-                  <option value="">General Unit / Specific Material ({target.materialTitle || target.lessonTitle})</option>
+                  <option value="">General Module / Specific Material ({target.materialTitle || target.lessonTitle})</option>
                   {target.unitTopics.map((tp) => (
                     <option key={tp.id} value={tp.title}>
                       {tp.title}
@@ -651,7 +651,7 @@ export const UnitInteractionsPanel: React.FC<UnitInteractionsPanelProps> = ({
         <div className="space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-100 text-blue-800 border border-blue-200">
-              Unit Q&A & Appreciation
+              Module Q&A & Appreciation
             </span>
             <span className="text-[11px] font-semibold text-slate-600">
               Instructor: <strong className="text-slate-900">{instructor.instructorName}</strong>
@@ -661,7 +661,7 @@ export const UnitInteractionsPanel: React.FC<UnitInteractionsPanelProps> = ({
             Have a question on what you learnt in {lessonTitle}, or want to praise a topic?
           </h4>
           <p className="text-xs text-slate-600">
-            Messages here go directly to the specific instructor teaching this unit or material inside {courseTitle}.
+            Messages here go directly to the specific instructor teaching this module or material inside {courseTitle}.
           </p>
         </div>
 
@@ -690,10 +690,10 @@ export const UnitInteractionsPanel: React.FC<UnitInteractionsPanelProps> = ({
         <div className="p-6 rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-center space-y-2">
           <MessageSquare className="w-8 h-8 text-slate-300 mx-auto" />
           <div className="text-xs font-bold text-slate-700">
-            No questions or praise sent in this unit yet
+            No questions or praise sent in this module yet
           </div>
           <p className="text-[11px] text-slate-500 max-w-md mx-auto">
-            Use the buttons above or click the 👍 Praise / Ask Instructor button on any reading, video, audio, or topic in this unit.
+            Use the buttons above or click the 👍 Praise / Ask Instructor button on any reading, video, audio, or topic in this module.
           </p>
         </div>
       ) : (

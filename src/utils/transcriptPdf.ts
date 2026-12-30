@@ -248,7 +248,7 @@ export async function downloadAcademicTranscriptPdf(
   doc.setTextColor(muted[0], muted[1], muted[2]);
   doc.text('STUDENT NAME', M + 4, y + 5.2);
   doc.text('ACADEMIC STANDING', M + 80, y + 5.2);
-  doc.text('UNITS COMPLETED', M + 130, y + 5.2);
+  doc.text('MODULES COMPLETED', M + 130, y + 5.2);
   doc.text('CUMULATIVE CGPA', W - M - 4, y + 5.2, { align: 'right' });
 
   doc.setFont('helvetica', 'bold');
@@ -288,7 +288,7 @@ export async function downloadAcademicTranscriptPdf(
     transcript.overallAveragePercent !== undefined
       ? `Weighted Score: ${transcript.overallAveragePercent}% (${transcript.overallGradeLetter})`
       : `Overall Grade: ${transcript.overallGradeLetter}`,
-    `Graded Units: ${transcript.gradedUnitsCount}`,
+    `Graded Modules: ${transcript.gradedUnitsCount}`,
   ].join('  |  ');
   doc.text(sanitizePdfText(summaryFooter), M + 4, y + 19.6, { maxWidth: contentW - 8 });
 
@@ -345,7 +345,7 @@ export async function downloadAcademicTranscriptPdf(
     doc.setFontSize(7.2);
     doc.setTextColor(slate[0], slate[1], slate[2]);
     doc.text(
-      `Units: ${course.completedUnits}/${course.totalUnits} (${course.completionPercent}%) | Grade: ${course.courseGradeLetter}`,
+      `Modules: ${course.completedUnits}/${course.totalUnits} (${course.completionPercent}%) | Grade: ${course.courseGradeLetter}`,
       W - M - 3.5,
       y + 10.2,
       { align: 'right' }
@@ -361,7 +361,7 @@ export async function downloadAcademicTranscriptPdf(
       doc.setFontSize(6.8);
       doc.setTextColor(255, 255, 255);
       doc.text('#', M + 2.5, y + 4.3);
-      doc.text('COURSE UNIT TITLE', M + 10, y + 4.3);
+      doc.text('COURSE MODULE TITLE', M + 10, y + 4.3);
       doc.text('TERM', M + 95, y + 4.3);
       doc.text('STATUS', M + 123, y + 4.3);
       doc.text('SCORE', M + 154, y + 4.3, { align: 'right' });

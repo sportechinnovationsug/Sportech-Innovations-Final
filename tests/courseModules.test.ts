@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { groupUnitsByYearAndSemester, moveModule, moveUnit, orderedModules, partNumber, unitNumber, unitsInOrder } from '../src/utils/academicStructure';
+import { groupUnitsByYearAndSemester, modulesLabel, moveModule, moveUnit, orderedModules, partNumber, partsLabel, unitNumber, unitsInOrder } from '../src/utils/academicStructure';
+import { formatUnitLabel } from '../src/utils/unitPricing';
 import type { CourseModule, Lesson } from '../src/types';
 
 const mod = (id: string, year: string, semester: string): CourseModule => ({ id, title: id, year, semester });
@@ -54,4 +55,30 @@ test('a unit can be saved without an educator, and a failed save keeps the windo
   assert.doesNotMatch(modal, /Comprehensive instructional text/);
   assert.match(modal, /is not saved yet/);
   assert.match(fs.readFileSync('src/pages/AdminPage.tsx', 'utf8'), /so nothing that was typed is lost\.\s+throw err;/);
+});
+
+test('a module can hold its topics directly', () => {
+  const mixed = { modules: [mod('lit', 'Year 1', 'Semester 1'), { ...mod('project', 'Year 1', 'Semester 1'), direct: true }] };
+  const list = [unit('lit-1', 'lit'), unit('lit-2', 'lit'), unit('plan', 'project')];
+  assert.equal(unitNumber('plan', list, mixed), '2');
+  assert.equal(partNumber(unitNumber('plan', list, mixed), 0), '2.1');
+  assert.equal(modulesLabel(list, mixed), '2 modules');
+  assert.equal(partsLabel(3, mixed), '3 sub-modules');
+  assert.equal(partsLabel(1, { modules: [{ ...mod('a', 'Year 1', 'Semester 1'), direct: true }] }), '1 module');
+  // With two of them inside, they are sub-modules after all: no two things may have the same number.
+  const two = [...list, unit('plan-2', 'project')];
+  assert.deepEqual([unitNumber('plan', two, mixed), unitNumber('plan-2', two, mixed)], ['2.1', '2.2']);
+});
+
+test('labels use the number of the course', () => {
+  assert.equal(formatUnitLabel(4, 'Plan', '2'), 'Module 2: Plan');
+  assert.equal(formatUnitLabel(4, 'Networks', '2.1'), '2.1 Networks');
+  assert.equal(formatUnitLabel(4, 'Loose', '–'), 'Loose');
+  assert.equal(formatUnitLabel(4, 'Old'), 'Module 5: Old');
+});
+
+test('no screen says "unit" to people any more', () => {
+  const files = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
+  const found = files('src').filter((f) => f.endsWith('.tsx') && !/shop/i.test(f)).flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').filter((l) => />[^<>{}=]*\b[Uu]nits?\b[^<>{}=]*</.test(l)).map((l) => `${f}: ${l.trim()}`));
+  assert.deepEqual(found, []);
 });

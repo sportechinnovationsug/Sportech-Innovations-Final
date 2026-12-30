@@ -192,7 +192,7 @@ export function buildLiveManualData(snapshot: LivePlatformSnapshot): LiveManualD
     },
     {
       capability: 'Enrol, Watch/Listen Timers & Submit Tasks',
-      learner: 'Yes (Sequential Unit Unlock)',
+      learner: 'Yes (Sequential Module Unlock)',
       educator: 'Preview Own Teaching Materials',
       admin: 'Full Oversight & Audit',
     },
@@ -308,14 +308,14 @@ export function buildLiveManualData(snapshot: LivePlatformSnapshot): LiveManualD
           heading: '1. Discover Courses by Category, Subcategory & Sport',
           details: [
             `Filter courses vertically using Major Categories (${categorySummary}), Subcategory dropdowns, Academy Track, or Sport discipline.`,
-            'Open any course to view syllabus units organized by Academic Year (e.g., Year 1–3) and Semester (Semester 1–2), plus which units you have unlocked.',
+            'Open any course to view syllabus modules organized by Academic Year (e.g., Year 1–3) and Semester (Semester 1–2), plus which modules you have unlocked.',
           ],
         },
         {
-          heading: '2. Sequential Unit Unlocking & 8 Content Modalities',
+          heading: '2. Sequential Module Unlocking & 8 Content Modalities',
           details: [
-            'Inside Learner Dashboard, units unlock sequentially in order (complete Unit 1 before Unit 2 opens).',
-            'Each unit provides 8 rich tabs: Overview Text & Key Takeaways, Topics (Sub-units), Video Lectures, PDFs/Workbooks, Recommended Books, Web Links, Practical Exercises, and Interactive MCQs.',
+            'Inside Learner Dashboard, modules unlock sequentially in order (complete Module 1 before Module 2 opens).',
+            'Each module provides 8 rich tabs: Overview Text & Key Takeaways, Topics (Sub-modules), Video Lectures, PDFs/Workbooks, Recommended Books, Web Links, Practical Exercises, and Interactive MCQs.',
           ],
         },
         {
@@ -335,14 +335,14 @@ export function buildLiveManualData(snapshot: LivePlatformSnapshot): LiveManualD
         {
           heading: '5. Praise (Thumbs Up) & Ask Specific Instructors',
           details: [
-            'Use the "Praise" or "Ask Instructor" buttons on any unit, topic, material, or media modal to send thumbs-up appreciation or questions directly to the instructor teaching that material.',
+            'Use the "Praise" or "Ask Instructor" buttons on any module, topic, material, or media modal to send thumbs-up appreciation or questions directly to the instructor teaching that material.',
             'Track responses inside "My Instructor Q&A, Topic Praise & Replies" once approved by an Administrator.',
           ],
         },
         {
           heading: '6. Track Progress & Download Official Progress Reports (PDF / CSV)',
           details: [
-            'Switch to the "Progress Tracking & Reports" view inside the Learner Dashboard to inspect overall unit completion %, approved grade averages, verified study materials, and active study hours logged per unit.',
+            'Switch to the "Progress Tracking & Reports" view inside the Learner Dashboard to inspect overall module completion %, approved grade averages, verified study materials, and active study hours logged per module.',
             'Export your Official Academic Progress Report as a formatted PDF or CSV transcript at any time.',
           ],
         },
@@ -362,14 +362,14 @@ export function buildLiveManualData(snapshot: LivePlatformSnapshot): LiveManualD
             '2. Grade Students: Score submissions and write feedback; grades stay staged (pending_approval) until Admin releases them.',
             '3. View Directed Student Concerns Only: See only questions, enquiries, and praise addressed directly to you (instructorId / instructorEmail).',
             '4. Reply & Acknowledge Concerns: Replies and status updates are staged for Admin approval before students see them.',
-            '5. Propose Course Suggestions: Use the Course Suggestions tab to submit Additions, Corrections, or Suggestions on Admin-uploaded courses, units, or materials.',
+            '5. Propose Course Suggestions: Use the Course Suggestions tab to submit Additions, Corrections, or Suggestions on Admin-uploaded courses, modules, or materials.',
             '6. Monitor Learner Progress & Export Reports: Open the Progress & Reports tab to track learner completion, study hours, needs-attention flags, and export individual PDF or cohort CSV/PDF reports within assigned academies.',
           ],
         },
         {
           heading: 'Restricted Admin-Only Controls',
           details: [
-            'Educators do not see or access Courses/Units CRUD, Sports CRUD, Educator Provisioning, Logos & Slogans, Partner Logos, Sport Logos, Public Enquiries, Enrolments Audit, Data Sync, or System Documentation.',
+            'Educators do not see or access Courses/Modules CRUD, Sports CRUD, Educator Provisioning, Logos & Slogans, Partner Logos, Sport Logos, Public Enquiries, Enrolments Audit, Data Sync, or System Documentation.',
           ],
         },
       ],
@@ -392,7 +392,7 @@ export function buildLiveManualData(snapshot: LivePlatformSnapshot): LiveManualD
           heading: '2. Categories, Subcategories, Courses, Years, Semesters & FOREX Pricing',
           details: [
             'Manage Major Categories (7 core categories + unlimited custom categories) and build Subcategories that auto-populate into dropdown selectors.',
-            'Create Courses and organize syllabus Units by Academic Year and Semester; author 8 content modalities and assign lead or unit-level instructors.',
+            'Create Courses and organize syllabus Modules by Academic Year and Semester; author 8 content modalities and assign lead or module-level instructors.',
             'Set Course Tuition starting with a "Free Course" option (UGX 0 / $0.00 USD) or a "Paid Course" UGX stepper counter that converts automatically into US Dollars using live FOREX exchange rates and displays both currencies everywhere courses appear.',
           ],
         },
@@ -444,7 +444,7 @@ export function generateLiveUserGuideMarkdown(snapshot: LivePlatformSnapshot): s
   lines.push('');
   lines.push(`> **Auto-Updated Living Manual (Codebase + Live Data Sync)**  `);
   lines.push(`> **Generated:** \`${docData.generatedAtIso}\` · **Code Fingerprint:** \`${manifest.fingerprint}\`  `);
-  lines.push(`> **Live Catalog:** ${snapshot.courses.length} Courses · ${docData.totalUnits} Syllabus Units · ${snapshot.categories.length} Categories (${docData.totalSubcategories} Subcategories) · ${docData.activePartnerLogosCount} Partner Logos · ${docData.activeSportLogosCount} Sport Logos`);
+  lines.push(`> **Live Catalog:** ${snapshot.courses.length} Courses · ${docData.totalUnits} Syllabus Modules · ${snapshot.categories.length} Categories (${docData.totalSubcategories} Subcategories) · ${docData.activePartnerLogosCount} Partner Logos · ${docData.activeSportLogosCount} Sport Logos`);
   lines.push('');
   lines.push(`${docData.globalBrandSlogan}`);
   lines.push('');
@@ -487,7 +487,7 @@ export function generateLiveUserGuideMarkdown(snapshot: LivePlatformSnapshot): s
   lines.push('## 07. Live Platform Catalog & Governance Snapshot');
   lines.push('');
   lines.push(`- **Courses:** ${snapshot.courses.length} (${snapshot.courses.filter((c) => c.publicationStatus === 'published').length} published)`);
-  lines.push(`- **Syllabus Units:** ${docData.totalUnits}`);
+  lines.push(`- **Syllabus Modules:** ${docData.totalUnits}`);
   lines.push(`- **Academic Categories (${snapshot.categories.length}):** ${snapshot.categories.map((c) => `${c.name} (${c.subcategories?.length || 0} subcategories)`).join(', ') || 'None seeded'}`);
   lines.push(`- **Sports Methodologies:** ${snapshot.sports.length}`);
   lines.push(`- **Partner & Benchmark Logos:** ${snapshot.partnerLogos.length} (${docData.activePartnerLogosCount} active)`);

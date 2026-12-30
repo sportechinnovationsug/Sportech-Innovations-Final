@@ -426,7 +426,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
                       <span>Course: {mat.courseTitle || matchedCourse?.title || mat.courseId}</span>
                       {mat.lessonTitle && (
                         <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#245BFF]/10 text-[#245BFF] border border-[#245BFF]/30 font-semibold">
-                          Unit: {mat.lessonTitle}
+                          Module: {mat.lessonTitle}
                         </span>
                       )}
                       {(mat.year || mat.semester) && (

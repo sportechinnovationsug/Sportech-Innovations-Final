@@ -211,7 +211,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           additionalTopicMap.set(synId, {
             id: synId,
             title: m.topicTitle,
-            description: `Curriculum unit topic housing course assessments and practical drills.`,
+            description: `Curriculum module topic housing course assessments and practical drills.`,
             content: `Core pedagogical topic within ${lesson.title}. Complete the instructional drills and assessments assigned below.`,
           });
         }
@@ -487,7 +487,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           </div>
           <div className="min-w-0">
             <div className="text-[12px] text-[#5E6168]">
-              {isStaffView ? 'Unit instructor (faculty preview)' : 'Your unit instructor'}
+              {isStaffView ? 'Module instructor (faculty preview)' : 'Your module instructor'}
             </div>
             <div className="font-bold text-black text-[15px] truncate">
               {unitInstructor.instructorName}
@@ -521,7 +521,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
       </div>
 
       {/* Unit Sub-tabs bar */}
-      <div className="flex items-center gap-1 border-b border-[#E2E2DC] overflow-x-auto text-[14px]" role="group" aria-label="Unit sections">
+      <div className="flex items-center gap-1 border-b border-[#E2E2DC] overflow-x-auto text-[14px]" role="group" aria-label="Module sections">
         <button
           type="button"
           onClick={() => setActiveSubTab('materials')}
@@ -539,7 +539,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           className={subTabClass(activeSubTab === 'text')}
         >
           <FileText className="w-4 h-4" aria-hidden="true" />
-          <span>Unit text</span>
+          <span>Module text</span>
         </button>
 
         {topics.length > 0 && (
@@ -657,7 +657,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
             <p className="text-[14px] text-[#5E6168]">
               {isStaffView
                 ? 'Faculty preview: what learners see, without tracking or hand-in.'
-                : `${unitMaterials.length + videos.length + resources.length + books.length + links.length + exercises.length + quizQuestions.length} items in this unit. Open any item to read, watch or hand in.`}
+                : `${unitMaterials.length + videos.length + resources.length + books.length + links.length + exercises.length + quizQuestions.length} items in this module. Open any item to read, watch or hand in.`}
             </p>
 
             {/* Quick Category Filter Pills */}
@@ -732,7 +732,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
 
               {documentMaterials.length === 0 && resources.length === 0 ? (
                 <div className="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-slate-500 text-xs">
-                  No documents in this unit yet.
+                  No documents in this module yet.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1048,7 +1048,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
 
               {videos.length === 0 ? (
                 <div className="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-slate-500 text-xs">
-                  No videos in this unit yet.
+                  No videos in this module yet.
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1814,10 +1814,10 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                   <div className="p-4 rounded-2xl bg-white border border-rose-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <h5 className="font-bold text-slate-900 text-sm">
-                        Interactive Unit Assessment Quiz & Tests
+                        Interactive Module Assessment Quiz & Tests
                       </h5>
                       <p className="text-xs text-slate-600 mt-0.5">
-                        {quizQuestions.length} multiple-choice examination question(s) configured for this unit.
+                        {quizQuestions.length} multiple-choice examination question(s) configured for this module.
                       </p>
                     </div>
                     <button
@@ -1841,10 +1841,10 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-3">
             <h4 className="font-bold text-black text-[16px] flex items-center gap-2">
               <FileText className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
-              <span>Unit text</span>
+              <span>Module text</span>
             </h4>
             <p className="leading-relaxed text-slate-700 whitespace-pre-line text-xs sm:text-sm">
-              {lesson.content || 'Instructional content for this unit is being authored by the faculty.'}
+              {lesson.content || 'Instructional content for this module is being authored by the faculty.'}
             </p>
           </div>
 
@@ -1920,7 +1920,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
         <div className="space-y-3">
           {topics.length === 0 ? (
             <div className="py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              No topics currently assigned to this unit.
+              No topics currently assigned to this module.
             </div>
           ) : (
             topics.map((topic, idx) => {
@@ -2409,7 +2409,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {videos.length === 0 ? (
             <div className="col-span-full py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              No video lectures attached to this unit.
+              No video lectures attached to this module.
             </div>
           ) : (
             videos.map((vid, idx) => {
@@ -2623,7 +2623,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
         <div className="space-y-3">
           {audioMaterials.length === 0 ? (
             <div className="py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              No audio lectures attached to this unit.
+              No audio lectures attached to this module.
             </div>
           ) : (
             audioMaterials.map((mat) => {
@@ -2682,7 +2682,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                         </div>
                         <h5 className="font-bold text-slate-900 text-sm">{mat.title}</h5>
                         <p className="text-[11px] text-slate-500">
-                          Unit Study Room • {mat.lessonTitle || lesson.title}
+                          Module Study Room • {mat.lessonTitle || lesson.title}
                         </p>
                       </div>
                     </div>
@@ -2897,7 +2897,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {books.length === 0 ? (
             <div className="col-span-full py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              No books listed for this unit.
+              No books listed for this module.
             </div>
           ) : (
             books.map((book, idx) => {
@@ -2970,7 +2970,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
         <div className="space-y-2.5">
           {links.length === 0 ? (
             <div className="py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              No links for this unit.
+              No links for this module.
             </div>
           ) : (
             links.map((link, idx) => {
@@ -3030,14 +3030,14 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           <div className="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 flex items-center gap-2">
             <Award className="w-4 h-4 text-indigo-700 shrink-0" />
             <div>
-              <h5 className="font-bold text-indigo-900 text-xs">Unit Practical Exercises & Tasks</h5>
+              <h5 className="font-bold text-indigo-900 text-xs">Module Practical Exercises & Tasks</h5>
               <p className="text-[10px] text-indigo-700">Apply theoretical concepts through practical drills, code tasks, or tactical analysis.</p>
             </div>
           </div>
 
           {exercises.length === 0 ? (
             <div className="py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              No exercises in this unit.
+              No exercises in this module.
             </div>
           ) : (
             <div className="space-y-3">
@@ -3107,7 +3107,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
               <HelpCircle className="w-4 h-4 text-emerald-700 shrink-0" />
               <div>
                 <h5 className="font-bold text-emerald-900 text-xs">Self-Assessment Knowledge Check</h5>
-                <p className="text-[10px] text-emerald-700">Test your mastery of this unit before proceeding.</p>
+                <p className="text-[10px] text-emerald-700">Test your mastery of this module before proceeding.</p>
               </div>
             </div>
             {Object.keys(showResults).length > 0 && (
@@ -3119,7 +3119,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
 
           {quizQuestions.length === 0 ? (
             <div className="py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              No quiz questions in this unit yet.
+              No quiz questions in this module yet.
             </div>
           ) : (
             <div className="space-y-4">

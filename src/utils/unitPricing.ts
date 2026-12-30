@@ -364,11 +364,13 @@ export function isOwnedUnitSequentiallyUnlocked(
 }
 
 /**
- * "Unit 2: Building the tracker" for display. Titles that already start with
- * "Unit <number>" are shown as they are, so the number is not repeated.
+ * "Module 2: Building the tracker" for display. Titles that already start with
+ * "Module <number>" are shown as they are, so the number is not repeated.
  */
-export function formatUnitLabel(index: number, title: string | undefined): string {
+export function formatUnitLabel(index: number, title: string | undefined, number = ''): string {
   const clean = (title || '').trim();
-  if (/^unit\s*\d+\b/i.test(clean)) return clean;
-  return clean ? `Unit ${index + 1}: ${clean}` : `Unit ${index + 1}`;
+  if (/^(unit|module)\s*\d+\b/i.test(clean)) return clean;
+  if (number.includes('.')) return `${number} ${clean}`.trim();
+  if (number === '–') return clean;
+  return clean ? `Module ${number || index + 1}: ${clean}` : `Module ${number || index + 1}`;
 }

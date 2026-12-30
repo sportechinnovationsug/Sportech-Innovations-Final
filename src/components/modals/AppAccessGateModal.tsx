@@ -173,7 +173,7 @@ export const AppAccessGateModal: React.FC<AppAccessGateModalProps> = ({
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-600 text-xs space-y-1">
               <span className="font-semibold text-slate-800 block">Current Academy Session:</span>
               <p>
-                You are currently inside <strong>{currentInfo.name}</strong>. To maintain separate academic transcripts, unit assessments, and educator rosters, you must sign up or sign in for <strong>{targetInfo.name}</strong> before switching.
+                You are currently inside <strong>{currentInfo.name}</strong>. To maintain separate academic transcripts, module assessments, and educator rosters, you must sign up or sign in for <strong>{targetInfo.name}</strong> before switching.
               </p>
             </div>
           )}

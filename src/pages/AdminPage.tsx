@@ -146,6 +146,9 @@ import {
   groupUnitsByYearAndSemester,
   moveModule,
   moveUnit,
+  countModules,
+  modulesLabel,
+  partWord,
   orderedModules,
   unitsInOrder,
   type ModuleUnitGroup,
@@ -166,7 +169,7 @@ export const LEAD_INSTRUCTOR_ROLES = [
 ];
 
 export const UNIT_INSTRUCTOR_ROLES = [
-  'Course Unit Instructor',
+  'Module Instructor',
   'Lead Lecturer',
   'Assistant Instructor',
   'Practicum & Drill Instructor',
@@ -569,28 +572,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     assessmentCriteria?: string[];
     prerequisites?: string[];
     qualityWatchpoints?: string[];
-  }>>([
-    {
-      title: 'Unit 1: Foundations & Core Principles',
-      duration: '45 mins',
-      year: 'Year 1',
-      semester: 'Semester 1',
-      contentType: 'article',
-      content: 'Comprehensive overview of foundational theories, historical evolution, and core principles.',
-      keyTakeaways: ['Understand primary frameworks', 'Apply foundational concepts to real-world scenarios'],
-      feePercentage: 50,
-    },
-    {
-      title: 'Unit 2: Applied Methodologies & Practical Drills',
-      duration: '60 mins',
-      year: 'Year 1',
-      semester: 'Semester 1',
-      contentType: 'exercise',
-      content: 'Hands-on practical walkthroughs, problem sets, and diagnostic rubrics.',
-      keyTakeaways: ['Execute procedural steps with precision', 'Evaluate performance outcomes against standard benchmarks'],
-      feePercentage: 50,
-    },
-  ]);
+  }>>([]);
   const [coursesViewMode, setCoursesViewMode] = useState<'grouped' | 'table'>('grouped');
 
   // Edit Sport Modal State
@@ -1114,14 +1096,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     setConfirmDialog({
       isOpen: true,
       title: 'Revoke Educator Account',
-      message: `Are you sure you want to permanently delete "${educator?.displayName || educator?.email || 'this educator'}"? They will immediately lose all login access across the platform and be removed from all assigned courses, units, and live sessions so replacement educators can be assigned.`,
+      message: `Are you sure you want to permanently delete "${educator?.displayName || educator?.email || 'this educator'}"? They will immediately lose all login access across the platform and be removed from all assigned courses, modules, and live sessions so replacement educators can be assigned.`,
       confirmLabel: 'Revoke & Delete Educator',
       onConfirm: async () => {
         setConfirmProcessing(true);
         setActionError(null);
         try {
           await educationService.deleteEducator(id);
-          setActionSuccess('Educator deleted, login access revoked, and courses/units cleared for reassignment.');
+          setActionSuccess('Educator deleted, login access revoked, and courses/modules cleared for reassignment.');
           setTimeout(() => setActionSuccess(null), 5000);
           await loadAllAdminData();
           setConfirmDialog(prev => ({ ...prev, isOpen: false }));
@@ -1256,7 +1238,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const handleQuickAssignUnitInstructor = async (course: Course, unit: Lesson, selectedEducatorId: string) => {
     if (!selectedEducatorId) return;
     if (!isAdmin || accountSuspended || !hasAcademyAdminAccess(rbacCtx, course.serviceId)) {
-      setActionError('Access denied: insufficient Administrator permissions to assign unit instructors.');
+      setActionError('Access denied: insufficient Administrator permissions to assign module instructors.');
       return;
     }
     const edu = activeEducators.find((item) => (item.id || item.uid) === selectedEducatorId);
@@ -1270,7 +1252,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       await educationService.assignInstructorToLesson(course.id, unit.id, {
         instructorId: edu.id || edu.uid || '',
         instructorName: edu.displayName,
-        instructorRole: unit.instructorRole || 'Course Unit Instructor',
+        instructorRole: unit.instructorRole || 'Module Instructor',
         instructorEmail: edu.email,
       });
       setCourseLessonsMap((prev) => ({
@@ -1281,16 +1263,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 ...u,
                 instructorId: edu.id || edu.uid || '',
                 instructorName: edu.displayName,
-                instructorRole: u.instructorRole || 'Course Unit Instructor',
+                instructorRole: u.instructorRole || 'Module Instructor',
                 instructorEmail: edu.email,
               }
             : u
         ),
       }));
-      setActionSuccess(`Assigned "${edu.displayName}" to unit "${unit.title}".`);
+      setActionSuccess(`Assigned "${edu.displayName}" to module "${unit.title}".`);
       setTimeout(() => setActionSuccess(null), 4000);
     } catch (err: any) {
-      setActionError(getReadableErrorMessage(err, 'Failed to assign instructor to course unit.'));
+      setActionError(getReadableErrorMessage(err, 'Failed to assign instructor to module.'));
     } finally {
       setAssigningInstructorKey(null);
     }
@@ -1784,6 +1766,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       // If new course and units were specified in the units builder, save them to Firestore with their Year & Semester!
       if (!editingCourse && courseUnitsToCreate.length > 0) {
         const defaultSplits = computeEqualPercentages(courseUnitsToCreate.length);
+        const newModules: CourseModule[] = [];
         for (let i = 0; i < courseUnitsToCreate.length; i++) {
           const u = courseUnitsToCreate[i];
           const unitId = `lesson_${id}_${i + 1}`;
@@ -1795,7 +1778,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             subcategoryId: resolvedSubcategoryId || undefined,
             year: (u.year || courseYear).trim() || 'Year 1',
             semester: (u.semester || courseSemester).trim() || 'Semester 1',
-            title: u.title || `Unit ${i + 1}`,
+            title: u.title || `Module ${i + 1}`,
             description: '',
             content: u.content || '',
             contentType: u.contentType || 'article',
@@ -1815,12 +1798,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             publicationStatus: 'published',
             instructorId: u.instructorId || courseForm.instructorId,
             instructorName: u.instructorName || courseForm.instructorName || '',
-            instructorRole: u.instructorRole || courseForm.instructorRole || 'Course Unit Instructor',
+            instructorRole: u.instructorRole || courseForm.instructorRole || 'Module Instructor',
             instructorEmail: u.instructorEmail || courseForm.instructorEmail,
             topics: u.topics || [],
           };
           await educationService.saveLesson(id, lesson);
+          newModules.push({ id: `m${i + 1}`, title: lesson.title, year: lesson.year!, semester: lesson.semester!, direct: true });
         }
+        // Each of them is a module with topics. The owner can give it sub-modules later.
+        const newUnits = newModules.map((m, i) => ({ id: `lesson_${id}_${i + 1}`, moduleId: m.id }) as Lesson);
+        const withModules = { modules: newModules };
+        await educationService.saveCourseStructure(id, orderedModules(withModules), unitsInOrder(newUnits, withModules));
       }
 
       setCourseModalOpen(false);
@@ -1850,7 +1838,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     setConfirmDialog({
       isOpen: true,
       title: 'Delete Course',
-      message: `Are you sure you want to delete "${targetCourse?.title || 'this course'}"? This will permanently remove the course and its syllabus units.`,
+      message: `Are you sure you want to delete "${targetCourse?.title || 'this course'}"? This will permanently remove the course and its syllabus modules.`,
       confirmLabel: 'Delete Course',
       onConfirm: async () => {
         setConfirmProcessing(true);
@@ -2134,6 +2122,23 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     await educationService.saveCourseStructure(course.id, orderedModules(next), inOrder);
     setCourses((prev) => prev.map((c) => (c.id === course.id ? { ...c, modules: orderedModules(next) } : c)));
     setCourseLessonsMap((prev) => ({ ...prev, [course.id]: inOrder }));
+    return { ...next, modules: orderedModules(next) };
+  };
+
+  /** Adds or changes a module. A new module with topics only opens at once, ready for its topics. */
+  const saveModule = async (course: Course, module: CourseModule) => {
+    const list = orderedModules(course);
+    const isNew = !list.some((m) => m.id === module.id);
+    let units = courseLessonsMap[course.id] || [];
+    const own = units.filter((u) => u.moduleId === module.id);
+    if (module.direct && own.length > 1) throw new Error('This module has more than one sub-module.');
+    if (module.direct && own[0] && own[0].title !== module.title) {
+      const renamed = { ...own[0], title: module.title };
+      await educationService.saveLesson(course.id, renamed);
+      units = units.map((u) => (u.id === renamed.id ? renamed : u));
+    }
+    const saved = await storeStructure(course, isNew ? [...list, module] : list.map((m) => (m.id === module.id ? module : m)), units);
+    if (isNew && module.direct) handleOpenAddUnit(saved, module.id);
   };
 
   const saveStructure = async (course: Course, modules: CourseModule[], units: Lesson[]) => {
@@ -2152,12 +2157,38 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     const module = group.module;
     if (!module) return;
     const count = group.units.length;
+    if (group.direct && count > 0) {
+      const unit = group.units[0].unit;
+      const topics = unit.topics?.length || 0;
+      setConfirmDialog({
+        isOpen: true,
+        title: `Delete Module ${group.number}`,
+        message: `Delete the module "${module.title}" with everything in it (${topics} ${topics === 1 ? 'topic' : 'topics'})? This cannot be undone.`,
+        confirmLabel: 'Delete Module',
+        onConfirm: async () => {
+          setConfirmProcessing(true);
+          setActionError(null);
+          try {
+            await educationService.deleteLesson(course.id, unit.id);
+            const left = (courseLessonsMap[course.id] || []).filter((u) => u.id !== unit.id);
+            const saved = await storeStructure(course, orderedModules(course).filter((m) => m.id !== module.id), left);
+            await educationService.saveCourse({ ...saved, lessonCount: left.length });
+          } catch (err) {
+            setActionError(getReadableErrorMessage(err, 'The module could not be deleted. Please try again.'));
+          } finally {
+            setConfirmProcessing(false);
+            setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
+          }
+        },
+      });
+      return;
+    }
     setConfirmDialog({
       isOpen: true,
       title: `Delete Module ${group.number}`,
       message:
         count > 0
-          ? `Delete the module "${module.title}"? Its ${count} ${count === 1 ? 'sub-module is' : 'sub-modules are'} not deleted. You find ${count === 1 ? 'it' : 'them'} under "Other units" and can put ${count === 1 ? 'it' : 'them'} in another module.`
+          ? `Delete the module "${module.title}"? Its ${count} ${count === 1 ? 'sub-module is' : 'sub-modules are'} not deleted. You find ${count === 1 ? 'it' : 'them'} under "Not in a module" and can put ${count === 1 ? 'it' : 'them'} in another module.`
           : `Delete the module "${module.title}"? It has no sub-modules.`,
       confirmLabel: 'Delete Module',
       onConfirm: async () => {
@@ -2171,7 +2202,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
   const handleOpenAddUnit = (course: Course, moduleId?: string) => {
     if (!isAdmin || !hasAcademyAdminAccess(rbacCtx, course.serviceId)) {
-      setActionError('Access denied: insufficient academy privileges to add units to this course.');
+      setActionError('Access denied: insufficient academy privileges to add modules to this course.');
       return;
     }
     setNewUnitModuleId(moduleId);
@@ -2182,7 +2213,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
   const handleOpenEditUnit = (course: Course, unit: Lesson) => {
     if (!isAdmin || !hasAcademyAdminAccess(rbacCtx, course.serviceId)) {
-      setActionError('Access denied: insufficient academy privileges to edit units in this course.');
+      setActionError('Access denied: insufficient academy privileges to edit modules in this course.');
       return;
     }
     setTargetCourseForUnit(course);
@@ -2193,7 +2224,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const handleSaveUnitFromModal = async (updatedLesson: Lesson) => {
     if (!targetCourseForUnit) return;
     if (!isAdmin || accountSuspended || !hasAcademyAdminAccess(rbacCtx, targetCourseForUnit.serviceId)) {
-      throw new Error('You cannot edit units of this academy.');
+      throw new Error('You cannot edit modules of this academy.');
     }
     setActionError(null);
     try {
@@ -2212,12 +2243,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         : [...existingUnits, enrichedLesson];
 
       // Keeps the order and the numbers right: a new sub-module goes last in its module.
-      await storeStructure(targetCourseForUnit, orderedModules(targetCourseForUnit), updatedUnits);
+      const saved = await storeStructure(
+        targetCourseForUnit,
+        orderedModules(targetCourseForUnit).map((m) => (m.direct && m.id === enrichedLesson.moduleId ? { ...m, title: enrichedLesson.title } : m)),
+        updatedUnits
+      );
 
       // Update course lesson count if new unit added
       if (!isExisting) {
         await educationService.saveCourse({
-          ...targetCourseForUnit,
+          ...saved,
           lessonCount: updatedUnits.length,
         });
       }
@@ -2225,7 +2260,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       setUnitModalOpen(false);
       setEditingUnit(null);
       setTargetCourseForUnit(null);
-      setActionSuccess(`Unit "${updatedLesson.title}" saved successfully!`);
+      setActionSuccess(`"${updatedLesson.title}" is saved.`);
       setTimeout(() => setActionSuccess(null), 4000);
       await loadAllAdminData();
     } catch (err) {
@@ -2238,14 +2273,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const handleDeleteUnit = (courseId: string, unitId: string) => {
     const targetCourse = courses.find(c => c.id === courseId);
     if (!isAdmin || accountSuspended || (targetCourse && !hasAcademyAdminAccess(rbacCtx, targetCourse.serviceId)) || !hasPlatformAdminAccess(rbacCtx, 'sportech-education')) {
-      setActionError('Access denied: insufficient academy privileges to delete this unit.');
+      setActionError('Access denied: insufficient academy privileges to delete this module.');
       return;
     }
+    const word = partWord(targetCourse);
     setConfirmDialog({
       isOpen: true,
-      title: 'Delete Course Unit',
-      message: 'Are you sure you want to delete this course unit? This action cannot be undone.',
-      confirmLabel: 'Delete Unit',
+      title: `Delete ${word}`,
+      message: `Are you sure you want to delete this ${word}? This action cannot be undone.`,
+      confirmLabel: `Delete ${word}`,
       onConfirm: async () => {
         setConfirmProcessing(true);
         setActionError(null);
@@ -2258,13 +2294,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               lessonCount: remaining.length,
             });
           }
-          setActionSuccess('Course unit deleted successfully.');
+          setActionSuccess(`The ${word} is deleted.`);
           setTimeout(() => setActionSuccess(null), 4000);
           await loadAllAdminData();
           setConfirmDialog(prev => ({ ...prev, isOpen: false }));
         } catch (err) {
           console.info('Error deleting unit:', err);
-          setActionError(getReadableErrorMessage(err, 'Failed to delete course unit.'));
+          setActionError(getReadableErrorMessage(err, 'Failed to delete module.'));
         } finally {
           setConfirmProcessing(false);
         }
@@ -2292,12 +2328,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         [course.id]: updatedUnits,
       }));
       setActionSuccess(
-        `Course fee for "${course.title}" split equally across ${units.length} unit${units.length === 1 ? '' : 's'} (100% total).`
+        `Course fee for "${course.title}" split equally across ${units.length} module${units.length === 1 ? '' : 's'} (100% total).`
       );
       setTimeout(() => setActionSuccess(null), 4000);
     } catch (err) {
       console.info('Error splitting course unit fee percentages:', err);
-      setActionError(getReadableErrorMessage(err, 'Failed to divide course fee across units.'));
+      setActionError(getReadableErrorMessage(err, 'Failed to divide course fee across modules.'));
     }
   };
 
@@ -2876,7 +2912,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 {activeTab === 'approvals' && `Administrator Approval Queue (${pendingApprovalsCount} pending)`}
                 {activeTab === 'materials' && `Learning Materials (${materials.length})`}
                 {activeTab === 'grading' && `Grade Learners (${submissions.filter((s) => s.status === 'pending').length} pending)`}
-                {activeTab === 'courses' && `Courses & Syllabus Units (${filteredCourses.length})`}
+                {activeTab === 'courses' && `Courses & Syllabus Modules (${filteredCourses.length})`}
                 {activeTab === 'categories' && `Course Categories & Subcategories (${categories.length})`}
                 {activeTab === 'sports' && `Sports Methodology (${sports.length})`}
                 {activeTab === 'educators' && `Educator Accounts Provisioning (${educators.length})`}
@@ -3584,7 +3620,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   <span>Data & Sign-In Architecture</span>
                 </h3>
                 <p className="text-xs text-slate-600 mt-1 max-w-2xl">
-                  Your application is connected to Supabase. Every action across courses, units, topics, learning materials, and grading is handled with high-availability cloud storage and strict access rules.
+                  Your application is connected to Supabase. Every action across courses, modules, topics, learning materials, and grading is handled with high-availability cloud storage and strict access rules.
                 </p>
               </div>
             </div>
@@ -3971,7 +4007,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                Organize curricula across Math, Technology and Engineering, Sports, Science, Business, Management, and Humanities and Arts (plus custom categories). Assign subcategories on categories and organize Course Units by Year and Semester.
+                Organize curricula across Math, Technology and Engineering, Sports, Science, Business, Management, and Humanities and Arts (plus custom categories). Assign subcategories on categories and organize Modules by Year and Semester.
               </p>
             </div>
 
@@ -4231,12 +4267,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <div className="font-bold">
-                    Educator Reassignment Needed ({unassignedCoursesCount} {unassignedCoursesCount === 1 ? 'course' : 'courses'}, {unassignedUnitsCount} {unassignedUnitsCount === 1 ? 'unit' : 'units'})
+                    Educator Reassignment Needed ({unassignedCoursesCount} {unassignedCoursesCount === 1 ? 'course' : 'courses'}, {unassignedUnitsCount} {unassignedUnitsCount === 1 ? 'module' : 'modules'})
                   </div>
                   <p className="text-[11px] text-amber-800 leading-relaxed">
                     {activeEducators.length === 0
-                      ? 'Courses or syllabus units below currently have no active educator assigned. Provision a new educator in the Educators tab, then assign them directly on any course card or unit row below.'
-                      : 'Courses or syllabus units marked "Unassigned" have no active educator (for example after an educator account was deleted). Select an active educator from the inline dropdown on any unassigned course card or unit row below.'}
+                      ? 'Courses or syllabus modules below currently have no active educator assigned. Provision a new educator in the Educators tab, then assign them directly on any course card or module row below.'
+                      : 'Courses or syllabus modules marked "Unassigned" have no active educator (for example after an educator account was deleted). Select an active educator from the inline dropdown on any unassigned course card or module row below.'}
                   </p>
                 </div>
               </div>
@@ -4440,7 +4476,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                 ) : (
                                   <ChevronRight className="w-3.5 h-3.5" />
                                 )}
-                                <span>{course.modules?.length ? `Modules (${course.modules.length}) and sub-modules (${units.length})` : `Course Units (${units.length})`}</span>
+                                <span>{course.modules?.length ? partWord(course) === 'module' ? `Modules (${course.modules.length})` : `Modules (${course.modules.length}) and sub-modules (${units.length})` : `Modules (${units.length})`}</span>
                               </button>
 
                               <div className="flex items-center gap-1.5 flex-wrap">
@@ -4461,7 +4497,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                         type="button"
                                         onClick={() => handleSplitCourseUnitFeesEqually(course)}
                                         className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
-                                        title="Divide the course fee equally (100%) across all units"
+                                        title="Divide the course fee equally (100%) across all modules"
                                       >
                                         <Percent className="w-3 h-3 text-amber-700" />
                                         <span>Split 100% Equally</span>
@@ -4480,16 +4516,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                 >
                                   <ListPlus className="w-3 h-3" />
                                   <span>Add module</span>
-                                </button>
-
-                                {/* Add Unit Button */}
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenAddUnit(course)}
-                                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 text-[11px] font-semibold flex items-center gap-1 transition-colors border border-slate-200"
-                                >
-                                  <ListPlus className="w-3 h-3 text-blue-600" />
-                                  <span>+ Add Unit</span>
                                 </button>
                               </div>
                             </div>
@@ -4515,7 +4541,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                         {yearGroup.semesters.map((semGroup) => (
                                           <div key={`${yearGroup.yearLabel}-${semGroup.semesterLabel}`} className="space-y-1.5 pl-2 border-l border-slate-200">
                                             <div className="text-[10px] font-bold text-blue-700 uppercase tracking-wider">
-                                              {semGroup.semesterLabel} ({semGroup.units.length} {semGroup.units.length === 1 ? 'unit' : 'units'})
+                                              {semGroup.semesterLabel} ({countModules(semGroup.modules)} {countModules(semGroup.modules) === 1 ? 'module' : 'modules'})
                                             </div>
 
                                             {semGroup.modules.map((group) => (
@@ -4583,10 +4609,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                                           }
                                                           return (
                                                             <span className="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-amber-50 text-amber-900 font-semibold border border-amber-200">
-                                                              <span>Unit Unassigned</span>
+                                                              <span>No educator yet</span>
                                                               {activeEducators.length > 0 && (
                                                                 <select
-                                                                  aria-label={`Assign educator for unit ${unit.title}`}
+                                                                  aria-label={`Assign educator for module ${unit.title}`}
                                                                   disabled={assigningInstructorKey === unitAssignKey}
                                                                   value=""
                                                                   onChange={(e) => void handleQuickAssignUnitInstructor(course, unit, e.target.value)}
@@ -4638,30 +4664,31 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                                   </div>
 
                                                 <div className="flex items-center gap-1.5 shrink-0 pl-7 sm:pl-0">
-                                                  <MoveButtons
+                                                  {!group.direct && <MoveButtons
                                                     name={unit.title}
                                                     first={placeInModule === 0}
                                                     last={placeInModule === group.units.length - 1}
                                                     busy={savingStructure}
                                                     onMove={(by) => void saveStructure(course, orderedModules(course), moveUnit(units, course, unit.id, by))}
-                                                  />
+                                                  />}
                                                   <button
                                                     type="button"
                                                     onClick={() => handleOpenEditUnit(course, unit)}
                                                     className="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-[11px] flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
-                                                    title="Add or edit unit topics, videos, resources, books, links, Year/Semester, and MCQs"
+                                                    title="Add or edit module topics, videos, resources, books, links, Year/Semester, and MCQs"
                                                   >
                                                     <Sparkles className="w-3 h-3 text-blue-200" />
                                                     <span>Add / Manage Content</span>
                                                   </button>
-                                                  <button
+                                                  {!group.direct && <button
                                                     type="button"
                                                     onClick={() => handleDeleteUnit(course.id, unit.id)}
                                                     className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                                                    title="Delete Unit"
+                                                    title={`Delete ${partWord(course)}`}
+                                                    aria-label={`Delete ${unit.title}`}
                                                   >
                                                     <Trash2 className="w-3.5 h-3.5" />
-                                                  </button>
+                                                  </button>}
                                                 </div>
                                               </div>
                                             );
@@ -4943,7 +4970,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     <th className="py-3 px-4">Title & Service</th>
                     <th className="py-3 px-4">Sport Discipline</th>
                     <th className="py-3 px-4">Category & Subcategory</th>
-                    <th className="py-3 px-4">Units</th>
+                    <th className="py-3 px-4">Modules</th>
                     <th className="py-3 px-4">Tuition (UGX / USD)</th>
                     <th className="py-3 px-4">Level</th>
                     <th className="py-3 px-4">Duration</th>
@@ -5023,11 +5050,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           <td className="py-3.5 px-4 font-semibold text-slate-700">
                             <button
                               type="button"
-                              onClick={() => handleOpenAddUnit(course)}
+                              onClick={() => setModuleDialog({ course, module: null })}
                               className="hover:underline text-blue-600"
-                              title="Click to add/manage units"
+                              title="Click to add/manage modules"
                             >
-                              {units.length} Units
+                              {modulesLabel(units, course)}
                             </button>
                           </td>
                           <td className="py-3.5 px-4 whitespace-nowrap">
@@ -5062,12 +5089,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 type="button"
-                                onClick={() => handleOpenAddUnit(course)}
+                                onClick={() => setModuleDialog({ course, module: null })}
                                 className="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold flex items-center gap-1 transition-colors"
-                                title="Add Unit to Course"
+                                title="Add Module to Course"
                               >
                                 <ListPlus className="w-3 h-3" />
-                                <span>+ Unit</span>
+                                <span>+ Module</span>
                               </button>
                               <button
                                 type="button"
@@ -5301,13 +5328,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           {!isAwaitingPayment && (
                           <div className="font-semibold text-slate-800">
                             {isPartial
-                              ? `${enr.paidUnitIds?.length || 0} Units (${enr.paidPercentage ?? 0}%)`
+                              ? `${enr.paidUnitIds?.length || 0} Modules (${enr.paidPercentage ?? 0}%)`
                               : 'Full Course (100%)'}
                           </div>
                           )}
                           {paymentRequest && (
                             <div className="text-[11px] text-black mt-0.5">
-                              Requested: {paymentRequest.scope === 'full' ? 'full course' : `${paymentRequest.unitIds?.length || 0} unit${(paymentRequest.unitIds?.length || 0) === 1 ? '' : 's'}`}
+                              Requested: {paymentRequest.scope === 'full' ? 'full course' : `${paymentRequest.unitIds?.length || 0} module${(paymentRequest.unitIds?.length || 0) === 1 ? '' : 's'}`}
                               {' · '}{formatUgx(paymentRequest.amountUgx || 0)}
                             </div>
                           )}
@@ -6268,7 +6295,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   Curriculum Architecture
                 </span>
                 <h3 className="font-bold text-base text-slate-900">
-                  {editingCourse ? 'Edit Course & Units' : 'Create New Educational Course'}
+                  {editingCourse ? 'Edit Course & Modules' : 'Create New Educational Course'}
                 </h3>
               </div>
               <button onClick={() => setCourseModalOpen(false)} className="text-slate-400 hover:text-slate-700">
@@ -6860,7 +6887,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         <div>
                           <h4 className="font-bold text-slate-900 text-xs flex items-center gap-1.5 flex-wrap">
                             <BookOpen className="w-4 h-4 text-blue-600" />
-                            <span>Course Units &amp; Fee Division ({courseUnitsToCreate.length})</span>
+                            <span>Modules &amp; Fee Division ({courseUnitsToCreate.length})</span>
                             <span
                               className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
                                 isDraftBalanced
@@ -6872,7 +6899,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                             </span>
                           </h4>
                           <p className="text-[11px] text-slate-500">
-                            Assign Academic Year, Semester, and % of Course Fee for each unit so learners can pay per unit flexibly.
+                            Assign Academic Year, Semester, and % of Course Fee for each module so learners can pay per module flexibly.
                           </p>
                         </div>
 
@@ -6901,17 +6928,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               const nextUnits = [
                                 ...courseUnitsToCreate,
                                 {
-                                  title: `Unit ${courseUnitsToCreate.length + 1}: `,
+                                  title: '',
                                   duration: '45 mins',
                                   year: lastUnit?.year || courseForm.year || 'Year 1',
                                   semester: lastUnit?.semester || courseForm.semester || 'Semester 1',
                                   contentType: 'article' as const,
-                                  content: 'Core instructional content for this unit.',
-                                  keyTakeaways: ['Concept mastery'],
+                                  content: '',
+                                  keyTakeaways: [],
                                   feePercentage: 0,
                                   instructorId: courseForm.instructorId,
                                   instructorName: courseForm.instructorName || '',
-                                  instructorRole: courseForm.instructorRole || 'Course Unit Instructor',
+                                  instructorRole: courseForm.instructorRole || 'Module Instructor',
                                   instructorEmail: courseForm.instructorEmail,
                                 },
                               ];
@@ -6926,7 +6953,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                             className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold text-[11px] flex items-center gap-1 border border-blue-200 transition-colors cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
-                            <span>Add Another Unit</span>
+                            <span>Add Another Module</span>
                           </button>
                         </div>
                       </div>
@@ -6947,7 +6974,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-bold text-slate-800 text-[11px]">
-                              Unit #{idx + 1}
+                              Module #{idx + 1}
                             </span>
                             <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 text-[10px] font-bold">
                               {unit.year || 'Year 1'} • {unit.semester || 'Semester 1'}
@@ -6970,7 +6997,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                 );
                               }}
                               className="text-slate-400 hover:text-red-600 p-0.5 rounded cursor-pointer"
-                              title="Remove Unit"
+                              title="Remove Module"
                             >
                               <Trash2 className="w-3 h-3" />
                             </button>
@@ -6979,11 +7006,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
                         <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                           <div className="sm:col-span-2">
-                            <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">Unit Title *</label>
+                            <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">Module Title *</label>
                             <input
                               type="text"
                               required
-                              placeholder="Unit title..."
+                              placeholder="e.g. Computer Literacy"
                               value={unit.title}
                               onChange={(e) => {
                                 const copy = [...courseUnitsToCreate];
@@ -7067,7 +7094,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
                           <div>
                             <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">
-                              Assigned Unit Instructor *
+                              Assigned Module Instructor *
                             </label>
                             <select
                               value={unit.instructorId || courseForm.instructorId || ''}
@@ -7080,12 +7107,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                   copy[idx].instructorName = edu.displayName;
                                   copy[idx].instructorEmail = edu.email;
                                   if (!copy[idx].instructorRole) {
-                                    copy[idx].instructorRole = 'Course Unit Instructor';
+                                    copy[idx].instructorRole = 'Module Instructor';
                                   }
                                 } else {
                                   copy[idx].instructorId = courseForm.instructorId;
                                   copy[idx].instructorName = courseForm.instructorName || '';
-                                  copy[idx].instructorRole = copy[idx].instructorRole || courseForm.instructorRole || 'Course Unit Instructor';
+                                  copy[idx].instructorRole = copy[idx].instructorRole || courseForm.instructorRole || 'Module Instructor';
                                   copy[idx].instructorEmail = courseForm.instructorEmail;
                                 }
                                 setCourseUnitsToCreate(copy);
@@ -7109,10 +7136,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
                           <div>
                             <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">
-                              Unit Instructor Role *
+                              Module Instructor Role *
                             </label>
                             <select
-                              value={unit.instructorRole || 'Course Unit Instructor'}
+                              value={unit.instructorRole || 'Module Instructor'}
                               onChange={(e) => {
                                 const copy = [...courseUnitsToCreate];
                                 copy[idx].instructorRole = e.target.value;
@@ -7133,7 +7160,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           <label className="block text-[10px] font-semibold text-slate-600 mb-0.5">Study Content & Instructions</label>
                           <textarea
                             rows={2}
-                            placeholder="Unit study content and summary instructions..."
+                            placeholder="Module study content and summary instructions..."
                             value={unit.content}
                             onChange={(e) => {
                               const copy = [...courseUnitsToCreate];
@@ -7171,24 +7198,24 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     <div>
                       <h4 className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
                         <BookOpen className="w-4 h-4 text-blue-600" />
-                        <span>Existing Units Organized by Year &amp; Semester ({(courseLessonsMap[editingCourse.id] || []).length})</span>
+                        <span>Existing Modules Organized by Year &amp; Semester ({modulesLabel(courseLessonsMap[editingCourse.id] || [], editingCourse)})</span>
                       </h4>
                       <p className="text-[11px] text-slate-500">
-                        Edit individual course units to adjust their Academic Year, Semester, topics, or learning materials.
+                        Edit individual modules to adjust their Academic Year, Semester, topics, or learning materials.
                       </p>
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleOpenAddUnit(editingCourse)}
+                      onClick={() => setModuleDialog({ course: courses.find((c) => c.id === editingCourse.id) || editingCourse, module: null })}
                       className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 font-semibold text-[11px] flex items-center gap-1 border border-blue-200 cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
-                      <span>+ Add Unit</span>
+                      <span>+ Add Module</span>
                     </button>
                   </div>
                   {(courseLessonsMap[editingCourse.id] || []).length === 0 ? (
                     <div className="text-[11px] text-slate-400 py-2 text-center bg-white rounded-lg border border-dashed border-slate-200">
-                      No units created for this course yet. Click &quot;+ Add Unit&quot; to assign units under a Year and Semester.
+                      No modules created for this course yet. Click &quot;+ Add Module&quot; to assign modules under a Year and Semester.
                     </div>
                   ) : (
                     <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
@@ -7245,7 +7272,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       <span>Saving...</span>
                     </>
                   ) : (
-                    <span>{editingCourse ? 'Save Changes' : 'Create Course & Units'}</span>
+                    <span>{editingCourse ? 'Save Changes' : 'Create Course & Modules'}</span>
                   )}
                 </button>
               </div>
@@ -7587,15 +7614,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           course={moduleDialog.course}
           module={moduleDialog.module}
           onClose={() => setModuleDialog(null)}
-          onSave={async (module) => {
-            const { course } = moduleDialog;
-            const list = orderedModules(course);
-            await storeStructure(
-              course,
-              list.some((m) => m.id === module.id) ? list.map((m) => (m.id === module.id ? module : m)) : [...list, module],
-              courseLessonsMap[course.id] || []
-            );
-          }}
+          subModules={(courseLessonsMap[moduleDialog.course.id] || []).filter((u) => u.moduleId && u.moduleId === moduleDialog.module?.id).length}
+          onSave={(module) => saveModule(moduleDialog.course, module)}
         />
       )}
 
@@ -7713,7 +7733,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   Edit Educator Details
                 </h3>
                 <p className="text-[11px] text-slate-500">
-                  Changes sync across the educator directory, profile, and assigned courses &amp; units.
+                  Changes sync across the educator directory, profile, and assigned courses &amp; modules.
                 </p>
               </div>
               <button

@@ -1,3 +1,4 @@
+import { formatUnitLabel } from './unitPricing';
 import { jsPDF } from 'jspdf';
 import {
   CohortSummaryMetrics,
@@ -187,7 +188,7 @@ export function downloadLearnerProgressReportPdf(
     {
       label: 'Overall Completion',
       value: `${report.overallCompletionPercent}%`,
-      sub: `${report.completedUnitsTotal}/${report.totalUnitsAcrossCourses} Units`,
+      sub: `${report.completedUnitsTotal}/${report.totalUnitsAcrossCourses} Modules`,
     },
     {
       label: 'Approved Grade Avg',
@@ -246,7 +247,7 @@ export function downloadLearnerProgressReportPdf(
     cursor.y += 8;
   } else {
     cursor.drawTable(
-      ['Course Title', 'Academy', 'Units', 'Completion', 'Materials', 'Avg Grade', 'Study Time', 'Status'],
+      ['Course Title', 'Academy', 'Modules', 'Completion', 'Materials', 'Avg Grade', 'Study Time', 'Status'],
       report.courses.map((c) => [
         c.courseTitle,
         c.serviceId,
@@ -264,8 +265,8 @@ export function downloadLearnerProgressReportPdf(
   // Unit-by-Unit Detailed Breakdown
   report.courses.forEach((course, cIdx) => {
     cursor.drawSectionHeader(
-      `${cIdx + 2}. Unit-by-Unit Milestone Breakdown: ${course.courseTitle}`,
-      `Access: ${course.accessScope === 'partial_units' ? 'Partial Units' : 'Full Course'} | Enrolled: ${safeFormatDate(course.enrolledAt)}`
+      `${cIdx + 2}. Module-by-Module Milestone Breakdown: ${course.courseTitle}`,
+      `Access: ${course.accessScope === 'partial_units' ? 'Partial Modules' : 'Full Course'} | Enrolled: ${safeFormatDate(course.enrolledAt)}`
     );
 
     if (course.units.length === 0) {
@@ -273,13 +274,13 @@ export function downloadLearnerProgressReportPdf(
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8.5);
       doc.setTextColor(100, 116, 139);
-      doc.text('No syllabus units configured yet for this course.', MARGIN_X, cursor.y);
+      doc.text('No syllabus modules configured yet for this course.', MARGIN_X, cursor.y);
       cursor.y += 7;
     } else {
       cursor.drawTable(
-        ['Unit', 'Academic Term', 'Ownership', 'Materials', 'Assessments', 'Grade Avg', 'Study Time', 'Status'],
+        ['Module', 'Academic Term', 'Ownership', 'Materials', 'Assessments', 'Grade Avg', 'Study Time', 'Status'],
         course.units.map((u) => [
-          `Unit ${u.unitNumber}: ${u.unitTitle}`,
+          formatUnitLabel(u.unitNumber - 1, u.unitTitle, u.numberLabel),
           `${u.year} / ${u.semester}`,
           u.isOwned ? 'Unlocked' : 'Locked Fee',
           `${u.materialsCompleted}/${u.materialsTotal}`,
@@ -393,7 +394,7 @@ export function downloadCohortProgressSummaryPdf(
 
   cursor.drawSectionHeader(
     'Learner Cohort Progress Roster',
-    'Sorted by most recent study engagement. Includes units completed, verified materials, approved average, and study time.'
+    'Sorted by most recent study engagement. Includes modules completed, verified materials, approved average, and study time.'
   );
 
   if (reports.length === 0) {
@@ -403,7 +404,7 @@ export function downloadCohortProgressSummaryPdf(
     doc.text('No learners match the current filter criteria.', MARGIN_X, cursor.y);
   } else {
     cursor.drawTable(
-      ['Learner', 'Email', 'Courses', 'Units', 'Completion', 'Materials', 'Avg Grade', 'Study Time', 'Standing'],
+      ['Learner', 'Email', 'Courses', 'Modules', 'Completion', 'Materials', 'Avg Grade', 'Study Time', 'Standing'],
       reports.map((r) => [
         r.learnerName,
         r.learnerEmail,

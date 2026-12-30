@@ -1235,7 +1235,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
 
       if (result.archivedMaterialId) {
         const destLabel = targetTopicTitle
-          ? `${targetLesson?.title || session.lessonTitle || 'Unit'} → Topic: ${targetTopicTitle}`
+          ? `${targetLesson?.title || session.lessonTitle || 'Module'} → Topic: ${targetTopicTitle}`
           : targetLesson?.title || session.lessonTitle || session.courseTitle;
         setArchiveBanner(`Replay video link saved cleanly inside "${destLabel}" course materials for later viewing.`);
       }
@@ -1404,7 +1404,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                 className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-md cursor-pointer"
               >
                 <FolderCheck className="w-3.5 h-3.5" />
-                <span>Save Video to Unit/Topic</span>
+                <span>Save Video to Module/Topic</span>
               </button>
             )}
 
@@ -2554,7 +2554,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed">
-              Your YouTube Live broadcast becomes a permanent replay video at the same link. Confirm the video link and destination Unit/Topic below so it stays structured inside the course materials for students to watch anytime.
+              Your YouTube Live broadcast becomes a permanent replay video at the same link. Confirm the video link and destination Module/Topic below so it stays structured inside the course materials for students to watch anytime.
             </p>
 
             <div>
@@ -2579,7 +2579,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
               />
               <div className="text-xs">
                 <div className="font-bold text-emerald-950">
-                  Save video link inside Course Unit &amp; Topic Materials
+                  Save video link inside Module &amp; Topic Materials
                 </div>
                 <div className="text-[11px] text-emerald-800">
                   Publishes "{session.title} (Recorded Live Lecture)" in the Course Learning Room &amp; Topic tab.
@@ -2591,7 +2591,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Target Course Unit
+                    Target Module
                   </label>
                   <select
                     value={archiveLessonId}
@@ -2615,7 +2615,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                   <div className="space-y-2">
                     <label className="flex items-center gap-1 text-[11px] font-semibold text-slate-700">
                       <Layers className="w-3.5 h-3.5 text-purple-600" />
-                      <span>Target Topic inside Unit</span>
+                      <span>Target Topic inside Module</span>
                     </label>
                     <select
                       value={archiveTopicId}
@@ -2627,7 +2627,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                       }}
                       className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-purple-600"
                     >
-                      <option value="">General Unit Video (No specific sub-topic)</option>
+                      <option value="">General Module Video (No specific sub-topic)</option>
                       {archiveAvailableTopics.map((tp) => (
                         <option key={tp.id} value={tp.id}>
                           {tp.title}
@@ -2702,7 +2702,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                   {statusUpdating
                     ? 'Saving & Ending...'
                     : session.status === 'ended'
-                    ? 'Save Video to Unit/Topic'
+                    ? 'Save Video to Module/Topic'
                     : saveToUnitMaterials && recordingInput.trim()
                     ? 'End Lecture & Archive Video'
                     : 'End Live Session'}

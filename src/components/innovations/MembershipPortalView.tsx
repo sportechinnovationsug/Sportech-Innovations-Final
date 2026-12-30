@@ -72,7 +72,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
     title: 'Sportech Code Academy',
     audience: 'Youth Tech Innovators, Sports Analysts & Diploma Learners',
     summary:
-      'Learn sports software engineering, Python/TypeScript telemetry tools, and analytics dashboards with unit assessments and QR-verified transcripts.',
+      'Learn sports software engineering, Python/TypeScript telemetry tools, and analytics dashboards with module assessments and QR-verified transcripts.',
     icon: Code2,
     requiredInfo: [
       'Full Name (displayed on course roster & certificates)',
@@ -81,7 +81,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
       'Email Verification confirmation (required for email/password signups)',
     ],
     rulesApplied: [
-      'Isolated academy stream: transcripts & unit grades stay separate per academy',
+      'Isolated academy stream: transcripts & module grades stay separate per academy',
       'Free courses open straight away; paid courses unlock once your payment is confirmed',
       'Already signed in? Add Code Academy in 1 click using the same verified email',
     ],
@@ -107,7 +107,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
     ],
     rulesApplied: [
       'Separate enrollment required even if registered in another academy',
-      'Free courses open straight away; paid units unlock once your payment is confirmed',
+      'Free courses open straight away; paid modules unlock once your payment is confirmed',
       'One verified email can join multiple academies via 1-Click Enroll',
     ],
     primaryCtaLabel: 'Join Athlete Academy',
@@ -131,7 +131,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
       'Email Verification link confirmed prior to submitting drills',
     ],
     rulesApplied: [
-      'Isolated coaching stream with independent unit grades and safeguarding records',
+      'Isolated coaching stream with independent module grades and safeguarding records',
       'Free courses open straight away; paid courses unlock once your payment is confirmed',
       'Reuse your verified user email across Sportech Education and Podcasts',
     ],
@@ -157,7 +157,7 @@ const EDUCATION_ACADEMY_SPECS: UserAppSpec[] = [
     ],
     rulesApplied: [
       'Separate officiating transcript isolated from other academies',
-      'Free courses open straight away; paid units unlock once your payment is confirmed',
+      'Free courses open straight away; paid modules unlock once your payment is confirmed',
       'Add this academy alongside existing enrollments with 1-Click Enroll',
     ],
     primaryCtaLabel: 'Join Referees Academy',

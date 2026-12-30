@@ -194,7 +194,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
             </h1>
             <p className="text-xs sm:text-sm text-blue-100 mt-1.5 max-w-2xl leading-relaxed">
               Verify completion certificates and Partial or Full Academic Transcripts (including
-              course unit gradings, GPA &amp; CGPA) issued across Sportech Education directly
+              module gradings, GPA &amp; CGPA) issued across Sportech Education directly
               against our tamper-evident registry.
             </p>
           </div>
@@ -480,14 +480,14 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                   <div className="space-y-1">
                     <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                       <FileSearch className="w-3.5 h-3.5 text-[#245BFF]" />
-                      <span>Academic Standing &amp; Units</span>
+                      <span>Academic Standing &amp; Modules</span>
                     </div>
                     <div className="text-sm font-bold text-slate-900">
                       {typeof cert.completedUnitsCount === 'number' &&
                       typeof cert.totalUnitsCount === 'number' &&
                       cert.totalUnitsCount > 0
-                        ? `${cert.completedUnitsCount}/${cert.totalUnitsCount} Syllabus Units Completed`
-                        : 'All Curriculum Units Completed'}
+                        ? `${cert.completedUnitsCount}/${cert.totalUnitsCount} Syllabus Modules Completed`
+                        : 'All Curriculum Modules Completed'}
                       {typeof cert.approvedScorePercent === 'number'
                         ? ` · ${cert.approvedScorePercent}%${
                             cert.approvedGradeLetter ? ` (Grade ${cert.approvedGradeLetter})` : ''
@@ -647,7 +647,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                   </div>
                   <div>
                     <div className="text-[10px] font-bold uppercase text-slate-500">
-                      Units Completed
+                      Modules Completed
                     </div>
                     <div className="text-xl font-extrabold text-slate-900">
                       {transcript.completedUnitsTotal} / {transcript.totalUnitsAcrossScope}
@@ -691,8 +691,8 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                               {course.courseTitle}
                             </div>
                             <div className="text-[11px] text-slate-600">
-                              {course.completedUnits}/{course.totalUnits} units ({course.completionPercent}%) &bull;{' '}
-                              {course.gradedUnitsCount} graded units
+                              {course.completedUnits}/{course.totalUnits} modules ({course.completionPercent}%) &bull;{' '}
+                              {course.gradedUnitsCount} graded modules
                             </div>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">

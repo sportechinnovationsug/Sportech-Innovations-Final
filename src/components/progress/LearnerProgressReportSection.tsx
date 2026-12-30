@@ -153,7 +153,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
               {report.overallCompletionPercent}%
             </span>
             <span className="text-xs text-slate-500 font-medium">
-              ({report.completedUnitsTotal}/{report.totalUnitsAcrossCourses} units)
+              ({report.completedUnitsTotal}/{report.totalUnitsAcrossCourses} modules)
             </span>
           </div>
           <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
@@ -270,7 +270,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
             <div className="flex items-center gap-4 text-[11px] font-semibold">
               <span className="flex items-center gap-1.5 text-slate-700">
                 <span className="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block" />
-                Unit Completion %
+                Module Completion %
               </span>
               <span className="flex items-center gap-1.5 text-slate-700">
                 <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block" />
@@ -290,7 +290,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                     </span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0 font-mono text-[11px]">
-                    <span className="font-bold text-blue-700">{course.completionPercent}% units</span>
+                    <span className="font-bold text-blue-700">{course.completionPercent}% modules</span>
                     <span className="font-bold text-emerald-700">
                       {course.averageGradePercent !== null
                         ? `${course.averageGradePercent}% (${course.gradeLetter})`
@@ -324,10 +324,10 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-base font-bold text-slate-900">
-            Detailed Course &amp; Unit Progress Matrix ({report.courses.length})
+            Detailed Course &amp; Module Progress Matrix ({report.courses.length})
           </h3>
           <span className="text-xs text-slate-500">
-            Click any course row to inspect unit-by-unit completion &amp; time logged
+            Click any course row to inspect module-by-module completion &amp; time logged
           </span>
         </div>
 
@@ -336,7 +336,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
             <BookOpen className="w-10 h-10 text-slate-400 mx-auto" />
             <h4 className="text-sm font-bold text-slate-800">No Course Enrolments Recorded</h4>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              Once enrolled in a course, detailed unit completion, verified materials, study hours, and released evaluation marks will appear here automatically.
+              Once enrolled in a course, detailed module completion, verified materials, study hours, and released evaluation marks will appear here automatically.
             </p>
           </div>
         ) : (
@@ -370,7 +370,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                       </span>
                       <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
                         {course.accessScope === 'partial_units'
-                          ? `Partial Access (${course.ownedUnits}/${course.totalUnits} units unlocked)`
+                          ? `Partial Access (${course.ownedUnits}/${course.totalUnits} modules unlocked)`
                           : 'Full Course Access'}
                       </span>
                     </div>
@@ -400,7 +400,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                   <div className="flex flex-wrap items-center gap-4 shrink-0">
                     <div className="text-left lg:text-right">
                       <span className="text-[10px] font-bold uppercase text-slate-600 block">
-                        Units Done
+                        Modules Done
                       </span>
                       <span className="text-sm font-black text-slate-900">
                         {course.completedUnits}/{course.totalUnits}{' '}
@@ -445,14 +445,14 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                   <div className="border-t border-slate-200 bg-slate-50/50 p-4 sm:p-5 space-y-3">
                     {course.units.length === 0 ? (
                       <p className="text-xs text-slate-500 text-center py-4">
-                        No syllabus units configured yet for this course.
+                        No syllabus modules configured yet for this course.
                       </p>
                     ) : (
-                      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" tabIndex={0} role="region" aria-label={`Units for ${course.courseTitle}`}>
+                      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white" tabIndex={0} role="region" aria-label={`Modules for ${course.courseTitle}`}>
                         <table className="w-full text-left text-xs border-collapse">
                           <thead>
                             <tr className="border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold">
-                              <th className="py-2.5 px-3.5">Course Unit</th>
+                              <th className="py-2.5 px-3.5">Module</th>
                               <th className="py-2.5 px-3">Term</th>
                               <th className="py-2.5 px-3">Materials</th>
                               <th className="py-2.5 px-3">Assessments</th>
@@ -466,7 +466,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                               <tr key={u.lessonId} className="hover:bg-slate-50/80 transition-colors">
                                 <td className="py-2.5 px-3.5">
                                   <div className="font-semibold text-slate-900">
-                                    {formatUnitLabel(u.unitNumber - 1, u.unitTitle)}
+                                    {formatUnitLabel(u.unitNumber - 1, u.unitTitle, u.numberLabel)}
                                   </div>
                                   {u.lastStudiedAt && (
                                     <div className="text-[10px] text-slate-600">
