@@ -2449,7 +2449,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   // appeared (React error #300). filteredEnquiries is rebuilt every render anyway.
   const platformScopedEnquiries = (() => {
     if (!isAdmin || effectiveAdminPlatform === 'sportech-education') {
-      return filteredEnquiries.filter(
+      // Questions about Education as a whole belong to every academy: they show whichever one is chosen.
+      const inScope = enquiries.filter((e) => e.serviceId === 'sportech-education' || filteredEnquiries.includes(e));
+      return inScope.filter(
         (e) =>
           e.serviceId !== 'sportech-innovations' &&
           e.serviceId !== 'innovations' &&
@@ -2471,6 +2473,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           e.subject?.toLowerCase().includes(activePlatformMeta.label.toLowerCase()))
     );
   })();
+
+  const newEnquiriesCount = platformScopedEnquiries.filter((e) => e.status === 'new').length;
+  /** Questions of learners without an answer, in the chosen academy (as on the page itself). */
+  const openQuestionsCount = interactions.filter(
+    (i) => i.status === 'open' && i.type !== 'praise' && (selectedAdminService === 'all' || i.serviceId === selectedAdminService)
+  ).length;
 
   const platformEnquiriesScopeLabel =
     isAdmin && effectiveAdminPlatform === 'sportech-innovations'
@@ -2949,9 +2957,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <ChevronRight className="w-4 h-4 text-slate-400" />
               <span className="text-sm sm:text-base font-bold text-slate-900">
                 {activeTab === 'enquiries' && `Enquiries & Applications (${platformScopedEnquiries.length})`}
-                {activeTab === 'interactions' && `Student ↔ Instructor Q&A & Content Sentiment (${interactions.length})`}
+                {activeTab === 'interactions' && `Learner questions (${interactions.length})`}
                 {activeTab === 'suggestions' && `Educator Course Suggestions (${courseSuggestions.length})`}
-                {activeTab === 'enrolments' && `Enrolments Audit (${filteredEnrolments.length})`}
+                {activeTab === 'enrolments' && `Enrolments (${filteredEnrolments.length})`}
                 {activeTab === 'certificates' && 'Certificate Registry & QR Verification'}
                 {activeTab === 'progress-reports' && `Learner Progress Tracking & Reporting`}
                 {activeTab === 'live-lectures' && `Live Streaming Lectures & Broadcast Studio`}
@@ -3091,7 +3099,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               }`}
             >
               <Mail className="w-3.5 h-3.5" />
-              <span>Enquiries</span>
+              <span>Enquiries{newEnquiriesCount > 0 ? ` (${newEnquiriesCount})` : ''}</span>
             </button>
           </div>
         ) : effectiveAdminPlatform === 'sportech-podcast' ? (
@@ -3144,7 +3152,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               }`}
             >
               <Mail className="w-3.5 h-3.5" />
-              <span>Enquiries</span>
+              <span>Enquiries{newEnquiriesCount > 0 ? ` (${newEnquiriesCount})` : ''}</span>
             </button>
           </div>
         ) : effectiveAdminPlatform === 'sportech-shop' ? (
@@ -3185,7 +3193,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               }`}
             >
               <Mail className="w-3.5 h-3.5" />
-              <span>Enquiries</span>
+              <span>Enquiries{newEnquiriesCount > 0 ? ` (${newEnquiriesCount})` : ''}</span>
             </button>
           </div>
         ) : effectiveAdminPlatform === 'sportech-fitness' ? (
@@ -3226,7 +3234,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               }`}
             >
               <Mail className="w-3.5 h-3.5" />
-              <span>Enquiries</span>
+              <span>Enquiries{newEnquiriesCount > 0 ? ` (${newEnquiriesCount})` : ''}</span>
             </button>
           </div>
         ) : effectiveAdminPlatform !== 'sportech-education' ? (
@@ -3267,10 +3275,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               }`}
             >
               <Mail className="w-3.5 h-3.5" />
-              <span>Enquiries</span>
+              <span>Enquiries{newEnquiriesCount > 0 ? ` (${newEnquiriesCount})` : ''}</span>
             </button>
           </div>
-        ) : (activeTab === 'materials' || activeTab === 'grading' || activeTab === 'courses' || activeTab === 'categories' || activeTab === 'sports' || activeTab === 'educators' || activeTab === 'logos-slogans' || activeTab === 'partner-logos' || activeTab === 'sport-logos' || activeTab === 'service-carousels' || activeTab === 'news-cms' || activeTab === 'page-editor' || activeTab === 'approvals' || activeTab === 'enrolments' || activeTab === 'admin-accounts') && (
+        ) : (
           <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full text-xs">
             {canManageAdmins && (
               <button
@@ -3309,6 +3317,42 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             >
               <Coins className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Enrolments{waitingEnrolments.length > 0 ? ` (${waitingEnrolments.length})` : ''}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('interactions')}
+              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'interactions'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'
+              }`}
+            >
+              <MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Learner questions{openQuestionsCount > 0 ? ` (${openQuestionsCount})` : ''}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('enquiries')}
+              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'enquiries'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'
+              }`}
+            >
+              <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Enquiries{newEnquiriesCount > 0 ? ` (${newEnquiriesCount})` : ''}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('progress-reports')}
+              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'progress-reports'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'
+              }`}
+            >
+              <BarChart3 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Learner progress</span>
             </button>
             <button
               type="button"
