@@ -411,7 +411,8 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
         prerequisites: normalizeSpecLines(unitQualitySpec.prerequisites),
         qualityWatchpoints: normalizeSpecLines(unitQualitySpec.qualityWatchpoints),
         publicationStatus: shown ? 'published' : 'draft',
-        feePercentage: clampPercentage(feePercentage),
+        // In a course with modules the price belongs to the module, so a share is not changed here.
+        feePercentage: course.modules?.length ? unit?.feePercentage : clampPercentage(feePercentage),
         instructorId: instructorId || course.instructorId,
         instructorName: instructorName.trim() || course.instructorName || '',
         instructorRole: instructorRole.trim() || course.instructorRole || 'Module Instructor',
@@ -1199,7 +1200,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
               </div>
 
               {/* Unit Fee Percentage Allocation (% of Overall Course Fee) */}
-              {(() => {
+              {!course.modules?.length && (() => {
                 const coursePricing = resolveCoursePricing(course, rateData.ugxPerUsd);
                 const otherUnits = allCourseUnits.filter((u) => u.id !== unit?.id);
                 const totalUnitsCount = unit ? Math.max(1, allCourseUnits.length) : otherUnits.length + 1;

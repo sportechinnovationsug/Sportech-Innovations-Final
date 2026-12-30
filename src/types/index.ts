@@ -94,6 +94,8 @@ export interface CourseModule {
   semester: string;
   /** The module has no sub-modules: its topics belong to it directly. They are kept in its one row of lessons. */
   direct?: boolean;
+  /** What a learner pays for this module. When every module has a price, the course costs their sum. */
+  priceUgx?: number;
 }
 
 export interface Course extends Omit<CurriculumQualitySpec, 'prerequisites'> {

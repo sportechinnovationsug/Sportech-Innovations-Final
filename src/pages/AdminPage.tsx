@@ -1,3 +1,4 @@
+import { ModulePricesDialog } from '../components/admin/ModulePricesDialog';
 import { moduleFee, payableModuleOf, payableModules } from '../utils/modulePayment';
 import { ModuleHeading } from '../components/courses/ModuleHeading';
 import { CourseModuleDialog } from '../components/admin/CourseModuleDialog';
@@ -112,7 +113,7 @@ import { getReadableErrorMessage } from '../firebase/errors';
 import { dispatchRuntimeNotice, notifyPopupError, safeFiniteNumber, safeFormatDate, safeFormatDateTime } from '../utils/safeHelpers';
 import { reportRuntimeError } from '../utils/runtimeMonitor';
 import { convertUgxToUsd, formatUgx, formatUsd, resolveCoursePricing, useForexRate } from '../utils/forex';
-import { clampPercentage, computeEqualPercentages, resolveUnitFeeAllocations } from '../utils/unitPricing';
+import { clampPercentage, computeEqualPercentages, resolveUnitFeeAllocations, typedModulePrices } from '../utils/unitPricing';
 import { SPORT_COVER_PRESETS, getCourseCoverImage } from '../utils/courseImages';
 import { SportechLogo } from '../components/SportechLogo';
 import { SportechInnovationsLogo } from '../components/SportechInnovationsLogo';
@@ -551,6 +552,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const [editingUnit, setEditingUnit] = useState<Lesson | null>(null);
   const [newUnitModuleId, setNewUnitModuleId] = useState<string | undefined>(undefined);
   const [moduleDialog, setModuleDialog] = useState<{ course: Course; module: CourseModule | null } | null>(null);
+  const [pricesFor, setPricesFor] = useState<Course | null>(null);
   const [savingStructure, setSavingStructure] = useState(false);
 
   // Course Creation: Units Builder & Inline Category/Subcategory creation
@@ -1674,8 +1676,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         ? (courseForm.lessonCount ?? existingUnits.length)
         : courseUnitsToCreate.length;
 
+      const typedPrices = editingCourse && typedModulePrices(editingCourse);
       const normalizedUgx = courseForm.isFree
         ? 0
+        : typedPrices
+        ? [...typedPrices.values()].reduce((a, b) => a + b, 0)
         : Math.max(0, Math.round(Number(courseForm.priceUgx) || 0));
       const normalizedIsFree = Boolean(courseForm.isFree) || normalizedUgx === 0;
       const activeRate = courseForm.exchangeRateUgxPerUsd || forexRateData.ugxPerUsd;
@@ -2116,14 +2121,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     if (!isAdmin || accountSuspended || !hasAcademyAdminAccess(rbacCtx, course.serviceId)) {
       throw new Error('You cannot change courses of this academy.');
     }
-    const next: Course = { ...course, modules };
+    const prices = typedModulePrices({ modules });
+    const next: Course = { ...course, modules, ...(prices && !course.isFree ? { priceUgx: [...prices.values()].reduce((a, b) => a + b, 0) } : {}) };
     const placed = units.map((u) => {
       const m = modules.find((x) => x.id === u.moduleId);
       return m ? { ...u, year: m.year, semester: m.semester } : { ...u, moduleId: undefined };
     });
     const inOrder = unitsInOrder(placed, next).map((u, i) => ({ ...u, sortOrder: i + 1 }));
     await educationService.saveCourseStructure(course.id, orderedModules(next), inOrder);
-    setCourses((prev) => prev.map((c) => (c.id === course.id ? { ...c, modules: orderedModules(next) } : c)));
+    setCourses((prev) => prev.map((c) => (c.id === course.id ? { ...c, modules: orderedModules(next), priceUgx: next.priceUgx } : c)));
     setCourseLessonsMap((prev) => ({ ...prev, [course.id]: inOrder }));
     return { ...next, modules: orderedModules(next) };
   };
@@ -2142,6 +2148,16 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     }
     const saved = await storeStructure(course, isNew ? [...list, module] : list.map((m) => (m.id === module.id ? module : m)), units);
     if (isNew && module.direct) handleOpenAddUnit(saved, module.id);
+  };
+
+  const saveModulePrices = async (course: Course, prices: Record<string, number>) => {
+    if (!isAdmin || accountSuspended || !hasAcademyAdminAccess(rbacCtx, course.serviceId)) {
+      throw new Error('You cannot change courses of this academy.');
+    }
+    const priceUgx = await educationService.saveModulePrices(course.id, prices);
+    setCourses((prev) => prev.map((c) => (c.id === course.id ? { ...c, isFree: false, priceUgx, modules: (c.modules || []).map((m) => ({ ...m, priceUgx: prices[m.id] })) } : c)));
+    setActionSuccess(`Prices saved. The whole course "${course.title}" costs ${formatUgx(priceUgx)}.`);
+    setTimeout(() => setActionSuccess(null), 5000);
   };
 
   const saveStructure = async (course: Course, modules: CourseModule[], units: Lesson[]) => {
@@ -4491,7 +4507,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               </button>
 
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                {units.length > 0 && (() => {
+                                {Boolean(course.modules?.length) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setPricesFor(course)}
+                                    className="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                                  >
+                                    <Coins className="w-3 h-3 text-amber-700" aria-hidden="true" />
+                                    <span>Module prices</span>
+                                  </button>
+                                )}
+                                {units.length > 0 && !course.modules?.length && (() => {
                                   const feeAlloc = resolveUnitFeeAllocations(course, units, forexRateData.ugxPerUsd);
                                   return (
                                     <>
@@ -4597,7 +4623,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                                         {number}
                                                       </span>
                                                       <span className="truncate">{unit.title}</span>
-                                                      {unitAlloc && (
+                                                      {unitAlloc && !course.modules?.length && (
                                                         <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold shrink-0">
                                                           {unitAlloc.percentage}% Fee
                                                           {!feeAlloc.coursePricing.isFree &&
@@ -6460,6 +6486,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               </div>
 
               {/* Course Tuition Pricing & Live FOREX USD Conversion Counter */}
+              {editingCourse && !courseForm.isFree && typedModulePrices(editingCourse) ? (
+                <div className="p-4 rounded-xl border border-amber-200 bg-amber-50 space-y-2 text-sm text-slate-800">
+                  <p className="font-bold text-slate-900">Course price: {formatUgx([...typedModulePrices(editingCourse)!.values()].reduce((a, b) => a + b, 0))}</p>
+                  <p>This is the sum of the module prices. To change it, close this window and press &quot;Module prices&quot; at the course.</p>
+                  <button type="button" onClick={() => setCourseForm((prev) => ({ ...prev, isFree: true, priceUgx: 0, priceUsd: 0 }))} className="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-100">Make this course free</button>
+                </div>
+              ) : (
               <CoursePricingForexField
                 isFree={Boolean(
                   courseForm.isFree ?? (typeof courseForm.priceUgx === 'number' ? courseForm.priceUgx === 0 : true)
@@ -6476,6 +6509,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   }))
                 }
               />
+              )}
 
               {!courseForm.isFree && (
                 <label className="flex items-start gap-3 p-3 rounded-xl border border-[#E6E6E0] bg-white cursor-pointer">
@@ -7632,6 +7666,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         </div>
       )}
 
+      {isAdmin && pricesFor && (
+        <ModulePricesDialog
+          course={pricesFor}
+          units={courseLessonsMap[pricesFor.id] || []}
+          ugxPerUsd={forexRateData.ugxPerUsd}
+          onClose={() => setPricesFor(null)}
+          onSave={(prices) => saveModulePrices(pricesFor, prices)}
+        />
+      )}
       {isAdmin && moduleDialog && (
         <CourseModuleDialog
           course={moduleDialog.course}

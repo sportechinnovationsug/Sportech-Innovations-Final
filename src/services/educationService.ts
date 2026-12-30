@@ -1043,10 +1043,18 @@ export const educationService = {
     requireAuthUid('save course structure');
     await callFunction('save_course_structure', {
       p_course_id: courseId,
-      p_modules: modules.map((m) => ({ id: m.id, title: m.title.trim(), code: m.code?.trim() || '', year: m.year, semester: m.semester, ...(m.direct ? { direct: true } : {}) })),
+      p_modules: modules.map((m) => ({ id: m.id, title: m.title.trim(), code: m.code?.trim() || '', year: m.year, semester: m.semester, ...(m.direct ? { direct: true } : {}), ...(m.priceUgx ? { priceUgx: m.priceUgx } : {}) })),
       p_units: units.map((u) => ({ id: u.id, moduleId: u.moduleId || null })),
     });
     window.dispatchEvent(new CustomEvent('sportech_courses_changed'));
+  },
+
+  /** Saves the price of every module and makes the course a paid one. Gives back the price of the whole course. */
+  async saveModulePrices(courseId: string, prices: Record<string, number>): Promise<number> {
+    requireAuthUid('save module prices');
+    const total = await callFunction('save_module_prices', { p_course_id: courseId, p_prices: prices });
+    window.dispatchEvent(new CustomEvent('sportech_courses_changed'));
+    return Number(total);
   },
 
   // Admin / Educator: Delete course
