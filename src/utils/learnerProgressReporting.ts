@@ -1,4 +1,4 @@
-import { unitNumber } from './academicStructure';
+import { moduleGroups, moduleTitle, unitNumber } from './academicStructure';
 import {
   Course,
   Enrolment,
@@ -26,6 +26,8 @@ export interface UnitProgressDetail {
   unitNumber: number;
   /** Its number in the course: "2.1" for a sub-module, "3" for a module. */
   numberLabel?: string;
+  /** "Module 1: Computer Literacy", when it is a sub-module. */
+  moduleLabel?: string;
   unitTitle: string;
   year: string;
   semester: string;
@@ -249,6 +251,7 @@ export function buildLearnerProgressReport(
     const courseAssessments = courseMaterials.filter((m) => isAssessmentMaterialItem(m));
     const courseSubmissions = userSubmissions.filter((s) => s.courseId === enrolment.courseId);
 
+    const groups = moduleGroups(courseLessons, course);
     const units: UnitProgressDetail[] = courseLessons.map((lesson, idx) => {
       const prog = courseProgress.find((p) => p.lessonId === lesson.id);
       const unitMats = courseStudyMaterials.filter((m) => m.lessonId === lesson.id);
@@ -297,6 +300,7 @@ export function buildLearnerProgressReport(
         lessonId: lesson.id,
         unitNumber: idx + 1,
         numberLabel: unitNumber(lesson.id, courseLessons, course),
+        moduleLabel: groups.filter((g) => g.units.some((u) => u.unit.id === lesson.id)).map((g) => moduleTitle(g, course))[0] || '',
         unitTitle: lesson.title,
         year: lesson.year || course?.year || 'Year 1',
         semester: lesson.semester || course?.semester || 'Semester 1',
@@ -631,8 +635,8 @@ export function downloadLearnerProgressCsv(report: LearnerOverallReport): void {
     'Category',
     'Enrolment Status',
     'Access Scope',
-    'Modules Completed',
-    'Total Modules',
+    'Modules or Sub-modules Completed',
+    'Total Modules or Sub-modules',
     'Completion %',
     'Study Materials Completed',
     'Total Study Materials',
@@ -685,8 +689,8 @@ export function downloadCohortProgressCsv(
     'Standing',
     'Active Courses',
     'Completed Courses',
-    'Modules Completed',
-    'Total Modules',
+    'Modules or Sub-modules Completed',
+    'Total Modules or Sub-modules',
     'Overall Completion %',
     'Materials Completed',
     'Assessments Graded',
@@ -717,3 +721,7 @@ export function downloadCohortProgressCsv(
   const dateStamp = new Date().toISOString().slice(0, 10);
   triggerCsvDownload(`sportech-cohort-progress-${slugScope}-${dateStamp}.csv`, headers, rows);
 }
+
+/** What the counted parts are called: sub-modules when a course has them, otherwise modules. */
+export const countedPartWord = (courses: { units: Pick<UnitProgressDetail, 'numberLabel'>[] }[]): 'sub-modules' | 'modules' =>
+  courses.some((c) => c.units.some((u) => u.numberLabel?.includes('.'))) ? 'sub-modules' : 'modules';

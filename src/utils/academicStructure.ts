@@ -167,3 +167,23 @@ export function courseTerms(course: CourseLike): string {
   if (first.year !== last.year) return `${first.year} to ${last.year}`;
   return first.semester === last.semester ? `${first.year}, ${first.semester}` : first.year;
 }
+
+/** The modules one after another, each with its sub-modules. */
+export const moduleGroups = (units: Lesson[], course: CourseLike): ModuleUnitGroup[] =>
+  groupUnitsByYearAndSemester(units, course).flatMap((y) => y.semesters.flatMap((s) => s.modules));
+
+/**
+ * The heading above the sub-modules of a module: "Module 1: Computer Literacy". Nothing for a module with topics only
+ * (its own row says "Module 5: ...") and for a course without modules.
+ */
+export const moduleTitle = (group: ModuleUnitGroup, course: CourseLike): string => {
+  if (!orderedModules(course).length || group.direct) return '';
+  return group.module ? `Module ${group.number}: ${group.module.title}` : 'Not in a module';
+};
+
+/** For a plain list of sub-modules: the module heading that belongs above a row, by the id of the first sub-module of each module. */
+export const moduleHeadings = (units: Lesson[], course: CourseLike): Record<string, string> =>
+  Object.fromEntries(moduleGroups(units, course).filter((g) => g.units.length > 0).map((g) => [g.units[0].unit.id, moduleTitle(g, course)]));
+
+/** What a part is called, by its number: "1.1" is a sub-module, "5" is a module. */
+export const wordFor = (number: string): 'sub-module' | 'module' => (number.includes('.') ? 'sub-module' : 'module');

@@ -2,7 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { courseTerms, groupUnitsByYearAndSemester, modulesLabel, moveModule, moveUnit, orderedModules, partNumber, partsLabel, unitNumber, unitsInOrder } from '../src/utils/academicStructure';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ModuleUnitOptions } from '../src/components/courses/ModuleUnitOptions';
+import { courseTerms, groupUnitsByYearAndSemester, moduleHeadings, modulesLabel, moveModule, moveUnit, orderedModules, partNumber, partsLabel, unitNumber, unitsInOrder, wordFor } from '../src/utils/academicStructure';
 import { formatUnitLabel } from '../src/utils/unitPricing';
 import type { CourseModule, Lesson } from '../src/types';
 
@@ -89,4 +92,24 @@ test('the label of a course covers all its modules', () => {
   assert.equal(courseTerms({ modules: [mod('a', 'Year 2', 'Semester 1')] }), 'Year 2, Semester 1');
   assert.equal(courseTerms({ year: 'Year 1', semester: 'Semester 2' }), 'Year 1, Semester 2');
   assert.equal(courseTerms({}), '');
+});
+
+test('a plain list shows the name of each module once, above its first sub-module', () => {
+  assert.deepEqual(moduleHeadings(units, course), { 'lit-1': 'Module 1: lit', 'rep-1': 'Module 2: rep', 'net-1': 'Module 3: net' });
+  // A module with topics only names itself in its own row.
+  assert.equal(moduleHeadings([unit('plan', 'project')], { modules: [{ ...mod('project', 'Year 1', 'Semester 1'), direct: true }] }).plan, '');
+  assert.equal(moduleHeadings([...units, unit('loose')], course).loose, 'Not in a module');
+  // A course without modules looks as before.
+  assert.deepEqual(Object.values(moduleHeadings([unit('a'), unit('b')], {})).filter(Boolean), []);
+  assert.deepEqual([wordFor('1.2'), wordFor('4')], ['sub-module', 'module']);
+});
+
+test('drop-down lists put sub-modules under the name of their module', () => {
+  const html = (c: object, list: Lesson[]) => renderToStaticMarkup(createElement('select', null, createElement(ModuleUnitOptions, { units: list, course: c })));
+  const out = html(course, units);
+  assert.match(out, /<optgroup label="Module 1: lit"><option value="lit-1">1\.1 lit-1<\/option><option value="lit-2">1\.2 lit-2<\/option><\/optgroup>/);
+  assert.equal(out.match(/<option /g)?.length, units.length);
+  assert.doesNotMatch(html({}, [unit('a')]), /optgroup/);
+  for (const f of ['educator/LearningMaterialModal', 'educator/CourseSuggestionsTab', 'live/LiveLectureClassroomModal', 'admin/LiveLecturesTab', 'admin/CourseInteractionsTab'])
+    assert.match(fs.readFileSync(`src/components/${f}.tsx`, 'utf8'), /<ModuleUnitOptions /, f);
 });

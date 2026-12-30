@@ -149,6 +149,7 @@ import {
   countModules,
   courseTerms,
   modulesLabel,
+  moduleTitle,
   partWord,
   orderedModules,
   unitsInOrder,
@@ -7228,7 +7229,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           {yg.semesters.map((sg) => (
                             <div key={`${yg.yearLabel}-${sg.semesterLabel}`} className="pl-2 border-l border-blue-200 space-y-1">
                               <div className="text-[10px] font-bold text-blue-700">{sg.semesterLabel}</div>
-                              {sg.units.map(({ unit, number }) => (
+                              {sg.modules.map((group) => (
+                              <React.Fragment key={group.module?.id || 'other'}>
+                              {moduleTitle(group, editingCourse) && <div className="pt-1 text-[12px] font-bold text-slate-900">{moduleTitle(group, editingCourse)}</div>}
+                              {group.units.map(({ unit, number }) => (
                                 <div
                                   key={unit.id}
                                   className="flex items-center justify-between gap-2 p-2 rounded-lg bg-white border border-slate-200 text-xs"
@@ -7244,6 +7248,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                     Edit Year / Content
                                   </button>
                                 </div>
+                              ))}
+                              </React.Fragment>
                               ))}
                             </div>
                           ))}

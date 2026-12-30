@@ -1,4 +1,4 @@
-import { unitNumber } from '../../utils/academicStructure';
+import { ModuleUnitOptions } from '../courses/ModuleUnitOptions';
 import { courseCategories, courseInCategory, courseInSubcategory, courseSubcategories, placementSummary } from '../../utils/educationLevels';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -811,7 +811,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
 
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
-                <span>Assigned Module *</span>
+                <span>Module or sub-module *</span>
                 {loadingLessons && <span className="text-[10px] text-[#245BFF]">Loading modules...</span>}
               </label>
               <select
@@ -825,15 +825,11 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                 }}
                 className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF] font-medium"
               >
-                <option value="">Select a module</option>
-                {courseLessons.map((l, idx) => (
-                  <option key={l.id} value={l.id}>
-                    Module {unitNumber(l.id, courseLessons, courses.find((c) => c.id === courseId)) || idx + 1}{l.year || l.semester ? ` [${l.year || 'Year 1'} • ${l.semester || 'Semester 1'}]` : ''}: {l.title} {l.instructorName ? `(${l.instructorName})` : ''}
-                  </option>
-                ))}
+                <option value="">Choose where it belongs</option>
+                <ModuleUnitOptions units={courseLessons} course={courses.find((c) => c.id === courseId)} note={(l) => (l.instructorName ? `(${l.instructorName})` : '')} />
               </select>
               <p className="text-[10px] text-slate-500 mt-1">
-                {lessonId ? 'Linked directly to this module study room.' : (isGradable || isAssessmentType(type)) ? '⚠️ Course assessments must be assigned to a module.' : 'Study material will appear in module study rooms.'}
+                {lessonId ? 'It will appear in the study room of this part of the course.' : (isGradable || isAssessmentType(type)) ? '⚠️ Course assessments must be assigned to a module.' : 'Study material will appear in module study rooms.'}
               </p>
             </div>
 
@@ -872,7 +868,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                   <label className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5 text-[#245BFF]" />
-                    <span>Assigned Module Topic {isAssessment && <span className="text-red-500">*</span>}</span>
+                    <span>Topic {isAssessment && <span className="text-red-500">*</span>}</span>
                     {isAssessment && (
                       <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-black/5 text-black/70 border border-black/10">
                         Required for Assessments
@@ -880,20 +876,20 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                     )}
                   </label>
                   <span className="text-[10px] text-slate-500">
-                    Assessments are placed directly inside this topic in the module study room.
+                    Assessments are placed directly inside this topic in the study room.
                   </span>
                 </div>
 
                 {!lessonId ? (
                   <div className="p-2.5 rounded-lg bg-black/5 border border-black/10 text-black/70 text-[11px] flex items-center gap-2">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0 text-black/70" />
-                    <span>Please select an <strong>Assigned Module</strong> above to view its syllabus topics.</span>
+                    <span>Choose the <strong>module or sub-module</strong> above to see its topics.</span>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] font-medium text-slate-700 mb-1 flex items-center justify-between">
-                        <span>Select Topic from Module ({resolvedUnitTopics.length} available):</span>
+                        <span>Choose a topic ({resolvedUnitTopics.length} available):</span>
                         {loadingLessons && <span className="text-[10px] text-[#245BFF] font-normal">Loading topics...</span>}
                       </label>
                       <select

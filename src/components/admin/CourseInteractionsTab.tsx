@@ -1,4 +1,5 @@
-import { unitNumber } from '../../utils/academicStructure';
+import { ModuleUnitOptions } from '../courses/ModuleUnitOptions';
+import { moduleHeadings, unitNumber } from '../../utils/academicStructure';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ThumbsUp,
@@ -262,6 +263,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
 
         return {
           course,
+          headings: moduleHeadings(lessons, course),
           total: cInteractions.length,
           thumbs,
           questions,
@@ -515,14 +517,15 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
                       ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           {cs.unitStats.map((us, uIdx) => (
+                            <React.Fragment key={us.unit.id}>
+                            {cs.headings[us.unit.id] && <p className="md:col-span-2 pt-1 text-[14px] font-bold text-black">{cs.headings[us.unit.id]}</p>}
                             <div
-                              key={us.unit.id}
                               className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-2xs"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
                                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                                    Module {unitNumber(us.unit.id, cs.unitStats.map((x) => x.unit), cs.course) || uIdx + 1} • Instructor: {us.unit.instructorName || cs.course.instructorName || 'Faculty'}
+                                    {unitNumber(us.unit.id, cs.unitStats.map((x) => x.unit), cs.course) || uIdx + 1} • Instructor: {us.unit.instructorName || cs.course.instructorName || 'Faculty'}
                                   </span>
                                   <h4 className="font-bold text-xs sm:text-sm text-slate-900 truncate">
                                     {us.unit.title}
@@ -605,6 +608,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
                                 </button>
                               )}
                             </div>
+                            </React.Fragment>
                           ))}
                         </div>
                       )}
@@ -673,11 +677,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
                 className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 focus:outline-none focus:border-blue-600 disabled:bg-slate-100 disabled:text-slate-400"
               >
                 <option value="all">All Modules</option>
-                {availableUnitsForSelectedCourse.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.title}
-                  </option>
-                ))}
+                <ModuleUnitOptions units={availableUnitsForSelectedCourse} course={courses.find((c) => c.id === courseFilter)} />
               </select>
 
               {isAdmin && (

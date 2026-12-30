@@ -4,6 +4,7 @@ import {
   CohortSummaryMetrics,
   formatStudyDurationHuman,
   LearnerOverallReport,
+  countedPartWord,
   percentageToGradeLetter,
 } from './learnerProgressReporting';
 import { safeFormatDate, safeFormatDateTime } from './safeHelpers';
@@ -188,7 +189,7 @@ export function downloadLearnerProgressReportPdf(
     {
       label: 'Overall Completion',
       value: `${report.overallCompletionPercent}%`,
-      sub: `${report.completedUnitsTotal}/${report.totalUnitsAcrossCourses} Modules`,
+      sub: `${report.completedUnitsTotal}/${report.totalUnitsAcrossCourses} ${countedPartWord(report.courses)}`,
     },
     {
       label: 'Approved Grade Avg',
@@ -247,7 +248,7 @@ export function downloadLearnerProgressReportPdf(
     cursor.y += 8;
   } else {
     cursor.drawTable(
-      ['Course Title', 'Academy', 'Modules', 'Completion', 'Materials', 'Avg Grade', 'Study Time', 'Status'],
+      ['Course Title', 'Academy', 'Done', 'Completion', 'Materials', 'Avg Grade', 'Study Time', 'Status'],
       report.courses.map((c) => [
         c.courseTitle,
         c.serviceId,
@@ -280,7 +281,7 @@ export function downloadLearnerProgressReportPdf(
       cursor.drawTable(
         ['Module', 'Academic Term', 'Ownership', 'Materials', 'Assessments', 'Grade Avg', 'Study Time', 'Status'],
         course.units.map((u) => [
-          formatUnitLabel(u.unitNumber - 1, u.unitTitle, u.numberLabel),
+          [u.moduleLabel, formatUnitLabel(u.unitNumber - 1, u.unitTitle, u.numberLabel)].filter(Boolean).join('\n'),
           `${u.year} / ${u.semester}`,
           u.isOwned ? 'Unlocked' : 'Locked Fee',
           `${u.materialsCompleted}/${u.materialsTotal}`,
@@ -404,7 +405,7 @@ export function downloadCohortProgressSummaryPdf(
     doc.text('No learners match the current filter criteria.', MARGIN_X, cursor.y);
   } else {
     cursor.drawTable(
-      ['Learner', 'Email', 'Courses', 'Modules', 'Completion', 'Materials', 'Avg Grade', 'Study Time', 'Standing'],
+      ['Learner', 'Email', 'Courses', 'Done', 'Completion', 'Materials', 'Avg Grade', 'Study Time', 'Standing'],
       reports.map((r) => [
         r.learnerName,
         r.learnerEmail,

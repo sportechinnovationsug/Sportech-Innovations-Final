@@ -77,7 +77,7 @@ import {
   learningSessionTracker,
   LearnerJourneyPosition,
 } from '../utils/learningSessionTracker';
-import { groupUnitsByYearAndSemester, modulesLabel, partsLabel, partWord, unitNumber } from '../utils/academicStructure';
+import { groupUnitsByYearAndSemester, moduleHeadings, modulesLabel, partsLabel, partWord, unitNumber, wordFor } from '../utils/academicStructure';
 import { ModuleHeading } from '../components/courses/ModuleHeading';
 import {
   isMaterialVisibleToLearner,
@@ -1348,6 +1348,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                 ? resolveUnitFeeAllocations(course, lessons, rateData.ugxPerUsd)
                 : null;
               const isPartial = accessInfo.accessScope === 'partial_units';
+              const headings = moduleHeadings(lessons, course);
 
               return (
                 <div
@@ -1431,7 +1432,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         <div className="pt-2 border-t border-slate-100 space-y-1.5">
                           <div className="flex items-center justify-between">
                             <span className="text-[12px] font-semibold text-[#3A3A36]">
-                              {partWord(course) === 'module' ? 'Modules' : 'Sub-modules'} ({lessons.length})
+                              {partWord(course) === 'module' ? `Modules (${lessons.length})` : `${modulesLabel(lessons, course)}, ${partsLabel(lessons.length, course)}`}
                             </span>
                             {isPartial && accessInfo.remainingUnitsCount > 0 && (
                               <span className="text-[10px] font-bold text-[#245BFF]">
@@ -1449,8 +1450,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               const alloc = unitAllocations?.allocationsByLessonId[u.id];
 
                               return (
+                                <React.Fragment key={u.id}>
+                                {headings[u.id] && <p className="pt-1.5 text-[12px] font-bold text-black">{headings[u.id]}</p>}
                                 <button
-                                  key={u.id}
                                   type="button"
                                   onClick={() => {
                                     if (!isOwned && course) {
@@ -1503,7 +1505,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                           ? `${alloc.ugxFormatted} (${alloc.usdFormatted})`
                                           : 'Free Module — Click to Unlock'
                                         : !isUnlocked
-                                        ? '🔒 Complete previous owned module first'
+                                        ? 'Finish the one before it first'
                                         : u.instructorName || course?.instructorName || 'Sportech Faculty'}
                                     </span>
                                   </div>
@@ -1533,6 +1535,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                     )}
                                   </span>
                                 </button>
+                                </React.Fragment>
                               );
                             })}
                           </div>
@@ -1696,6 +1699,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
               const unitAllocations = course
                 ? resolveUnitFeeAllocations(course, courseUnits, rateData.ugxPerUsd)
                 : null;
+              const headings = moduleHeadings(courseUnits, course);
 
               return (
                 <div
@@ -1788,9 +1792,13 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         const isUnitUnlocked = isLessonUnlocked(uIdx, courseUnits, courseProgress, enrolment);
                         const alloc = unitAllocations?.allocationsByLessonId[unit.id];
 
+                        const number = unitNumber(unit.id, courseUnits, course) || String(uIdx + 1);
+                        const word = wordFor(number);
+
                         return (
+                          <React.Fragment key={unit.id}>
+                          {headings[unit.id] && <h4 className="pt-2 text-[15px] font-bold text-black">{headings[unit.id]}</h4>}
                           <div
-                            key={unit.id}
                             className={`p-4 rounded-2xl border space-y-3 transition-colors ${
                               !isOwned
                                 ? 'bg-[#F5F5F0] border-[#E6E6E0]'
@@ -1801,14 +1809,14 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           >
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
-                                <span className={`w-6 h-6 rounded-full font-bold text-xs flex items-center justify-center font-mono shrink-0 ${
+                                <span className={`min-w-6 h-6 px-1.5 rounded-full font-bold text-xs flex items-center justify-center font-mono shrink-0 ${
                                   !isOwned
                                     ? 'bg-[#F5F5F0] text-black'
                                     : !isUnitUnlocked
                                     ? 'bg-slate-200 text-slate-500'
                                     : 'bg-blue-100 text-blue-700'
                                 }`}>
-                                  {!isUnitUnlocked ? <Lock className="w-3.5 h-3.5" /> : uIdx + 1}
+                                  {!isUnitUnlocked ? <Lock className="w-3.5 h-3.5" /> : number}
                                 </span>
                                 <div>
                                   <h4 className="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2 flex-wrap">
@@ -1824,26 +1832,26 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                     {!isOwned ? (
                                       <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-[#F5F5F0] text-black border border-[#E6E6E0] flex items-center gap-1">
                                         <Lock className="w-2.5 h-2.5" />
-                                        Module Not Purchased
+                                        Not in your order yet
                                       </span>
                                     ) : !isUnitUnlocked ? (
                                       <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-slate-200 text-slate-600 border border-slate-300 flex items-center gap-1">
                                         <Lock className="w-2.5 h-2.5" />
-                                        Module Locked
+                                        Locked
                                       </span>
                                     ) : null}
                                   </h4>
                                   <span className="text-[10px] text-slate-500">
                                     {!isOwned
-                                      ? `Order & unlock this individual module (${alloc?.percentage || 0}% of course fee) to access its tasks and materials.`
+                                      ? `Order and unlock only this ${word} (${alloc?.percentage || 0}% of course fee) to access its tasks and materials.`
                                       : !isUnitUnlocked
-                                      ? 'Unlocked modules must be taken in order. Please complete the previous unlocked module first.'
-                                      : `Module Instructor: ${unit.instructorName || course?.instructorName || 'Sportech Faculty'} • ${unit.instructorRole || 'Module Instructor'}`}
+                                      ? 'You study in order. Finish the one before it first.'
+                                      : `Instructor: ${unit.instructorName || course?.instructorName || 'Sportech Faculty'} • ${unit.instructorRole || 'Module Instructor'}`}
                                   </span>
                                 </div>
                               </div>
                               <span className="text-[10px] font-semibold text-slate-500 self-start sm:self-auto">
-                                {!isOwned ? 'Order to Unlock' : !isUnitUnlocked ? 'Locked' : `${unitMaterials.length} Tasks in this Module`}
+                                {!isOwned ? 'Order to Unlock' : !isUnitUnlocked ? 'Locked' : `${unitMaterials.length} tasks in this ${word}`}
                               </span>
                             </div>
 
@@ -1852,7 +1860,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                 <div className="flex items-center gap-2">
                                   <Lock className="w-4 h-4 text-[#245BFF] shrink-0" />
                                   <span>
-                                    This module is not yet included in your current module order
+                                    This {word} is not in your order yet
                                     {alloc && alloc.priceUgx > 0
                                       ? ` — ${alloc.ugxFormatted} (${alloc.usdFormatted}).`
                                       : '.'}
@@ -1873,18 +1881,18 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                     className="px-3.5 py-1.5 rounded-lg bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
                                   >
                                     <Unlock className="w-3.5 h-3.5" />
-                                    <span>Unlock This Module</span>
+                                    <span>Unlock this {word}</span>
                                   </button>
                                 )}
                               </div>
                             ) : !isUnitUnlocked ? (
                               <div className="p-4 rounded-xl bg-white border border-dashed border-slate-300 text-xs text-slate-500 flex items-center gap-2">
                                 <Lock className="w-4 h-4 text-slate-400 shrink-0" />
-                                <span>This module is locked. Complete your previous unlocked module first to proceed in order.</span>
+                                <span>This {word} is locked. Finish the one before it first.</span>
                               </div>
                             ) : unitMaterials.length === 0 ? (
                               <div className="p-3 rounded-xl bg-white border border-dashed border-slate-200 text-[11px] text-slate-400 italic text-center">
-                                No assessments currently published for this module.
+                                No tasks in this {word} yet.
                               </div>
                             ) : (
                               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -2065,6 +2073,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               </div>
                             )}
                           </div>
+                          </React.Fragment>
                         );
                       })}
                     </div>
@@ -2167,7 +2176,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               <td className="py-3 px-3.5">
                                 <div className="font-semibold text-slate-900">{sub.materialTitle}</div>
                                 {sub.lessonTitle && (
-                                  <div className="text-[10px] text-slate-500">Module: {sub.lessonTitle}</div>
+                                  <div className="text-[10px] text-slate-500">In: {sub.lessonTitle}</div>
                                 )}
                                 <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
                                   {sub.attachmentUrl && (
@@ -2358,7 +2367,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         </div>
 
                         <div className="text-[11px] text-slate-500 flex items-center gap-3 flex-wrap">
-                          <span>Module: <strong className="text-slate-700">{item.lessonTitle}</strong></span>
+                          <span>In: <strong className="text-slate-700">{item.lessonTitle}</strong></span>
                           {item.topicTitle && (
                             <span>Topic: <strong className="text-slate-700">{item.topicTitle}</strong></span>
                           )}
@@ -2549,7 +2558,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                       return;
                                     }
                                     if (!isUnlocked) {
-                                      setLockedUnitNotification(`Module ${number} opens after you finish the one before it.`);
+                                      setLockedUnitNotification(`${formatUnitLabel(idx, lesson.title, number)} opens after you finish the one before it.`);
                                       setTimeout(() => setLockedUnitNotification(null), 4000);
                                       return;
                                     }
@@ -2602,7 +2611,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                       {!isOwned
                                         ? `Unlock${alloc && alloc.priceUgx > 0 ? `: ${alloc.ugxFormatted}` : ' free'}`
                                         : !isUnlocked
-                                        ? 'Finish the previous module first'
+                                        ? 'Finish the one before it first'
                                         : isCompleted
                                         ? `Completed. ${lesson.estimatedDuration}`
                                         : lesson.estimatedDuration}
@@ -2714,7 +2723,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <h4 className="text-[16px] font-bold text-black flex items-center gap-2">
                           <CheckCircle2 className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
-                          Module checklist
+                          Checklist
                         </h4>
                         <span className={`text-[13px] font-semibold px-2.5 py-1 rounded-full ${
                           isUnitPrerequisitesMet
@@ -2820,7 +2829,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       {!isUnitPrerequisitesMet && !isCurrentLessonCompleted && (
                         <p className="text-[13px] text-[#5E6168] flex items-center gap-1.5">
                           <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>Read each reading to the end, watch or listen to each lecture, and hand in each task to finish this module.</span>
+                          <span>Read each reading to the end, watch or listen to each lecture, and hand in each task to finish this {wordFor(unitNumber(currentLesson?.id || '', activeLessons, activeCourse))}.</span>
                         </p>
                       )}
                     </div>
@@ -2831,17 +2840,17 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         {isCurrentLessonCompleted ? (
                           <span className="text-emerald-700 font-semibold flex items-center gap-1.5">
                             <CheckCircle2 className="w-4 h-4 text-emerald-600" aria-hidden="true" />
-                            Module completed and saved
+                            Completed and saved
                           </span>
                         ) : !isUnitPrerequisitesMet ? (
                           <span className="font-medium flex items-center gap-1.5">
                             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                            Finish the checklist above to complete this module.
+                            Finish the checklist above to complete this {wordFor(unitNumber(currentLesson?.id || '', activeLessons, activeCourse))}.
                           </span>
                         ) : (
                           <span className="text-emerald-700 font-semibold flex items-center gap-1.5">
                             <Sparkles className="w-4 h-4 text-emerald-600" aria-hidden="true" />
-                            Checklist done. You can complete this module.
+                            Checklist done. You can complete this {wordFor(unitNumber(currentLesson?.id || '', activeLessons, activeCourse))}.
                           </span>
                         )}
                       </div>
@@ -2869,7 +2878,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         ) : isCurrentLessonCompleted ? (
                           <>
                             <Check className="w-4 h-4 text-emerald-600" />
-                            <span>Completed. Reopen module</span>
+                            <span>Completed. Reopen {wordFor(unitNumber(currentLesson?.id || '', activeLessons, activeCourse))}</span>
                           </>
                         ) : !isUnitPrerequisitesMet ? (
                           <>
@@ -2879,7 +2888,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         ) : (
                           <>
                             <CheckCircle2 className="w-4 h-4" />
-                            <span>Complete module</span>
+                            <span>{wordFor(unitNumber(currentLesson?.id || '', activeLessons, activeCourse)) === 'module' ? 'Complete module' : 'Complete sub-module'}</span>
                           </>
                         )}
                       </button>
@@ -2887,7 +2896,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                   </>
                 ) : (
                   <div className="text-center py-12 text-[#5E6168] text-[14px]">
-                    Choose a module to start.
+                    Choose where to start.
                   </div>
                 )}
               </div>
