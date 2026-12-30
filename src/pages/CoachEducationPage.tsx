@@ -21,6 +21,8 @@ import { PageHeroBanner } from '../components/common/PageHeroBanner';
 import { SportechLogo } from '../components/SportechLogo';
 
 interface CoachEducationPageProps {
+  /** True until the sports and courses have arrived. */
+  loading?: boolean;
   sports: Sport[];
   courses: Course[];
   selectedSportId?: string;
@@ -29,6 +31,7 @@ interface CoachEducationPageProps {
 }
 
 export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
+  loading = false,
   sports,
   courses,
   selectedSportId,
@@ -74,6 +77,7 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
     };
   }, []);
 
+  const waitingForSports = loading && sports.length === 0;
   const activeSport = sports.find((s) => s.id === activeSportId) || sports[0];
   const sportCourses = courses.filter(
     (c) => c.serviceId === 'coach-education' && (!activeSportId || !c.sportId || c.sportId === activeSportId || c.sportId === 'all-sports' || c.sportId === NO_SPORT_ID)
@@ -129,15 +133,26 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-blue-700">Sporting Disciplines</span>
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
-              {sports.length > 0 ? 'Select a Sport to Explore Methodology' : 'Coaching Disciplines'}
+              {sports.length > 0 || waitingForSports ? 'Select a Sport to Explore Methodology' : 'Coaching Disciplines'}
             </h2>
           </div>
-          <span className="text-xs text-slate-500 font-semibold">
-            {sports.length} Discipline{sports.length === 1 ? '' : 's'}
-          </span>
+          {!waitingForSports && (
+            <span className="text-xs text-slate-500 font-semibold">
+              {sports.length} Discipline{sports.length === 1 ? '' : 's'}
+            </span>
+          )}
         </div>
 
-        {sports.length === 0 ? (
+        {waitingForSports ? (
+          <div role="status">
+            <span className="sr-only">Loading sports…</span>
+            <div aria-hidden="true" className="grid grid-cols-2 sm:grid-cols-5 xl:grid-cols-10 gap-2.5">
+              {Array.from({ length: 6 }, (_, i) => (
+                <div key={i} className="h-[86px] rounded-2xl bg-slate-100 motion-safe:animate-pulse" />
+              ))}
+            </div>
+          </div>
+        ) : sports.length === 0 ? (
           <EmptyState
             icon={Trophy}
             title="No sports added yet"
@@ -268,14 +283,19 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
       <div className="space-y-6 pt-4">
         <div>
           <h2 className="text-2xl font-bold text-slate-900">
-            Available Coaching Modules ({sportCourses.length})
+            Available Coaching Modules{loading && sportCourses.length === 0 ? '' : ` (${sportCourses.length})`}
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             Enrol in theoretical and field-tested coaching programmes.
           </p>
         </div>
 
-        {sportCourses.length === 0 ? (
+        {loading && sportCourses.length === 0 ? (
+          <div role="status">
+            <span className="sr-only">Loading courses…</span>
+            <div aria-hidden="true" className="h-48 rounded-2xl bg-slate-100 motion-safe:animate-pulse" />
+          </div>
+        ) : sportCourses.length === 0 ? (
           <EmptyState
             icon={Trophy}
             title="No coaching courses published yet"

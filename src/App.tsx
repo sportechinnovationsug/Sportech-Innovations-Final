@@ -1948,6 +1948,7 @@ function AppContent() {
           {currentView === 'platform-home' && activePlatform === 'coach-education' && (
             <div className="space-y-6">
               <CoachEducationPage
+                loading={loading}
                 sports={sports}
                 courses={courses}
                 selectedSportId={selectedSportId}
