@@ -77,7 +77,8 @@ import {
   learningSessionTracker,
   LearnerJourneyPosition,
 } from '../utils/learningSessionTracker';
-import { groupUnitsByYearAndSemester } from '../utils/academicStructure';
+import { groupUnitsByYearAndSemester, unitNumber } from '../utils/academicStructure';
+import { ModuleHeading } from '../components/courses/ModuleHeading';
 import {
   isMaterialVisibleToLearner,
   isGradeApprovedForLearner,
@@ -2520,7 +2521,10 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                             <div className="text-[12px] font-medium text-[#5E6168] px-1">
                               {semGroup.semesterLabel}
                             </div>
-                            {semGroup.units.map(({ unit: lesson, globalIndex: idx }) => {
+                            {semGroup.modules.map((group) => (
+                              <React.Fragment key={group.module?.id || 'other'}>
+                                <ModuleHeading group={group} hasModules={Boolean(activeCourse.modules?.length)} small />
+                                {group.units.map(({ unit: lesson, globalIndex: idx, number }) => {
                               const isCompleted = activeProgress.some(
                                 (p) => p.lessonId === lesson.id && p.completionStatus === 'completed'
                               );
@@ -2545,7 +2549,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                       return;
                                     }
                                     if (!isUnlocked) {
-                                      setLockedUnitNotification(`Unit ${idx + 1} opens after you finish the unit before it.`);
+                                      setLockedUnitNotification(`Unit ${number} opens after you finish the unit before it.`);
                                       setTimeout(() => setLockedUnitNotification(null), 4000);
                                       return;
                                     }
@@ -2564,7 +2568,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                   }`}
                                 >
                                   <span
-                                    className={`w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 ${
+                                    className={`min-w-7 h-7 px-1.5 rounded-full flex items-center justify-center text-[12px] font-bold shrink-0 ${
                                       isCompleted
                                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                         : !isOwned
@@ -2583,7 +2587,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                     ) : !isUnlocked ? (
                                       <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                                     ) : (
-                                      idx + 1
+                                      number
                                     )}
                                   </span>
                                   <div className="min-w-0 flex-1">
@@ -2607,6 +2611,8 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                 </button>
                               );
                             })}
+                              </React.Fragment>
+                            ))}
                           </div>
                         ))}
                       </div>
@@ -2676,6 +2682,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
 
                     <div className="pt-2">
                       <UnitRichContentViewer
+                        number={unitNumber(currentLesson.id, activeLessons, activeCourse)}
                         lesson={currentLesson}
                         course={activeCourse}
                         courseTitle={activeCourse.title}

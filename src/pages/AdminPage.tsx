@@ -1,3 +1,7 @@
+import { ModuleHeading } from '../components/courses/ModuleHeading';
+import { CourseModuleDialog } from '../components/admin/CourseModuleDialog';
+import { ModuleActions, MoveButtons } from '../components/admin/ModuleActions';
+import type { CourseModule } from '../types';
 import {
   courseCategories, courseInCategory, courseInSubcategory, coursePlacements, courseSubcategories, coursesToRename, coursesUsing, isInformal, levelTabs, placementFields, placementLines,
   renamePlacements,
@@ -140,6 +144,11 @@ import { NewsAdminTab } from '../components/admin/NewsAdminTab';
 import { CompanyAdminTab } from '../components/admin/CompanyAdminTab';
 import {
   groupUnitsByYearAndSemester,
+  moveModule,
+  moveUnit,
+  orderedModules,
+  unitsInOrder,
+  type ModuleUnitGroup,
   STANDARD_ACADEMIC_YEARS,
   STANDARD_SEMESTERS,
 } from '../utils/academicStructure';
@@ -534,6 +543,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const [unitModalOpen, setUnitModalOpen] = useState(false);
   const [targetCourseForUnit, setTargetCourseForUnit] = useState<Course | null>(null);
   const [editingUnit, setEditingUnit] = useState<Lesson | null>(null);
+  const [newUnitModuleId, setNewUnitModuleId] = useState<string | undefined>(undefined);
+  const [moduleDialog, setModuleDialog] = useState<{ course: Course; module: CourseModule | null } | null>(null);
+  const [savingStructure, setSavingStructure] = useState(false);
 
   // Course Creation: Units Builder & Inline Category/Subcategory creation
   const [courseUnitsToCreate, setCourseUnitsToCreate] = useState<Array<{
@@ -2108,11 +2120,61 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   };
 
   // Course Units CRUD with Senior Educational Content Developer capabilities
-  const handleOpenAddUnit = (course: Course) => {
+  /** Saves modules and order, and shows the result at once. Throws when it could not be saved. */
+  const storeStructure = async (course: Course, modules: CourseModule[], units: Lesson[]) => {
+    if (!isAdmin || accountSuspended || !hasAcademyAdminAccess(rbacCtx, course.serviceId)) {
+      throw new Error('You cannot change courses of this academy.');
+    }
+    const next: Course = { ...course, modules };
+    const placed = units.map((u) => {
+      const m = modules.find((x) => x.id === u.moduleId);
+      return m ? { ...u, year: m.year, semester: m.semester } : { ...u, moduleId: undefined };
+    });
+    const inOrder = unitsInOrder(placed, next).map((u, i) => ({ ...u, sortOrder: i + 1 }));
+    await educationService.saveCourseStructure(course.id, orderedModules(next), inOrder);
+    setCourses((prev) => prev.map((c) => (c.id === course.id ? { ...c, modules: orderedModules(next) } : c)));
+    setCourseLessonsMap((prev) => ({ ...prev, [course.id]: inOrder }));
+  };
+
+  const saveStructure = async (course: Course, modules: CourseModule[], units: Lesson[]) => {
+    setSavingStructure(true);
+    setActionError(null);
+    try {
+      await storeStructure(course, modules, units);
+    } catch (err) {
+      setActionError(getReadableErrorMessage(err, 'The new order could not be saved. Please try again.'));
+    } finally {
+      setSavingStructure(false);
+    }
+  };
+
+  const handleDeleteModule = (course: Course, group: ModuleUnitGroup) => {
+    const module = group.module;
+    if (!module) return;
+    const count = group.units.length;
+    setConfirmDialog({
+      isOpen: true,
+      title: `Delete Module ${group.number}`,
+      message:
+        count > 0
+          ? `Delete the module "${module.title}"? Its ${count} ${count === 1 ? 'sub-module is' : 'sub-modules are'} not deleted. You find ${count === 1 ? 'it' : 'them'} under "Other units" and can put ${count === 1 ? 'it' : 'them'} in another module.`
+          : `Delete the module "${module.title}"? It has no sub-modules.`,
+      confirmLabel: 'Delete Module',
+      onConfirm: async () => {
+        setConfirmProcessing(true);
+        await saveStructure(course, orderedModules(course).filter((m) => m.id !== module.id), courseLessonsMap[course.id] || []);
+        setConfirmProcessing(false);
+        setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
+      },
+    });
+  };
+
+  const handleOpenAddUnit = (course: Course, moduleId?: string) => {
     if (!isAdmin || !hasAcademyAdminAccess(rbacCtx, course.serviceId)) {
       setActionError('Access denied: insufficient academy privileges to add units to this course.');
       return;
     }
+    setNewUnitModuleId(moduleId);
     setTargetCourseForUnit(course);
     setEditingUnit(null);
     setUnitModalOpen(true);
@@ -2131,8 +2193,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const handleSaveUnitFromModal = async (updatedLesson: Lesson) => {
     if (!targetCourseForUnit) return;
     if (!isAdmin || accountSuspended || !hasAcademyAdminAccess(rbacCtx, targetCourseForUnit.serviceId)) {
-      setActionError('Access denied: you do not have permission to edit syllabus units in this academy.');
-      return;
+      throw new Error('You cannot edit units of this academy.');
     }
     setActionError(null);
     try {
@@ -2150,10 +2211,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         ? existingUnits.map(u => u.id === enrichedLesson.id ? enrichedLesson : u)
         : [...existingUnits, enrichedLesson];
 
-      setCourseLessonsMap(prev => ({
-        ...prev,
-        [targetCourseForUnit.id]: updatedUnits,
-      }));
+      // Keeps the order and the numbers right: a new sub-module goes last in its module.
+      await storeStructure(targetCourseForUnit, orderedModules(targetCourseForUnit), updatedUnits);
 
       // Update course lesson count if new unit added
       if (!isExisting) {
@@ -2171,8 +2230,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       await loadAllAdminData();
     } catch (err) {
       console.info('Error saving unit content:', err);
-      const msg = getReadableErrorMessage(err, 'Failed to save course unit content.');
-      setActionError(msg);
+      // The window stays open and shows the problem, so nothing that was typed is lost.
+      throw err;
     }
   };
 
@@ -4381,7 +4440,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                 ) : (
                                   <ChevronRight className="w-3.5 h-3.5" />
                                 )}
-                                <span>Course Units ({units.length})</span>
+                                <span>{course.modules?.length ? `Modules (${course.modules.length}) and sub-modules (${units.length})` : `Course Units (${units.length})`}</span>
                               </button>
 
                               <div className="flex items-center gap-1.5 flex-wrap">
@@ -4411,6 +4470,18 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                   );
                                 })()}
 
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setExpandedCourseLessons((prev) => ({ ...prev, [course.id]: true }));
+                                    setModuleDialog({ course, module: null });
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold flex items-center gap-1 transition-colors"
+                                >
+                                  <ListPlus className="w-3 h-3" />
+                                  <span>Add module</span>
+                                </button>
+
                                 {/* Add Unit Button */}
                                 <button
                                   type="button"
@@ -4428,12 +4499,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               const feeAlloc = resolveUnitFeeAllocations(course, units, forexRateData.ugxPerUsd);
                               return (
                                 <div className="space-y-3 pt-1 pl-2 border-l-2 border-blue-200 animate-in fade-in">
-                                  {units.length === 0 ? (
-                                    <div className="text-[11px] text-slate-400 py-1">
-                                      No units recorded. Click &quot;+ Add Unit&quot; to add the first unit under a Year &amp; Semester.
+                                  {units.length === 0 && !course.modules?.length ? (
+                                    <div className="text-[12px] text-slate-600 py-1">
+                                      Nothing here yet. Press &quot;Add module&quot; to start with Module 1. Then add its sub-modules, topics and sub-topics.
                                     </div>
                                   ) : (
-                                    groupUnitsByYearAndSemester(units, course).map((yearGroup) => (
+                                    groupUnitsByYearAndSemester(units, course, { emptyModules: true }).map((yearGroup) => (
                                       <div key={yearGroup.yearLabel} className="space-y-2">
                                         <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-800 uppercase tracking-wider">
                                           <span className="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px]">
@@ -4447,7 +4518,23 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                               {semGroup.semesterLabel} ({semGroup.units.length} {semGroup.units.length === 1 ? 'unit' : 'units'})
                                             </div>
 
-                                            {semGroup.units.map(({ unit, globalIndex }) => {
+                                            {semGroup.modules.map((group) => (
+                                              <React.Fragment key={group.module?.id || 'other'}>
+                                                <ModuleHeading group={group} hasModules={Boolean(course.modules?.length)}>
+                                                {group.module && (
+                                                  <ModuleActions
+                                                    group={group}
+                                                    first={semGroup.modules[0]?.module?.id === group.module.id}
+                                                    last={semGroup.modules.filter((m) => m.module).at(-1)?.module?.id === group.module.id}
+                                                    busy={savingStructure}
+                                                    onAddUnit={() => handleOpenAddUnit(course, group.module!.id)}
+                                                    onEdit={() => setModuleDialog({ course, module: group.module })}
+                                                    onMove={(by) => void saveStructure(course, moveModule(course, group.module!.id, by), units)}
+                                                    onDelete={() => handleDeleteModule(course, group)}
+                                                  />
+                                                )}
+                                              </ModuleHeading>
+                                                {group.units.map(({ unit, number }, placeInModule) => {
                                               const topicCount = unit.topics?.length || 0;
                                               const videoCount = unit.videos?.length || 0;
                                               const resourceCount = unit.resources?.length || 0;
@@ -4462,8 +4549,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                                 >
                                                   <div className="min-w-0 pr-2 space-y-1">
                                                     <div className="font-semibold text-slate-900 truncate flex items-center gap-2 flex-wrap">
-                                                      <span className="w-5 h-5 rounded-md bg-blue-100 text-blue-800 font-bold text-[10px] flex items-center justify-center shrink-0">
-                                                        {globalIndex + 1}
+                                                      <span className="min-w-5 h-5 px-1 rounded-md bg-blue-100 text-blue-800 font-bold text-[10px] flex items-center justify-center shrink-0">
+                                                        {number}
                                                       </span>
                                                       <span className="truncate">{unit.title}</span>
                                                       {unitAlloc && (
@@ -4551,6 +4638,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                                   </div>
 
                                                 <div className="flex items-center gap-1.5 shrink-0 pl-7 sm:pl-0">
+                                                  <MoveButtons
+                                                    name={unit.title}
+                                                    first={placeInModule === 0}
+                                                    last={placeInModule === group.units.length - 1}
+                                                    busy={savingStructure}
+                                                    onMove={(by) => void saveStructure(course, orderedModules(course), moveUnit(units, course, unit.id, by))}
+                                                  />
                                                   <button
                                                     type="button"
                                                     onClick={() => handleOpenEditUnit(course, unit)}
@@ -4572,6 +4666,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                               </div>
                                             );
                                           })}
+                                              </React.Fragment>
+                                            ))}
                                         </div>
                                       ))}
                                     </div>
@@ -7104,13 +7200,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           {yg.semesters.map((sg) => (
                             <div key={`${yg.yearLabel}-${sg.semesterLabel}`} className="pl-2 border-l border-blue-200 space-y-1">
                               <div className="text-[10px] font-bold text-blue-700">{sg.semesterLabel}</div>
-                              {sg.units.map(({ unit, globalIndex }) => (
+                              {sg.units.map(({ unit, number }) => (
                                 <div
                                   key={unit.id}
                                   className="flex items-center justify-between gap-2 p-2 rounded-lg bg-white border border-slate-200 text-xs"
                                 >
                                   <span className="truncate font-medium text-slate-800">
-                                    {globalIndex + 1}. {unit.title}
+                                    {number}. {unit.title}
                                   </span>
                                   <button
                                     type="button"
@@ -7486,11 +7582,29 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         </div>
       )}
 
+      {isAdmin && moduleDialog && (
+        <CourseModuleDialog
+          course={moduleDialog.course}
+          module={moduleDialog.module}
+          onClose={() => setModuleDialog(null)}
+          onSave={async (module) => {
+            const { course } = moduleDialog;
+            const list = orderedModules(course);
+            await storeStructure(
+              course,
+              list.some((m) => m.id === module.id) ? list.map((m) => (m.id === module.id ? module : m)) : [...list, module],
+              courseLessonsMap[course.id] || []
+            );
+          }}
+        />
+      )}
+
       {/* SENIOR EDUCATIONAL CONTENT BUILDER MODAL */}
       {isAdmin && unitModalOpen && targetCourseForUnit && (
         <CourseUnitContentModal
           course={targetCourseForUnit}
           unit={editingUnit}
+          moduleId={newUnitModuleId}
           allCourseUnits={courseLessonsMap[targetCourseForUnit.id] || []}
           isOpen={unitModalOpen}
           educators={educators}

@@ -32,6 +32,7 @@ import {
   Submission,
 } from '../../types';
 import { groupUnitsByYearAndSemester } from '../../utils/academicStructure';
+import { ModuleHeading } from '../courses/ModuleHeading';
 import { getCourseCoverImage } from '../../utils/courseImages';
 import { extractNormalizedQualitySpec } from '../../utils/curriculumQuality';
 import { resolveCoursePricing, useForexRate } from '../../utils/forex';
@@ -773,7 +774,10 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                               {semGroup.semesterLabel} &middot; {semGroup.units.length} {semGroup.units.length === 1 ? 'Unit' : 'Units'}
                             </div>
                             <div className="space-y-2.5">
-                              {semGroup.units.map(({ unit, globalIndex }) => {
+                              {semGroup.modules.map((group) => (
+                                <React.Fragment key={group.module?.id || 'other'}>
+                                  <ModuleHeading group={group} hasModules={Boolean(activeCourse.modules?.length)} small />
+                                  {group.units.map(({ unit, number }) => {
                                 const isExpanded = expandedUnitId === unit.id;
                                 const unitMats = activeCourseStats.materials.filter(
                                   (m) => m.lessonId === unit.id || m.lessonTitle === unit.title
@@ -789,8 +793,8 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                                       className="w-full p-3.5 text-left flex items-center justify-between gap-3 bg-white hover:bg-slate-50 transition-colors cursor-pointer"
                                     >
                                       <div className="flex items-center gap-3 min-w-0">
-                                        <span className="w-6 h-6 rounded-lg bg-[#245BFF]/10 text-[#245BFF] border border-[#245BFF]/30 text-xs font-bold flex items-center justify-center shrink-0">
-                                          {globalIndex + 1}
+                                        <span className="min-w-6 h-6 px-1 rounded-lg bg-[#245BFF]/10 text-[#245BFF] border border-[#245BFF]/30 text-xs font-bold flex items-center justify-center shrink-0">
+                                          {number}
                                         </span>
                                         <div className="min-w-0">
                                           <div className="text-xs font-bold text-slate-900 truncate">
@@ -823,6 +827,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                                     {isExpanded && (
                                       <div className="p-4 border-t border-slate-200 bg-slate-50/60">
                                         <UnitRichContentViewer
+                                          number={number}
                                           lesson={unit}
                                           course={activeCourse}
                                           courseTitle={activeCourse.title}
@@ -835,6 +840,8 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                                   </div>
                                 );
                               })}
+                                </React.Fragment>
+                              ))}
                             </div>
                           </div>
                         ))}

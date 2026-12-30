@@ -1,5 +1,5 @@
 import { placementSummary } from '../../utils/educationLevels';
-import React, { useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
   X,
   Plus,
@@ -65,7 +65,8 @@ import {
   resolveCurriculumHierarchyBrief,
   resolveTopicSubtopics,
 } from '../../utils/curriculumQuality';
-import { STANDARD_ACADEMIC_YEARS, STANDARD_SEMESTERS } from '../../utils/academicStructure';
+import { moved, orderedModules, partNumber, STANDARD_ACADEMIC_YEARS, STANDARD_SEMESTERS, unitNumber } from '../../utils/academicStructure';
+import { MoveButtons } from './ModuleActions';
 import {
   convertUgxToUsd,
   formatUgx,
@@ -79,6 +80,8 @@ import { getActiveEducators, resolveActiveInstructor } from '../../utils/instruc
 interface CourseUnitContentModalProps {
   course: Course;
   unit: Lesson | null;
+  /** For a new unit: the module in which "Add sub-module" was pressed. */
+  moduleId?: string;
   allCourseUnits?: Lesson[];
   isOpen: boolean;
   educators?: EducatorAccount[];
@@ -91,6 +94,7 @@ type ContentTab = 'overview' | 'topics' | 'videos' | 'resources' | 'books' | 'li
 export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
   course,
   unit,
+  moduleId: startModuleId,
   allCourseUnits = [],
   isOpen,
   educators = [],
@@ -116,14 +120,17 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
   const [previewMediaItem, setPreviewMediaItem] = useState<InAppMediaItem | null>(null);
 
   // Lesson core state
-  const [title, setTitle] = useState(unit?.title || 'Unit 1: Foundations & Core Principles');
+  const [title, setTitle] = useState(unit?.title || '');
+  const modules = orderedModules(course);
+  const [moduleId, setModuleId] = useState(unit?.moduleId || startModuleId || '');
+  const [shown, setShown] = useState(unit?.publicationStatus !== 'draft');
   const [year, setYear] = useState(unit?.year || course.year || 'Year 1');
   const [semester, setSemester] = useState(unit?.semester || course.semester || 'Semester 1');
   const [description, setDescription] = useState(unit?.description || '');
   const [content, setContent] = useState(unit?.content || '');
   const [contentType, setContentType] = useState<Lesson['contentType']>(unit?.contentType || 'article');
   const [estimatedDuration, setEstimatedDuration] = useState(unit?.estimatedDuration || '45 mins');
-  const [keyTakeaways, setKeyTakeaways] = useState<string[]>(unit?.keyTakeaways || ['Core foundational mastery']);
+  const [keyTakeaways, setKeyTakeaways] = useState<string[]>(unit?.keyTakeaways || []);
   const [unitQualitySpec, setUnitQualitySpec] = useState<CurriculumQualitySpec>(() =>
     extractNormalizedQualitySpec(unit)
   );
@@ -158,8 +165,13 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
     }
   }, [educators]);
 
-  // Sync state whenever unit or modal open state changes
+  // Fills the form once for each unit. Later updates of the page behind it must not replace what is being typed.
+  const filledFor = useRef('');
+  const newUnitId = useRef('');
   useEffect(() => {
+    const key = isOpen ? `${course.id}|${unit?.id || `new ${startModuleId || ''}`}|${educatorsList.length}` : '';
+    if (filledFor.current === key) return;
+    filledFor.current = key;
     const otherUnits = allCourseUnits.filter((u) => u.id !== unit?.id);
     const otherExplicitSum = otherUnits.reduce(
       (sum, u) => sum + (typeof u.feePercentage === 'number' ? clampPercentage(u.feePercentage) : 0),
@@ -168,13 +180,15 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
 
     if (unit) {
       setTitle(unit.title || '');
+      setModuleId(unit.moduleId || '');
+      setShown(unit.publicationStatus !== 'draft');
       setYear(unit.year || course.year || 'Year 1');
       setSemester(unit.semester || course.semester || 'Semester 1');
       setDescription(unit.description || '');
       setContent(unit.content || '');
       setContentType(unit.contentType || 'article');
       setEstimatedDuration(unit.estimatedDuration || '45 mins');
-      setKeyTakeaways(unit.keyTakeaways || ['Core foundational mastery']);
+      setKeyTakeaways(unit.keyTakeaways || []);
       setUnitQualitySpec(extractNormalizedQualitySpec(unit));
       if (typeof unit.feePercentage === 'number') {
         setFeePercentage(clampPercentage(unit.feePercentage));
@@ -223,14 +237,16 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
       setExercises(unit.exercises || []);
       setQuizQuestions(unit.quizQuestions || []);
     } else {
-      setTitle(`Unit ${allCourseUnits.length + 1}: Foundations & Core Principles`);
+      setTitle('');
+      setModuleId(startModuleId || '');
+      setShown(true);
       setYear(course.year || 'Year 1');
       setSemester(course.semester || 'Semester 1');
       setDescription('');
       setContent('');
       setContentType('article');
       setEstimatedDuration('45 mins');
-      setKeyTakeaways(['Core foundational mastery']);
+      setKeyTakeaways([]);
       setUnitQualitySpec(extractNormalizedQualitySpec(null));
       const hasAnyExplicit = otherUnits.some((u) => typeof u.feePercentage === 'number' && u.feePercentage > 0);
       if (hasAnyExplicit && otherExplicitSum < 100) {
@@ -266,7 +282,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
       setExercises([]);
       setQuizQuestions([]);
     }
-  }, [unit, isOpen, course, educatorsList, allCourseUnits]);
+  }, [unit, startModuleId, isOpen, course, educatorsList, allCourseUnits]);
 
   // Form states for adding items
   const [newTopic, setNewTopic] = useState<Partial<UnitTopic>>({ title: '', duration: '15 mins', content: '', description: '' });
@@ -337,6 +353,12 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
     points: 5,
   });
 
+  const chosenModule = modules.find((m) => m.id === moduleId);
+  const editedTopicIndex = topics.findIndex((t) => t.id === editingTopicId);
+  /** The number of this unit, as long as it stays in its module. */
+  const number = unit && (unit.moduleId || '') === (chosenModule?.id || '') ? unitNumber(unit.id, allCourseUnits, course) : '';
+  const editedTopicNumber = editedTopicIndex >= 0 ? partNumber(number, editedTopicIndex) : '';
+
   // Handle Save
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -345,27 +367,35 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
       setErrorMessage('Please provide a title for this course unit.');
       return;
     }
-    if (!instructorName.trim()) {
-      setErrorMessage('Every course unit must be assigned to an instructor. Please select an instructor from the registered educators directory.');
+    if (newTopic.title?.trim() || newSubtopic.title?.trim()) {
+      setActiveTab('topics');
+      setErrorMessage(
+        newSubtopic.title?.trim()
+          ? `The sub-topic "${newSubtopic.title.trim()}" is not added yet. Press "${editingSubtopicId ? 'Update Subtopic' : 'Add Subtopic to Topic'}", then "${editingTopicId ? 'Save Topic Changes' : 'Add Topic with Content to Unit'}", or empty its title.`
+          : `The topic "${newTopic.title!.trim()}" is not saved yet. Press "${editingTopicId ? 'Save Topic Changes' : 'Add Topic with Content to Unit'}" first, or empty its title.`
+      );
       return;
     }
+    const module = modules.find((m) => m.id === moduleId);
 
     setSaving(true);
     try {
-      const lessonId = unit?.id || `lesson_${course.id}_${Date.now()}`;
+      // Pressing Save again after a problem must not make a second unit.
+      const lessonId = unit?.id || (newUnitId.current ||= `lesson_${course.id}_${Date.now()}`);
       const updatedLesson: Lesson = {
         id: lessonId,
         courseId: course.id,
+        moduleId: module?.id,
         category: unit?.category || course.category,
         subcategory: unit?.subcategory || course.subcategory,
         subcategoryId: unit?.subcategoryId || course.subcategoryId,
-        year: year.trim() || 'Year 1',
-        semester: semester.trim() || 'Semester 1',
+        year: module?.year || year.trim() || 'Year 1',
+        semester: module?.semester || semester.trim() || 'Semester 1',
         title: title.trim(),
         description: description.trim(),
-        content: content.trim() || 'Comprehensive instructional text and pedagogical breakdowns.',
+        content: content.trim(),
         contentType,
-        sortOrder: unit?.sortOrder || 1,
+        sortOrder: unit?.sortOrder || allCourseUnits.length + 1,
         estimatedDuration: estimatedDuration.trim() || '45 mins',
         keyTakeaways: keyTakeaways.filter((t) => t.trim().length > 0),
         learningOutcomes: normalizeSpecLines(unitQualitySpec.learningOutcomes),
@@ -375,10 +405,10 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
         assessmentCriteria: normalizeSpecLines(unitQualitySpec.assessmentCriteria),
         prerequisites: normalizeSpecLines(unitQualitySpec.prerequisites),
         qualityWatchpoints: normalizeSpecLines(unitQualitySpec.qualityWatchpoints),
-        publicationStatus: 'published',
+        publicationStatus: shown ? 'published' : 'draft',
         feePercentage: clampPercentage(feePercentage),
         instructorId: instructorId || course.instructorId,
-        instructorName: instructorName.trim() || course.instructorName || 'Sportech Faculty',
+        instructorName: instructorName.trim() || course.instructorName || '',
         instructorRole: instructorRole.trim() || course.instructorRole || 'Course Unit Instructor',
         instructorEmail: instructorEmail?.trim() || course.instructorEmail,
         topics,
@@ -937,14 +967,14 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                 <div className="flex items-center justify-between">
                   <label className="block font-bold text-slate-900 text-xs flex items-center gap-1.5">
                     <Award className="w-4 h-4 text-blue-600" />
-                    <span>Assigned Course Unit Instructor *</span>
+                    <span>Course Unit Instructor</span>
                   </label>
                   <span className="text-[10px] font-bold text-blue-700 bg-blue-100 border border-blue-200 px-2 py-0.5 rounded uppercase">
-                    Requirement: Unit Educator
+                    Can be added later
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-600">
-                  Every course unit must be assigned to an instructor from the registered educators directory to oversee the unit study room, lectures, and submissions.
+                  Choose the educator who teaches this unit. You can save the unit now and choose the educator later.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -952,7 +982,6 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                       Select Registered Educator
                     </label>
                     <select
-                      required
                       value={instructorId || ''}
                       onChange={(e) => {
                         const selectedId = e.target.value;
@@ -983,7 +1012,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
 
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                      Instructor Role / Title in this Unit *
+                      Instructor Role / Title in this Unit
                     </label>
                     <select
                       value={instructorRole || 'Course Unit Instructor'}
@@ -1032,27 +1061,58 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                     <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
                     <span>
                       {deletedInstructorNotice
-                        ? 'The previous educator assigned to this unit was removed — please select an active educator above to assign.'
-                        : 'Please pick an educator above. Every course unit must have an assigned instructor.'}
+                        ? 'The educator of this unit was removed. You can choose another one above.'
+                        : 'No educator yet. That is fine: you can save now and choose one later.'}
                     </span>
                   </div>
                 )}
               </div>
 
               <div>
-                <label className="block font-bold text-slate-900 mb-1">Course Unit Title *</label>
+                <label className="block font-bold text-slate-900 mb-1">{modules.length ? 'Sub-module Title *' : 'Course Unit Title *'}</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Unit 1: Foundations of Machine Learning in Sports"
+                  placeholder="e.g. Computer Fundamentals (the number is added by itself)"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600"
                 />
               </div>
 
+              {modules.length > 0 && (
+                <div className="p-4 rounded-xl bg-teal-50/60 border border-teal-200/80">
+                  <label htmlFor="unit-module" className="block text-[11px] font-bold text-slate-800 mb-1">
+                    Module
+                  </label>
+                  <select
+                    id="unit-module"
+                    value={modules.some((m) => m.id === moduleId) ? moduleId : ''}
+                    onChange={(e) => setModuleId(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-teal-100 focus:border-teal-600"
+                  >
+                    <option value="">Not in a module</option>
+                    {modules.map((m, i) => (
+                      <option key={m.id} value={m.id}>
+                        Module {i + 1}: {m.title} ({m.year}, {m.semester})
+                      </option>
+                    ))}
+                  </select>
+                  {chosenModule && (
+                    <p className="mt-1.5 text-[11px] text-slate-700">
+                      This sub-module is in {chosenModule.year}, {chosenModule.semester}, like its module. {number ? `Its number is ${number}.` : 'It gets its number when you save it.'}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <label className="flex items-start gap-2 text-xs text-slate-800">
+                <input type="checkbox" checked={shown} onChange={(e) => setShown(e.target.checked)} className="mt-0.5 h-4 w-4" />
+                <span><strong>Show to learners.</strong> Take the tick away to keep it as a draft that only you see.</span>
+              </label>
+
               {/* Academic Year & Semester within that Year */}
-              <div className="p-4 rounded-xl bg-teal-50/60 border border-teal-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className={`p-4 rounded-xl bg-teal-50/60 border border-teal-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3 ${chosenModule ? 'hidden' : ''}`}>
                 <div>
                   <label className="block text-[11px] font-bold text-slate-800 mb-1">
                     Academic Year for This Course Unit *
@@ -1398,7 +1458,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. Topic 1.1: Kinetic Chain & Force Vector Generation"
+                      placeholder="e.g. What a computer is (the number is added by itself)"
                       value={newTopic.title || ''}
                       onChange={(e) => setNewTopic({ ...newTopic, title: e.target.value })}
                       className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600 text-xs"
@@ -1500,7 +1560,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                       </label>
                       <input
                         type="text"
-                        placeholder="e.g. Subtopic 1.1.2: Trigger Cues on Touchline"
+                        placeholder="e.g. Parts of a computer"
                         value={newSubtopic.title || ''}
                         onChange={(e) => setNewSubtopic((prev) => ({ ...prev, title: e.target.value }))}
                         className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900"
@@ -1577,7 +1637,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                         >
                           <div className="min-w-0">
                             <div className="font-bold text-slate-900">
-                              {subIdx + 1}. {sub.title}
+                              {editedTopicNumber ? partNumber(editedTopicNumber, subIdx) : `${subIdx + 1}.`} {sub.title}
                               {sub.duration ? (
                                 <span className="font-normal text-slate-500"> · {sub.duration}</span>
                               ) : null}
@@ -1590,6 +1650,12 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                             </div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0">
+                            <MoveButtons
+                              name={`sub-topic ${sub.title}`}
+                              first={subIdx === 0}
+                              last={subIdx === topicSubtopics.length - 1}
+                              onMove={(by) => setTopicSubtopics((prev) => moved(prev, subIdx, by))}
+                            />
                             <button
                               type="button"
                               onClick={() => handleStartEditSubtopic(sub)}
@@ -1684,8 +1750,8 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                         {/* Topic Header Row */}
                         <div className="p-4 flex items-start justify-between gap-3">
                           <div className="flex items-start gap-3 min-w-0 flex-1">
-                            <span className="w-7 h-7 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center border border-blue-200 shrink-0 mt-0.5">
-                              {idx + 1}
+                            <span className="min-w-7 h-7 px-1.5 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center border border-blue-200 shrink-0 mt-0.5">
+                              {partNumber(number, idx)}
                             </span>
                             <div className="min-w-0 flex-1 space-y-1">
                               <div className="flex items-center gap-2 flex-wrap">
@@ -1713,7 +1779,13 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                           </div>
 
                           {/* Action Buttons */}
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0 max-w-[45%] sm:max-w-none">
+                            <MoveButtons
+                              name={`topic ${top.title}`}
+                              first={idx === 0}
+                              last={idx === topics.length - 1}
+                              onMove={(by) => setTopics((prev) => moved(prev, idx, by))}
+                            />
                             <button
                               type="button"
                               onClick={() => handleStartEditTopic(top)}
@@ -1804,7 +1876,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                                       className="rounded-lg border border-indigo-200/80 bg-white p-2.5 text-[11px]"
                                     >
                                       <div className="font-bold text-slate-900">
-                                        {idx + 1}.{subIdx + 1} {sub.title}
+                                        {partNumber(partNumber(number, idx), subIdx)} {sub.title}
                                         {sub.duration ? (
                                           <span className="font-normal text-slate-500"> · {sub.duration}</span>
                                         ) : null}
