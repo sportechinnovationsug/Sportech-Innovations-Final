@@ -1,17 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Save, Send, Trash2, Upload } from 'lucide-react';
+import { Save, Send, Trash2, Upload } from 'lucide-react';
 import { EXERCISE_LEVELS, EXERCISE_LIMITS, fitnessExercisesService, type FitnessExercise } from '../../services/fitness/fitnessExercisesService';
 import {
   PROGRAMME_AUDIENCES, PROGRAMME_GOALS, PROGRAMME_LIMITS, fitnessProgrammesService, newProgramme, otherLanguages, priceOf, programmeProblem,
   type FitnessProgramme, type ProgrammeInput,
 } from '../../services/fitness/fitnessProgrammesService';
 import { readAndCompressImage } from '../../utils/fileUpload';
-import { fieldHint, fieldInput, fieldLabel, fieldLabelNote, fieldSelect } from '../common/formStyles';
+import {
+  AdminLeave, AdminWindow, adminCancel, adminEdit, adminError, adminPanel, adminPrimary, adminUpload, adminDelete, adminIconRed, adminWarn, fieldHint, fieldInput, fieldLabel, fieldLabelNote, fieldSelect,
+} from './fitnessAdminUi';
 import { FitnessPlanEditor } from './FitnessPlanEditor';
 import { SessionLanguageField } from './SessionLanguageField';
 
-const box = 'space-y-4 rounded-2xl border border-[#E2E2DC] bg-white p-5 sm:p-6';
-const line = 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border px-4 text-[14px] font-semibold';
 
 /** Add or change one programme. */
 export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null; onClose: (saved: '' | 'saved' | 'sent' | 'price') => void }> = ({ programme, onClose }) => {
@@ -30,6 +30,7 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
   const [savedId, setSavedId] = useState<string | null>(null);
   const byId = useMemo(() => new Map((library ?? []).map((e) => [e.id, e])), [library]);
 
+  const leave = () => (changed || newPrice ? setLeaving(true) : onClose(''));
   const mixed = library ? otherLanguages(form, byId) : '';
 
   useEffect(() => {
@@ -93,19 +94,14 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
   );
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void save(false); }} noValidate className="space-y-5">
-      <div className="flex items-center gap-3">
-        <button type="button" onClick={() => ((changed || newPrice) && !leaving ? setLeaving(true) : onClose(''))} aria-label="Back to all programmes" className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#C9CAC4] bg-white hover:bg-[#F7F7F2]"><ArrowLeft className="h-5 w-5" aria-hidden="true" /></button>
-        <h3 className="min-w-0 break-words text-[18px] font-bold text-black">{programme ? programme.name : 'New programme'}</h3>
-      </div>
-      {leaving && <p role="alert" className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] font-medium text-[#6B4500]">Your changes are not saved. Press the arrow again to leave without saving.</p>}
+    <AdminWindow wide eyebrow="Programme Management" title={programme ? `Edit Programme: ${programme.name}` : 'Add New Programme'} locked={busy === 'save'} onClose={leave}>
+    <form onSubmit={(e) => { e.preventDefault(); void save(false); }} noValidate className="space-y-4 text-xs">
+      {programme?.status === 'returned' && <p className={`whitespace-pre-line ${adminError}`}><strong>Sent back by {programme.checkedByName || 'the checker'}:</strong> {programme.note}</p>}
+      {programme?.status === 'approved' && <p className={adminWarn}>This programme is approved. If you change it, it is hidden until it is checked again. People who bought it keep the version of now until then. Only the price can change without a new check.</p>}
 
-      {programme?.status === 'returned' && <p className="whitespace-pre-line rounded-[12px] bg-[#FBE9EA] p-3 text-[14px] text-[#A5131D]"><strong>Sent back by {programme.checkedByName || 'the checker'}:</strong> {programme.note}</p>}
-      {programme?.status === 'approved' && <p className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] text-[#6B4500]">This programme is approved. If you change it, it is hidden until it is checked again. People who bought it keep the version of now until then. Only the price can change without a new check.</p>}
-
-      <section className={box}>
+      <section className="space-y-4">
         <div><label htmlFor="pr-name" className={fieldLabel}>Name</label><input id="pr-name" value={form.name} maxLength={PROGRAMME_LIMITS.name} onChange={(e) => change({ name: e.target.value })} className={fieldInput()} /></div>
-        <div><label htmlFor="pr-summary" className={fieldLabel}>Short text</label><textarea id="pr-summary" rows={3} value={form.summary} maxLength={PROGRAMME_LIMITS.summary} placeholder="What do people get, in one or two sentences?" onChange={(e) => change({ summary: e.target.value })} className={fieldInput({ extra: '!h-auto min-h-[88px] py-2.5' })} /></div>
+        <div><label htmlFor="pr-summary" className={fieldLabel}>Short text</label><textarea id="pr-summary" rows={3} value={form.summary} maxLength={PROGRAMME_LIMITS.summary} placeholder="What do people get, in one or two sentences?" onChange={(e) => change({ summary: e.target.value })} className={fieldInput({ extra: 'min-h-[64px]' })} /></div>
         <SessionLanguageField id="pr-language" language={form.language} onChange={change} />
         <div className="grid gap-4 sm:grid-cols-3">{choice('level', 'Level', EXERCISE_LEVELS)}{choice('goal', 'Goal', PROGRAMME_GOALS)}{choice('audience', 'For whom', PROGRAMME_AUDIENCES)}</div>
         <div>
@@ -115,27 +111,28 @@ export const FitnessProgrammeForm: React.FC<{ programme: FitnessProgramme | null
         </div>
         <div>
           <span className={fieldLabel}>Picture <span className={fieldLabelNote}>(optional)</span></span>
-          {form.picture && <img src={form.picture} alt="Picture of the programme" className="mb-2 aspect-video w-full max-w-md rounded-[14px] object-cover" />}
+          {form.picture && <img src={form.picture} alt="Picture of the programme" className="mb-2 aspect-video w-full max-w-md rounded-xl object-cover" />}
           <div className="flex flex-col gap-2 sm:flex-row">
-            <label className={`${line} border-dashed border-[#8A8D93] text-[#245BFF] focus-within:ring-[3px] focus-within:ring-[#245BFF]/30 hover:bg-[#EEF2FF]`}><Upload className="h-4 w-4 shrink-0" aria-hidden="true" />{busy === 'file' ? 'Opening the picture…' : form.picture ? 'Choose another picture' : 'Choose a picture'}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => void pickFile(e)} disabled={busy !== ''} className="sr-only" /></label>
-            {form.picture && <button type="button" onClick={() => change({ picture: null })} className={`${line} border-[#D21F2B]/40 text-[#D21F2B] hover:bg-[#FBE9EA]`}><Trash2 className="h-4 w-4" aria-hidden="true" />Remove picture</button>}
+            <label className={adminUpload}><Upload className="h-4 w-4 shrink-0" aria-hidden="true" />{busy === 'file' ? 'Opening the picture…' : form.picture ? 'Choose another picture' : 'Choose a picture'}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => void pickFile(e)} disabled={busy !== ''} className="sr-only" /></label>
+            {form.picture && <button type="button" onClick={() => change({ picture: null })} className={adminDelete}><Trash2 className="h-4 w-4" aria-hidden="true" />Remove picture</button>}
           </div>
         </div>
       </section>
 
       {library ? <FitnessPlanEditor plan={form.plan} exercises={library} language={form.language} onChange={(plan) => change({ plan })} /> : (
-        <section className={`${box} text-center text-[14px]`}>{loadError ? <><p role="alert">{loadError}</p><button type="button" onClick={() => setAttempt((n) => n + 1)} className="btn-primary min-h-[44px] px-5 text-[14px]">Try again</button></> : <p role="status">Loading your exercises…</p>}</section>
+        <section className={`${adminPanel} text-center text-xs`}>{loadError ? <><p role="alert">{loadError}</p><button type="button" onClick={() => setAttempt((n) => n + 1)} className={adminPrimary}>Try again</button></> : <p role="status">Loading your exercises…</p>}</section>
       )}
 
-      <section className={box}>
-        {mixed && <p className="rounded-[12px] bg-[#FFF6E0] p-3 text-[14px] text-[#6B4500]">{mixed} You can still save it.</p>}
-        {error && <p role="alert" className="rounded-[12px] bg-[#FBE9EA] p-3 text-[14px] font-medium text-[#A5131D]">{error}</p>}
-        <div className="flex flex-col gap-2.5 sm:flex-row">
-          <button type="button" onClick={() => void save(true)} disabled={busy !== '' || !library} className="btn-primary min-h-[46px] gap-2 px-6 text-[14px] disabled:opacity-60"><Send className="h-4 w-4" aria-hidden="true" />{busy === 'save' ? 'Saving…' : 'Save and send for checking'}</button>
-          <button type="submit" disabled={busy !== '' || !library} className={`${line} border-[#245BFF] text-[#245BFF] hover:bg-[#EEF2FF] disabled:opacity-60`}><Save className="h-4 w-4" aria-hidden="true" />Save, finish later</button>
-        </div>
-        <p className="text-[13px] text-[#5E6168]">A checker looks at the programme first. After that it can be shown.</p>
-      </section>
+      {mixed && <p className={adminWarn}>{mixed} You can still save it.</p>}
+      {error && <p role="alert" className={adminError}>{error}</p>}
+      <div className="pt-3 flex flex-wrap items-center justify-end gap-2 border-t border-slate-200">
+        <p className="w-full text-[11px] text-slate-500 sm:mr-auto sm:w-auto">A checker looks at the programme first. After that it can be shown.</p>
+        <button type="button" disabled={busy === 'save'} onClick={leave} className={adminCancel}>Cancel</button>
+        <button type="submit" disabled={busy !== '' || !library} className={`${adminEdit} !px-4 !py-2`}><Save className="w-3.5 h-3.5" aria-hidden="true" />Save, finish later</button>
+        <button type="button" onClick={() => void save(true)} disabled={busy !== '' || !library} className={adminPrimary}><Send className="w-3.5 h-3.5" aria-hidden="true" />{busy === 'save' ? 'Saving…' : 'Save and send for checking'}</button>
+      </div>
     </form>
+    <AdminLeave open={leaving} onStay={() => setLeaving(false)} onLeave={() => onClose('')} />
+    </AdminWindow>
   );
 };

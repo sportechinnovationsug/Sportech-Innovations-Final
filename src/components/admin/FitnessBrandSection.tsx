@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Save, Trash2, Upload } from 'lucide-react';
+import { Save, Trash2, Upload } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { educationService } from '../../services/educationService';
 import { getReadableErrorMessage } from '../../firebase/errors';
@@ -10,7 +10,7 @@ import {
 import { readAndProcessLogoImage } from '../../utils/fileUpload';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
 import { DraggableZoomableLogoFrame } from '../DraggableZoomableLogoFrame';
-import { fieldInput, fieldLabel } from '../common/formStyles';
+import { AdminBadge, AdminHead, AdminNotice, adminCard, adminDelete, adminPrimary, adminUpload, fieldInput, fieldLabel, type AdminNote } from './fitnessAdminUi';
 import { SportechFitnessLogo } from '../fitness/SportechFitnessLogo';
 
 const KEY = 'sportech-fitness';
@@ -23,7 +23,7 @@ export const FitnessBrandSection: React.FC = () => {
   const [isOwn, setIsOwn] = useState(() => isCloudSyncedBrandKey(KEY));
   const [busy, setBusy] = useState<'' | 'file' | 'save' | 'delete'>('');
   const [confirm, setConfirm] = useState(false);
-  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [note, setNote] = useState<AdminNote>(null);
   const edited = useRef(false);
 
   useEffect(
@@ -89,15 +89,17 @@ export const FitnessBrandSection: React.FC = () => {
     }, 'Your logo could not be deleted. Please try again.').then(() => setConfirm(false));
 
   return (
-    <form onSubmit={save} className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-      <section className="space-y-5 rounded-2xl border border-[#E2E2DC] bg-white p-5 sm:p-6 lg:col-span-7">
+    <form onSubmit={save} className="space-y-6">
+      <AdminHead title="Logo, Name and Slogan" badges={<AdminBadge tone={isOwn ? 'green' : 'slate'}>{isOwn ? 'Your own logo' : 'Standard logo'}</AdminBadge>} text="Add, change and delete the logo, name and slogan of Sportech Fitness." />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <section className={`${adminCard} lg:col-span-7`}>
         <div>
-          <h3 className="text-[17px] font-bold text-black">Logo, name and slogan</h3>
-          <p className="mt-1 text-[14px] text-[#5E6168]">{isOwn ? 'You are using your own logo and texts.' : 'You are using the standard logo and texts.'}</p>
+          <h3 className="text-base font-bold text-slate-900">Your logo and texts</h3>
+          <p className="mt-1 text-xs text-slate-500">{isOwn ? 'You are using your own logo and texts.' : 'You are using the standard logo and texts.'}</p>
         </div>
         <div>
           <span className={fieldLabel}>Logo</span>
-          <label className="flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-dashed border-[#8A8D93] px-4 py-3 text-center text-[14px] font-semibold text-[#245BFF] focus-within:ring-[3px] focus-within:ring-[#245BFF]/30 hover:bg-[#EEF2FF]">
+          <label className={`${adminUpload} w-full !py-4`}>
             <Upload className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
             {busy === 'file' ? 'Opening the picture…' : 'Choose a picture from your phone or computer'}
             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pickFile} disabled={busy !== ''} className="sr-only" />
@@ -117,20 +119,16 @@ export const FitnessBrandSection: React.FC = () => {
           <label htmlFor="fit-slogan" className={fieldLabel}>Slogan</label>
           <input id="fit-slogan" value={brand.slogan} maxLength={240} onChange={(e) => change({ slogan: e.target.value })} className={fieldInput()} />
         </div>
-        {note && (
-          <p role={note.ok ? 'status' : 'alert'} className={`flex items-start gap-2 rounded-[12px] p-3 text-[14px] font-medium ${note.ok ? 'bg-[#E7F3EC] text-[#0B5A2C]' : 'bg-[#FBE9EA] text-[#A5131D]'}`}>
-            {note.ok && <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}{note.text}
-          </p>
-        )}
-        <div className="flex flex-col-reverse gap-2.5 border-t border-[#EDEDE8] pt-4 sm:flex-row sm:justify-between">
-          <button type="button" onClick={() => setConfirm(true)} disabled={!isOwn || busy !== ''} className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#D21F2B]/40 px-5 text-[14px] font-semibold text-[#D21F2B] hover:bg-[#FBE9EA] disabled:cursor-not-allowed disabled:opacity-50"><Trash2 className="h-4 w-4" aria-hidden="true" />Delete my logo and texts</button>
-          <button type="submit" disabled={busy !== ''} className="btn-primary min-h-[46px] gap-2 px-6 text-[14px] disabled:opacity-60"><Save className="h-4 w-4" aria-hidden="true" />{busy === 'save' ? 'Saving…' : 'Save'}</button>
+        <AdminNotice note={note} onClose={() => setNote(null)} />
+        <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 pt-4">
+          <button type="button" onClick={() => setConfirm(true)} disabled={!isOwn || busy !== ''} className={`${adminDelete} !px-4 !py-2`}><Trash2 className="h-4 w-4" aria-hidden="true" />Delete my logo and texts</button>
+          <button type="submit" disabled={busy !== ''} className={adminPrimary}><Save className="h-4 w-4" aria-hidden="true" />{busy === 'save' ? 'Saving…' : 'Save Changes'}</button>
         </div>
       </section>
 
-      <section className="space-y-4 rounded-2xl border border-[#E2E2DC] bg-white p-5 sm:p-6 lg:col-span-5">
-        <h3 className="text-[17px] font-bold text-black">Preview</h3>
-        <div className="flex flex-col items-center gap-2 rounded-xl bg-[#F7F7F2] p-5">
+      <section className={`${adminCard} lg:col-span-5`}>
+        <h3 className="text-base font-bold text-slate-900">Preview</h3>
+        <div className="flex flex-col items-center gap-2 rounded-xl bg-slate-50 p-5">
           <DraggableZoomableLogoFrame
             shape="circle"
             logoScale={brand.logoScale ?? 1}
@@ -142,10 +140,11 @@ export const FitnessBrandSection: React.FC = () => {
           >
             <img src={brand.logoUrl} alt="" draggable={false} referrerPolicy="no-referrer" style={getLogoTransformStyle(brand.logoScale, brand.offsetX, brand.offsetY)} className="pointer-events-none block h-full w-full select-none object-contain" />
           </DraggableZoomableLogoFrame>
-          <p className="text-center text-[13px] text-[#5E6168]">Drag the logo to move it, or use + and − to make it larger or smaller.</p>
+          <p className="text-center text-xs text-slate-500">Drag the logo to move it, or use + and − to make it larger or smaller.</p>
         </div>
         <div className="flex justify-center rounded-xl bg-black p-5"><SportechFitnessLogo variant="dark" size="sm" overrideBranding={brand} /></div>
       </section>
+      </div>
 
       <ConfirmDialogModal
         isOpen={confirm}

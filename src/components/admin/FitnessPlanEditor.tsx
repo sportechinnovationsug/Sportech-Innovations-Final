@@ -6,13 +6,10 @@ import {
   type PlanDay, type PlanItem, type PlanWeek,
 } from '../../services/fitness/fitnessProgrammesService';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
-import { fieldInput, fieldLabel, fieldSelect } from '../common/formStyles';
+import { adminEdit, adminIcon, adminIconRed, adminPanel, fieldInput, fieldLabel, fieldSelect } from './fitnessAdminUi';
 import type { SessionLanguage } from '../../services/fitness/fitnessLanguages';
 import { FitnessExercisePicker } from './FitnessExercisePicker';
 
-const icon = 'inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[#C9CAC4] bg-white text-black hover:bg-[#F7F7F2] disabled:cursor-not-allowed disabled:opacity-40';
-const red = `${icon} !border-[#D21F2B]/40 !text-[#D21F2B] hover:!bg-[#FBE9EA]`;
-const wide = 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#245BFF] bg-white px-4 text-[14px] font-semibold text-[#245BFF] hover:bg-[#EEF2FF] disabled:cursor-not-allowed disabled:opacity-50';
 
 const NumberField: React.FC<{ label: string; name: string; value: number; range: readonly [number, number]; onChange: (n: number) => void }> = ({ label, name, value, range, onChange }) => (
   <label className="block min-w-0">
@@ -39,14 +36,14 @@ export const FitnessPlanEditor: React.FC<{ plan: PlanWeek[]; exercises: FitnessE
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {plan.map((week, w) => (
-        <section key={week.id} aria-label={`Week ${w + 1}`} className="space-y-3 rounded-2xl border border-[#E2E2DC] bg-white p-4 sm:p-6">
+        <section key={week.id} aria-label={`Week ${w + 1}`} className={adminPanel}>
           <div className="flex items-center justify-between gap-2">
-            <h4 className="text-[17px] font-bold text-black">Week {w + 1}</h4>
+            <h4 className="text-sm font-bold text-slate-900">Week {w + 1}</h4>
             <div className="flex gap-2">
-              <button type="button" disabled={plan.length >= PROGRAMME_LIMITS.weeks} onClick={() => onChange(insertAfter(plan, w, copyWeek(week)))} className={`${wide} !px-3`}><Copy className="h-4 w-4" aria-hidden="true" />Copy week</button>
-              <button type="button" onClick={() => remove({ week: w })} aria-label={`Delete week ${w + 1}`} className={red}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
+              <button type="button" disabled={plan.length >= PROGRAMME_LIMITS.weeks} onClick={() => onChange(insertAfter(plan, w, copyWeek(week)))} className={adminEdit}><Copy className="h-4 w-4" aria-hidden="true" />Copy week</button>
+              <button type="button" onClick={() => remove({ week: w })} aria-label={`Delete week ${w + 1}`} className={adminIconRed}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
             </div>
           </div>
 
@@ -55,13 +52,13 @@ export const FitnessPlanEditor: React.FC<{ plan: PlanWeek[]; exercises: FitnessE
               const open = openDay === day.id;
               const label = `Week ${w + 1}, day ${d + 1}`;
               return (
-                <li key={day.id} className="overflow-hidden rounded-[14px] border border-[#E2E2DC] bg-[#F7F7F2]">
-                  <button type="button" onClick={() => setOpenDay(open ? '' : day.id)} aria-expanded={open} className="flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-left">
-                    <span className="min-w-0"><span className="block break-words text-[15px] font-bold text-black">Day {d + 1}{day.title.trim() ? `: ${day.title}` : ''}</span><span className="block text-[13px] text-[#5E6168]">{day.rest ? 'Rest day' : `${day.items.length} ${day.items.length === 1 ? 'exercise' : 'exercises'}`}</span></span>
-                    <ChevronDown className={`h-5 w-5 shrink-0 text-[#245BFF] transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+                <li key={day.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  <button type="button" onClick={() => setOpenDay(open ? '' : day.id)} aria-expanded={open} className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-left">
+                    <span className="min-w-0"><span className="block break-words text-xs font-bold text-slate-900">Day {d + 1}{day.title.trim() ? `: ${day.title}` : ''}</span><span className="block text-xs text-slate-500">{day.rest ? 'Rest day' : `${day.items.length} ${day.items.length === 1 ? 'exercise' : 'exercises'}`}</span></span>
+                    <ChevronDown className={`h-5 w-5 shrink-0 text-blue-600 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
                   </button>
                   {open && (
-                    <div className="space-y-4 border-t border-[#E2E2DC] p-3 sm:p-4">
+                    <div className="space-y-4 border-t border-slate-200 p-3 sm:p-4">
                       <div className="grid gap-3 sm:grid-cols-2">
                         <div>
                           <label htmlFor={`day-t-${day.id}`} className={fieldLabel}>Name of the day (optional)</label>
@@ -70,7 +67,7 @@ export const FitnessPlanEditor: React.FC<{ plan: PlanWeek[]; exercises: FitnessE
                         <div>
                           <label htmlFor={`day-r-${day.id}`} className={fieldLabel}>Kind of day</label>
                           <select id={`day-r-${day.id}`} value={day.rest ? 'rest' : 'training'} disabled={!day.rest && day.items.length > 0} onChange={(e) => setDay(w, d, { rest: e.target.value === 'rest' })} className={fieldSelect()}><option value="training">Training day</option><option value="rest">Rest day</option></select>
-                          {!day.rest && day.items.length > 0 && <p className="mt-1.5 text-[12px] text-[#5E6168]">To make this a rest day, take out the exercises first.</p>}
+                          {!day.rest && day.items.length > 0 && <p className="mt-1.5 text-[11px] text-slate-500">To make this a rest day, take out the exercises first.</p>}
                         </div>
                       </div>
 
@@ -80,8 +77,8 @@ export const FitnessPlanEditor: React.FC<{ plan: PlanWeek[]; exercises: FitnessE
                             {day.items.map((item, i) => {
                               const name = byId.get(item.exercise)?.name || 'Deleted exercise';
                               return (
-                                <li key={item.id} className="space-y-3 rounded-[12px] border border-[#E2E2DC] bg-white p-3">
-                                  <p className="break-words text-[15px] font-semibold text-black">{i + 1}. {name}{byId.get(item.exercise)?.isShown ? '' : ' (hidden)'}</p>
+                                <li key={item.id} className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                                  <p className="break-words text-xs font-semibold text-slate-900">{i + 1}. {name}{byId.get(item.exercise)?.isShown ? '' : ' (hidden)'}</p>
                                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                                     <NumberField label="Sets" name={name} value={item.sets} range={ITEM_RANGE.sets} onChange={(sets) => setItem(w, d, item.id, { sets })} />
                                     <label className="block min-w-0"><span className={fieldLabel}>Count in</span><select aria-label={`Count in: ${name}`} value={item.kind} onChange={(e) => setItem(w, d, item.id, e.target.value === 'seconds' ? { kind: 'seconds', amount: 30 } : { kind: 'reps', amount: 10 })} className={fieldSelect()}><option value="reps">Repetitions</option><option value="seconds">Seconds</option></select></label>
@@ -89,24 +86,24 @@ export const FitnessPlanEditor: React.FC<{ plan: PlanWeek[]; exercises: FitnessE
                                     <NumberField label="Rest (seconds)" name={name} value={item.pause} range={ITEM_RANGE.pause} onChange={(pause) => setItem(w, d, item.id, { pause })} />
                                   </div>
                                   <div className="flex justify-end gap-2">
-                                    <button type="button" disabled={i === 0} onClick={() => setDay(w, d, { items: moveItem(day.items, i, -1) })} aria-label={`Move ${name} up`} className={icon}><ArrowUp className="h-4 w-4" aria-hidden="true" /></button>
-                                    <button type="button" disabled={i === day.items.length - 1} onClick={() => setDay(w, d, { items: moveItem(day.items, i, 1) })} aria-label={`Move ${name} down`} className={icon}><ArrowDown className="h-4 w-4" aria-hidden="true" /></button>
-                                    <button type="button" onClick={() => setDay(w, d, { items: day.items.filter((x) => x.id !== item.id) })} aria-label={`Take out ${name}`} className={red}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
+                                    <button type="button" disabled={i === 0} onClick={() => setDay(w, d, { items: moveItem(day.items, i, -1) })} aria-label={`Move ${name} up`} className={adminIcon}><ArrowUp className="h-4 w-4" aria-hidden="true" /></button>
+                                    <button type="button" disabled={i === day.items.length - 1} onClick={() => setDay(w, d, { items: moveItem(day.items, i, 1) })} aria-label={`Move ${name} down`} className={adminIcon}><ArrowDown className="h-4 w-4" aria-hidden="true" /></button>
+                                    <button type="button" onClick={() => setDay(w, d, { items: day.items.filter((x) => x.id !== item.id) })} aria-label={`Take out ${name}`} className={adminIconRed}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
                                   </div>
                                 </li>
                               );
                             })}
                           </ol>
-                          <button type="button" disabled={day.items.length >= PROGRAMME_LIMITS.items} onClick={() => setPicking({ week: w, day: d })} className={`${wide} w-full`}><Plus className="h-4 w-4" aria-hidden="true" />Add exercises</button>
+                          <button type="button" disabled={day.items.length >= PROGRAMME_LIMITS.items} onClick={() => setPicking({ week: w, day: d })} className={`${adminEdit} w-full`}><Plus className="h-4 w-4" aria-hidden="true" />Add exercises</button>
                         </>
                       )}
 
-                      <div className="flex flex-wrap justify-between gap-2 border-t border-[#E2E2DC] pt-3">
-                        <button type="button" disabled={week.days.length >= PROGRAMME_LIMITS.days} onClick={() => { const copy = copyDay(day); setDays(w, insertAfter(week.days, d, copy)); setOpenDay(copy.id); }} className={`${wide} !px-3`}><Copy className="h-4 w-4" aria-hidden="true" />Copy day</button>
+                      <div className="flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-3">
+                        <button type="button" disabled={week.days.length >= PROGRAMME_LIMITS.days} onClick={() => { const copy = copyDay(day); setDays(w, insertAfter(week.days, d, copy)); setOpenDay(copy.id); }} className={adminEdit}><Copy className="h-4 w-4" aria-hidden="true" />Copy day</button>
                         <div className="flex gap-2">
-                          <button type="button" disabled={d === 0} onClick={() => setDays(w, moveItem(week.days, d, -1))} aria-label={`Move ${label} up`} className={icon}><ArrowUp className="h-4 w-4" aria-hidden="true" /></button>
-                          <button type="button" disabled={d === week.days.length - 1} onClick={() => setDays(w, moveItem(week.days, d, 1))} aria-label={`Move ${label} down`} className={icon}><ArrowDown className="h-4 w-4" aria-hidden="true" /></button>
-                          <button type="button" onClick={() => remove({ week: w, day: d })} aria-label={`Delete ${label}`} className={red}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
+                          <button type="button" disabled={d === 0} onClick={() => setDays(w, moveItem(week.days, d, -1))} aria-label={`Move ${label} up`} className={adminIcon}><ArrowUp className="h-4 w-4" aria-hidden="true" /></button>
+                          <button type="button" disabled={d === week.days.length - 1} onClick={() => setDays(w, moveItem(week.days, d, 1))} aria-label={`Move ${label} down`} className={adminIcon}><ArrowDown className="h-4 w-4" aria-hidden="true" /></button>
+                          <button type="button" onClick={() => remove({ week: w, day: d })} aria-label={`Delete ${label}`} className={adminIconRed}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
                         </div>
                       </div>
                     </div>
@@ -115,10 +112,10 @@ export const FitnessPlanEditor: React.FC<{ plan: PlanWeek[]; exercises: FitnessE
               );
             })}
           </ol>
-          <button type="button" disabled={week.days.length >= PROGRAMME_LIMITS.days} onClick={() => { const day = newDay(); setDays(w, [...week.days, day]); setOpenDay(day.id); }} className={`${wide} w-full sm:w-auto`}><Plus className="h-4 w-4" aria-hidden="true" />Add a day</button>
+          <button type="button" disabled={week.days.length >= PROGRAMME_LIMITS.days} onClick={() => { const day = newDay(); setDays(w, [...week.days, day]); setOpenDay(day.id); }} className={`${adminEdit} w-full sm:w-auto`}><Plus className="h-4 w-4" aria-hidden="true" />Add a day</button>
         </section>
       ))}
-      <button type="button" disabled={plan.length >= PROGRAMME_LIMITS.weeks} onClick={() => { const week = newWeek(); onChange([...plan, week]); setOpenDay(week.days[0].id); }} className={`${wide} w-full`}><Plus className="h-4 w-4" aria-hidden="true" />Add a week</button>
+      <button type="button" disabled={plan.length >= PROGRAMME_LIMITS.weeks} onClick={() => { const week = newWeek(); onChange([...plan, week]); setOpenDay(week.days[0].id); }} className={`${adminEdit} w-full`}><Plus className="h-4 w-4" aria-hidden="true" />Add a week</button>
 
       {picking && (
         <FitnessExercisePicker
