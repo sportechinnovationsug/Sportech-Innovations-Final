@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import type { Course, CourseCategory } from '../src/types';
 import {
   EDUCATION_LEVELS, certificateSubcategory, courseInSubcategory, coursesToRename, coursesUsing, missingLevels, subcategoryFilterOptions,
-  courseCategories, coursePlacements, placementFields, placementLines, placementSummary, subcategoryLabels, toggleSubcategory, withLevels,
+  courseCategories, coursePlacements, levelTabs, placementFields, placementLines, placementSummary, subcategoryLabels, toggleSubcategory, withLevels,
 } from '../src/utils/educationLevels';
 
 const ids = EDUCATION_LEVELS.map((l) => l.id);
@@ -90,4 +90,16 @@ test('"All Education Levels" stands alone', () => {
   assert.deepEqual(toggleSubcategory([primary, degree], everyone), [everyone]);
   assert.deepEqual(toggleSubcategory([everyone], degree), [degree]);
   assert.deepEqual(toggleSubcategory([primary, degree], degree), [primary]);
+});
+
+test('level buttons count each course once, and stay away when they would change nothing', () => {
+  const list = [
+    course({ id: '1', ...placementFields([{ category: 'Science', subcategories: [degree, primary] }]) }),
+    course({ id: '2', ...placementFields([{ category: 'Science', subcategories: [everyone] }]) }),
+    course({ id: '3', ...placementFields([{ category: 'Science', subcategories: [degree] }]) }),
+    course({ id: '4', ...placementFields([{ category: 'Science', subcategories: [] }]) }),
+  ];
+  assert.deepEqual(levelTabs(list, science), [{ name: primary.name, count: 2 }, { name: 'Degree', count: 3 }]);
+  assert.deepEqual(levelTabs([list[1]], science), []);
+  assert.deepEqual(levelTabs([list[0]], science), []);
 });

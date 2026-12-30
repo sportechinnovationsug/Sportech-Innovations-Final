@@ -1,7 +1,8 @@
 import {
-  courseCategories, courseInCategory, courseInSubcategory, coursePlacements, courseSubcategories, coursesToRename, coursesUsing, isInformal, placementFields, placementLines,
+  courseCategories, courseInCategory, courseInSubcategory, coursePlacements, courseSubcategories, coursesToRename, coursesUsing, isInformal, levelTabs, placementFields, placementLines,
   renamePlacements,
 } from '../utils/educationLevels';
+import { LevelButtons } from '../components/courses/LevelButtons';
 import { CoursePlacementFields } from '../components/admin/CoursePlacementFields';
 import { StandardLevelsPicker } from '../components/admin/StandardLevelsPicker';
 import { courseSportLabel, NO_SPORT_ID, NO_SPORT_NAME } from '../utils/catalogueView';
@@ -511,6 +512,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const [categories, setCategories] = useState<CourseCategory[]>([]);
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
   const [selectedSubcategoryFilter, setSelectedSubcategoryFilter] = useState<string>('all');
+  /** The level button that is pressed in each category of the grouped list. */
+  const [adminLevelOf, setAdminLevelOf] = useState<Record<string, string>>({});
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<CourseCategory | null>(null);
   const [newSubcategoryName, setNewSubcategoryName] = useState('');
@@ -4215,12 +4218,23 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 const hasCourses = (s: CourseSubcategory) =>
                   categoryCourses.some((c) => inSub(c, s));
                 const emptySubcategories = selectedSubcategoryFilter === 'all' ? declaredSubs.filter((s) => !hasCourses(s)) : [];
-                const visibleSubcategories =
-                  selectedSubcategoryFilter === 'all'
-                    ? declaredSubs.filter(hasCourses)
-                    : declaredSubs.filter((s) => s.name.toLowerCase() === selectedSubcategoryFilter.toLowerCase());
-
+                // Each course once; the level buttons narrow the list
                 const coursesWithoutSub = categoryCourses.filter((c) => courseSubcategories(c, cat.name).length === 0);
+                const NO_SUB = 'No subcategory yet';
+                const tabs =
+                  selectedSubcategoryFilter === 'all'
+                    ? [
+                        ...levelTabs(categoryCourses, cat),
+                        ...(coursesWithoutSub.length > 0 && declaredSubs.length > 0 ? [{ name: NO_SUB, count: coursesWithoutSub.length }] : []),
+                      ]
+                    : [];
+                const chosenLevel = tabs.some((t) => t.name === adminLevelOf[cat.id]) ? adminLevelOf[cat.id] : '';
+                const shownCourses = !chosenLevel
+                  ? categoryCourses
+                  : chosenLevel === NO_SUB
+                  ? coursesWithoutSub
+                  : categoryCourses.filter((c) => courseInSubcategory(c, chosenLevel, [cat], cat.name));
+                const levelToAdd = declaredSubs.find((s) => s.name.toLowerCase() === (chosenLevel || (selectedSubcategoryFilter === 'all' ? '' : selectedSubcategoryFilter)).toLowerCase());
 
                 const renderAdminCourseCard = (course: Course) => {
                   const units = courseLessonsMap[course.id] || [];
@@ -4763,112 +4777,25 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         </div>
                       </div>
 
-                    {emptySubcategories.length > 0 && (
-                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                        <span className="block text-[11px] font-semibold text-slate-600">No courses yet. Press one to add a course:</span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {emptySubcategories.map((s) => (
-                            <button key={s.id} type="button" onClick={() => openAddCourseForCatSub(s)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 text-[11px] font-semibold cursor-pointer">
-                              <Plus className="w-3 h-3 text-blue-600" aria-hidden="true" />
-                              {s.name}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Courses grouped by Subcategory (when subcategories exist) */}
-                    {visibleSubcategories.length > 0 ? (
-                      <div className="space-y-5">
-                        {visibleSubcategories.map((sub, subIdx) => {
-                          const subCourses = categoryCourses.filter(
-                            (c) =>
-                              (selectedSubcategoryFilter !== 'all' && courseInSubcategory(c, sub.name, categories, cat.name)) || inSub(c, sub)
-                          );
-
-                          return (
-                            <div
-                              key={sub.id}
-                              className="p-4 rounded-xl bg-slate-50/80 border border-slate-200 space-y-3"
-                            >
-                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
-                                <div className="flex items-center gap-2.5 flex-wrap">
-                                  <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white font-bold text-[11px] flex items-center justify-center shrink-0 shadow-2xs">
-                                    {subIdx + 1}
-                                  </span>
-                                  <div>
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                      <h4 className="font-bold text-sm text-slate-900">
-                                        {sub.name}
-                                      </h4>
-                                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-indigo-700 border border-indigo-200">
-                                        {subCourses.length} {subCourses.length === 1 ? 'Course' : 'Courses'}
-                                      </span>
-                                    </div>
-                                    {sub.description && (
-                                      <p className="text-[11px] text-slate-500 mt-0.5">{sub.description}</p>
-                                    )}
-                                  </div>
-                                </div>
-
-                                <button
-                                  type="button"
-                                  onClick={() => openAddCourseForCatSub(sub)}
-                                  className="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold flex items-center gap-1 self-start sm:self-auto transition-colors cursor-pointer"
-                                >
-                                  <Plus className="w-3 h-3" />
-                                  <span>+ Add Course to {sub.name}</span>
-                                </button>
-                              </div>
-
-                              {subCourses.length === 0 ? (
-                                <div className="py-5 text-center text-xs text-slate-400 bg-white rounded-xl border border-dashed border-slate-200 space-y-1.5">
-                                  <div>
-                                    No courses added under <strong>{cat.name} › {sub.name}</strong> yet.
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => openAddCourseForCatSub(sub)}
-                                    className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold hover:underline cursor-pointer"
-                                  >
-                                    <Plus className="w-3 h-3" />
-                                    <span>Create first course in {sub.name}</span>
-                                  </button>
-                                </div>
-                              ) : (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                  {subCourses.map((course) => renderAdminCourseCard(course))}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-
-                        {/* Courses in this category not yet assigned to a subcategory */}
-                        {selectedSubcategoryFilter === 'all' && coursesWithoutSub.length > 0 && (
-                          <div className="p-4 rounded-xl bg-amber-50/40 border border-amber-200/80 space-y-3">
-                            <div className="flex items-center justify-between gap-2 pb-2 border-b border-amber-200/60">
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-amber-900">
-                                  General / Unassigned Subcategory ({coursesWithoutSub.length})
-                                </span>
-                                <span className="text-[11px] text-amber-700">
-                                  Edit a course below to assign it to a subcategory (e.g. {declaredSubs[0]?.name}).
-                                </span>
-                              </div>
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                              {coursesWithoutSub.map((course) => renderAdminCourseCard(course))}
-                            </div>
-                          </div>
+                    {(tabs.length > 0 || levelToAdd) && (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <LevelButtons admin category={cat.name} total={categoryCourses.length} tabs={tabs} value={chosenLevel} onChange={(name) => setAdminLevelOf((prev) => ({ ...prev, [cat.id]: name }))} />
+                        {levelToAdd && (
+                          <button type="button" onClick={() => openAddCourseForCatSub(levelToAdd)} className="px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold flex items-center gap-1 cursor-pointer">
+                            <Plus className="w-3 h-3" aria-hidden="true" />
+                            <span>Add Course to {levelToAdd.name}</span>
+                          </button>
                         )}
                       </div>
-                    ) : categoryCourses.length === 0 ? (
+                    )}
+                    {chosenLevel === NO_SUB && <p className="text-[11px] text-amber-800">Edit these courses and choose a subcategory, so learners can find them by level.</p>}
+
+                    {categoryCourses.length === 0 ? (
                       <div className="py-8 text-center text-xs text-slate-400 bg-slate-50/50 rounded-xl border border-dashed border-slate-200 space-y-2.5">
                         <BookOpen className="w-6 h-6 mx-auto text-slate-300" />
-                        <div>No courses or subcategories currently added under <strong>{cat.name}</strong>.</div>
+                        <div>No courses {selectedSubcategoryFilter === 'all' ? '' : `for ${selectedSubcategoryFilter} `}under <strong>{cat.name}</strong> yet.</div>
                         <div className="flex items-center justify-center gap-3 flex-wrap">
-                          {isAdmin && (
+                          {isAdmin && declaredSubs.length === 0 && (
                             <button
                               type="button"
                               onClick={() => openEditCategoryModal(cat)}
@@ -4890,7 +4817,21 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {categoryCourses.map((course: Course) => renderAdminCourseCard(course))}
+                        {shownCourses.map((course: Course) => renderAdminCourseCard(course))}
+                      </div>
+                    )}
+
+                    {emptySubcategories.length > 0 && (
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <span className="block text-[11px] font-semibold text-slate-600">No courses yet. Press one to add a course:</span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {emptySubcategories.map((s) => (
+                            <button key={s.id} type="button" onClick={() => openAddCourseForCatSub(s)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 text-[11px] font-semibold cursor-pointer">
+                              <Plus className="w-3 h-3 text-blue-600" aria-hidden="true" />
+                              {s.name}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     )}
                   </div>
