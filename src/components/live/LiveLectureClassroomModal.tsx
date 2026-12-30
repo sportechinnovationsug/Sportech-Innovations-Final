@@ -1,3 +1,4 @@
+import { ModuleUnitOptions } from '../courses/ModuleUnitOptions';
 import { useAccountRules } from '../../hooks/useAccountRules';
 import { ChildLimitNote } from '../common/ChildLimitNote';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -2603,11 +2604,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-blue-600"
                   >
                     <option value="">General Course Materials ({session.courseTitle})</option>
-                    {courseLessons.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.title}
-                      </option>
-                    ))}
+                    <ModuleUnitOptions units={courseLessons} course={hostCourseObj} />
                   </select>
                 </div>
 

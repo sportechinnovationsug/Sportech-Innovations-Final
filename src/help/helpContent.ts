@@ -204,7 +204,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { list: [
         '**“Awaiting payment confirmation”:** we have your request but have not confirmed the payment yet. You get an email when it opens.',
         '**You paid for single modules:** the other modules stay locked until you add them with **Unlock more**.',
-        '**The module before is not finished:** modules and their sub-modules open in order. Finish the checklist of the module you are in and press **Complete module**.',
+        '**The module before is not finished:** modules and their sub-modules open in order. Finish the checklist of the part you are in and press **Complete module** or **Complete sub-module**.',
       ] },
       { p: 'You paid and it is still locked? Write to us with the course name, the date you paid and the confirmation code of the payment.' },
     ],
@@ -214,7 +214,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'study-unit', topic: 'learning', title: 'Study a module and mark it as finished',
     summary: 'Readings, videos, audio and tasks', words: 'lesson progress complete checklist learn material notes unit sub-module topic',
     body: [
-      { steps: ['Open **My courses** and choose the course.', 'Go through the readings, videos, audio and tasks of the module.', 'When the checklist is done, press **Complete module**. The next module opens.'] },
+      { steps: ['Open **My courses** and choose the course.', 'Go through the readings, videos, audio and tasks of the module or sub-module.', 'When the checklist is done, press **Complete module** or **Complete sub-module**. The next one opens.'] },
       { p: '**Study Material** is only for reading or watching; you hand in nothing. A task has the button **Submit Task**, a quiz has **Take Quiz**.' },
       { p: 'A question about the content? Use **Ask Instructor** beside the material.' },
     ],

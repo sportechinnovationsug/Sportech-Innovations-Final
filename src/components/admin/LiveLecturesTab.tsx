@@ -1,3 +1,4 @@
+import { ModuleUnitOptions } from '../courses/ModuleUnitOptions';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Radio,
@@ -1082,11 +1083,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
                 className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900"
               >
                 <option value="">General Course Lecture</option>
-                {quickUnits.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.title}
-                  </option>
-                ))}
+                <ModuleUnitOptions units={quickUnits} course={quickCourseObj} />
               </select>
             </div>
 
@@ -1671,11 +1668,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-blue-600"
                   >
                     <option value="">General Course Material (All Modules)</option>
-                    {selectedCourseUnits.map((u) => (
-                      <option key={u.id} value={u.id}>
-                        {u.title}
-                      </option>
-                    ))}
+                    <ModuleUnitOptions units={selectedCourseUnits} course={permittedCourses.find((c) => c.id === courseId)} />
                   </select>
                 </div>
               </div>

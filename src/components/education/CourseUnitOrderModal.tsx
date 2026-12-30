@@ -1,4 +1,4 @@
-import { partsLabel, partWord, unitNumber } from '../../utils/academicStructure';
+import { moduleHeadings, partsLabel, partWord, unitNumber } from '../../utils/academicStructure';
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
@@ -122,6 +122,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
     [course, mode, selectedUnitIds, lessons, accessInfo.ownedUnitIds, rateData.ugxPerUsd]
   );
 
+  const headings = moduleHeadings(lessons, course);
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogA11y(dialogRef, { active: isOpen, onClose: onClose });
   if (!isOpen) return null;
@@ -140,7 +141,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
     setErrorMsg(null);
 
     if (mode === 'selected_units' && lessons.length > 0 && orderSummary.newUnitIds.length === 0) {
-      setErrorMsg('Please select at least one module to unlock, or switch to Full Course.');
+      setErrorMsg(`Please select at least one ${partWord(course)} to unlock, or switch to Full Course.`);
       return;
     }
 
@@ -189,7 +190,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
               {course.title}
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Select individual modules to enrol in, or unlock all modules together.
+              Choose single {partWord(course)}s, or unlock the whole course.
             </p>
           </div>
           <button
@@ -228,10 +229,10 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="font-bold text-xs text-slate-900">
-                    Enrol in Individual Modules
+                    Choose single {partWord(course)}s
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Pick specific modules you want to study now and review each module&apos;s fee allocation.
+                    Pick the {partWord(course)}s you want to study now and see the fee of each one.
                   </p>
                 </div>
               </button>
@@ -259,7 +260,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="font-bold text-xs text-slate-900">
-                    {accessInfo.ownedCount > 0 ? 'Unlock All Remaining Modules' : 'Full Course (All Modules 100%)'}
+                    {accessInfo.ownedCount > 0 ? 'Unlock everything that is left' : 'Full course (100%)'}
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     {accessInfo.ownedCount > 0
@@ -316,8 +317,9 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                   const isChecked = isOwned || mode === 'full' || selectedUnitIds.includes(unit.id);
 
                   return (
+                    <React.Fragment key={unit.id}>
+                    {headings[unit.id] && <p className="pt-1 text-[13px] font-bold text-black">{headings[unit.id]}</p>}
                     <button
-                      key={unit.id}
                       type="button"
                       disabled={isOwned}
                       onClick={() => toggleUnitSelection(unit.id)}
@@ -377,6 +379,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                         )}
                       </div>
                     </button>
+                    </React.Fragment>
                   );
                 })}
               </div>
@@ -409,7 +412,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
-                <div className="text-[10px] text-slate-500 font-semibold">Modules in Order</div>
+                <div className="text-[10px] text-slate-500 font-semibold">In your order</div>
                 <div className="font-bold text-sm text-slate-900 mt-0.5">
                   {lessons.length === 0
                     ? 'Full Course'
@@ -454,8 +457,8 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
               {!isFreeOrder
                 ? 'Nothing is charged here. We confirm your payment with you, then the course unlocks.'
                 : orderSummary.willCompleteFullCourse
-                  ? 'Unlocks full course access across all modules.'
-                  : 'Unlocks selected modules immediately; add remaining modules anytime.'}
+                  ? 'Unlocks the whole course.'
+                  : `Unlocks the ${partWord(course)}s you chose. You can add the others at any time.`}
             </span>
           </div>
           <div className="flex items-center justify-end gap-2">
@@ -483,8 +486,8 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                   <CheckCircle2 className="w-4 h-4" />
                   <span>
                     {isFreeOrder
-                      ? `Enrol Now (${orderSummary.willCompleteFullCourse ? 'All Modules' : partsLabel(orderSummary.selectedUnitsCount, course)})`
-                      : `Send enrolment request (${orderSummary.willCompleteFullCourse ? 'All Modules' : partsLabel(orderSummary.selectedUnitsCount, course)})`}
+                      ? `Enrol Now (${orderSummary.willCompleteFullCourse ? 'whole course' : partsLabel(orderSummary.selectedUnitsCount, course)})`
+                      : `Send enrolment request (${orderSummary.willCompleteFullCourse ? 'whole course' : partsLabel(orderSummary.selectedUnitsCount, course)})`}
                   </span>
                 </>
               )}

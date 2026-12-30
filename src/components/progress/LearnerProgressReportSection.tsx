@@ -24,6 +24,7 @@ import {
   formatStudyDurationHuman,
   LearnerCourseReport,
   LearnerOverallReport,
+  countedPartWord,
 } from '../../utils/learnerProgressReporting';
 import { safeFormatDate } from '../../utils/safeHelpers';
 
@@ -153,7 +154,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
               {report.overallCompletionPercent}%
             </span>
             <span className="text-xs text-slate-500 font-medium">
-              ({report.completedUnitsTotal}/{report.totalUnitsAcrossCourses} modules)
+              ({report.completedUnitsTotal}/{report.totalUnitsAcrossCourses} {countedPartWord(report.courses)})
             </span>
           </div>
           <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
@@ -270,7 +271,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
             <div className="flex items-center gap-4 text-[11px] font-semibold">
               <span className="flex items-center gap-1.5 text-slate-700">
                 <span className="w-2.5 h-2.5 rounded-sm bg-blue-600 inline-block" />
-                Module Completion %
+                Course completion %
               </span>
               <span className="flex items-center gap-1.5 text-slate-700">
                 <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block" />
@@ -290,7 +291,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                     </span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0 font-mono text-[11px]">
-                    <span className="font-bold text-blue-700">{course.completionPercent}% modules</span>
+                    <span className="font-bold text-blue-700">{course.completionPercent}%</span>
                     <span className="font-bold text-emerald-700">
                       {course.averageGradePercent !== null
                         ? `${course.averageGradePercent}% (${course.gradeLetter})`
@@ -370,7 +371,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                       </span>
                       <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
                         {course.accessScope === 'partial_units'
-                          ? `Partial Access (${course.ownedUnits}/${course.totalUnits} modules unlocked)`
+                          ? `Partial Access (${course.ownedUnits}/${course.totalUnits} ${countedPartWord([course])} unlocked)`
                           : 'Full Course Access'}
                       </span>
                     </div>
@@ -400,7 +401,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                   <div className="flex flex-wrap items-center gap-4 shrink-0">
                     <div className="text-left lg:text-right">
                       <span className="text-[10px] font-bold uppercase text-slate-600 block">
-                        Modules Done
+                        {countedPartWord([course]) === 'modules' ? 'Modules done' : 'Sub-modules done'}
                       </span>
                       <span className="text-sm font-black text-slate-900">
                         {course.completedUnits}/{course.totalUnits}{' '}
@@ -465,6 +466,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                             {course.units.map((u) => (
                               <tr key={u.lessonId} className="hover:bg-slate-50/80 transition-colors">
                                 <td className="py-2.5 px-3.5">
+                                  {u.moduleLabel && <div className="text-[11px] text-slate-600">{u.moduleLabel}</div>}
                                   <div className="font-semibold text-slate-900">
                                     {formatUnitLabel(u.unitNumber - 1, u.unitTitle, u.numberLabel)}
                                   </div>

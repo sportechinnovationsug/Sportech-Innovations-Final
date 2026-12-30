@@ -42,7 +42,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       ['How do I pay for a course?', 'Press “Pay another way” to send a request; our team agrees the payment with you. When online payment is open, you can also pay with mobile money or a card.', 'pay-course'],
       ['I paid. When does my course open?', 'As soon as the payment is confirmed. You get an email.', 'course-locked'],
       ['Can I learn at my own speed?', 'Yes. You go through the modules in your own time. Live classes and some tasks have a date, which you see beside them.', 'study-unit'],
-      ['Why is the next module locked?', 'Modules open in order. Finish the module before it and press “Complete module”.', 'course-locked'],
+      ['Why is the next module locked?', 'Modules and sub-modules open in order. Finish the one before it and press “Complete module” or “Complete sub-module”.', 'course-locked'],
       ['My file is too big to hand in. What can I do?', 'A file can be up to 750 KB. Put a larger file in Google Drive or OneDrive and use “Share Link”.', 'hand-in'],
       ['Do I get a certificate?', 'Yes, when you have finished every module and the course is free or paid.', 'certificate'],
       ['Will my school or employer accept the certificate?', 'It shows that you finished a Sportech course, and anyone can check that it is real. Whether it counts for a job or a school is their decision, so please ask them.', 'verify-certificate'],
