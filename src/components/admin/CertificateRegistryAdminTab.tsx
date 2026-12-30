@@ -577,7 +577,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
                           typeof cert.totalUnitsCount === 'number' &&
                           cert.totalUnitsCount > 0 && (
                             <span>
-                              · Units {cert.completedUnitsCount}/{cert.totalUnitsCount}
+                              · Modules {cert.completedUnitsCount}/{cert.totalUnitsCount}
                             </span>
                           )}
                         {typeof cert.approvedScorePercent === 'number' && (
@@ -727,7 +727,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
                         </strong>
                       </span>
                       <span>
-                        · Units {trn.completedUnitsTotal}/{trn.totalUnitsAcrossScope}
+                        · Modules {trn.completedUnitsTotal}/{trn.totalUnitsAcrossScope}
                       </span>
                       <span>· Checksum: {trn.securityFingerprint}</span>
                     </div>

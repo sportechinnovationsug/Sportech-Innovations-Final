@@ -407,9 +407,10 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
       }
     };
     const sportName = sportDisplayName(course.sportId, sports);
+    const moduleCount = course.lessonCount ? course.modules?.length || course.lessonCount : 0;
     const facts = [
       course.duration,
-      course.lessonCount ? `${course.lessonCount} ${course.lessonCount === 1 ? 'unit' : 'units'}` : '',
+      moduleCount ? `${moduleCount} ${moduleCount === 1 ? 'module' : 'modules'}` : '',
       isInformal(course) ? '' : course.level,
     ].filter(Boolean);
     const topics = [

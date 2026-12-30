@@ -1,3 +1,4 @@
+import { unitNumber } from './academicStructure';
 import {
   Course,
   Enrolment,
@@ -23,6 +24,8 @@ export type CourseProgressStatus =
 export interface UnitProgressDetail {
   lessonId: string;
   unitNumber: number;
+  /** Its number in the course: "2.1" for a sub-module, "3" for a module. */
+  numberLabel?: string;
   unitTitle: string;
   year: string;
   semester: string;
@@ -293,6 +296,7 @@ export function buildLearnerProgressReport(
       return {
         lessonId: lesson.id,
         unitNumber: idx + 1,
+        numberLabel: unitNumber(lesson.id, courseLessons, course),
         unitTitle: lesson.title,
         year: lesson.year || course?.year || 'Year 1',
         semester: lesson.semester || course?.semester || 'Semester 1',
@@ -627,8 +631,8 @@ export function downloadLearnerProgressCsv(report: LearnerOverallReport): void {
     'Category',
     'Enrolment Status',
     'Access Scope',
-    'Units Completed',
-    'Total Units',
+    'Modules Completed',
+    'Total Modules',
     'Completion %',
     'Study Materials Completed',
     'Total Study Materials',
@@ -648,7 +652,7 @@ export function downloadLearnerProgressCsv(report: LearnerOverallReport): void {
     c.serviceId,
     c.category,
     c.enrolmentStatus,
-    c.accessScope === 'partial_units' ? 'Partial Units' : 'Full Course',
+    c.accessScope === 'partial_units' ? 'Partial Modules' : 'Full Course',
     c.completedUnits,
     c.totalUnits,
     `${c.completionPercent}%`,
@@ -681,8 +685,8 @@ export function downloadCohortProgressCsv(
     'Standing',
     'Active Courses',
     'Completed Courses',
-    'Units Completed',
-    'Total Units',
+    'Modules Completed',
+    'Total Modules',
     'Overall Completion %',
     'Materials Completed',
     'Assessments Graded',

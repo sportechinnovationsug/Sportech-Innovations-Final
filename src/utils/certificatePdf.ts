@@ -399,7 +399,7 @@ export async function downloadCertificateAwardPdf(
   doc.setFontSize(9.2);
   doc.setTextColor(slateRgb[0], slateRgb[1], slateRgb[2]);
   doc.text(
-    'has satisfactorily fulfilled all curriculum units, practical assessments, and academic requirements for',
+    'has satisfactorily fulfilled all curriculum modules, practical assessments, and academic requirements for',
     W / 2,
     104.5,
     { align: 'center', maxWidth: 225 }
@@ -439,7 +439,7 @@ export async function downloadCertificateAwardPdf(
   // Academic Performance / Units Completed Subline
   const recordParts: string[] = [];
   if (typeof completedUnitsCount === 'number' && typeof totalUnitsCount === 'number' && totalUnitsCount > 0) {
-    recordParts.push(`Syllabus Units Completed: ${completedUnitsCount}/${totalUnitsCount}`);
+    recordParts.push(`Syllabus Modules Completed: ${completedUnitsCount}/${totalUnitsCount}`);
   }
   if (course.year || course.semester) {
     recordParts.push([course.year, course.semester].filter(Boolean).join(' '));

@@ -10,9 +10,11 @@ const withOwn = (list: string[], own: string) => (list.includes(own) ? list : [.
 export const CourseModuleDialog: React.FC<{
   course: Course;
   module: CourseModule | null;
+  /** How many sub-modules the module has now. */
+  subModules: number;
   onClose: () => void;
   onSave: (module: CourseModule) => Promise<void>;
-}> = ({ course, module, onClose, onSave }) => {
+}> = ({ course, module, subModules, onClose, onSave }) => {
   const id = useId();
   const last = orderedModules(course).at(-1);
   const [form, setForm] = useState<CourseModule>(
@@ -61,6 +63,23 @@ export const CourseModuleDialog: React.FC<{
             </select>
           </label>
         </div>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-semibold text-slate-800">What is inside this module?</legend>
+          {([
+            [false, 'Sub-modules', 'Each sub-module has its own topics: 2.1, then topic 2.1.1.'],
+            [true, 'Topics only', 'The topics belong to the module itself: topic 2.1, then sub-topic 2.1.1.'],
+          ] as const).map(([direct, label, text]) => (
+            <label key={label} className={`flex items-start gap-3 rounded-xl border p-3 text-sm ${Boolean(form.direct) === direct ? 'border-blue-600 bg-blue-50' : 'border-slate-300'} ${direct && subModules > 1 ? 'opacity-60' : 'cursor-pointer'}`}>
+              <input type="radio" name={`${id}-inside`} className="mt-0.5 h-4 w-4" checked={Boolean(form.direct) === direct} disabled={direct && subModules > 1} onChange={() => set({ direct })} />
+              <span>
+                <span className="block font-semibold text-slate-900">{label}</span>
+                <span className="block text-xs text-slate-600">{text}</span>
+              </span>
+            </label>
+          ))}
+          {subModules > 1 && <p className="text-xs text-slate-600">This module has {subModules} sub-modules. To use topics only, first move or delete them until one is left.</p>}
+          {subModules === 1 && !module?.direct && form.direct && <p className="text-xs text-slate-600">The topics of its one sub-module become the topics of the module.</p>}
+        </fieldset>
         <label className="block text-sm font-semibold text-slate-800">
           Code in the syllabus <span className="font-normal text-slate-500">(if it has one)</span>
           <input maxLength={60} value={form.code || ''} onChange={(e) => set({ code: e.target.value })} placeholder="e.g. NCITM111" className={field} />

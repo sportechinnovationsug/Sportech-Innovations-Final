@@ -1,7 +1,7 @@
 -- Course > module > sub-module, with one year and semester for a whole module.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(18);
 insert into public.courses (id, title, slug, service_id, publication_status) values ('c-mod', 'ICT', 'ict', 'code-academy', 'published');
 insert into public.lessons (course_id, id, title, year, semester, sort_order, publication_status) values
  ('c-mod', 'a', 'Computer basics', 'Year 1', 'Semester 1', 1, 'published'), ('c-mod', 'b', 'Networks', 'Year 1', 'Semester 1', 2, 'published'), ('c-mod', 'c', 'Loose', 'Year 1', 'Semester 1', 3, 'draft');
@@ -33,5 +33,7 @@ select is((select module_id from public.get_course_lessons('c-mod') where id = '
 select set_config('request.jwt.claims', '{"role":"anon"}', true), set_config('role', 'anon', true);
 select throws_ok($$ select public.save_course_structure('c-mod', '[]', '[]') $$, '42501', null, 'a visitor cannot call it');
 select is((select jsonb_array_length(modules) from public.courses where id = 'c-mod'), 1, 'but sees the modules');
+reset role;
+select lives_ok($$ select pg_temp.save('[{"id":"m1","title":"Project","year":"Year 1","semester":"Semester 1","direct":true}]', '[{"id":"a","moduleId":"m1"}]') $$, 'a module can hold its topics directly');
 select * from finish();
 rollback;

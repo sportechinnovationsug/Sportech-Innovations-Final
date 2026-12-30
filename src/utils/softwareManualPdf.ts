@@ -226,7 +226,7 @@ export function downloadSoftwareUserGuidePdf(
   // 4 Live KPI boxes (non-overlapping single row)
   const kpiW = (CONTENT_W - 9) / 4;
   const kpis = [
-    { label: 'LIVE COURSES', value: String(snapshot.courses.length), sub: `${data.totalUnits} Syllabus Units` },
+    { label: 'LIVE COURSES', value: String(snapshot.courses.length), sub: `${data.totalUnits} Syllabus Modules` },
     { label: 'CATEGORIES', value: String(snapshot.categories.length), sub: `${data.totalSubcategories} Subcategories` },
     { label: 'BRAND LOGOS', value: String(data.activePartnerLogosCount + data.activeSportLogosCount), sub: `${data.activePartnerLogosCount} Partners / ${data.activeSportLogosCount} Sports` },
     { label: 'APPROVAL QUEUE', value: String(snapshot.pendingApprovalsCount), sub: `${data.manifest.adminTabs.length} Console Modules` },

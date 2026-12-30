@@ -16,6 +16,7 @@ export const STANDARD_SEMESTERS = [
 /**
  * How a course is built: year > semester > module > sub-module (a course unit) > topic > sub-topic.
  * The numbers are counted from the order: Module 2, sub-module 2.1, topic 2.1.3, sub-topic 2.1.3.1.
+ * A module can also hold its topics directly: Module 5, topic 5.1, sub-topic 5.1.1.
  * A course without modules keeps plain numbers: unit 1, topic 1.1, sub-topic 1.1.1.
  */
 export interface NumberedUnit {
@@ -31,6 +32,8 @@ export interface ModuleUnitGroup {
   module: CourseModule | null;
   /** "2", or an empty text for the units that are in no module. */
   number: string;
+  /** The topics belong to the module itself. It has one unit, or none yet. */
+  direct: boolean;
   units: NumberedUnit[];
 }
 
@@ -73,17 +76,19 @@ export function groupUnitsByYearAndSemester(units: Lesson[], course?: CourseLike
   const all = (units || []).map((unit, globalIndex) => ({ unit, globalIndex }));
 
   modules.forEach((module, i) => {
-    const own = all.filter(({ unit }) => unit.moduleId === module.id).map((u, n) => ({ ...u, number: `${i + 1}.${n + 1}` }));
+    const found = all.filter(({ unit }) => unit.moduleId === module.id);
+    const direct = Boolean(module.direct) && found.length <= 1;
+    const own = found.map((u, n) => ({ ...u, number: direct ? String(i + 1) : `${i + 1}.${n + 1}` }));
     if (own.length === 0 && !options.emptyModules) return;
     const group = term(module.year, module.semester);
-    group.modules.push({ module, number: String(i + 1), units: own });
+    group.modules.push({ module, number: String(i + 1), direct, units: own });
     group.units.push(...own);
   });
   for (const u of all) {
     if (u.unit.moduleId && modules.some((m) => m.id === u.unit.moduleId)) continue;
     const group = term(yearOf(u.unit, course), semesterOf(u.unit, course));
     let loose = group.modules.find((m) => !m.module);
-    if (!loose) group.modules.push((loose = { module: null, number: '', units: [] }));
+    if (!loose) group.modules.push((loose = { module: null, number: '', direct: false, units: [] }));
     const numbered = { ...u, number: modules.length ? '–' : String(u.globalIndex + 1) };
     loose.units.push(numbered);
     group.units.push(numbered);
@@ -137,3 +142,18 @@ export function moveUnit(units: Lesson[], course: CourseLike, unitId: string, by
   [list[a], list[b]] = [list[b], list[a]];
   return list;
 }
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** How many modules are in these groups. A unit that is in no module counts as one. */
+export const countModules = (groups: ModuleUnitGroup[]): number => groups.reduce((sum, g) => sum + (g.module ? 1 : g.units.length), 0);
+
+/** "5 modules", for the whole course. */
+export const modulesLabel = (units: Lesson[], course: CourseLike): string =>
+  plural(countModules(groupUnitsByYearAndSemester(units, course).flatMap((y) => y.semesters.flatMap((s) => s.modules))), 'module');
+
+/** What learners open one by one: sub-modules when the course has them, otherwise modules. */
+export const partWord = (course: CourseLike): 'sub-module' | 'module' => (orderedModules(course).some((m) => !m.direct) ? 'sub-module' : 'module');
+
+/** "25 sub-modules" or "3 modules". */
+export const partsLabel = (n: number, course: CourseLike): string => plural(n, partWord(course));

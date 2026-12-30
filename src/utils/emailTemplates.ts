@@ -225,9 +225,9 @@ export function courseEmail(kind: CourseEmailKind, c: CourseEmailData, site: str
     paragraphs: opened
       ? [`Welcome, ${firstName(c.learnerName)}. You can start learning ${title} now.`]
       : [
-          `Thank you, ${firstName(c.learnerName)}. You asked ${c.moreUnits ? 'for more units of' : 'to join'} ${title}.`,
+          `Thank you, ${firstName(c.learnerName)}. You asked ${c.moreUnits ? 'for more modules of' : 'to join'} ${title}.`,
           c.moreUnits
-            ? 'The units open once Sportech Education confirms your payment. We will email you when they do.'
+            ? 'The modules open once Sportech Education confirms your payment. We will email you when they do.'
             : 'The course opens once Sportech Education confirms your payment. We will email you when it does.',
         ],
     rows: c.amountUgx ? [[opened ? 'Amount paid' : 'Course fee', ugx(c.amountUgx)]] : undefined,
@@ -259,7 +259,7 @@ export function ownerCourseEmail(c: CourseEmailData, site: string): EmailMessage
     service: 'Sportech Education',
     subject: `New course request: ${title}`,
     heading: 'A learner is waiting for you',
-    paragraphs: [`${line(c.learnerName, 100) || 'A learner'} asked ${c.moreUnits ? 'for more units of' : 'to join'} ${title}. Confirm the payment in the admin page to open ${c.moreUnits ? 'them' : 'the course'}.`],
+    paragraphs: [`${line(c.learnerName, 100) || 'A learner'} asked ${c.moreUnits ? 'for more modules of' : 'to join'} ${title}. Confirm the payment in the admin page to open ${c.moreUnits ? 'them' : 'the course'}.`],
     rows: c.amountUgx ? [['Course fee', ugx(c.amountUgx)]] : undefined,
     button: { label: 'Open the admin page', url: `${site}/?section=sportech-education` },
     reason: 'You received this email because you manage Sportech Education.',

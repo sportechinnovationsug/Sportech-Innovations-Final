@@ -15,7 +15,7 @@ const MAX_MESSAGE = 2000;
 const HINTS: Partial<Record<HelpTopicId, string>> = {
   shop: 'Your order number, and what is wrong. For a faulty product, say what you see; we will ask for a photo.',
   payments: 'The course or order number, the amount, the date and the confirmation code. Never your PIN.',
-  learning: 'The name of the course and the unit.',
+  learning: 'The name of the course and the module.',
   problems: 'Which page it was, what you pressed, what you saw, and which phone or computer you use.',
   fitness: 'The name of the programme or test, and what is wrong. Please do not write about your health.',
   safety: 'What happened, when, and where on the website.',

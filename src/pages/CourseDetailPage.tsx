@@ -50,7 +50,7 @@ import { UnitRichContentViewer } from '../components/education/UnitRichContentVi
 import { CourseUnitOrderModal } from '../components/education/CourseUnitOrderModal';
 import { ConfirmDialogModal } from '../components/ConfirmDialogModal';
 import { getCourseCoverImage } from '../utils/courseImages';
-import { groupUnitsByYearAndSemester, unitNumber } from '../utils/academicStructure';
+import { countModules, groupUnitsByYearAndSemester, modulesLabel, partsLabel, partWord, unitNumber } from '../utils/academicStructure';
 import { ModuleHeading } from '../components/courses/ModuleHeading';
 import { isMaterialVisibleToLearner } from '../utils/approvalHelpers';
 import { resolveCoursePricing, useForexRate } from '../utils/forex';
@@ -275,7 +275,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
       return;
     }
     if (requiresEmailVerification) {
-      setErrorMsg('Please verify your email address before enrolling or purchasing course units.');
+      setErrorMsg('Please verify your email address before enrolling or purchasing modules.');
       return;
     }
     setErrorMsg(null);
@@ -731,8 +731,8 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                       <Check className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
                       <span>
                         {accessInfo.accessScope === 'partial_units'
-                          ? `Enrolled: ${accessInfo.ownedCount} of ${accessInfo.totalUnitsCount} units unlocked`
-                          : 'Enrolled: all units unlocked'}
+                          ? `Enrolled: ${accessInfo.ownedCount} of ${partsLabel(accessInfo.totalUnitsCount, course)} unlocked`
+                          : 'Enrolled: the whole course is unlocked'}
                       </span>
                     </div>
 
@@ -743,7 +743,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         className="min-h-[48px] px-4 rounded-[12px] bg-white border border-[#245BFF] text-[#245BFF] hover:bg-[#EEF2FF] font-semibold text-[14px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Layers className="w-4 h-4" aria-hidden="true" />
-                        <span>Unlock more units ({accessInfo.remainingUnitsCount})</span>
+                        <span>Unlock more {partWord(course)}s ({accessInfo.remainingUnitsCount})</span>
                       </button>
                     )}
 
@@ -759,8 +759,8 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <span className="text-[13px] text-[#5E6168]">
                       {accessInfo.accessScope === 'partial_units'
-                        ? 'Unlock more units one at a time, or all at once, whenever you like.'
-                        : 'Every unit in this course is open to you.'}
+                        ? `Unlock more ${partWord(course)}s one at a time, or all at once, whenever you like.`
+                        : 'Every module in this course is open to you.'}
                     </span>
                     <button
                       type="button"
@@ -804,7 +804,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         <div className="flex items-center justify-between text-[12px] text-black bg-[#F5F5F0] border border-[#E6E6E0] px-3 py-1.5 rounded-lg font-medium flex-wrap gap-1.5">
                           <span className="flex items-center gap-1.5">
                             <Percent className="w-3.5 h-3.5 text-[#245BFF]" aria-hidden="true" />
-                            <span>{isChild ? 'Request' : 'Pay for'} the whole course or unit by unit ({lessons.length} units)</span>
+                            <span>{isChild ? 'Request' : 'Pay for'} the whole course or {partWord(course)} by {partWord(course)} ({partsLabel(lessons.length, course)})</span>
                           </span>
                         </div>
                       )}
@@ -818,7 +818,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                             className="btn-secondary min-h-[44px] w-full gap-2 px-5 text-sm"
                           >
                             <Layers className="w-4 h-4" aria-hidden="true" />
-                            <span>{isChild ? 'Request single units' : 'Pay per unit'}</span>
+                            <span>{isChild ? 'Request single modules' : 'Pay per module'}</span>
                           </button>
                         )}
 
@@ -1053,7 +1053,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-black flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-[#245BFF] shrink-0" aria-hidden="true" />
-              <span>What you'll study{lessons.length > 0 ? ` (${lessons.length} units)` : ''}</span>
+              <span>What you'll study{lessons.length > 0 ? ` (${modulesLabel(lessons, course)})` : ''}</span>
             </h2>
           </div>
           {loadingLessons ? (
@@ -1089,7 +1089,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
               )}
             </div>
           ) : (
-            <p className="text-[14px] text-[#6B6B66]">The unit list will appear here once it is published.</p>
+            <p className="text-[14px] text-[#6B6B66]">The module list will appear here once it is published.</p>
           )}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             <p className="text-[13px] text-[#6B6B66]">
@@ -1108,9 +1108,9 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-black flex items-center gap-2">
                 <BookOpen className="w-5 h-5 text-[#245BFF] shrink-0" aria-hidden="true" />
-                <span>What you'll study ({lessons.length} {lessons.length === 1 ? 'unit' : 'units'})</span>
+                <span>What you'll study ({modulesLabel(lessons, course)})</span>
               </h2>
-              <span className="text-[13px] text-[#5E6168]">Open a unit to see what's inside.</span>
+              <span className="text-[13px] text-[#5E6168]">Open a module to see what's inside.</span>
             </div>
 
             {loadingLessons ? (
@@ -1140,7 +1140,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                               {semGroup.semesterLabel}
                             </span>
                             <span className="text-[13px] text-[#5E6168]">
-                              {semGroup.units.length} {semGroup.units.length === 1 ? 'unit' : 'units'}
+                              {countModules(semGroup.modules)} {countModules(semGroup.modules) === 1 ? 'module' : 'modules'}
                             </span>
                           </div>
 
@@ -1194,7 +1194,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                                               <span>
                                                 {!isOwned
                                                   ? 'Locked'
-                                                  : `Finish unit ${numberAt(blockingUnitIndex ?? idx - 1)} first`}
+                                                  : `Finish module ${numberAt(blockingUnitIndex ?? idx - 1)} first`}
                                               </span>
                                             </span>
                                           )}
@@ -1289,11 +1289,11 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                                 <Lock className="w-4 h-4" />
                               </div>
                               <div>
-                                <div className="font-bold text-black text-[15px]">This unit is locked</div>
+                                <div className="font-bold text-black text-[15px]">This module is locked</div>
                                 <p className="text-[14px] text-[#5E6168] mt-0.5 leading-relaxed">
                                   {unitAlloc && !unitAllocations.coursePricing.isFree
-                                    ? `Unlock just this unit for ${unitAlloc.ugxFormatted} (about ${unitAlloc.usdFormatted}), or the whole course.`
-                                    : 'Unlock just this unit, or the whole course.'}
+                                    ? `Unlock just this module for ${unitAlloc.ugxFormatted} (about ${unitAlloc.usdFormatted}), or the whole course.`
+                                    : 'Unlock just this module, or the whole course.'}
                                 </p>
                               </div>
                             </div>
@@ -1304,7 +1304,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                                 className="btn-primary min-h-[44px] px-4 gap-1.5 text-[14px]"
                               >
                                 <Unlock className="w-4 h-4" aria-hidden="true" />
-                                <span>Unlock this unit</span>
+                                <span>Unlock this module</span>
                               </button>
                               <button
                                 type="button"
@@ -1312,7 +1312,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                                 className="btn-secondary min-h-[44px] px-4 gap-1.5 text-[14px]"
                               >
                                 <Sparkles className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
-                                <span>Unlock all units</span>
+                                <span>Unlock all modules</span>
                               </button>
                             </div>
                           </div>
@@ -1324,10 +1324,10 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                               </div>
                               <div>
                                 <div className="font-bold text-black text-[15px]">
-                                  Opens after unit {numberAt(blockingUnitIndex ?? idx - 1)}
+                                  Opens after module {numberAt(blockingUnitIndex ?? idx - 1)}
                                 </div>
                                 <p className="text-[14px] text-[#5E6168] mt-0.5 leading-relaxed">
-                                  Units are studied in order. Finish unit {numberAt(blockingUnitIndex ?? idx - 1)} in your study room to open this one.
+                                  Modules are studied in order. Finish module {numberAt(blockingUnitIndex ?? idx - 1)} in your study room to open this one.
                                 </p>
                               </div>
                             </div>

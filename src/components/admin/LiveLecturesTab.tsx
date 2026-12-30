@@ -964,7 +964,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
               YouTube Live Lectures &amp; In-App Broadcast Studio
             </h2>
             <p className="text-xs text-slate-600 mt-0.5 leading-relaxed max-w-2xl">
-              Stream live on YouTube straight through Sportech so learners watch inside the app with real-time Q&amp;A and chat. When a lecture ends, the YouTube video link is archived directly into the selected Course Unit &amp; Topic for later viewing.
+              Stream live on YouTube straight through Sportech so learners watch inside the app with real-time Q&amp;A and chat. When a lecture ends, the YouTube video link is archived directly into the selected Module &amp; Topic for later viewing.
             </p>
           </div>
         </div>
@@ -1070,7 +1070,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             <div>
               <label className="block font-semibold text-slate-700 mb-1">
-                Course Unit <span className="text-slate-400 font-normal">(loads QA brief)</span>
+                Module <span className="text-slate-400 font-normal">(loads QA brief)</span>
               </label>
               <select
                 value={quickLessonId}
@@ -1101,7 +1101,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
                   }}
                   className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900"
                 >
-                  <option value="">Entire Unit (All Topics)</option>
+                  <option value="">Entire Module (All Topics)</option>
                   {quickTopics.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.title}
@@ -1304,7 +1304,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
           </h3>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
             {isAdmin
-              ? 'Live lectures attach to specific courses, units, and topics so enrolled students join live and later find the recorded replay inside that topic.'
+              ? 'Live lectures attach to specific courses, modules, and topics so enrolled students join live and later find the recorded replay inside that topic.'
               : 'You can schedule or launch live lectures only for courses assigned to you by an Administrator.'}
           </p>
         </div>
@@ -1313,7 +1313,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
           <Youtube className="w-10 h-10 text-red-500 mx-auto" />
           <h3 className="text-sm font-bold text-slate-900">No Live Lectures Found</h3>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Schedule your first YouTube Live lecture attached to a Course Unit &amp; Topic. Learners watch live inside the app, and when ended the replay saves automatically into that Topic.
+            Schedule your first YouTube Live lecture attached to a Module &amp; Topic. Learners watch live inside the app, and when ended the replay saves automatically into that Topic.
           </p>
           <button
             type="button"
@@ -1473,7 +1473,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
                     {session.archivedMaterialId ? (
                       <span className="flex items-center gap-1 text-emerald-700 font-bold">
                         <FolderCheck className="w-3.5 h-3.5" />
-                        <span>Archived in Unit/Topic Materials ✓</span>
+                        <span>Archived in Module/Topic Materials ✓</span>
                       </span>
                     ) : session.recordingUrl ? (
                       <span className="flex items-center gap-1 text-emerald-700 font-semibold">
@@ -1657,7 +1657,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
 
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">
-                    Course Unit (Archive Destination)
+                    Module (Archive Destination)
                   </label>
                   <select
                     value={lessonId}
@@ -1670,7 +1670,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
                     }}
                     className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:border-blue-600"
                   >
-                    <option value="">General Course Material (All Units)</option>
+                    <option value="">General Course Material (All Modules)</option>
                     {selectedCourseUnits.map((u) => (
                       <option key={u.id} value={u.id}>
                         {u.title}
@@ -1686,7 +1686,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
                   <div className="flex items-center justify-between gap-2">
                     <label className="font-bold text-purple-950 flex items-center gap-1.5">
                       <Layers className="w-3.5 h-3.5 text-purple-600" />
-                      <span>Specific Topic &amp; Subtopic in Unit</span>
+                      <span>Specific Topic &amp; Subtopic in Module</span>
                     </label>
                   </div>
                   <select
@@ -1699,7 +1699,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
                     }}
                     className="w-full px-3 py-2 rounded-xl border border-purple-300 bg-white text-slate-900 focus:outline-none focus:border-purple-600"
                   >
-                    <option value="">General Unit Video (No specific sub-topic)</option>
+                    <option value="">General Module Video (No specific sub-topic)</option>
                     {availableTopics.map((tp) => (
                       <option key={tp.id} value={tp.id}>
                         {tp.title}

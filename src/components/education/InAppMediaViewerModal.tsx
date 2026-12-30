@@ -130,7 +130,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
       courseTitle: media.courseTitle || 'Enrolled Course',
       serviceId: (media.serviceId as ServiceId) || 'code-academy',
       lessonId: media.lessonId || 'unit_general',
-      lessonTitle: media.lessonTitle || 'Course Unit',
+      lessonTitle: media.lessonTitle || 'Module',
       topicId: media.topicId,
       topicTitle: media.topicTitle,
       materialId: targetMaterialId,
@@ -139,7 +139,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
       instructorId: media.instructorId,
       instructorName: media.instructorName || 'Sportech Faculty Instructor',
       instructorEmail: media.instructorEmail,
-      instructorRole: media.instructorRole || 'Material & Unit Instructor',
+      instructorRole: media.instructorRole || 'Material & Module Instructor',
       initialMode,
     });
   };
@@ -1705,7 +1705,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
                     </h4>
                     <p className="leading-relaxed">
                       {media.description ||
-                        'This document outlines essential theoretical principles, operational standards, and applied scenarios required for competency in this unit. Study every section carefully and connect the material to practical decision-making.'}
+                        'This document outlines essential theoretical principles, operational standards, and applied scenarios required for competency in this module. Study every section carefully and connect the material to practical decision-making.'}
                     </p>
                     <div className="p-4 bg-white rounded-xl border border-blue-100 text-xs text-slate-600 space-y-2">
                       <div className="font-bold text-slate-800">Active Reading Directives ({pacing.pageCount} Pages):</div>
@@ -1727,7 +1727,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
                   <span>Post-Reading Synthesis Checklist</span>
                 </div>
                 <p className="leading-relaxed">
-                  Before marking this material complete, confirm that you can articulate the central principles covered across these {pacing.pageCount} pages, apply the practical rules to match or engineering scenarios, and complete any accompanying unit quizzes or assignments.
+                  Before marking this material complete, confirm that you can articulate the central principles covered across these {pacing.pageCount} pages, apply the practical rules to match or engineering scenarios, and complete any accompanying module quizzes or assignments.
                 </p>
               </div>
 

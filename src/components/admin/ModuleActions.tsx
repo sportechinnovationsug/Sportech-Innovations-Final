@@ -30,9 +30,9 @@ export const ModuleActions: React.FC<{
   const name = `module ${group.module?.title || ''}`;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <button type="button" onClick={onAddUnit} className="inline-flex h-8 w-full sm:w-auto justify-center items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-[12px] font-semibold text-blue-700 hover:bg-blue-100">
-        <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add sub-module
-      </button>
+      {!(group.direct && group.units.length) && <button type="button" onClick={onAddUnit} className="inline-flex h-8 w-full sm:w-auto justify-center items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 text-[12px] font-semibold text-blue-700 hover:bg-blue-100">
+        <Plus className="h-3.5 w-3.5" aria-hidden="true" /> {group.direct ? 'Add topics' : 'Add sub-module'}
+      </button>}
       <MoveButtons name={name} first={first} last={last} busy={busy} onMove={onMove} />
       <button type="button" className={icon} onClick={onEdit} aria-label={`Edit ${name}`} title="Edit name, year and semester">
         <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />

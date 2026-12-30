@@ -527,7 +527,7 @@ export function resolveUnitTopicsForLesson(
         topicMap.set(id, {
           id,
           title,
-          description: `Unit topic inside ${lesson.title}`,
+          description: `Module topic inside ${lesson.title}`,
           duration: '20 mins',
         });
       }

@@ -113,7 +113,7 @@ export const StudyMaterialModal: React.FC<StudyMaterialModalProps> = ({
       courseTitle: material.courseTitle || course?.title || 'Enrolled Course',
       serviceId: material.serviceId || course?.serviceId || 'code-academy',
       lessonId: material.lessonId || lesson?.id || 'unit_general',
-      lessonTitle: material.lessonTitle || lesson?.title || 'Course Unit',
+      lessonTitle: material.lessonTitle || lesson?.title || 'Module',
       topicId: material.topicId,
       topicTitle: material.topicTitle,
       materialId: material.id,

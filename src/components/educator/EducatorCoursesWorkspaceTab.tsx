@@ -255,7 +255,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
             Your courses
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Choose a course to see its units, add materials, run live lectures and follow your learners.
+            Choose a course to see its modules, add materials, run live lectures and follow your learners.
           </p>
         </div>
       </div>
@@ -267,7 +267,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
           <div className="text-xl font-extrabold text-slate-900 mt-1 tabular-nums">
             {workspaceTotals.courseCount}
           </div>
-          <div className="text-[11px] text-slate-500 mt-0.5">Lead or unit instructor</div>
+          <div className="text-[11px] text-slate-500 mt-0.5">Lead or module instructor</div>
         </div>
 
         <button
@@ -392,7 +392,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                 </p>
                 <p className="text-[11px] text-slate-500">
                   {courses.length === 0
-                    ? 'You can only view courses assigned to you by an Administrator as Lead Instructor or Unit Instructor.'
+                    ? 'You can only view courses assigned to you by an Administrator as Lead Instructor or Module Instructor.'
                     : 'Reset your search or category filter to view your assigned courses.'}
                 </p>
               </div>
@@ -436,7 +436,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                       </div>
                       <div className="text-[11px] text-slate-600 mt-1.5 flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-slate-700">
-                          {units.length} {units.length === 1 ? 'Unit' : 'Units'}
+                          {units.length} {units.length === 1 ? 'Module' : 'Modules'}
                         </span>
                         <span aria-hidden="true">&middot;</span>
                         <span>{courseMatCount} Materials</span>
@@ -452,7 +452,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                           <>
                             <span aria-hidden="true">&middot;</span>
                             <span className={`font-semibold ${assignmentRole === 'lead' ? 'text-emerald-700' : 'text-[#245BFF]'}`}>
-                              {assignmentRole === 'lead' ? 'Lead Instructor' : 'Unit Instructor'}
+                              {assignmentRole === 'lead' ? 'Lead Instructor' : 'Module Instructor'}
                             </span>
                           </>
                         )}
@@ -740,25 +740,25 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                   <div className="flex items-center gap-2">
                     <Layers className="w-4 h-4 text-[#245BFF] shrink-0" />
                     <h4 className="text-sm font-bold text-slate-900">
-                      Units and content ({activeUnits.length})
+                      Modules and content ({activeUnits.length})
                     </h4>
                   </div>
                   <span className="text-[11px] text-slate-500">
-                    Full faculty access &middot; Expand any unit to inspect topics &amp; materials
+                    Full faculty access &middot; Expand any module to inspect topics &amp; materials
                   </span>
                 </div>
 
                 {activeUnits.length === 0 ? (
                   <div className="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-2">
                     <p className="text-xs font-semibold text-slate-700">
-                      No syllabus units have been published for this course yet.
+                      No syllabus modules have been published for this course yet.
                     </p>
                     <button
                       type="button"
                       onClick={() => onNavigateTab('suggestions', activeCourse.id)}
                       className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer"
                     >
-                      Propose Course Units to Administrator
+                      Propose Modules to Administrator
                     </button>
                   </div>
                 ) : (
@@ -771,7 +771,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                         {yearGroup.semesters.map((semGroup) => (
                           <div key={`${yearGroup.yearLabel}_${semGroup.semesterLabel}`} className="space-y-2">
                             <div className="text-[11px] font-semibold text-[#245BFF]">
-                              {semGroup.semesterLabel} &middot; {semGroup.units.length} {semGroup.units.length === 1 ? 'Unit' : 'Units'}
+                              {semGroup.semesterLabel} &middot; {semGroup.units.length} {semGroup.units.length === 1 ? 'Module' : 'Modules'}
                             </div>
                             <div className="space-y-2.5">
                               {semGroup.modules.map((group) => (

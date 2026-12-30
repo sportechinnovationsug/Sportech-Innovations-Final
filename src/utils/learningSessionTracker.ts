@@ -127,7 +127,7 @@ export function calculateEducationalPacing(
       // 10 to 15 pages
       recommendedMinutes = Math.max(10, Math.round(calculatedPages * 1.9));
       intensity = 'Standard Analytical';
-      paceLabel = '~1.9 mins/page (Comprehensive Unit Synthesis)';
+      paceLabel = '~1.9 mins/page (Comprehensive Module Synthesis)';
     }
 
     return {
@@ -140,7 +140,7 @@ export function calculateEducationalPacing(
       readingPaceLabel: paceLabel,
       consultantGuidance: `Educational Consultant Advisory (${calculatedPages} page${calculatedPages === 1 ? '' : 's'}): For documents up to 15 pages, the mandatory minimum reading time is 10 minutes. Based on ${calculatedPages} page${calculatedPages === 1 ? '' : 's'}, we recommend ${recommendedMinutes} minutes for complete comprehension and reflective note-taking.`,
       studyCheckpoints: [
-        `Phase 1 (0–3 mins): Identify key terminology & unit learning outcomes`,
+        `Phase 1 (0–3 mins): Identify key terminology & module learning outcomes`,
         `Phase 2 (3–${Math.max(8, recommendedMinutes - 2)} mins): Read every section carefully & review examples`,
         `Phase 3 (Final 2 mins): Scroll cleanly to the end of the document & verify completion`,
       ],

@@ -280,7 +280,7 @@ export function buildCourseSharePayload(opts: {
       {
         id: 'invite',
         label: 'Direct Invite',
-        caption: `Join me on ${academyName} for "${opts.title}" — check out the course units and enrol directly:`,
+        caption: `Join me on ${academyName} for "${opts.title}" — check out the modules and enrol directly:`,
       },
     ],
   };
@@ -391,7 +391,7 @@ export function buildTranscriptSharePayload(transcript: IssuedTranscript): Share
   const cgpaText =
     transcript.cgpa !== undefined
       ? `CGPA ${transcript.cgpa.toFixed(2)} / 4.00`
-      : `${transcript.completedUnitsTotal}/${transcript.totalUnitsAcrossScope} Units Completed`;
+      : `${transcript.completedUnitsTotal}/${transcript.totalUnitsAcrossScope} Modules Completed`;
 
   return {
     kind: 'transcript',
@@ -399,22 +399,22 @@ export function buildTranscriptSharePayload(transcript: IssuedTranscript): Share
     title: `${transcript.studentName} — Official ${typeLabel}`,
     subtitle: `${cgpaText} · ID ${transcript.verificationId}`,
     metaLine: `${typeLabel} · ${cgpaText}`,
-    description: `${transcript.scopeLabel} · Tap to inspect verified unit grades, GPA & official registry status.`,
+    description: `${transcript.scopeLabel} · Tap to inspect verified module grades, GPA & official registry status.`,
     ctaLabel: 'Verify Official Transcript',
     url,
     badgeText: typeLabel,
     hashtags: ['SportechEducation', 'AcademicTranscript', 'VerifiedGPA'],
-    defaultCaption: `Sharing my official ${typeLabel} from Sportech Education (${cgpaText}). Click to verify course unit grades & authenticity:`,
+    defaultCaption: `Sharing my official ${typeLabel} from Sportech Education (${cgpaText}). Click to verify module grades & authenticity:`,
     hookVariants: [
       {
         id: 'curiosity',
         label: 'Academic Record',
-        caption: `Sharing my official ${typeLabel} from Sportech Education (${cgpaText}). Click to verify course unit grades & authenticity:`,
+        caption: `Sharing my official ${typeLabel} from Sportech Education (${cgpaText}). Click to verify module grades & authenticity:`,
       },
       {
         id: 'admissions',
         label: 'Admissions / Employer',
-        caption: `Verified ${typeLabel} (${transcript.verificationId}) · ${cgpaText}. Inspect authentic unit-by-unit grades on the Sportech Registry:`,
+        caption: `Verified ${typeLabel} (${transcript.verificationId}) · ${cgpaText}. Inspect authentic module-by-module grades on the Sportech Registry:`,
       },
       {
         id: 'short',

@@ -1,3 +1,4 @@
+import { unitNumber } from '../../utils/academicStructure';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ThumbsUp,
@@ -405,7 +406,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
               : 'My Course Q&A, Enquiries & Topic Praise'}
           </h2>
           <p className="text-xs text-slate-500">
-            See how students feel about specific courses, units, and materials, and monitor or reply to instructor questions.
+            See how students feel about specific courses, modules, and materials, and monitor or reply to instructor questions.
           </p>
         </div>
 
@@ -420,7 +421,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Course & Unit Sentiment</span>
+            <span>Course & Module Sentiment</span>
           </button>
           <button
             type="button"
@@ -509,7 +510,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
                     <div className="px-5 pb-5 pt-2 border-t border-slate-100 bg-slate-50/50 space-y-3">
                       {cs.unitStats.length === 0 ? (
                         <div className="p-4 rounded-xl bg-white border border-dashed border-slate-200 text-xs text-slate-500 text-center">
-                          No syllabus units created for this course yet.
+                          No syllabus modules created for this course yet.
                         </div>
                       ) : (
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -521,7 +522,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
                                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                                    Unit {uIdx + 1} • Instructor: {us.unit.instructorName || cs.course.instructorName || 'Faculty'}
+                                    Module {unitNumber(us.unit.id, cs.unitStats.map((x) => x.unit), cs.course) || uIdx + 1} • Instructor: {us.unit.instructorName || cs.course.instructorName || 'Faculty'}
                                   </span>
                                   <h4 className="font-bold text-xs sm:text-sm text-slate-900 truncate">
                                     {us.unit.title}
@@ -600,7 +601,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
                                   }}
                                   className="w-full py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] transition-colors cursor-pointer"
                                 >
-                                  Inspect {us.total} Interaction{us.total > 1 ? 's' : ''} in This Unit →
+                                  Inspect {us.total} Interaction{us.total > 1 ? 's' : ''} in This Module →
                                 </button>
                               )}
                             </div>
@@ -628,7 +629,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search by student, instructor, course, unit, topic, or question..."
+                  placeholder="Search by student, instructor, course, module, topic, or question..."
                   className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs text-slate-900 focus:outline-none focus:border-blue-600"
                 />
               </div>
@@ -671,7 +672,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
                 disabled={courseFilter === 'all'}
                 className="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 focus:outline-none focus:border-blue-600 disabled:bg-slate-100 disabled:text-slate-400"
               >
-                <option value="all">All Course Units</option>
+                <option value="all">All Modules</option>
                 {availableUnitsForSelectedCourse.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.title}
@@ -725,7 +726,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
               <Filter className="w-8 h-8 text-slate-300 mx-auto" />
               <div className="text-sm font-bold text-slate-800">No Matching Student–Instructor Interactions</div>
               <p className="text-xs text-slate-500 max-w-md mx-auto">
-                When learners send questions, enquiries, or thumbs-up praise from within a course unit or learning material, they appear here immediately.
+                When learners send questions, enquiries, or thumbs-up praise from within a module or learning material, they appear here immediately.
               </p>
             </div>
           ) : (

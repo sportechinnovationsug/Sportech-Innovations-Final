@@ -185,7 +185,7 @@ export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
     typeof totalUnitsCount === 'number' &&
     totalUnitsCount > 0
   ) {
-    performanceItems.push(`Units Completed: ${completedUnitsCount}/${totalUnitsCount}`);
+    performanceItems.push(`Modules Completed: ${completedUnitsCount}/${totalUnitsCount}`);
   }
   if (course.year || course.semester) {
     performanceItems.push([course.year, course.semester].filter(Boolean).join(' · '));
@@ -325,7 +325,7 @@ export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
               />
             </div>
             <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
-              has satisfactorily fulfilled all syllabus units, practical evaluations, and academic requirements for
+              has satisfactorily fulfilled all syllabus modules, practical evaluations, and academic requirements for
             </p>
           </div>
 

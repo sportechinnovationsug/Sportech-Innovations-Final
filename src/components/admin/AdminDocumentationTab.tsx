@@ -232,7 +232,7 @@ export const AdminDocumentationTab: React.FC<AdminDocumentationTabProps> = ({ sn
           </div>
 
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-            <div className="text-[11px] font-semibold text-slate-500">Live Courses & Units</div>
+            <div className="text-[11px] font-semibold text-slate-500">Live Courses & Modules</div>
             <div className="text-xl font-bold text-slate-900 mt-1 tabular-nums">
               {snapshot.courses.length} / {manualData.totalUnits}
             </div>

@@ -178,7 +178,7 @@ export function resolveTargetInstructor(params: {
         instructorRole:
           matchedEd?.title ||
           (sameAsLesson ? activeUnit.instructorRole : undefined) ||
-          'Material & Unit Instructor',
+          'Material & Module Instructor',
         source: 'material',
       };
     }
@@ -191,7 +191,7 @@ export function resolveTargetInstructor(params: {
       instructorId: activeUnit.instructorId,
       instructorName: activeUnit.instructorName,
       instructorEmail: activeUnit.instructorEmail,
-      instructorRole: activeUnit.instructorRole || 'Course Unit Instructor',
+      instructorRole: activeUnit.instructorRole || 'Module Instructor',
       source: 'unit',
     };
   }
@@ -211,7 +211,7 @@ export function resolveTargetInstructor(params: {
   // 4. Fallback
   return {
     instructorName: 'Sportech Faculty Instructor',
-    instructorRole: 'Course Unit Mentor',
+    instructorRole: 'Module Mentor',
     source: 'faculty',
   };
 }
@@ -250,7 +250,7 @@ export function collectAvailableUnitInstructors(params: {
       instructorId: activeUnit.instructorId,
       instructorName: activeUnit.instructorName,
       instructorEmail: activeUnit.instructorEmail,
-      instructorRole: activeUnit.instructorRole || 'Course Unit Instructor',
+      instructorRole: activeUnit.instructorRole || 'Module Instructor',
       source: 'unit',
     });
   }
