@@ -287,6 +287,9 @@ export const SportLogosAdminTab: React.FC<SportLogosAdminTabProps> = ({
           <p className="text-xs text-slate-500 mt-1 max-w-2xl leading-relaxed">
             Add, edit, reorder, or remove logos for the sports offered under "Our Sports Offer" on the landing page. Every uploaded logo is automatically resized to {PARTNER_LOGO_TARGET_WIDTH}×{PARTNER_LOGO_TARGET_HEIGHT}px for uniform consistency, with tooltip-only sport names on hover.
           </p>
+          <p className="text-xs text-slate-700 font-semibold mt-2 max-w-2xl leading-relaxed">
+            This is the one list of sports. What you add, rename, reorder or hide here also changes in the course form, the Coaches page, the menus, the footer, the Podcast and the Shop. A sport you delete disappears from those lists; courses that use it keep it.
+          </p>
         </div>
 
         <button

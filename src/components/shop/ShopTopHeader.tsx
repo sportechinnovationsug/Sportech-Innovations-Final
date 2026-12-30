@@ -1,3 +1,4 @@
+import { useShopSports } from '../../hooks/useShopSports';
 import { useCanOpenFitness } from '../../hooks/useCanOpenFitness';
 import { openFitnessPage } from '../../services/fitness/fitnessAddress';
 import React, { useState, useRef, useEffect } from 'react';
@@ -37,7 +38,7 @@ import {
   SportCategory,
   ProductSegment,
 } from '../../types';
-import { SPORTS_LIST, SEGMENTS_LIST } from '../../data/shopData';
+import { SEGMENTS_LIST } from '../../data/shopData';
 import { SportechInnovationsLogo } from '../SportechInnovationsLogo';
 import {
   topBarWrapper,
@@ -121,6 +122,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
   onOpenAccountSettings,
   overlayHero = false,
 }) => {
+  const ourShopSports = useShopSports();
   const { totalItems, setIsCartOpen } = useCart();
   const { user, profile, isAdmin, isSuperAdmin, logout } = useAuth();
   const canOpenFitness = useCanOpenFitness();
@@ -272,7 +274,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
       key: 'disciplines',
       label: 'Sports Disciplines',
       subtitle: 'Filter athletic gear by sport',
-      countLabel: `${SPORTS_LIST.length} sports`,
+      countLabel: `${ourShopSports.length} sports`,
       icon: Trophy,
       group: 'Main Directory',
     },
@@ -415,7 +417,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
             </button>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-              {SPORTS_LIST.map((sp) => {
+              {ourShopSports.map((sp) => {
                 const isSelected = activeScreen === 'catalog' && selectedSport === sp.id;
                 const displayName = getShopSportDisplayName(sp.id);
                 return (

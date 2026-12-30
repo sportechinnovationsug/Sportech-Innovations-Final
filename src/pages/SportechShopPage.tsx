@@ -1,3 +1,4 @@
+import { useShopSports } from '../hooks/useShopSports';
 import React, { useState, useEffect } from 'react';
 import { SlidersHorizontal, X, ShieldCheck, Filter } from 'lucide-react';
 import {
@@ -13,7 +14,7 @@ import { hasPlatformAdminAccess, RbacContext } from '../utils/rbac';
 import { fetchShopProducts } from '../services/shop/shopProductsService';
 import { shopSiteContentService } from '../services/shop/shopSiteContent';
 import { pickupLocationsService } from '../services/shop/shopPickupLocations';
-import { SPORTS_LIST, SEGMENTS_LIST } from '../data/shopData';
+import { SEGMENTS_LIST } from '../data/shopData';
 import { ShopTopBanner } from '../components/shop/ShopTopBanner';
 import { ShopTopHeader } from '../components/shop/ShopTopHeader';
 import { ShopFooter } from '../components/shop/ShopFooter';
@@ -83,6 +84,7 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screenRequestId]);
 
+  const ourShopSports = useShopSports();
   const [selectedSport, setSelectedSport] = useState<SportCategory | null>(null);
   const [selectedSegment, setSelectedSegment] = useState<ProductSegment | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -206,7 +208,7 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
     return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
   });
 
-  const currentSportDefinition = SPORTS_LIST.find((s) => s.id === selectedSport);
+  const currentSportDefinition = ourShopSports.find((s) => s.id === selectedSport);
   const currentSegmentDefinition = SEGMENTS_LIST.find((s) => s.id === selectedSegment);
 
   const handleResetFilters = () => {

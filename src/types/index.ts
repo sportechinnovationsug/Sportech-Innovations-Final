@@ -1517,7 +1517,9 @@ export type SportCategory =
   | 'rugby'
   | 'tennis'
   | 'cycling'
-  | 'other';
+  | 'other'
+  /** A sport from "Our Sports Offer" without a Shop group of its own. */
+  | (string & {});
 
 export type ProductSegment =
   | 'training_gear'

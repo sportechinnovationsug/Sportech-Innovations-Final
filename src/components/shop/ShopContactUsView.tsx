@@ -1,3 +1,4 @@
+import { useShopSports } from '../../hooks/useShopSports';
 import React, { useState, useEffect } from 'react';
 import {
   Phone,
@@ -30,6 +31,7 @@ interface ShopContactUsViewProps {
 export const ShopContactUsView: React.FC<ShopContactUsViewProps> = ({
   onOpenAdmin,
 }) => {
+  const ourShopSports = useShopSports();
   const { user, profile, isAdmin } = useAuth();
   const [content, setContent] = useState<ContactUsContent>(
     () => shopSiteContentService.getSiteContent().contact || DEFAULT_CONTACT_CONTENT
@@ -39,7 +41,7 @@ export const ShopContactUsView: React.FC<ShopContactUsViewProps> = ({
     name: profile?.displayName || user?.displayName || '',
     email: user?.email || '',
     phone: profile?.phoneNumber || '',
-    sport: 'Football',
+    sport: 'Football / Soccer',
     subject: '',
     message: '',
   });
@@ -330,7 +332,7 @@ export const ShopContactUsView: React.FC<ShopContactUsViewProps> = ({
                         name: profile?.displayName || '',
                         email: user?.email || '',
                         phone: profile?.phoneNumber || '',
-                        sport: 'Football',
+                        sport: 'Football / Soccer',
                         subject: '',
                         message: '',
                       });
@@ -396,14 +398,7 @@ export const ShopContactUsView: React.FC<ShopContactUsViewProps> = ({
                         onChange={(e) => setForm({ ...form, sport: e.target.value })}
                         className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-stone-200 bg-[#FAF8F5] focus:bg-white focus:border-[#245BFF] focus:outline-none cursor-pointer"
                       >
-                        <option value="Football">Football / Soccer</option>
-                        <option value="Basketball">Basketball</option>
-                        <option value="Athletics">Athletics &amp; Running</option>
-                        <option value="Rugby">Rugby</option>
-                        <option value="Tennis">Tennis &amp; Racket Sports</option>
-                        <option value="Combat">Boxing &amp; Combat</option>
-                        <option value="Volleyball">Volleyball &amp; Netball</option>
-                        <option value="Swimming">Swimming &amp; Aquatics</option>
+                        {ourShopSports.filter((s) => s.id !== 'other').map((s) => <option key={s.id} value={s.name}>{s.name}</option>)}
                         <option value="Other">General / Other Discipline</option>
                       </select>
                     </div>

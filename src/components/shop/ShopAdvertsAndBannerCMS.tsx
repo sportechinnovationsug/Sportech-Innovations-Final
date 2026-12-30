@@ -1,3 +1,4 @@
+import { useShopSports } from '../../hooks/useShopSports';
 import React, { useState } from 'react';
 import {
   Plus,
@@ -26,6 +27,7 @@ export const ShopAdvertsAndBannerCMS: React.FC<ShopAdvertsAndBannerCMSProps> = (
   content,
   onChange,
 }) => {
+  const ourShopSports = useShopSports();
   const [subTab, setSubTab] = useState<'top_banner' | 'hero_adverts'>('top_banner');
 
   const topBanner: TopBannerContent = content.topBanner || DEFAULT_TOP_BANNER;
@@ -516,7 +518,7 @@ export const ShopAdvertsAndBannerCMS: React.FC<ShopAdvertsAndBannerCMSProps> = (
                     onChange={(e) => setNewSlideSport(e.target.value as typeof newSlideSport)}
                     className="w-full px-3 py-2 bg-[#FAF8F5] border border-stone-300 rounded-lg text-slate-900 font-semibold"
                   >
-                    {SPORTS_LIST.map((sp) => (
+                    {ourShopSports.map((sp) => (
                       <option key={sp.id} value={sp.id}>
                         {sp.name}
                       </option>

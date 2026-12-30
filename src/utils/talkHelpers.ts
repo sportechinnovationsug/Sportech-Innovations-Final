@@ -173,25 +173,11 @@ export const PODCAST_CATEGORY_MAP: Record<PodcastCategory, PodcastCategoryMeta> 
     return acc;
   }, {} as Record<PodcastCategory, PodcastCategoryMeta>);
 
-export const PODCAST_SPORT_OPTIONS: string[] = [
-  'Football',
-  'Athletics',
-  'Netball',
-  'Basketball',
-  'Volleyball',
-  'Rugby',
-  'Cricket',
-  'Boxing',
-  'Handball',
-  'Swimming',
-  'Tennis',
-  'Table Tennis',
-  'Badminton',
-  'Cycling',
-  'Golf',
-  'Martial Arts',
-  'Multi-Sport / General',
-];
+/** Podcast topics next to "Our Sports Offer", which comes first (see podcastSportOptions). */
+export const PODCAST_SPORT_OPTIONS: string[] = ['Tennis', 'Table Tennis', 'Badminton', 'Cycling', 'Golf', 'Martial Arts', 'Multi-Sport / General'];
+
+export const podcastSportOptions = (ours: { name: string }[]): string[] =>
+  [...ours.map((s) => s.name.trim()), ...PODCAST_SPORT_OPTIONS].filter((n, i, all) => n && all.findIndex((x) => x.toLowerCase() === n.toLowerCase()) === i);
 
 export const PODCAST_TECH_TOPIC_OPTIONS: string[] = [
   'AI & Machine Learning',

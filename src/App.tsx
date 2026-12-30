@@ -2305,6 +2305,7 @@ function AppContent() {
           currentView !== 'sportech-shop' &&
           currentView !== 'sportech-fitness' && (
           <Footer
+            sports={sports}
             setCurrentView={(view) => {
               if (view === 'code-academy' || view === 'athlete-education' || view === 'coach-education' || view === 'referees-academy') {
                 handleSelectPlatform(view, 'platform-home');

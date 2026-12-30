@@ -294,6 +294,14 @@ export interface QuizResult {
   review: QuizReviewItem[];
 }
 
+/** The sports follow "Our Sports Offer": screens that are open read them again. */
+export const SPORTS_CHANGED = 'sportech_sports_changed';
+const sportsChanged = () => {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(SPORTS_CHANGED));
+  window.dispatchEvent(new CustomEvent('sportech_courses_changed'));
+};
+
 export const educationService = {
   // Fetch services
   async getServices(): Promise<Service[]> {
@@ -318,7 +326,8 @@ export const educationService = {
       if (snapshot.empty) {
         return INITIAL_SPORTS;
       }
-      return snapshot.docs.map(doc => doc.data() as Sport).sort((a, b) => a.sortOrder - b.sortOrder);
+      // Hidden ones are no longer in "Our Sports Offer", which fills this list (migration 20261230000063).
+      return snapshot.docs.map(doc => doc.data() as Sport).filter((s) => s.publicationStatus !== 'draft').sort((a, b) => a.sortOrder - b.sortOrder);
     } catch (err) {
       console.warn('Could not fetch sports, using initial dataset:', err);
       return INITIAL_SPORTS;
@@ -1071,11 +1080,14 @@ export const educationService = {
     requireAuthUid('save sport curriculum');
     try {
       const ref = doc(db, 'sports', sport.id);
+      // Name, order and shown or hidden come from "Our Sports Offer" only.
       const payload = cleanFirestorePayload({
-        ...sport,
+        description: sport.description,
+        coachingTopics: sport.coachingTopics,
+        image: sport.image,
         updatedAt: new Date().toISOString(),
       });
-      await setDoc(ref, payload, { merge: true });
+      await updateDoc(ref, payload);
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, `sports/${sport.id}`);
     }
@@ -3216,6 +3228,7 @@ export const educationService = {
     try {
       const ref = doc(db, 'sport_logos', logoId);
       await setDoc(ref, record);
+      sportsChanged();
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, `sport_logos/${logoId}`);
     }
@@ -3260,6 +3273,7 @@ export const educationService = {
     try {
       const ref = doc(db, 'sport_logos', logoId);
       await updateDoc(ref, updatePayload);
+      sportsChanged();
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `sport_logos/${logoId}`);
     }
@@ -3280,6 +3294,7 @@ export const educationService = {
     requireAuthUid('delete sport logo');
     try {
       await deleteDoc(doc(db, 'sport_logos', logoId));
+      sportsChanged();
     } catch (err) {
       handleFirestoreError(err, OperationType.DELETE, `sport_logos/${logoId}`);
     }

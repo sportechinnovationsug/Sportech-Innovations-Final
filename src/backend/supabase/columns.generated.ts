@@ -879,7 +879,8 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "sort_order",
     "created_at",
     "updated_at",
-    "extra"
+    "extra",
+    "logo_id"
   ],
   "submissions": [
     "id",

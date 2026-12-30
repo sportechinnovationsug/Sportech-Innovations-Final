@@ -55,7 +55,7 @@ test('ShopHomeLandingView formats Equipment Ranges as 5-card sliding coverflow a
   assert.match(source, /const showcaseRanges = SEGMENTS_LIST/);
   assert.match(source, /partner-marquee-viewport/);
   assert.match(source, /partner-marquee-track-ltr/);
-  assert.match(source, /SPORTS_LIST/);
+  assert.match(source, /useShopSports\(\)/);
   assert.match(source, /Explore range/);
 });
 

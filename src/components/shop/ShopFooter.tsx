@@ -1,3 +1,4 @@
+import { useShopSports } from '../../hooks/useShopSports';
 import { useCanOpenFitness } from '../../hooks/useCanOpenFitness';
 import { openFitnessPage } from '../../services/fitness/fitnessAddress';
 import React, { useState, useEffect } from 'react';
@@ -12,7 +13,6 @@ import {
   ExternalLink,
   HelpCircle,
 } from 'lucide-react';
-import { SPORTS_LIST } from '../../data/shopData';
 import { SportCategory, ShopActiveScreen, ShopHelpTab } from '../../types';
 import { shopSiteContentService } from '../../services/shop/shopSiteContent';
 import { SportechShopLogo } from '../SportechShopLogo';
@@ -35,6 +35,7 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
   onOpenAccount,
   onNavigateEcosystem,
 }) => {
+  const ourShopSports = useShopSports();
   const [content, setContent] = useState(() => shopSiteContentService.getSiteContent());
   const canOpenFitness = useCanOpenFitness();
   const [legalModalOpen, setLegalModalOpen] = useState(false);
@@ -48,7 +49,7 @@ export const ShopFooter: React.FC<ShopFooterProps> = ({
     return () => window.removeEventListener('sportech_shop_site_content_updated', handleUpdate);
   }, []);
 
-  const topSports = SPORTS_LIST.slice(0, 8);
+  const topSports = ourShopSports.filter((s) => s.id !== 'other');
 
   const handleSportClick = (sportId: string) => {
     onSelectSport(sportId as SportCategory);

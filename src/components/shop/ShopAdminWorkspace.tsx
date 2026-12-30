@@ -1,3 +1,4 @@
+import { useShopSports } from '../../hooks/useShopSports';
 import React, { useState, useEffect } from 'react';
 import {
   X,
@@ -115,6 +116,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
   onRefreshCatalog,
   initialTab,
 }) => {
+  const ourShopSports = useShopSports();
   const { user, profile, isAdmin, isSuperAdmin, isEducator } = useAuth();
   const rbacCtx: RbacContext = {
     uid: user?.uid,
@@ -386,7 +388,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
     setProductNotice(null);
 
     try {
-      const chosenSport = SPORTS_LIST.find((s) => s.id === productForm.sport);
+      const chosenSport = ourShopSports.find((s) => s.id === productForm.sport);
       const chosenSegment = SEGMENTS_LIST.find((sg) => sg.id === productForm.segment);
 
       const parsedSizes = sizesInput
@@ -846,7 +848,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                     value={productForm.sport || 'football'}
                     onChange={(e) => {
                       const val = e.target.value as SportCategory;
-                      const sp = SPORTS_LIST.find((s) => s.id === val);
+                      const sp = ourShopSports.find((s) => s.id === val);
                       setProductForm({
                         ...productForm,
                         sport: val,
@@ -855,7 +857,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                     }}
                     className="w-full bg-[#FAF8F5] border border-stone-200 rounded-lg p-2.5 text-[#111111] focus:bg-white focus:border-[#245BFF] focus:outline-none cursor-pointer"
                   >
-                    {SPORTS_LIST.map((sp) => (
+                    {ourShopSports.map((sp) => (
                       <option key={sp.id} value={sp.id}>
                         {sp.name}
                       </option>
@@ -1031,7 +1033,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                     className="text-xs bg-[#FAF8F5] border border-stone-200 rounded-lg px-2.5 py-2 text-[#111111] focus:bg-white focus:border-[#245BFF] focus:outline-none cursor-pointer"
                   >
                     <option value="all">All Sports</option>
-                    {SPORTS_LIST.map((s) => (
+                    {ourShopSports.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.name}
                       </option>

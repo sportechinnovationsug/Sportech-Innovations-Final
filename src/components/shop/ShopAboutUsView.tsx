@@ -1,3 +1,4 @@
+import { useShopSports } from '../../hooks/useShopSports';
 import React, { useState, useEffect } from 'react';
 import {
   Trophy,
@@ -18,7 +19,6 @@ import {
   DEFAULT_ABOUT_CONTENT,
 } from '../../services/shop/shopSiteContent';
 import { useAuth } from '../../context/AuthContext';
-import { SPORTS_LIST } from '../../data/shopData';
 import { ShopSportIcon } from './ShopSportIcon';
 import { SportechShopLogo } from '../SportechShopLogo';
 
@@ -33,6 +33,7 @@ export const ShopAboutUsView: React.FC<ShopAboutUsViewProps> = ({
   onNavigateToContact,
   onOpenAdmin,
 }) => {
+  const ourShopSports = useShopSports();
   const { user, isAdmin } = useAuth();
   const [content, setContent] = useState<AboutUsContent>(
     () => shopSiteContentService.getSiteContent().about || DEFAULT_ABOUT_CONTENT
@@ -52,7 +53,7 @@ export const ShopAboutUsView: React.FC<ShopAboutUsViewProps> = ({
     return () => window.removeEventListener('sportech_shop_site_content_updated', handleUpdate);
   }, []);
 
-  const previewSports = SPORTS_LIST.slice(0, 6);
+  const previewSports = ourShopSports.slice(0, 6);
 
   const heroTitle = content?.heroTitle || DEFAULT_ABOUT_CONTENT.heroTitle;
   const heroSubtitle = (content?.heroSubtitle || '').trim();
