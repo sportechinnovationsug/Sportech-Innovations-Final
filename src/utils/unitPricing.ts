@@ -139,12 +139,32 @@ export function resolveUnitFeeAllocations(
   };
 }
 
+export const MODULE_PRICE_MIN = 1000;
+export const MODULE_PRICE_MAX = 5000000;
+
+/** "50,000" or "UGX 50 000" as a number. Nothing when it is not a whole number. */
+export const readPrice = (text: string | undefined): number | null => {
+  const clean = (text || '').replace(/ugx|[\s,]/gi, '');
+  return /^\d{1,9}$/.test(clean) ? Number(clean) : null;
+};
+
+export const modulePriceError = (text: string | undefined): boolean => {
+  const n = readPrice(text);
+  return n === null || n < MODULE_PRICE_MIN || n > MODULE_PRICE_MAX;
+};
+
+/** The typed prices by module, when every module has one. Otherwise nothing, and the shares of the course fee count. */
+export function typedModulePrices(course: { modules?: Course['modules'] } | null | undefined): Map<string, number> | null {
+  const modules = Array.isArray(course?.modules) ? course!.modules! : [];
+  return modules.length > 0 && modules.every((m) => (m.priceUgx || 0) > 0) ? new Map(modules.map((m) => [m.id, m.priceUgx!])) : null;
+}
+
 /**
  * Computes exact UGX/USD order totals for either selected individual units or full remaining course.
  * Never double-charges units the learner has already paid for.
  */
 export function computeUnitOrderSummary(
-  course: Pick<Course, 'isFree' | 'priceUgx' | 'priceUsd'>,
+  course: Pick<Course, 'isFree' | 'priceUgx' | 'priceUsd'> & { modules?: Course['modules'] },
   mode: 'full' | 'selected_units',
   selectedUnitIds: string[],
   allLessons: Lesson[],
@@ -196,7 +216,13 @@ export function computeUnitOrderSummary(
     (allLessons.length > 0 && newUnitIds.length + ownedList.length >= allLessons.length);
 
   let amountUgx = 0;
-  if (!coursePricing.isFree) {
+  const typed = coursePricing.isFree ? null : typedModulePrices(course);
+  const ordered = new Set(allLessons.filter((l) => newUnitIds.includes(l.id)).map((l) => l.moduleId || ''));
+  if (typed && allLessons.every((l) => l.moduleId && typed.has(l.moduleId))) {
+    const fresh = willCompleteFullCourse && ownedList.length === 0;
+    amountUgx = fresh ? coursePricing.priceUgx : [...ordered].reduce((sum, id) => sum + (typed.get(id) || 0), 0);
+    percentageToPay = fresh ? 100 : Math.min(100, Number(((amountUgx / coursePricing.priceUgx) * 100).toFixed(2)));
+  } else if (!coursePricing.isFree) {
     if (willCompleteFullCourse && ownedList.length === 0) {
       // Ordering all units on a fresh course charges exact 100% course price cleanly (no rounding drift)
       amountUgx = coursePricing.priceUgx;

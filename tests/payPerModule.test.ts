@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lockedModules, moduleFee, payableModuleOf, payableModules, wholeModules } from '../src/utils/modulePayment';
-import { computeUnitOrderSummary, getEnrolmentUnitAccess, isOwnedUnitSequentiallyUnlocked } from '../src/utils/unitPricing';
+import { computeUnitOrderSummary, getEnrolmentUnitAccess, isOwnedUnitSequentiallyUnlocked, modulePriceError, readPrice, typedModulePrices } from '../src/utils/unitPricing';
 import type { CourseModule, Enrolment, Lesson, Progress } from '../src/types';
 
 const mod = (id: string, direct = false): CourseModule => ({ id, title: id, year: 'Year 1', semester: 'Semester 1', direct });
@@ -46,4 +46,22 @@ test('the module prices add up to the course price', () => {
   // The last module costs what is left, and completes the course.
   const last = computeUnitOrderSummary(course, 'selected_units', ['p'], units, new Set(['l1', 'l2', 'm1', 'm2']));
   assert.deepEqual([last.amountUgx, last.willCompleteFullCourse], [20000, true]);
+});
+
+test('typed module prices are the prices, and the course costs their sum', () => {
+  const typed = { ...course, priceUgx: 95000, modules: [{ ...mod('lit'), priceUgx: 50000 }, { ...mod('math'), priceUgx: 33000 }, { ...mod('project', true), priceUgx: 12000 }] };
+  const order = (ids: string[], owned: string[] = [], mode: 'full' | 'selected_units' = 'selected_units') => computeUnitOrderSummary(typed, mode, ids, units, new Set(owned));
+  assert.deepEqual(payableModules(units, typed).map((m) => moduleFee(m, typed, units, new Set()).amountUgx), [50000, 33000, 12000]);
+  assert.equal(order(['m1', 'm2', 'p']).amountUgx, 45000);
+  assert.deepEqual([order([], [], 'full').amountUgx, order([], [], 'full').percentageToPay], [95000, 100]);
+  assert.deepEqual([order([], ['l1', 'l2'], 'full').amountUgx, order([], ['l1', 'l2'], 'full').willCompleteFullCourse], [45000, true]);
+  assert.equal(order(units.map((u) => u.id)).amountUgx, 95000);
+  assert.equal(computeUnitOrderSummary({ ...typed, isFree: true }, 'full', [], units, new Set()).amountUgx, 0);
+  // One price missing: the shares of the course fee count until it is typed.
+  assert.equal(typedModulePrices({ modules: [{ ...mod('a'), priceUgx: 5000 }, mod('b')] }), null);
+});
+
+test('a price is a whole number of shillings', () => {
+  assert.deepEqual(['50,000', 'UGX 50 000', '50000', '1.5', '', 'abc'].map(readPrice), [50000, 50000, 50000, null, null, null]);
+  assert.deepEqual(['999', '1000', '5,000,000', '5,000,001', ''].map(modulePriceError), [true, false, false, true, true]);
 });

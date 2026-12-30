@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import type { Course, CourseModule } from '../../types';
 import { orderedModules, STANDARD_ACADEMIC_YEARS, STANDARD_SEMESTERS } from '../../utils/academicStructure';
+import { MODULE_PRICE_MAX, MODULE_PRICE_MIN, modulePriceError, readPrice } from '../../utils/unitPricing';
 import { getReadableErrorMessage } from '../../firebase/errors';
 
 const field = 'mt-1 w-full min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-100';
@@ -20,6 +21,9 @@ export const CourseModuleDialog: React.FC<{
   const [form, setForm] = useState<CourseModule>(
     module || { id: `m${Date.now().toString(36)}`, title: '', code: '', year: last?.year || course.year || 'Year 1', semester: last?.semester || course.semester || 'Semester 1' }
   );
+  // A course with module prices needs one for every module, also for a new one.
+  const priced = (course.modules || []).some((m) => m.priceUgx);
+  const [price, setPrice] = useState(module?.priceUgx ? module.priceUgx.toLocaleString('en-US') : '');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const set = (part: Partial<CourseModule>) => setForm((f) => ({ ...f, ...part }));
@@ -27,10 +31,11 @@ export const CourseModuleDialog: React.FC<{
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.title.trim()) return setError('Please write the name of the module.');
+    if (priced && modulePriceError(price)) return setError(`Please type a price from UGX ${MODULE_PRICE_MIN.toLocaleString('en-US')} to UGX ${MODULE_PRICE_MAX.toLocaleString('en-US')}.`);
     setSaving(true);
     setError('');
     try {
-      await onSave({ ...form, title: form.title.trim(), code: form.code?.trim() });
+      await onSave({ ...form, title: form.title.trim(), code: form.code?.trim(), ...(priced ? { priceUgx: readPrice(price)! } : {}) });
       onClose();
     } catch (err) {
       setError(getReadableErrorMessage(err, 'The module could not be saved. Please try again.'));
@@ -84,6 +89,12 @@ export const CourseModuleDialog: React.FC<{
           Code in the syllabus <span className="font-normal text-slate-500">(if it has one)</span>
           <input maxLength={60} value={form.code || ''} onChange={(e) => set({ code: e.target.value })} placeholder="e.g. NCITM111" className={field} />
         </label>
+        {priced && (
+          <label className="block text-sm font-semibold text-slate-800">
+            Price of this module in shillings (UGX) *
+            <input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="e.g. 50,000" className={field} />
+          </label>
+        )}
         <p className="text-xs text-slate-600">The number of the module is given by the app: by year, then semester, then the order you choose. Its sub-modules always stay in the same year and semester.</p>
         {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
         <div className="flex justify-end gap-2">
