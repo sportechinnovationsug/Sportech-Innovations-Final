@@ -1,3 +1,4 @@
+import { useShopSports } from '../../hooks/useShopSports';
 import React, { useState, useEffect } from 'react';
 import {
   ArrowRight,
@@ -25,7 +26,7 @@ import {
   DEFAULT_HOME_CONTENT,
 } from '../../services/shop/shopSiteContent';
 import { formatUGX } from '../../services/shop/shopFormat';
-import { SEGMENTS_LIST, SPORTS_LIST } from '../../data/shopData';
+import { SEGMENTS_LIST } from '../../data/shopData';
 import { PageHeroBanner } from '../common/PageHeroBanner';
 import { SportechShopLogo } from '../SportechShopLogo';
 import { ShopHeroSlider } from './ShopHeroSlider';
@@ -73,6 +74,7 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
   onNavigateToHelp,
   belowHeroSlot,
 }) => {
+  const ourShopSports = useShopSports();
   const [homeContent, setHomeContent] = useState<HomePageContent>(
     () => shopSiteContentService.getSiteContent().home
   );
@@ -124,7 +126,7 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
   );
   const baseActiveDisciplines = disciplinesPool.filter((d) => d && d.isActive !== false);
   const existingDisciplineIds = new Set(baseActiveDisciplines.map((d) => d.id));
-  const extraCatalogDisciplines = SPORTS_LIST.filter(
+  const extraCatalogDisciplines = ourShopSports.filter(
     (sp) => !existingDisciplineIds.has(sp.id) && !disabledDisciplineIds.has(sp.id)
   ).map((sp) => ({
     id: sp.id,

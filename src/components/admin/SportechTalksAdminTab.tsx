@@ -72,6 +72,7 @@ import {
   PODCAST_CATEGORY_OPTIONS,
   PODCAST_LANGUAGES,
   PODCAST_SPORT_OPTIONS,
+  podcastSportOptions,
   PODCAST_TECH_TOPIC_OPTIONS,
   PODCAST_VIDEO_FORMAT_OPTIONS,
   TALK_DOMAIN_LIST,
@@ -302,9 +303,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
       setProbeTick((t) => t + 1);
     });
     void educationService.getSports().then((remoteSports) => {
-      const merged = Array.from(
-        new Set([...PODCAST_SPORT_OPTIONS, ...remoteSports.map((s) => s.name.trim()).filter(Boolean)])
-      );
+      const merged = podcastSportOptions(remoteSports);
       setSportOptions(merged);
     });
     return () => {

@@ -5025,7 +5025,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-slate-900">Sports Tracks Configuration</h2>
-              <p className="text-xs text-slate-500">Edit curriculum topics, images, and descriptions for each sport track.</p>
+              <p className="text-xs text-slate-500">Edit topics, images and descriptions. To add, rename, reorder or hide a sport, use Our Sports Offer.</p>
             </div>
             <button
               type="button"
@@ -5797,7 +5797,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       {isAdmin &&
         (effectiveAdminPlatform === 'sportech-education' ||
           effectiveAdminPlatform === 'sportech-innovations') &&
-        activeTab === 'sport-logos' && <SportLogosAdminTab />}
+        activeTab === 'sport-logos' && <SportLogosAdminTab onLogosUpdated={async () => setSports(await educationService.getSports())} />}
 
       {/* OUR SERVICES HIGHLIGHT CAROUSELS CRUD TAB (Sportech Education & Sportech Podcast) */}
       {isAdmin &&
@@ -6240,6 +6240,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   >
                     <option value={NO_SPORT_ID}>{NO_SPORT_NAME}</option>
                     <option value="all-sports">Cross-Discipline / All Sports</option>
+                    {courseForm.sportId && courseForm.sportId !== NO_SPORT_ID && courseForm.sportId !== 'all-sports' && !sports.some((sp) => sp.id === courseForm.sportId) && (
+                      <option value={courseForm.sportId}>{courseSportLabel(courseForm.sportId, sports)} (no longer in Our Sports Offer)</option>
+                    )}
                     {sports.map((sp) => (
                       <option key={sp.id} value={sp.id}>
                         {sp.name}

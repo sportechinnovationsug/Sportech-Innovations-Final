@@ -1,7 +1,8 @@
+import { useShopSports } from '../../hooks/useShopSports';
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { SportCategory, ShopProduct } from '../../types';
-import { SPORTS_LIST, SEGMENTS_LIST } from '../../data/shopData';
+import { SEGMENTS_LIST } from '../../data/shopData';
 import { ShopSportIcon, getShopSportDisplayName } from './ShopSportIcon';
 
 interface ShopDisciplineExplorerProps {
@@ -13,6 +14,7 @@ export const ShopDisciplineExplorer: React.FC<ShopDisciplineExplorerProps> = ({
   products,
   onSelectSport,
 }) => {
+  const ourShopSports = useShopSports();
   return (
     <div className="p-4 sm:p-8 space-y-8 max-w-[1600px] mx-auto">
       <div className="pb-4 border-b border-stone-200 text-left">
@@ -25,7 +27,7 @@ export const ShopDisciplineExplorer: React.FC<ShopDisciplineExplorerProps> = ({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 text-left">
-        {SPORTS_LIST.map((sport) => {
+        {ourShopSports.map((sport) => {
           const sportProducts = products.filter((p) => p.sport === sport.id && p.isActive);
           const displayName = getShopSportDisplayName(sport.id);
 

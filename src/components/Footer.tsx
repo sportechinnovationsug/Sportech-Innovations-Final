@@ -1,3 +1,4 @@
+import type { Sport } from '../types';
 import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
 import React, { useState, useEffect } from 'react';
 import {
@@ -17,6 +18,8 @@ import { FooterNewsletterSignup, FooterLegalBar } from './common/FooterPrimitive
 import { LegalPolicyModal, LegalPolicyTab } from './modals/LegalPolicyModal';
 
 interface FooterProps {
+  /** The sports of "Our Sports Offer". */
+  sports: Sport[];
   setCurrentView: (view: string) => void;
   openEnquiryModal: () => void;
   openDocsModal: () => void;
@@ -24,6 +27,7 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({
+  sports,
   setCurrentView,
   openEnquiryModal,
   openDocsModal,
@@ -40,19 +44,6 @@ export const Footer: React.FC<FooterProps> = ({
       setGlobalSlogan(updated.global?.slogan || '“Lets Transform Players Together”');
     });
   }, []);
-
-  const sports = [
-    { id: 'football', name: 'Football' },
-    { id: 'athletics', name: 'Athletics' },
-    { id: 'netball', name: 'Netball' },
-    { id: 'basketball', name: 'Basketball' },
-    { id: 'volleyball', name: 'Volleyball' },
-    { id: 'rugby', name: 'Rugby' },
-    { id: 'cricket', name: 'Cricket' },
-    { id: 'boxing', name: 'Boxing' },
-    { id: 'handball', name: 'Handball' },
-    { id: 'swimming', name: 'Swimming' },
-  ];
 
   const canOpenFitness = useCanOpenFitness();
   const handleNavClick = (view: string) => {

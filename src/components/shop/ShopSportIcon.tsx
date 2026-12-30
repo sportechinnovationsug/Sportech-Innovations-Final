@@ -1,3 +1,5 @@
+import { SportIcon } from '../SportIcon';
+import { formatSportDisciplineLabel } from '../../utils/certificateConfig';
 import React from 'react';
 import {
   Layers,
@@ -55,7 +57,7 @@ export const ShopSportIcon: React.FC<ShopSportIconProps> = ({
     case 'other':
       return <Sparkles className={iconClass} />;
     default:
-      return <Layers className={iconClass} />;
+      return sportId ? <SportIcon sportId={sportId} className={iconClass} /> : <Layers className={iconClass} />;
   }
 };
 
@@ -80,6 +82,6 @@ export const getShopSportDisplayName = (sportId: string): string => {
     case 'other':
       return 'Multi-Sport Gear';
     default:
-      return sportId;
+      return formatSportDisciplineLabel(sportId) || sportId;
   }
 };
