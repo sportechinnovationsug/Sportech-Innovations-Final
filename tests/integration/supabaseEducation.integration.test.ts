@@ -15,6 +15,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { checkRequest } from '../../src/utils/modulePayment';
+import type { Enrolment } from '../../src/types';
 
 const enabled = process.env.SUPABASE_IT === '1';
 
@@ -62,6 +64,12 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
   const A = await import('../../src/backend/compat/auth');
   const { auth } = await import('../../src/backend/compat/instances');
   const { educationService: S } = await import('../../src/services/educationService');
+  /** Confirms as the admin window does: by the prices of the course. */
+  const confirmByCourse = async (enrolment: Enrolment) => {
+    const checked = checkRequest(enrolment, (await S.getCourseById(enrolment.courseId))!, await S.getCourseLessons(enrolment.courseId));
+    assert.ok(checked, 'the request can be checked');
+    return S.confirmEnrolmentPayment(enrolment.id, checked);
+  };
   const { createClient } = await import('@supabase/supabase-js');
   const { getSupabase: getSupabaseClient } = await import('../../src/backend/supabase/client');
   const admin = createClient(k.url, k.secret, { auth: { persistSession: false } });
@@ -646,7 +654,7 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     const { data: row } = await admin.from('enrolments').select('*').eq('id', enrolmentId).single();
     const pending = (await S.getAllEnrolments()).find((e) => e.id === enrolmentId);
     assert.ok(pending, `admin sees the request (${row?.status})`);
-    const confirmed = await S.confirmEnrolmentPayment(pending!);
+    const confirmed = await confirmByCourse(pending!);
     assert.equal(confirmed.success, true, confirmed.message);
     ({ data } = await admin.from('enrolments').select('status,access_scope,paid_amount_ugx,payment_orders').eq('id', enrolmentId).single());
     assert.equal(data?.status, 'active', 'admin confirmation unlocks the course');
@@ -730,7 +738,7 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     // Admin confirms unit 1: learner reads unit 1 only.
     await signIn(eduAdmin.email);
     const pending = (await S.getAllEnrolments()).find((e) => e.id === `${uid}_${lockedId}`);
-    assert.equal((await S.confirmEnrolmentPayment(pending!)).success, true);
+    assert.equal((await confirmByCourse(pending!)).success, true);
     await signIn(learner.email);
     const partial = await S.getCourseLessons(lockedId);
     assert.ok(hasSecret(partial[0]), 'paid unit 1 has its content');
@@ -846,7 +854,7 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     // Admin confirms payment: the course stays open for good.
     await signIn(eduAdmin.email);
     const pending = (await S.getAllEnrolments()).find((e) => e.id === `${uid}_${trialId}`);
-    assert.equal((await S.confirmEnrolmentPayment(pending!)).success, true);
+    assert.equal((await confirmByCourse(pending!)).success, true);
     await signIn(other.email);
     assert.ok((await S.getCourseLessons(trialId)).every((l) => hasSecret(trialId, l)), 'paid: open');
   });

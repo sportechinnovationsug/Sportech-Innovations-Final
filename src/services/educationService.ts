@@ -1,3 +1,4 @@
+import { requestMark, waitingRequest, type CheckedRequest } from '../utils/modulePayment';
 import { courseInCategory, courseSubcategories } from '../utils/educationLevels';
 import { categoryInAcademy } from '../utils/categoryAcademies';
 import {
@@ -725,13 +726,37 @@ export const educationService = {
     }
   },
 
+  /** One enrolment, read again from the server. */
+  async getEnrolmentForAdmin(enrolmentId: string): Promise<Enrolment | null> {
+    const snap = await getDoc(doc(db, 'enrolments', enrolmentId));
+    return snap.exists() ? ({ ...snap.data(), id: snap.id } as Enrolment) : null;
+  },
+
   // Education admin confirms a payment request (task 4.1). The database only
   // lets an Education admin of the course's academy make this change.
-  async confirmEnrolmentPayment(enrolment: Enrolment): Promise<{ success: boolean; message: string; enrolment?: Enrolment }> {
+  // What is opened and recorded comes from `checked` (the course's own prices), not from the learner's request.
+  async confirmEnrolmentPayment(enrolmentId: string, checked: CheckedRequest): Promise<{ success: boolean; message: string; enrolment?: Enrolment }> {
     const adminUid = auth.currentUser?.uid;
     if (!adminUid) return { success: false, message: 'Please sign in as an Education admin.' };
-    const request = [...(enrolment.paymentOrders || [])].reverse().find((o) => o.status === 'requested');
-    if (!request) return { success: false, message: 'This enrolment has no payment request waiting.' };
+    let enrolment: Enrolment | null = null;
+    try {
+      enrolment = await educationService.getEnrolmentForAdmin(enrolmentId);
+    } catch {
+      return { success: false, message: 'The request could not be read. Please try again.' };
+    }
+    const asked = enrolment && waitingRequest(enrolment);
+    if (!enrolment || !asked) return { success: false, message: 'This enrolment has no payment request waiting.' };
+    if (requestMark(asked) !== checked.mark) {
+      return { success: false, message: 'The learner changed this request just now. Close this window and open it again.' };
+    }
+    const request: UnitPaymentOrder = {
+      ...asked,
+      unitIds: checked.unitIds,
+      scope: checked.scope,
+      amountUgx: checked.amountUgx,
+      amountUsd: checked.amountUsd,
+      percentagePaid: checked.percentagePaid,
+    };
 
     const nowIso = new Date().toISOString();
     const wasActive = enrolment.status === 'active';

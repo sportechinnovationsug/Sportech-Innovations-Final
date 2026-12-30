@@ -128,7 +128,7 @@ export const Fine = ({ ok }: { ok: boolean }) => {
 
   it('the admin console declares its payment-confirmation state before the early returns', () => {
     const src = fs.readFileSync(path.join(root, 'src/pages/AdminPage.tsx'), 'utf8');
-    const stateAt = src.indexOf('const [confirmingEnrolmentId, setConfirmingEnrolmentId] = useState');
+    const stateAt = src.indexOf('const [confirmingEnrolment, setConfirmingEnrolment] = useState');
     const firstReturnAt = src.indexOf('  if (authLoading) {');
     assert.ok(stateAt > 0 && firstReturnAt > 0 && stateAt < firstReturnAt);
   });
