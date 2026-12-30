@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Eye } from 'lucide-react';
+import { ClipboardList, CreditCard, Dumbbell, Home, Image as ImageIcon, ShieldCheck, Timer } from 'lucide-react';
 import { FITNESS_ADMIN_EVENT, takeAdminSection } from '../../services/fitness/fitnessAddress';
 import { FitnessBrandSection } from './FitnessBrandSection';
 import { FitnessExercisesSection } from './FitnessExercisesSection';
@@ -11,13 +11,13 @@ import { FitnessProgrammesSection } from './FitnessProgrammesSection';
 import { FitnessTestsSection } from './FitnessTestsSection';
 
 const SECTIONS = [
-  { id: 'home', label: 'Home page' },
-  { id: 'exercises', label: 'Exercises' },
-  { id: 'programmes', label: 'Programmes' },
-  { id: 'tests', label: 'Fitness tests' },
-  { id: 'payments', label: 'Payments' },
-  { id: 'checkers', label: 'Checkers' },
-  { id: 'brand', label: 'Logo & Slogan' },
+  { id: 'home', label: 'Home page', icon: Home },
+  { id: 'exercises', label: 'Exercises', icon: Dumbbell },
+  { id: 'programmes', label: 'Programmes', icon: ClipboardList },
+  { id: 'tests', label: 'Fitness tests', icon: Timer },
+  { id: 'payments', label: 'Payments', icon: CreditCard },
+  { id: 'checkers', label: 'Checkers', icon: ShieldCheck },
+  { id: 'brand', label: 'Logo & Slogan', icon: ImageIcon },
 ] as const;
 
 /**
@@ -38,14 +38,10 @@ export const FitnessAdminTab: React.FC<{ onOpenPage: () => void }> = ({ onOpenPa
     return () => window.removeEventListener(FITNESS_ADMIN_EVENT, go);
   }, []);
   return (
-    <div className="space-y-5">
-      <p className="flex items-start gap-3 rounded-2xl border border-[#C9D6FF] bg-[#EEF2FF] p-4 text-[14px] leading-relaxed text-black">
-        <Eye className="mt-0.5 h-5 w-5 shrink-0 text-[#245BFF]" aria-hidden="true" />
-        <span><strong>Sportech Fitness is open.</strong> Everyone sees what you show. New parts, such as live classes and coaching, appear here when they are ready.</span>
-      </p>
-      <div role="group" aria-label="Fitness sections" className="flex flex-wrap gap-2">
-        {SECTIONS.filter((s) => s.id !== 'checkers' || isSuperAdmin).map((s) => (
-          <button key={s.id} type="button" onClick={() => setSection(s.id)} aria-pressed={section === s.id} className={`min-h-[44px] cursor-pointer rounded-full px-5 text-[14px] font-semibold ${section === s.id ? 'bg-black text-white' : 'border border-[#C9CAC4] bg-white text-black hover:bg-[#F7F7F2]'}`}>{s.label}</button>
+    <div className="space-y-6">
+      <div role="group" aria-label="Fitness sections" className="flex flex-wrap items-center gap-2 bg-white p-2 rounded-2xl border border-slate-200">
+        {SECTIONS.filter((s) => s.id !== 'checkers' || isSuperAdmin).map(({ id, label, icon: Icon }) => (
+          <button key={id} type="button" onClick={() => setSection(id)} aria-pressed={section === id} className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${section === id ? 'bg-[#245BFF] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}><Icon className="w-4 h-4 shrink-0" aria-hidden="true" /><span>{label}</span></button>
         ))}
       </div>
       {/* All stay open, so changes that are not saved yet are kept when switching. */}

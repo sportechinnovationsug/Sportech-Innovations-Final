@@ -5,10 +5,9 @@ import { fitnessProgrammesService, type FitnessProgramme } from '../../services/
 import { REFUND_RULE, refundFacts } from '../../services/fitness/refundRule';
 import { formatUGX } from '../../services/shop/shopFormat';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
-import { fieldInput, fieldLabel, fieldSelect } from '../common/formStyles';
+import { AdminHead, AdminNotice, AdminRefresh, AdminWaiting, adminCard, adminIconRed, adminPrimary, fieldInput, fieldLabel, fieldSelect, type AdminNote } from './fitnessAdminUi';
 import { AdminPaymentsPanel } from './AdminPaymentsPanel';
 
-const box = 'rounded-2xl border border-[#E2E2DC] bg-white p-5 sm:p-6';
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** Sportech Fitness, piece F15: mark a programme as paid, see who has what, and the online payments with refunds. */
@@ -20,7 +19,7 @@ export const FitnessPaymentsSection: React.FC = () => {
   const [programme, setProgramme] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [note, setNote] = useState<AdminNote>(null);
   const [ask, setAsk] = useState<FitnessAccess | null>(null);
 
   const load = useCallback(async () => {
@@ -66,16 +65,15 @@ export const FitnessPaymentsSection: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5">
-      {loadError ? (
-        <section role="alert" className={`${box} text-center`}><p className="text-[14px]">{loadError}</p><button type="button" onClick={() => void load()} className="btn-primary mt-4 min-h-[44px] px-5 text-[14px]">Try again</button></section>
-      ) : !paid ? <section role="status" className={`${box} text-[14px] text-[#5E6168]`}>Loading…</section> : (
-        <section className={`${box} space-y-4`}>
+    <div className="space-y-6">
+      <AdminHead title="Payments and Access" text="Mark programmes as paid, see who has a paid programme, and manage online payments and refunds."><AdminRefresh onClick={() => void load()} /></AdminHead>
+      {loadError || !paid ? <AdminWaiting error={loadError} text="Loading…" onRetry={() => void load()} /> : (
+        <section className={adminCard}>
           <div>
-            <h3 className="text-[17px] font-bold text-black">Mark as paid</h3>
-            <p className="mt-1 text-[14px] text-[#5E6168]">When someone paid in another way, for example in cash, open the programme here. For a child, use the email address of the child.</p>
+            <h3 className="text-base font-bold text-slate-900">Mark as paid</h3>
+            <p className="mt-1 text-xs text-slate-500">When someone paid in another way, for example in cash, open the programme here. For a child, use the email address of the child.</p>
           </div>
-          {paid.length === 0 ? <p className="rounded-[12px] bg-[#F7F7F2] p-3 text-[14px]">There is no paid programme yet. Set a price under Programmes.</p> : (
+          {paid.length === 0 ? <p className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">There is no paid programme yet. Set a price under Programmes.</p> : (
             <form onSubmit={give} noValidate className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
               <div>
                 <label htmlFor="fa-programme" className={fieldLabel}>Programme</label>
@@ -85,18 +83,18 @@ export const FitnessPaymentsSection: React.FC = () => {
                 <label htmlFor="fa-email" className={fieldLabel}>Email address of the account</label>
                 <input id="fa-email" type="email" autoComplete="off" value={email} maxLength={200} onChange={(e) => setEmail(e.target.value)} className={fieldInput()} />
               </div>
-              <button type="submit" disabled={busy} className="btn-primary min-h-[46px] gap-2 px-5 text-[14px] disabled:opacity-60"><UserCheck className="h-4 w-4" aria-hidden="true" />{busy ? 'One moment…' : 'Mark as paid'}</button>
+              <button type="submit" disabled={busy} className={adminPrimary}><UserCheck className="h-4 w-4" aria-hidden="true" />{busy ? 'One moment…' : 'Mark as paid'}</button>
             </form>
           )}
-          {note && <p role={note.ok ? 'status' : 'alert'} className={`rounded-[12px] p-3 text-[14px] font-medium ${note.ok ? 'bg-[#E7F3EC] text-[#0B5A2C]' : 'bg-[#FBE9EA] text-[#A5131D]'}`}>{note.text}</p>}
+          <AdminNotice note={note} onClose={() => setNote(null)} />
           <div>
-            <h4 className="text-[15px] font-bold text-black">People with a paid programme ({people.length})</h4>
-            {people.length === 0 ? <p className="mt-1 text-[14px] text-[#5E6168]">Nobody yet.</p> : (
-              <ul className="mt-2 max-h-[480px] divide-y divide-[#EDEDE8] overflow-y-auto">
+            <h4 className="text-xs font-bold text-slate-900">People with a paid programme ({people.length})</h4>
+            {people.length === 0 ? <p className="mt-1 text-xs text-slate-500">Nobody yet.</p> : (
+              <ul className="mt-2 max-h-[480px] divide-y divide-slate-100 overflow-y-auto">
                 {people.map((a) => (
-                  <li key={a.id} className="flex items-center justify-between gap-3 py-2.5 text-[14px]">
-                    <div className="min-w-0"><p className="break-words font-semibold text-black">{a.programme}</p><p className="break-all text-black">{a.name ? `${a.name} · ` : ''}{a.email}</p><p className="text-[13px] text-[#5E6168]">{ACCESS_SOURCES[a.source]}{a.givenBy ? ` by ${a.givenBy}` : ''}, {day(a.at)}</p>{a.source === 'admin' && <p className="text-[13px] text-[#5E6168]">{rule(use.find((u) => u.accessId === a.id))}</p>}</div>
-                    {a.source === 'admin' && <button type="button" disabled={busy} onClick={() => setAsk(a)} aria-label={`Close ${a.programme} for ${a.email}`} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[#D21F2B]/40 text-[#D21F2B] hover:bg-[#FBE9EA]"><Trash2 className="h-4 w-4" aria-hidden="true" /></button>}
+                  <li key={a.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
+                    <div className="min-w-0"><p className="break-words font-semibold text-slate-900">{a.programme}</p><p className="break-all text-slate-900">{a.name ? `${a.name} · ` : ''}{a.email}</p><p className="text-xs text-slate-500">{ACCESS_SOURCES[a.source]}{a.givenBy ? ` by ${a.givenBy}` : ''}, {day(a.at)}</p>{a.source === 'admin' && <p className="text-xs text-slate-500">{rule(use.find((u) => u.accessId === a.id))}</p>}</div>
+                    {a.source === 'admin' && <button type="button" disabled={busy} onClick={() => setAsk(a)} aria-label={`Close ${a.programme} for ${a.email}`} className={adminIconRed}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>}
                   </li>
                 ))}
               </ul>
@@ -104,7 +102,7 @@ export const FitnessPaymentsSection: React.FC = () => {
           </div>
         </section>
       )}
-      <p className="rounded-2xl border border-[#C9D6FF] bg-[#EEF2FF] p-4 text-[14px] leading-relaxed text-black"><strong>Your refund rule, as buyers read it:</strong> {REFUND_RULE} A payment that opened nothing new is always refunded.</p>
+      <p className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-xs leading-relaxed text-slate-900"><strong>Your refund rule, as buyers read it:</strong> {REFUND_RULE} A payment that opened nothing new is always refunded.</p>
       <AdminPaymentsPanel service="fitness" noteFor={(id) => rule(use.find((u) => u.paymentId === id))} />
       <ConfirmDialogModal
         isOpen={ask !== null}
