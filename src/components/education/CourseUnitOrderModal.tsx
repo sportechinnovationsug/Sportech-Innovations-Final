@@ -1,4 +1,4 @@
-import { lockedModules, moduleFee, payableModules, wholeModules } from '../../utils/modulePayment';
+import { lockedModules, moduleFee, payableModules, shownModules, wholeModules } from '../../utils/modulePayment';
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
@@ -67,6 +67,14 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
 
   const modules = useMemo(() => payableModules(lessons, course), [lessons, course]);
   const locked = lockedModules(modules, accessInfo.ownedUnitIds);
+  // A paid course is bought in order: only the next module can be chosen, or everything at once. Before the learner is
+  // enrolled the window names no module.
+  const inOrder = !allocations.coursePricing.isFree;
+  const enrolled = existingEnrolment?.status === 'active';
+  const offered = useMemo(
+    () => (!inOrder ? modules : enrolled ? shownModules(modules, course, existingEnrolment, accessInfo.ownedUnitIds) : modules.slice(0, 1)),
+    [inOrder, enrolled, modules, course, existingEnrolment, accessInfo.ownedUnitIds]
+  );
   const count = (n: number) => `${n} module${n === 1 ? '' : 's'}`;
 
   const [mode, setMode] = useState<'full' | 'selected_units'>(initialMode);
@@ -95,7 +103,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
       return;
     }
 
-    const validPreselected = wholeModules(preselectedUnitIds, modules, accessInfo.ownedUnitIds);
+    const validPreselected = wholeModules(preselectedUnitIds, offered, accessInfo.ownedUnitIds);
 
     if (validPreselected.length > 0) {
       setMode('selected_units');
@@ -109,7 +117,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
       const first = lockedModules(modules, accessInfo.ownedUnitIds)[0];
       setSelectedUnitIds(first ? wholeModules([first.units[0].id], [first], accessInfo.ownedUnitIds) : []);
     }
-  }, [isOpen, initialMode, preselectedUnitIds, lessons, modules, remainingUnitIds, accessInfo.ownedUnitIds]);
+  }, [isOpen, initialMode, preselectedUnitIds, lessons, modules, offered, remainingUnitIds, accessInfo.ownedUnitIds]);
 
   const orderSummary = useMemo(
     () =>
@@ -195,7 +203,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
               {course.title}
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Pay for whole modules, or for the whole course.
+              {inOrder ? 'Pay module by module, in order, or for the whole course.' : 'Choose whole modules, or the whole course.'}
             </p>
           </div>
           <button
@@ -216,7 +224,10 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => setMode('selected_units')}
+                onClick={() => {
+                  setMode('selected_units');
+                  if (inOrder && locked[0]) setSelectedUnitIds(wholeModules([locked[0].units[0].id], [locked[0]], accessInfo.ownedUnitIds));
+                }}
                 className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start gap-3 ${
                   mode === 'selected_units'
                     ? 'bg-blue-50 border-blue-600 ring-2 ring-blue-100 shadow-2xs'
@@ -234,10 +245,12 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="font-bold text-xs text-slate-900">
-                    Choose modules
+                    {!inOrder ? 'Choose modules' : accessInfo.ownedCount > 0 ? 'The next module' : 'The first module'}
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Pick the modules you want. Each one comes with everything inside it.
+                    {inOrder
+                      ? 'It comes with everything inside it. After that you can add the module that follows.'
+                      : 'Pick the modules you want. Each one comes with everything inside it.'}
                   </p>
                 </div>
               </button>
@@ -278,16 +291,16 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
           )}
 
           {/* Course Units Checklist with Admin-Assigned % Share & Dual Currency */}
-          {lessons.length > 0 && (
+          {lessons.length > 0 && !(inOrder && mode === 'full') && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="font-bold text-slate-800 flex items-center gap-1.5">
                   <BookOpen className="w-4 h-4 text-blue-600" />
-                  <span>Choose your modules ({modules.length})</span>
+                  <span>{inOrder ? 'Your modules' : `Choose your modules (${modules.length})`}</span>
                 </span>
 
                 <div className="flex items-center gap-2">
-                  {remainingUnitIds.length > 0 && (
+                  {!inOrder && remainingUnitIds.length > 0 && (
                     <>
                       <button
                         type="button"
@@ -316,7 +329,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
               </div>
 
               <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                {modules.map((module) => {
+                {offered.map((module) => {
                   const unit = module.units[0];
                   const ids = module.units.map((u) => u.id);
                   const isOwned = ids.every((id) => accessInfo.ownedUnitIds.has(id));
@@ -354,7 +367,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-bold text-slate-900">
-                              {module.title}
+                              {inOrder && !enrolled ? module.label : module.title}
                             </span>
                             {isOwned && (
                               <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 text-[9px] font-bold uppercase inline-flex items-center gap-0.5">
@@ -366,7 +379,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                           <div className="text-[10px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
                             <span>{unit.year || course.year || 'Year 1'} • {unit.semester || course.semester || 'Semester 1'}</span>
                             <span>•</span>
-                            <span>{module.units.length > 1 ? `${module.units.length} sub-modules` : unit.estimatedDuration}</span>
+                            <span>{module.units.length > 1 ? `${module.units.length} sub-modules` : unit.estimatedDuration || '1 part'}</span>
                           </div>
                         </div>
                       </div>

@@ -1,4 +1,4 @@
-import { lockedModules, moduleFee, payableModuleOf, payableModules } from '../utils/modulePayment';
+import { lockedModules, moduleFee, partIds, payableModuleOf, payableModules, shownModules } from '../utils/modulePayment';
 import { placementSummary } from '../utils/educationLevels';
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
@@ -78,7 +78,7 @@ import {
   learningSessionTracker,
   LearnerJourneyPosition,
 } from '../utils/learningSessionTracker';
-import { groupUnitsByYearAndSemester, moduleHeadings, modulesLabel, partsLabel, partWord, unitNumber, wordFor } from '../utils/academicStructure';
+import { groupUnitsByYearAndSemester, moduleHeadings, modulesLabel, onlyShown, partsLabel, partWord, unitNumber, wordFor } from '../utils/academicStructure';
 import { ModuleHeading } from '../components/courses/ModuleHeading';
 import {
   isMaterialVisibleToLearner,
@@ -1347,6 +1347,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
               const headings = moduleHeadings(lessons, course);
               const payable = payableModules(lessons, course);
               const lockedPayable = lockedModules(payable, accessInfo.ownedUnitIds);
+              const shownIds = partIds(shownModules(payable, course || {}, enrolment, accessInfo.ownedUnitIds, isEducator || isAdmin));
 
               return (
                 <div
@@ -1440,6 +1441,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           </div>
                           <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
                             {lessons.map((u, uIdx) => {
+                              if (!shownIds.has(u.id)) return null;
                               const isOwned = accessInfo.ownedUnitIds.has(u.id);
                               const isUnlocked = isLessonUnlocked(uIdx, lessons, progressList, enrolment);
                               const isCompleted = progressList.some(
@@ -1630,7 +1632,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         className="btn-secondary w-full min-h-[44px] gap-2 text-sm"
                       >
                         <Unlock className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
-                        <span>Unlock more modules ({lockedPayable.length} left)</span>
+                        <span>{lockedPayable.length === 1 ? 'Unlock the last module' : 'Unlock the next module'}</span>
                       </button>
                     )}
 
@@ -1720,6 +1722,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
               const headings = moduleHeadings(courseUnits, course);
               const payable = payableModules(courseUnits, course);
               const lockedPayable = lockedModules(payable, accessInfo.ownedUnitIds);
+              const shownIds = partIds(shownModules(payable, course || {}, enrolment, accessInfo.ownedUnitIds, isEducator || isAdmin));
 
               return (
                 <div
@@ -1773,7 +1776,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           className="px-3 py-1.5 rounded-xl bg-[#F5F5F0] hover:bg-[#EDEDE6] text-black border border-[#E6E6E0] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <Unlock className="w-3.5 h-3.5 text-[#245BFF]" />
-                          <span>Unlock Modules</span>
+                          <span>{lockedPayable.length === 1 ? 'Unlock the last module' : 'Unlock the next module'}</span>
                         </button>
                       )}
                       <button
@@ -1804,6 +1807,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                   ) : (
                     <div className="space-y-4">
                       {courseUnits.map((unit, uIdx) => {
+                        if (!shownIds.has(unit.id)) return null;
                         const unitMaterials = courseMaterials.filter(
                           (m) => m.lessonId === unit.id || (!m.lessonId && uIdx === 0)
                         );
@@ -2532,6 +2536,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                 const activeAccessInfo = getEnrolmentUnitAccess(activeEnrolment, activeLessons, isEducator || isAdmin);
                 const payable = payableModules(activeLessons, activeCourse);
                 const lockedPayable = lockedModules(payable, activeAccessInfo.ownedUnitIds);
+                const shownIds = partIds(shownModules(payable, activeCourse, activeEnrolment, activeAccessInfo.ownedUnitIds, isEducator || isAdmin));
                 const priceOf = (unitId: string) => {
                   const module = payableModuleOf(unitId, lockedPayable);
                   const fee = module && moduleFee(module, activeCourse, activeLessons, activeAccessInfo.ownedUnitIds, rateData.ugxPerUsd);
@@ -2549,7 +2554,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           : modulesLabel(activeLessons, activeCourse)}
                       </span>
                     </div>
-                    {groupUnitsByYearAndSemester(activeLessons, activeCourse).map((yearGroup) => (
+                    {onlyShown(groupUnitsByYearAndSemester(activeLessons, activeCourse), shownIds).map((yearGroup) => (
                       <div key={yearGroup.yearLabel} className="space-y-2">
                         <div className="px-1 pt-1 text-[13px] font-semibold text-black">
                           {yearGroup.yearLabel}
@@ -2681,7 +2686,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         className="w-full min-h-[44px] px-3 rounded-[12px] bg-white border border-[#245BFF] text-[#245BFF] hover:bg-[#EEF2FF] font-semibold text-[14px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Unlock className="w-4 h-4" aria-hidden="true" />
-                        <span>Unlock {lockedPayable.length === 1 ? 'the last module' : `${lockedPayable.length} more modules`}</span>
+                        <span>{lockedPayable.length === 1 ? 'Unlock the last module' : 'Unlock the next module'}</span>
                       </button>
                     )}
                   </nav>

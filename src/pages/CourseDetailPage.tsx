@@ -50,8 +50,8 @@ import { UnitRichContentViewer } from '../components/education/UnitRichContentVi
 import { CourseUnitOrderModal } from '../components/education/CourseUnitOrderModal';
 import { ConfirmDialogModal } from '../components/ConfirmDialogModal';
 import { getCourseCoverImage } from '../utils/courseImages';
-import { countModules, courseTerms, groupUnitsByYearAndSemester, modulesLabel, partWord, unitNumber, wordFor } from '../utils/academicStructure';
-import { lockedModules, moduleFee, payableModuleOf, payableModules } from '../utils/modulePayment';
+import { countModules, courseTerms, groupUnitsByYearAndSemester, modulesLabel, onlyShown, partWord, unitNumber, wordFor } from '../utils/academicStructure';
+import { lockedModules, moduleFee, partIds, payableModuleOf, payableModules, shownModules } from '../utils/modulePayment';
 import { ModuleHeading } from '../components/courses/ModuleHeading';
 import { isMaterialVisibleToLearner } from '../utils/approvalHelpers';
 import { resolveCoursePricing, useForexRate } from '../utils/forex';
@@ -356,6 +356,11 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     return module && { ...module, fee: moduleFee(module, course, lessons, accessInfo.ownedUnitIds, rateData.ugxPerUsd) };
   };
   const canViewContent = isEnrolled || hasCourseStaffPrivilege;
+  // A paid course shows what is inside only to learners who are enrolled, and then step by step.
+  const shown = shownModules(payable, course, activeEnrolment, accessInfo.ownedUnitIds, isEducator || isAdmin);
+  const shownIds = partIds(shown);
+  const outlineHidden = !unitAllocations.coursePricing.isFree && shown.length === 0;
+  const moreHidden = !outlineHidden && shown.length < payable.length;
 
   // Academy logo for the course cover when there is no picture (follows "Logos & Slogans").
   const academyBrand = useServiceBrand(course.serviceId);
@@ -751,7 +756,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         className="min-h-[48px] px-4 rounded-[12px] bg-white border border-[#245BFF] text-[#245BFF] hover:bg-[#EEF2FF] font-semibold text-[14px] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <Layers className="w-4 h-4" aria-hidden="true" />
-                        <span>Unlock more modules ({lockedPayable.length})</span>
+                        <span>{lockedPayable.length === 1 ? 'Unlock the last module' : 'Unlock the next module'}</span>
                       </button>
                     )}
 
@@ -767,7 +772,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <span className="text-[13px] text-[#5E6168]">
                       {accessInfo.accessScope === 'partial_units'
-                        ? `Unlock more modules one at a time, or all at once, whenever you like.`
+                        ? 'Unlock the next module when you are ready for it, or everything that is left at once.'
                         : 'Everything in this course is open to you.'}
                     </span>
                     <button
@@ -986,7 +991,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                   </div>
 
                   <h4 className="text-sm font-bold text-slate-900">{session.title}</h4>
-                  {(session.lessonTitle || session.topicTitle) && (
+                  {(session.lessonTitle || session.topicTitle) && (session.lessonId ? shownIds.has(session.lessonId) : !outlineHidden) && (
                     <p className="text-[11px] font-semibold text-blue-700">
                       {session.lessonTitle || ''}
                       {session.lessonTitle && session.topicTitle ? ' • ' : ''}
@@ -1056,7 +1061,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
       )}
 
       {/* Protected Content Section: Only visible once the user is signed in */}
-      {!user ? (
+      {outlineHidden ? null : !user ? (
         <div className="p-6 sm:p-8 rounded-[24px] bg-white border border-[#E2E2DC] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-black flex items-center gap-2">
@@ -1116,7 +1121,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-black flex items-center gap-2">
                 <BookOpen className="w-5 h-5 text-[#245BFF] shrink-0" aria-hidden="true" />
-                <span>What you'll study ({modulesLabel(lessons, course)})</span>
+                <span>What you'll study ({moreHidden ? `${payable.length - lockedPayable.length} of ${modulesLabel(lessons, course)} open` : modulesLabel(lessons, course)})</span>
               </h2>
               <span className="text-[13px] text-[#5E6168]">Open {partWord(course) === 'module' ? 'a module' : 'a sub-module'} to see what's inside.</span>
             </div>
@@ -1128,7 +1133,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
               </div>
             ) : (
               <div className="space-y-6">
-                {groupUnitsByYearAndSemester(lessons, course).map((yearGroup) => (
+                {onlyShown(groupUnitsByYearAndSemester(lessons, course), shownIds).map((yearGroup) => (
                   <div
                     key={yearGroup.yearLabel}
                     className="rounded-[24px] border border-[#E2E2DC] bg-[#F7F7F3] p-4 sm:p-5 space-y-4"
@@ -1377,6 +1382,11 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         </div>
                       </div>
                     ))}
+                {moreHidden && (
+                  <p className="text-[14px] text-[#5E6168]">
+                    {lockedPayable[0].label} is your next module. The one after it shows here once {lockedPayable[0].label} is open.
+                  </p>
+                )}
               </div>
             )}
           </div>

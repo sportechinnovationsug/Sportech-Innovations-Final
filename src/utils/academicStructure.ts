@@ -102,6 +102,21 @@ export function groupUnitsByYearAndSemester(units: Lesson[], course?: CourseLike
     }));
 }
 
+/** Leaves out the parts that are not shown, and every module, semester and year that is then empty. The numbers stay. */
+export const onlyShown = (years: YearUnitGroup[], ids: Set<string>): YearUnitGroup[] =>
+  years
+    .map((y) => ({
+      ...y,
+      semesters: y.semesters
+        .map((s) => ({
+          ...s,
+          units: s.units.filter((u) => ids.has(u.unit.id)),
+          modules: s.modules.map((m) => ({ ...m, units: m.units.filter((u) => ids.has(u.unit.id)) })).filter((m) => m.units.length > 0),
+        }))
+        .filter((s) => s.units.length > 0),
+    }))
+    .filter((y) => y.semesters.length > 0);
+
 const flat = (units: Lesson[], course: CourseLike) => groupUnitsByYearAndSemester(units, course).flatMap((y) => y.semesters.flatMap((s) => s.units));
 
 /** The units in the order in which they are studied. */
