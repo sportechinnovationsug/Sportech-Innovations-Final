@@ -59,3 +59,12 @@ test('Fitness is open, and one line can still hide every door', () => {
   assert.match(read('src/App.tsx'), /const openFitness = \(place: FitnessPlace\) => \{\s*if \(!canOpenFitness\) return;/);
   assert.match(read('src/App.tsx'), /targetPlatform === 'sportech-fitness' && canOpenFitness/);
 });
+
+test('the Fitness logo takes the same files and settings as the other logos', () => {
+  const own = read('src/components/admin/FitnessBrandSection.tsx');
+  assert.match(own, /accept="image\/\*,\.svg"/);
+  for (const part of ['Trim Blank Margins', 'Fit Fully (Contain)', 'Fill Circle (Cover)', 'Stretch (Fill)']) {
+    assert.ok(own.includes(part), part);
+    assert.ok(read('src/components/admin/PodcastLogoCrudSection.tsx').includes(part), part);
+  }
+});

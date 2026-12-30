@@ -224,6 +224,7 @@ Planned with the owner on 27 Dec 2026: 31 small pieces, F1 to F31, each approved
 | EDU-3 | Sports list as in "Our sports offer" (7), and "Not a sport" for courses without a sport. No database change, only rows | ✅ live 30 Dec 2026 (PR #155) |
 | EDU-4 | Coaches page shows loading shapes instead of "No sports added yet" while it loads; a dancer icon for Dance; the subcategory button in the course form fits on a phone | ✅ live 30 Dec 2026 (PR #156) |
 | FIT-A | The Fitness admin screens look and work like Education, Podcast and Shop: same tab bar, titles with counts, list rows with Edit, Show or Hide and Delete, and pop-up windows for adding and editing (`src/components/admin/fitnessAdminUi.tsx`). No change to rules or data | ✅ live 30 Dec 2026 (PR #157) |
+| FIT-B | The Fitness logo takes the same files as the other logos (PNG, SVG, JPG, WebP, GIF, also by link), with the same fit, zoom and trim controls | 🟡 waiting for approval |
 | ACC-1 | Join and Get started open the sign-in form first; "Create an account" is one press away | ✅ live 30 Dec 2026 (PR #155) |
 | F18–F31 | Live classes, coaching, teams, other trainers | ⬜ |
 
