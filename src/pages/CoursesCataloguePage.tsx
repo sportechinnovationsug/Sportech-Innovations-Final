@@ -1,6 +1,7 @@
 import {
-  courseCategories, courseInCategory, courseInSubcategory, courseSubcategories, isForAllLevels, isInformal, placementLines, subcategoryFilterOptions, subcategoryLabels,
+  courseCategories, courseInCategory, courseInSubcategory, courseSubcategories, isInformal, levelTabs, placementLines, subcategoryFilterOptions, subcategoryLabels,
 } from '../utils/educationLevels';
+import { LevelButtons } from '../components/courses/LevelButtons';
 import { categoryInAcademy } from '../utils/categoryAcademies';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { EmptyState } from '../components/common/EmptyState';
@@ -127,6 +128,8 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
   const [selectedSport, setSelectedSport] = useState<string>(selectedSportId || 'all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
+  /** The level button that is pressed in each category. */
+  const [levelOf, setLevelOf] = useState<Record<string, string>>({});
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory || 'all');
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>(initialSubcategory || 'all');
   const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
@@ -796,35 +799,10 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
 
               if (catCourses.length === 0) return null;
 
-              // Collect ordered subcategories for this category (declared + any on courses)
-              const orderedSubNames: string[] = [];
-              const seenSubLower = new Set<string>();
-              (cat.subcategories || []).forEach((s) => {
-                if (s.name && !seenSubLower.has(s.name.toLowerCase())) {
-                  seenSubLower.add(s.name.toLowerCase());
-                  orderedSubNames.push(s.name);
-                }
-              });
-              catCourses.forEach((c) => {
-                courseSubcategories(c, cat.name).forEach((s) => {
-                  if (seenSubLower.has(s.name.toLowerCase())) return;
-                  seenSubLower.add(s.name.toLowerCase());
-                  orderedSubNames.push(s.name);
-                });
-              });
-
-              const groups = orderedSubNames
-                .map((name) => ({
-                  name,
-                  courses: catCourses.filter((c) => courseSubcategories(c, cat.name).some((s) => s.name.toLowerCase() === name.toLowerCase())),
-                }))
-                .filter((group) => group.courses.length > 0)
-                // With an education level chosen, only that group and the courses for all levels are shown.
-                .filter((group) => selectedSubcategory === 'all' || group.name.toLowerCase() === selectedSubcategory.toLowerCase() || isForAllLevels({ subcategory: group.name }));
-              const coursesWithoutSub = catCourses.filter((c) => courseSubcategories(c, cat.name).length === 0);
-              if (groups.length > 0 && coursesWithoutSub.length > 0) {
-                groups.push({ name: 'General', courses: coursesWithoutSub });
-              }
+              // Each course once; the level buttons narrow the list. With a level chosen in the filters they are not needed.
+              const tabs = selectedSubcategory === 'all' ? levelTabs(catCourses, cat) : [];
+              const chosen = tabs.some((t) => t.name === levelOf[cat.id]) ? levelOf[cat.id] : '';
+              const shown = chosen ? catCourses.filter((c) => courseInSubcategory(c, chosen, [cat], cat.name)) : catCourses;
 
               return (
                 <section key={cat.id} className="space-y-5" aria-label={cat.name}>
@@ -854,21 +832,8 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                     )}
                   </div>
 
-                  {groups.length > 0 ? (
-                    <div className="space-y-7">
-                      {groups.map((group) => (
-                        <div key={group.name} className="space-y-3.5">
-                          <h3 className="text-[16px] font-bold text-black">
-                            {group.name}{' '}
-                            <span className="text-[13px] font-medium text-[#5E6168]">{countLabel(group.courses.length)}</span>
-                          </h3>
-                          <div className={courseGrid}>{group.courses.map((course) => renderCourseCard(course, 'h4'))}</div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className={courseGrid}>{catCourses.map((course) => renderCourseCard(course, 'h3'))}</div>
-                  )}
+                  <LevelButtons category={cat.name} total={catCourses.length} tabs={tabs} value={chosen} onChange={(name) => setLevelOf((prev) => ({ ...prev, [cat.id]: name }))} />
+                  <div className={courseGrid}>{shown.map((course) => renderCourseCard(course, 'h3'))}</div>
                 </section>
               );
             })}

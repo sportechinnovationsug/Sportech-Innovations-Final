@@ -163,3 +163,16 @@ export const coursesToRename = (before: CourseCategory, after: CourseCategory, c
     const next = renamePlacements(coursePlacements(c), before, after);
     return next ? [{ ...c, ...placementFields(next) }] : [];
   });
+
+/**
+ * The level buttons above the courses of one category: each level that a course there names, and how many courses
+ * it shows (courses for all levels count everywhere). Empty when buttons would change nothing.
+ */
+export const levelTabs = (courses: Placed[], category: Pick<CourseCategory, 'name' | 'subcategories'>): { name: string; count: number }[] => {
+  const used = courses.flatMap((c) => courseSubcategories(c, category.name).map((s) => s.name));
+  const names = [...(category.subcategories || []).map((s) => s.name), ...used].filter(
+    (n, i, all) => !isAll({ name: n }) && !(category.subcategories || []).some((s) => s.id === ALL_LEVELS_ID && same(s.name, n)) && all.findIndex((x) => same(x, n)) === i && used.some((u) => same(u, n))
+  );
+  const tabs = names.map((name) => ({ name, count: courses.filter((c) => courseInSubcategory(c, name, [category], category.name)).length }));
+  return tabs.some((t) => t.count < courses.length) ? tabs : [];
+};
