@@ -50,7 +50,7 @@ import { UnitRichContentViewer } from '../components/education/UnitRichContentVi
 import { CourseUnitOrderModal } from '../components/education/CourseUnitOrderModal';
 import { ConfirmDialogModal } from '../components/ConfirmDialogModal';
 import { getCourseCoverImage } from '../utils/courseImages';
-import { countModules, groupUnitsByYearAndSemester, modulesLabel, partsLabel, partWord, unitNumber } from '../utils/academicStructure';
+import { countModules, courseTerms, groupUnitsByYearAndSemester, modulesLabel, partsLabel, partWord, unitNumber } from '../utils/academicStructure';
 import { ModuleHeading } from '../components/courses/ModuleHeading';
 import { isMaterialVisibleToLearner } from '../utils/approvalHelpers';
 import { resolveCoursePricing, useForexRate } from '../utils/forex';
@@ -469,9 +469,9 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                   {line}
                 </span>
               ))}
-              {(course.year || course.semester) && (
+              {courseTerms(course) && (
                 <span className="px-2.5 py-1 rounded-full text-[12px] font-medium bg-white text-black border border-[#E2E2DC]">
-                  {course.year || 'Year 1'}{course.semester ? `, ${course.semester}` : ''}
+                  {courseTerms(course)}
                 </span>
               )}
             </div>

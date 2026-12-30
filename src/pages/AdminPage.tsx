@@ -147,6 +147,7 @@ import {
   moveModule,
   moveUnit,
   countModules,
+  courseTerms,
   modulesLabel,
   partWord,
   orderedModules,
@@ -4364,11 +4365,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                   {placementLines(course).map((line) => (
                                     <span key={line} className="px-1.5 py-0.5 rounded font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200">{line}</span>
                                   ))}
-                                  {(course.year || course.semester) && (
+                                  {courseTerms(course) && (
                                     <>
                                       <span>•</span>
                                       <span className="px-1.5 py-0.5 rounded font-semibold text-blue-800 bg-blue-50 border border-blue-200">
-                                        {[course.year, course.semester].filter(Boolean).join(' • ')}
+                                        {courseTerms(course)}
                                       </span>
                                     </>
                                   )}

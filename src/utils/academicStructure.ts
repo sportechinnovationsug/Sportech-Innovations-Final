@@ -157,3 +157,13 @@ export const partWord = (course: CourseLike): 'sub-module' | 'module' => (ordere
 
 /** "25 sub-modules" or "3 modules". */
 export const partsLabel = (n: number, course: CourseLike): string => plural(n, partWord(course));
+
+/** When the course is studied: "Year 1, Semester 1", "Year 1" for a whole year, or "Year 1 to Year 2". The modules decide, if there are any. */
+export function courseTerms(course: CourseLike): string {
+  const modules = orderedModules(course);
+  if (!modules.length) return course?.year || course?.semester ? [course.year || 'Year 1', course.semester].filter(Boolean).join(', ') : '';
+  const first = modules[0];
+  const last = modules[modules.length - 1];
+  if (first.year !== last.year) return `${first.year} to ${last.year}`;
+  return first.semester === last.semester ? `${first.year}, ${first.semester}` : first.year;
+}
