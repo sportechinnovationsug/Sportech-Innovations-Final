@@ -1,7 +1,7 @@
 // A learner pays for a whole module, opens any module they have, and follows the order inside it (owner's wish, 30 Dec 2026).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lockedModules, moduleFee, payableModuleOf, payableModules, wholeModules } from '../src/utils/modulePayment';
+import { checkRequest, lockedModules, moduleFee, payableModuleOf, payableModules, wholeModules } from '../src/utils/modulePayment';
 import { computeUnitOrderSummary, getEnrolmentUnitAccess, isOwnedUnitSequentiallyUnlocked, modulePriceError, readPrice, typedModulePrices } from '../src/utils/unitPricing';
 import type { CourseModule, Enrolment, Lesson, Progress } from '../src/types';
 
@@ -64,4 +64,25 @@ test('typed module prices are the prices, and the course costs their sum', () =>
 test('a price is a whole number of shillings', () => {
   assert.deepEqual(['50,000', 'UGX 50 000', '50000', '1.5', '', 'abc'].map(readPrice), [50000, 50000, 50000, null, null, null]);
   assert.deepEqual(['999', '1000', '5,000,000', '5,000,001', ''].map(modulePriceError), [true, false, false, true, true]);
+});
+
+test('a payment is confirmed by the prices of the course, not by what the request says', () => {
+  const typed = { ...course, priceUgx: 95000, modules: [{ ...mod('lit'), priceUgx: 50000 }, { ...mod('math'), priceUgx: 33000 }, { ...mod('project', true), priceUgx: 12000 }] };
+  const asks = (order: object, more: object = {}) => ({ id: 'e', status: 'pending_payment', paymentOrders: [{ id: 'o', status: 'requested', scope: 'partial_units', unitIds: [], amountUgx: 0, ...order }], ...more }) as unknown as Enrolment;
+  const fair = checkRequest(asks({ unitIds: ['l1', 'l2', 'p'], amountUgx: 62000 }), typed, units)!;
+  assert.deepEqual([fair.amountUgx, fair.differs, fair.scope, fair.whole], [62000, false, 'partial_units', false]);
+  assert.deepEqual(fair.modules, [{ title: 'Module 1: lit', priceUgx: 50000 }, { title: 'Module 3: project', priceUgx: 12000 }]);
+  // Changed in the browser: another amount, or only one part of a module.
+  const cheap = checkRequest(asks({ scope: 'full', unitIds: ['l1'], amountUgx: 1 }), typed, units)!;
+  assert.deepEqual([cheap.amountUgx, cheap.requestedUgx, cheap.differs, cheap.whole, cheap.unitIds.length], [95000, 1, true, true, 5]);
+  assert.deepEqual(checkRequest(asks({ unitIds: ['m1'], amountUgx: 33000 }), typed, units)!.unitIds, ['m1', 'm2']);
+  // What the learner already has is not charged again; the last module completes the course.
+  const last = checkRequest(asks({ scope: 'full', unitIds: ['p'], amountUgx: 12000 }, { status: 'active', accessScope: 'partial_units', paidUnitIds: ['l1', 'l2', 'm1', 'm2'] }), typed, units)!;
+  assert.deepEqual([last.amountUgx, last.scope, last.whole, last.differs], [12000, 'full', false, false]);
+  // Hidden drafts are not part of it, and nothing to open means nothing to confirm.
+  const draft = { ...unit('l3', 'lit'), publicationStatus: 'draft' } as Lesson;
+  assert.deepEqual(checkRequest(asks({ unitIds: ['l1', 'l3'], amountUgx: 50000 }), typed, [...units, draft])!.unitIds, ['l1', 'l2']);
+  assert.equal(checkRequest(asks({ unitIds: ['gone'] }), typed, units), null);
+  assert.equal(checkRequest(asks({ unitIds: ['l1'] }), typed, []), null);
+  assert.equal(checkRequest({ id: 'e', status: 'active', paymentOrders: [] } as unknown as Enrolment, typed, units), null);
 });

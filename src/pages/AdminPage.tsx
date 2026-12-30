@@ -1,5 +1,6 @@
 import { ModulePricesDialog } from '../components/admin/ModulePricesDialog';
-import { moduleFee, payableModuleOf, payableModules } from '../utils/modulePayment';
+import { ConfirmPaymentDialog } from '../components/admin/ConfirmPaymentDialog';
+import { checkRequest, moduleFee, payableModuleOf, payableModules, waitingRequest } from '../utils/modulePayment';
 import { ModuleHeading } from '../components/courses/ModuleHeading';
 import { CourseModuleDialog } from '../components/admin/CourseModuleDialog';
 import { ModuleActions, MoveButtons } from '../components/admin/ModuleActions';
@@ -1532,7 +1533,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   }, [materials, submissions, interactions, courseSuggestions]);
 
   // Every hook must run before the early returns below, on every render (task 9.11).
-  const [confirmingEnrolmentId, setConfirmingEnrolmentId] = useState<string | null>(null);
+  const [confirmingEnrolment, setConfirmingEnrolment] = useState<Enrolment | null>(null);
 
   if (authLoading) {
     return (
@@ -2417,28 +2418,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         return categoryInAcademy(c, selectedAdminService);
       });
 
-  // Task 4.1: an Education admin confirms a learner's payment request, which unlocks the course.
-  // (Its state is declared with the other hooks, before the early returns: task 9.11.)
-  const handleConfirmEnrolmentPayment = async (enr: Enrolment) => {
-    const request = [...(enr.paymentOrders || [])].reverse().find((o) => o.status === 'requested');
-    if (!request) return;
-    const ok = window.confirm(
-      `Confirm that you have received ${formatUgx(request.amountUgx || 0)} for "${enr.courseTitle}"?\n\nThis unlocks the course for this learner.`
-    );
-    if (!ok) return;
-    setActionError(null);
-    setActionSuccess(null);
-    setConfirmingEnrolmentId(enr.id);
-    const res = await educationService.confirmEnrolmentPayment(enr);
-    setConfirmingEnrolmentId(null);
-    if (res.success && res.enrolment) {
-      const updated = res.enrolment;
-      setEnrolments((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
-      setActionSuccess(res.message);
-    } else {
-      setActionError(res.message);
-    }
+  const learnerName = (uid: string): string => {
+    const u = allUsers.find((x) => x.uid === uid);
+    return [u?.displayName, u?.email].filter(Boolean).join(', ') || uid;
   };
+
+  /** Learners who wait for their payment to be confirmed, in every academy that this administrator sees. */
+  const waitingEnrolments = enrolments.filter((e) => e.status !== 'cancelled' && waitingRequest(e));
 
   const filteredEnrolments = selectedAdminService === 'all'
     ? enrolments
@@ -3284,7 +3270,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               <span>Enquiries</span>
             </button>
           </div>
-        ) : (activeTab === 'materials' || activeTab === 'grading' || activeTab === 'courses' || activeTab === 'categories' || activeTab === 'sports' || activeTab === 'educators' || activeTab === 'logos-slogans' || activeTab === 'partner-logos' || activeTab === 'sport-logos' || activeTab === 'service-carousels' || activeTab === 'news-cms' || activeTab === 'page-editor' || activeTab === 'approvals' || activeTab === 'admin-accounts') && (
+        ) : (activeTab === 'materials' || activeTab === 'grading' || activeTab === 'courses' || activeTab === 'categories' || activeTab === 'sports' || activeTab === 'educators' || activeTab === 'logos-slogans' || activeTab === 'partner-logos' || activeTab === 'sport-logos' || activeTab === 'service-carousels' || activeTab === 'news-cms' || activeTab === 'page-editor' || activeTab === 'approvals' || activeTab === 'enrolments' || activeTab === 'admin-accounts') && (
           <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full text-xs">
             {canManageAdmins && (
               <button
@@ -3311,6 +3297,18 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             >
               <Shield className="w-3.5 h-3.5" />
               <span>Approvals{pendingApprovalsCount > 0 ? ` (${pendingApprovalsCount})` : ''}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('enrolments')}
+              className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                activeTab === 'enrolments'
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-white/60'
+              }`}
+            >
+              <Coins className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Enrolments{waitingEnrolments.length > 0 ? ` (${waitingEnrolments.length})` : ''}</span>
             </button>
             <button
               type="button"
@@ -5328,6 +5326,33 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <span className="text-xs text-slate-500 font-medium">Total Enrolled: {filteredEnrolments.length}</span>
           </div>
 
+          <section aria-label="Waiting for payment" className="space-y-3">
+            <h3 className="text-base font-bold text-slate-900">Waiting for payment ({waitingEnrolments.length})</h3>
+            {waitingEnrolments.length === 0 && <p className="text-sm text-slate-600">Nobody is waiting. A request for a paid course shows here.</p>}
+            {waitingEnrolments.map((enr) => {
+              const request = waitingRequest(enr)!;
+              const course = courses.find((c) => c.id === enr.courseId);
+              const checked = course ? checkRequest(enr, course, courseLessonsMap[enr.courseId] || [], forexRateData.ugxPerUsd) : null;
+              return (
+                <div key={enr.id} className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0 space-y-0.5 text-sm text-slate-700">
+                    <p className="font-bold text-slate-900 break-words">{learnerName(enr.userId)}</p>
+                    <p className="break-words">{enr.courseTitle}</p>
+                    <p>
+                      {request.scope === 'full' ? (enr.status === 'active' ? 'All other modules' : 'Whole course') : moduleCountText(enr.courseId, request.unitIds)}
+                      {checked && <strong className="text-slate-900"> · {formatUgx(checked.amountUgx)}</strong>}
+                      {request.requestedAt ? ` · ${safeFormatDate(request.requestedAt)}` : ''}
+                    </p>
+                    {checked?.differs && <p className="font-semibold text-amber-800">The request says {formatUgx(checked.requestedUgx)}. Please check.</p>}
+                  </div>
+                  <button type="button" onClick={() => setConfirmingEnrolment(enr)} className="min-h-[44px] shrink-0 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer">
+                    Mark as paid
+                  </button>
+                </div>
+              );
+            })}
+          </section>
+
           {/* Explicit Role Boundary Notice (Educators cannot add or remove learners) */}
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-start gap-2.5">
             <Lock className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
@@ -5359,7 +5384,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   filteredEnrolments.map((enr) => {
                     const isCancelled = enr.status === 'cancelled';
                     const isPartial = enr.accessScope === 'partial_units';
-                    const paymentRequest = [...(enr.paymentOrders || [])].reverse().find((o) => o.status === 'requested');
+                    const paymentRequest = waitingRequest(enr);
+                    const requestCourse = paymentRequest && courses.find((c) => c.id === enr.courseId);
+                    const checkedRequest = requestCourse ? checkRequest(enr, requestCourse, courseLessonsMap[enr.courseId] || [], forexRateData.ugxPerUsd) : null;
                     const isAwaitingPayment = enr.status === 'pending_payment';
                     return (
                       <tr key={enr.id} className="hover:bg-slate-50 transition-colors">
@@ -5379,7 +5406,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           {paymentRequest && (
                             <div className="text-[11px] text-black mt-0.5">
                               Requested: {paymentRequest.scope === 'full' ? 'full course' : moduleCountText(enr.courseId, paymentRequest.unitIds)}
-                              {' · '}{formatUgx(paymentRequest.amountUgx || 0)}
+                              {checkedRequest ? ` · ${formatUgx(checkedRequest.amountUgx)}` : ''}
+                              {checkedRequest?.differs && <span className="mt-0.5 block font-semibold text-amber-800">The request says {formatUgx(checkedRequest.requestedUgx)}. Please check.</span>}
                             </div>
                           )}
                           {typeof enr.paidAmountUgx === 'number' && (
@@ -5407,12 +5435,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           {paymentRequest && (
                             <button
                               type="button"
-                              onClick={() => handleConfirmEnrolmentPayment(enr)}
-                              disabled={confirmingEnrolmentId === enr.id}
+                              onClick={() => setConfirmingEnrolment(enr)}
                               className="px-2.5 py-1 rounded-lg bg-[#245BFF] hover:bg-[#1A46D6] text-white text-xs font-semibold inline-flex items-center gap-1 transition-colors disabled:opacity-50 cursor-pointer"
                             >
                               <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                              <span>{confirmingEnrolmentId === enr.id ? 'Confirming…' : 'Mark as paid'}</span>
+                              <span>Mark as paid</span>
                             </button>
                           )}
                           <button
@@ -7666,6 +7693,20 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         </div>
       )}
 
+      {isAdmin && confirmingEnrolment && (
+        <ConfirmPaymentDialog
+          enrolment={confirmingEnrolment}
+          learner={learnerName(confirmingEnrolment.userId)}
+          ugxPerUsd={forexRateData.ugxPerUsd}
+          onClose={() => setConfirmingEnrolment(null)}
+          onDone={(updated, message) => {
+            setEnrolments((prev) => prev.map((e) => (e.id === updated.id ? updated : e)));
+            setConfirmingEnrolment(null);
+            setActionError(null);
+            setActionSuccess(message);
+          }}
+        />
+      )}
       {isAdmin && pricesFor && (
         <ModulePricesDialog
           course={pricesFor}
