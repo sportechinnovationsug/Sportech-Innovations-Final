@@ -34,8 +34,10 @@ export interface CourseEmailData {
   learnerName: string;
   /** Money expected or received, in UGX. */
   amountUgx?: number | null;
-  /** The learner already has the course and asks for more units. */
+  /** The learner already has modules of the course and asks for more. */
   moreUnits?: boolean;
+  /** The chosen modules, when it is not the whole course. The price is there when the course has module prices. */
+  modules?: { name: string; priceUgx?: number | null }[] | null;
 }
 
 export type OrderEmailKind = 'placed' | 'paid' | 'confirmed' | 'processing' | 'dispatched' | 'delivered' | 'cancelled';
@@ -120,7 +122,7 @@ ${l.message ? `<p style="margin:0 0 6px;font-size:13px;color:${GREY}">Message</p
     l.heading,
     '',
     ...l.paragraphs.flatMap((x) => [line(x, 600), '']),
-    ...(l.rows || []).map(([a, b]) => `${line(a, 200)}: ${line(b)}`),
+    ...(l.rows || []).map(([a, b]) => line(b) ? `${line(a, 200)}: ${line(b)}` : line(a, 200)),
     ...(l.rows?.length ? [''] : []),
     ...(l.details || []).map(([a, b]) => `${line(a)}: ${line(b, 300)}`),
     ...(l.details?.length ? [''] : []),
@@ -214,23 +216,40 @@ export function orderEmail(kind: OrderEmailKind, o: OrderEmailData, site: string
   });
 }
 
+const MODULES_SHOWN = 20;
+const courseModules = (c: CourseEmailData): { name: string; priceUgx?: number | null }[] => (Array.isArray(c.modules) ? c.modules : []).filter((m) => line(m?.name));
+
+/** One line for each module and what they cost together. Without modules: the fee of the whole course. */
+function courseRows(c: CourseEmailData, total: string): Array<[string, string]> | undefined {
+  const modules = courseModules(c);
+  const rows = modules.slice(0, MODULES_SHOWN).map((m): [string, string] => [line(m.name, 180), m.priceUgx ? ugx(m.priceUgx) : '']);
+  if (modules.length > MODULES_SHOWN) rows.push([`and ${modules.length - MODULES_SHOWN} more modules`, '']);
+  if (c.amountUgx) rows.push([modules.length ? total : total === 'Amount paid' ? total : 'Course fee', ugx(c.amountUgx)]);
+  return rows.length ? rows : undefined;
+}
+
 /** Emails to the learner about one paid course. */
 export function courseEmail(kind: CourseEmailKind, c: CourseEmailData, site: string): EmailMessage {
   const title = line(c.courseTitle, 120) || 'your course';
   const opened = kind === 'opened';
+  const n = courseModules(c).length;
+  const what = n === 1 ? 'module' : 'modules';
+  const is = n === 1 ? 'is' : 'are';
+  const it = n === 1 ? 'it' : 'they';
   return build({
     service: 'Sportech Education',
-    subject: opened ? `Your course is open: ${title}` : `We received your request: ${title}`,
-    heading: opened ? 'Your course is open' : 'We received your course request',
+    subject: opened ? (n ? `Your ${what} ${is} open: ${title}` : `Your course is open: ${title}`) : `We received your request: ${title}`,
+    heading: opened ? (n ? `Your ${what} ${is} open` : 'Your course is open') : n ? 'We received your request' : 'We received your course request',
     paragraphs: opened
-      ? [`Welcome, ${firstName(c.learnerName)}. You can start learning ${title} now.`]
+      ? [n ? `Hello ${firstName(c.learnerName)}, you can start learning now. ${n === 1 ? 'This module' : 'These modules'} of ${title} ${is} open:` : `Welcome, ${firstName(c.learnerName)}. You can start learning ${title} now.`]
       : [
-          `Thank you, ${firstName(c.learnerName)}. You asked ${c.moreUnits ? 'for more modules of' : 'to join'} ${title}.`,
-          c.moreUnits
-            ? 'The modules open once Sportech Education confirms your payment. We will email you when they do.'
+          `Thank you, ${firstName(c.learnerName)}. You asked ${n ? `for ${c.moreUnits ? `${n} more` : n} ${what} of` : c.moreUnits ? 'for more modules of' : 'to join'} ${title}.`,
+          n || c.moreUnits
+            ? `The ${n ? what : 'modules'} ${n === 1 ? 'opens' : 'open'} once Sportech Education confirms your payment. We will email you when ${n ? it : 'they'} ${n === 1 ? 'does' : 'do'}.`
             : 'The course opens once Sportech Education confirms your payment. We will email you when it does.',
         ],
-    rows: c.amountUgx ? [[opened ? 'Amount paid' : 'Course fee', ugx(c.amountUgx)]] : undefined,
+    rows: courseRows(c, opened ? 'Amount paid' : 'To pay'),
+    total: n > 0 && Boolean(c.amountUgx),
     button: { label: opened ? 'Start learning' : 'See my courses', url: `${site}/?section=sportech-education` },
     reason: 'You received this email because of a course request made with your Sportech account.',
   });
@@ -255,12 +274,15 @@ export function ownerOrderEmail(o: OrderEmailData, site: string): EmailMessage {
 
 export function ownerCourseEmail(c: CourseEmailData, site: string): EmailMessage {
   const title = line(c.courseTitle, 120) || 'a course';
+  const n = courseModules(c).length;
+  const asked = n ? `for ${c.moreUnits ? `${n} more` : n} ${n === 1 ? 'module' : 'modules'} of` : c.moreUnits ? 'for more modules of' : 'to join';
   return build({
     service: 'Sportech Education',
     subject: `New course request: ${title}`,
     heading: 'A learner is waiting for you',
-    paragraphs: [`${line(c.learnerName, 100) || 'A learner'} asked ${c.moreUnits ? 'for more modules of' : 'to join'} ${title}. Confirm the payment in the admin page to open ${c.moreUnits ? 'them' : 'the course'}.`],
-    rows: c.amountUgx ? [['Course fee', ugx(c.amountUgx)]] : undefined,
+    paragraphs: [`${line(c.learnerName, 100) || 'A learner'} asked ${asked} ${title}. Confirm the payment in the admin page to open ${n === 1 ? 'it' : n || c.moreUnits ? 'them' : 'the course'}.`],
+    rows: courseRows(c, 'To pay'),
+    total: n > 0 && Boolean(c.amountUgx),
     button: { label: 'Open the admin page', url: `${site}/?section=sportech-education` },
     reason: 'You received this email because you manage Sportech Education.',
     internal: true,

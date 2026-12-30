@@ -47,3 +47,28 @@ test('pickup orders are not described as deliveries', () => {
   assert.match(e.text, /Pickup point: Lugogo, Kampala/);
   assert.match(orderEmail('delivered', pickup, site).subject, /collected/);
 });
+
+test('a request for modules names them with their price, never the fee of the whole course', () => {
+  const c = { courseTitle: 'ICT', learnerName: 'Grace Akello', amountUgx: 85000, moreUnits: false, modules: [{ name: 'Module 1: Literacy', priceUgx: 50000 }, { name: 'Module 3: <b>Networking</b>', priceUgx: 35000 }] };
+  for (const e of [courseEmail('requested', c, site), ownerCourseEmail(c, site)]) {
+    assert.match(e.text, /for 2 modules of ICT/);
+    assert.match(e.text, /Module 1: Literacy: UGX 50,000/);
+    assert.match(e.text, /To pay: UGX 85,000/);
+    assert.doesNotMatch(e.text, /Course fee/);
+    assert.ok(e.html.includes('&lt;b&gt;Networking') && !e.html.includes('<b>Networking'));
+  }
+  const one = { ...c, moreUnits: true, amountUgx: 35000, modules: [{ name: 'Module 3: Networking' }] };
+  assert.match(courseEmail('requested', one, site).text, /for 1 more module of ICT[\s\S]*The module opens once[\s\S]*when it does\.[\s\S]*Module 3: Networking\nTo pay: UGX 35,000/);
+  const opened = courseEmail('opened', one, site);
+  assert.equal(opened.subject, 'Your module is open: ICT');
+  assert.match(opened.text, /This module of ICT is open:[\s\S]*Module 3: Networking\nAmount paid: UGX 35,000/);
+  // Many modules stay readable.
+  assert.match(courseEmail('requested', { ...c, modules: Array.from({ length: 25 }, (_, i) => ({ name: `Module ${i + 1}: M` })) }, site).text, /Module 20: M\nand 5 more modules/);
+});
+
+test('a request for the whole course reads as before', () => {
+  const c = { courseTitle: 'ICT', learnerName: 'Grace', amountUgx: 105000, modules: null };
+  assert.match(courseEmail('requested', c, site).text, /You asked to join ICT\.[\s\S]*Course fee: UGX 105,000/);
+  assert.match(courseEmail('opened', c, site).text, /Your course is open[\s\S]*Amount paid: UGX 105,000/);
+  assert.match(ownerCourseEmail(c, site).text, /asked to join ICT\. Confirm the payment in the admin page to open the course\.[\s\S]*Course fee: UGX 105,000/);
+});
