@@ -34,6 +34,12 @@ export interface CourseSubcategory {
   sortOrder?: number;
 }
 
+/** One category of a course, with its subcategories there. */
+export interface CoursePlacement {
+  category: string;
+  subcategories: { id: string; name: string }[];
+}
+
 export interface CourseCategory {
   id: string;
   name: string;
@@ -87,6 +93,8 @@ export interface Course extends Omit<CurriculumQualitySpec, 'prerequisites'> {
   category: string;
   subcategoryId?: string;
   subcategory?: string;
+  /** All categories; the first is also in category and subcategory (see src/utils/educationLevels.ts). */
+  placements?: CoursePlacement[];
   year?: string;
   semester?: string;
   description: string;

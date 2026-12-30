@@ -1,4 +1,4 @@
-import { subcategoryLabel } from '../utils/educationLevels';
+import { placementSummary } from '../utils/educationLevels';
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { applyFreeTrial, freeTrialDaysLeft, isTrialEnrolment, NO_FREE_TRIAL, type FreeTrialInfo } from '../utils/freeTrial';
@@ -1377,7 +1377,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         </span>
                         {course?.category && (
                           <span className="px-2 py-1 rounded text-[10px] font-bold bg-white/90 text-black shadow-xs border border-[#E6E6E0]">
-                            {course.category}{course.subcategory ? ` › ${subcategoryLabel(course)}` : ''}
+                            {placementSummary(course)}
                           </span>
                         )}
                       </div>
@@ -1714,7 +1714,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           </span>
                           {course?.category && (
                             <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-[#245BFF]/10 text-[#245BFF] border border-[#245BFF]/20">
-                              {course.category}{course.subcategory ? ` › ${subcategoryLabel(course)}` : ''}
+                              {placementSummary(course)}
                             </span>
                           )}
                           <span className="text-[10px] text-slate-500 font-medium">

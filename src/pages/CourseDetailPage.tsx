@@ -1,4 +1,4 @@
-import { subcategoryLabel } from '../utils/educationLevels';
+import { placementLines } from '../utils/educationLevels';
 import React, { useEffect, useState } from 'react';
 import { applyFreeTrial, freeTrialDaysLeft, isTrialEnrolment, isTrialCourse, NO_FREE_TRIAL, type FreeTrialInfo } from '../utils/freeTrial';
 import {
@@ -462,11 +462,11 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
               <span className="px-2.5 py-1 rounded-full text-[12px] font-semibold bg-white text-black border border-[#E2E2DC]">
                 {academyName}
               </span>
-              {course.category && (
-                <span className="px-2.5 py-1 rounded-full text-[12px] font-medium bg-white text-black border border-[#E2E2DC]">
-                  {course.category}{course.subcategory ? ` › ${subcategoryLabel(course)}` : ''}
+              {placementLines(course).map((line) => (
+                <span key={line} className="px-2.5 py-1 rounded-2xl text-[12px] font-medium bg-white text-black border border-[#E2E2DC]">
+                  {line}
                 </span>
-              )}
+              ))}
               {(course.year || course.semester) && (
                 <span className="px-2.5 py-1 rounded-full text-[12px] font-medium bg-white text-black border border-[#E2E2DC]">
                   {course.year || 'Year 1'}{course.semester ? `, ${course.semester}` : ''}

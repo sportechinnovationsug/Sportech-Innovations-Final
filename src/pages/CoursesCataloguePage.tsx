@@ -1,4 +1,6 @@
-import { courseInSubcategory, isInformal, subcategoryFilterOptions, subcategoryLabel } from '../utils/educationLevels';
+import {
+  courseCategories, courseInCategory, courseInSubcategory, courseSubcategories, isForAllLevels, isInformal, placementLines, subcategoryFilterOptions, subcategoryLabels,
+} from '../utils/educationLevels';
 import { categoryInAcademy } from '../utils/categoryAcademies';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { EmptyState } from '../components/common/EmptyState';
@@ -263,18 +265,17 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
       const matchesSearch =
         (c.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (c.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (c.category || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (c.subcategory || '').toLowerCase().includes(searchTerm.toLowerCase());
+        placementLines(c).join(' ').toLowerCase().includes(searchTerm.toLowerCase());
 
       // 3. Category filter
       const matchesCategory =
         selectedCategory === 'all' ||
-        c.category?.toLowerCase() === selectedCategory.toLowerCase();
+        courseInCategory(c, selectedCategory);
 
       // 3b. Subcategory filter
       const matchesSubcategory =
         selectedSubcategory === 'all' ||
-        courseInSubcategory(c, selectedSubcategory, categories);
+        courseInSubcategory(c, selectedSubcategory, categories, selectedCategory === 'all' ? undefined : selectedCategory);
 
       // 4. Sport filter (in relation to the sport selected)
       const matchesSport =
@@ -297,17 +298,18 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     // Check if courses in this app have any additional categories not yet registered
     courses.forEach((c) => {
       if (activePlatform && c.serviceId !== activePlatform) return;
-      if (c.category && !knownNames.has(c.category.toLowerCase())) {
-        knownNames.add(c.category.toLowerCase());
+      courseCategories(c).forEach((name) => {
+        if (knownNames.has(name.toLowerCase())) return;
+        knownNames.add(name.toLowerCase());
         list.push({
-          id: `cat-${c.category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-          name: c.category,
-          slug: c.category.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-          description: `Courses focused on ${c.category}.`,
+          id: `cat-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+          name,
+          slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          description: `Courses focused on ${name}.`,
           icon: 'BookOpen',
           serviceId: c.serviceId,
         });
-      }
+      });
     });
 
     return list;
@@ -326,8 +328,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     });
     courses.forEach((c) => {
       if (activePlatform && c.serviceId !== activePlatform) return;
-      if (selectedCategory !== 'all' && c.category?.toLowerCase() !== selectedCategory.toLowerCase()) return;
-      if (c.subcategory) names.add(c.subcategory);
+      courseSubcategories(c, selectedCategory === 'all' ? undefined : selectedCategory).forEach((s) => names.add(s.name));
     });
     return subcategoryFilterOptions(Array.from(names));
   }, [displayCategories, courses, activePlatform, selectedCategory]);
@@ -409,7 +410,8 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
       isInformal(course) ? '' : course.level,
     ].filter(Boolean);
     const topics = [
-      subcategoryLabel(course),
+      ...subcategoryLabels(course).slice(0, 3),
+      subcategoryLabels(course).length > 3 ? `+${subcategoryLabels(course).length - 3} more` : '',
       sportName,
       course.year || course.semester
         ? `${course.year || 'Year 1'}${course.semester ? `, ${course.semester}` : ''}`
@@ -428,7 +430,8 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
 
             <div className="absolute top-3 left-3 right-14 flex gap-1.5 flex-wrap">
               {!activePlatform && <span className={`${cardChipLight} !bg-white`}>{academyLabel(course.serviceId)}</span>}
-              {course.category && <span className={`${cardChipLight} !bg-white`}>{course.category}</span>}
+              {courseCategories(course).slice(0, 3).map((name) => <span key={name} className={`${cardChipLight} !bg-white`}>{name}</span>)}
+              {courseCategories(course).length > 3 && <span className={`${cardChipLight} !bg-white`}>+{courseCategories(course).length - 3} more</span>}
             </div>
 
             <div className="absolute top-3 right-3 z-10">
@@ -671,7 +674,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                     id: cat.id,
                     name: cat.name,
                     label: cat.name,
-                    count: academyCourses.filter((c) => c.category?.toLowerCase() === cat.name.toLowerCase()).length,
+                    count: academyCourses.filter((c) => courseInCategory(c, cat.name)).length,
                   })),
                 ].map((option) => {
                   const isSelected = selectedCategory.toLowerCase() === option.name.toLowerCase();
@@ -788,7 +791,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
             .filter((cat) => selectedCategory === 'all' || cat.name.toLowerCase() === selectedCategory.toLowerCase())
             .map((cat) => {
               const catCourses = filteredCourses.filter(
-                (c) => c.category?.toLowerCase() === cat.name.toLowerCase()
+                (c) => courseInCategory(c, cat.name)
               );
 
               if (catCourses.length === 0) return null;
@@ -803,19 +806,22 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                 }
               });
               catCourses.forEach((c) => {
-                if (c.subcategory && !seenSubLower.has(c.subcategory.toLowerCase())) {
-                  seenSubLower.add(c.subcategory.toLowerCase());
-                  orderedSubNames.push(c.subcategory);
-                }
+                courseSubcategories(c, cat.name).forEach((s) => {
+                  if (seenSubLower.has(s.name.toLowerCase())) return;
+                  seenSubLower.add(s.name.toLowerCase());
+                  orderedSubNames.push(s.name);
+                });
               });
 
               const groups = orderedSubNames
                 .map((name) => ({
                   name,
-                  courses: catCourses.filter((c) => (c.subcategory || '').toLowerCase() === name.toLowerCase()),
+                  courses: catCourses.filter((c) => courseSubcategories(c, cat.name).some((s) => s.name.toLowerCase() === name.toLowerCase())),
                 }))
-                .filter((group) => group.courses.length > 0);
-              const coursesWithoutSub = catCourses.filter((c) => !c.subcategory || !c.subcategory.trim());
+                .filter((group) => group.courses.length > 0)
+                // With an education level chosen, only that group and the courses for all levels are shown.
+                .filter((group) => selectedSubcategory === 'all' || group.name.toLowerCase() === selectedSubcategory.toLowerCase() || isForAllLevels({ subcategory: group.name }));
+              const coursesWithoutSub = catCourses.filter((c) => courseSubcategories(c, cat.name).length === 0);
               if (groups.length > 0 && coursesWithoutSub.length > 0) {
                 groups.push({ name: 'General', courses: coursesWithoutSub });
               }

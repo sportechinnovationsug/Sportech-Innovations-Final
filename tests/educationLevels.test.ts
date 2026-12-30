@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import type { Course, CourseCategory } from '../src/types';
 import {
   EDUCATION_LEVELS, certificateSubcategory, courseInSubcategory, coursesToRename, coursesUsing, missingLevels, subcategoryFilterOptions,
-  subcategoryLabel, withLevels,
+  courseCategories, coursePlacements, placementFields, placementLines, placementSummary, subcategoryLabels, toggleSubcategory, withLevels,
 } from '../src/utils/educationLevels';
 
 const ids = EDUCATION_LEVELS.map((l) => l.id);
@@ -27,9 +27,9 @@ test('a course for all levels is found under every subcategory its own category 
 });
 
 test('only an informal course shows its level next to the subcategory', () => {
-  assert.equal(subcategoryLabel(course({ subcategory: 'Informal Learning', level: 'Advanced' })), 'Informal Learning · Advanced');
-  assert.equal(subcategoryLabel(course({ subcategory: 'Diploma', level: 'Advanced' })), 'Diploma');
-  assert.equal(subcategoryLabel(course({})), '');
+  assert.deepEqual(subcategoryLabels(course({ subcategory: 'Informal Learning', level: 'Advanced' })), ['Informal Learning · Advanced']);
+  assert.deepEqual(subcategoryLabels(course({ subcategory: 'Diploma', level: 'Advanced' })), ['Diploma']);
+  assert.deepEqual(subcategoryLabels(course({})), []);
 });
 
 test('a certificate never names an education level', () => {
@@ -57,4 +57,37 @@ test('courses follow a new name, and a subcategory in use is known', () => {
   assert.deepEqual(coursesToRename(science, { ...science, name: 'Sciences' }, list).map((c) => [c.id, c.category]), [['1', 'Sciences'], ['3', 'Sciences']]);
   assert.equal(coursesUsing({ id: 'level-diploma', name: 'Diploma' }, 'Science', list), 1);
   assert.equal(coursesUsing({ id: 'level-certificate', name: 'Certificate' }, 'Science', list), 0);
+});
+
+const primary = { id: 'level-lower-primary', name: 'Lower Primary (P1–P3)' };
+const degree = { id: 'level-degree', name: 'Degree' };
+const everyone = { id: 'level-all', name: 'All Education Levels' };
+
+test('a course can be in more than one category, with more than one subcategory in each', () => {
+  const fields = placementFields([{ category: 'Science', subcategories: [primary, degree] }, { category: 'Officiating', subcategories: [everyone] }, { category: '', subcategories: [] }]);
+  assert.deepEqual([fields.category, fields.subcategory, fields.subcategoryId, fields.placements.length], ['Science', primary.name, primary.id, 2]);
+  const c = course(fields);
+  assert.deepEqual(courseCategories(c), ['Science', 'Officiating']);
+  assert.equal(courseInSubcategory(c, 'Degree', cats, 'Science'), true);
+  assert.equal(courseInSubcategory(c, 'Certificate', cats, 'Science'), false);
+  assert.equal(courseInSubcategory(c, 'Certificate', cats, 'Officiating'), true);
+  assert.equal(courseInSubcategory(c, 'Certificate', cats), true);
+  assert.deepEqual(placementLines(c), ['Science › Lower Primary (P1–P3), Degree', 'Officiating › All Education Levels']);
+  assert.equal(placementSummary(c), 'Science › Lower Primary (P1–P3) +2 more');
+  assert.equal(coursesUsing(degree, 'Science', [c]), 1);
+  assert.equal(coursesUsing(everyone, 'Science', [c]), 0);
+  const [renamed] = coursesToRename(officiating, { ...officiating, name: 'Refereeing' }, [c]);
+  assert.deepEqual([renamed.category, courseCategories(renamed)], ['Science', ['Science', 'Refereeing']]);
+});
+
+test('an older course keeps its one category', () => {
+  assert.deepEqual(coursePlacements({ category: 'Science', subcategory: 'Degree', subcategoryId: 'level-degree' }), [{ category: 'Science', subcategories: [degree] }]);
+  assert.deepEqual(coursePlacements({ category: 'Science', placements: [] }), [{ category: 'Science', subcategories: [] }]);
+  assert.deepEqual(coursePlacements({}), []);
+});
+
+test('"All Education Levels" stands alone', () => {
+  assert.deepEqual(toggleSubcategory([primary, degree], everyone), [everyone]);
+  assert.deepEqual(toggleSubcategory([everyone], degree), [degree]);
+  assert.deepEqual(toggleSubcategory([primary, degree], degree), [primary]);
 });

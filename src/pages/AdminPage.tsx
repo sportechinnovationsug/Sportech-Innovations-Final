@@ -1,4 +1,8 @@
-import { courseInSubcategory, coursesToRename, coursesUsing, isForAllLevels, isInformal, subcategoryLabel } from '../utils/educationLevels';
+import {
+  courseCategories, courseInCategory, courseInSubcategory, coursePlacements, courseSubcategories, coursesToRename, coursesUsing, isInformal, placementFields, placementLines,
+  renamePlacements,
+} from '../utils/educationLevels';
+import { CoursePlacementFields } from '../components/admin/CoursePlacementFields';
 import { StandardLevelsPicker } from '../components/admin/StandardLevelsPicker';
 import { courseSportLabel, NO_SPORT_ID, NO_SPORT_NAME } from '../utils/catalogueView';
 import { AcademyPicker, academyLabel } from '../components/admin/AcademyPicker';
@@ -60,7 +64,7 @@ import { useAuth } from '../context/AuthContext';
 import { educationService } from '../services/educationService';
 import { errorReportService, subscribeErrorReportChanges } from '../services/errorReportService';
 import { seedFirestoreDatabase, purgeAllSeededDataFromFirestore } from '../firebase/seed';
-import { AdminAccount, Course, CourseCategory, CourseSubcategory, CourseInteraction, CourseSuggestion, CurriculumQualitySpec, ErrorReportStatus, InnovationsServiceItem, Lesson, LiveLectureSession, PartnerLogo, Progress, Sport, SportLogo, SystemErrorReport, Enquiry, Enrolment, ServiceId, EducatorAccount, LearningMaterial, Submission, UnitTopic, UserProfile } from '../types';
+import { AdminAccount, Course, CourseCategory, CoursePlacement, CourseSubcategory, CourseInteraction, CourseSuggestion, CurriculumQualitySpec, ErrorReportStatus, InnovationsServiceItem, Lesson, LiveLectureSession, PartnerLogo, Progress, Sport, SportLogo, SystemErrorReport, Enquiry, Enrolment, ServiceId, EducatorAccount, LearningMaterial, Submission, UnitTopic, UserProfile } from '../types';
 import { CurriculumQualitySpecEditor } from '../components/education/CurriculumQualitySpecEditor';
 import { extractNormalizedQualitySpec, normalizeSpecLines } from '../utils/curriculumQuality';
 import { generateCryptographicPassword, PASSWORD_MIN_LENGTH, validateStrongPassword } from '../utils/authSecurity';
@@ -572,11 +576,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       feePercentage: 50,
     },
   ]);
-  const [isCreatingNewCategoryInline, setIsCreatingNewCategoryInline] = useState(false);
-  const [newCategoryInlineName, setNewCategoryInlineName] = useState('');
-  const [isCreatingNewSubcategoryInline, setIsCreatingNewSubcategoryInline] = useState(false);
-  const [newSubcategoryInlineName, setNewSubcategoryInlineName] = useState('');
-  const [savingInlineSub, setSavingInlineSub] = useState(false);
   const [coursesViewMode, setCoursesViewMode] = useState<'grouped' | 'table'>('grouped');
 
   // Edit Sport Modal State
@@ -1648,95 +1647,27 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       setCourseModalError('Please enter a course title before saving.');
       return;
     }
-    if (isCreatingNewCategoryInline && !newCategoryInlineName.trim()) {
-      setCourseModalError('Please enter a name for the new major category or switch back to the category dropdown.');
+    const chosenRows = formPlacements;
+    if (chosenRows.length === 0 || chosenRows.some((row) => !row.category)) {
+      setCourseModalError(chosenRows.length > 1 ? 'Please choose a category in every box, or press "Take off".' : 'Please choose a category for this course.');
       return;
     }
-    if (!isCreatingNewCategoryInline && !(courseForm.category || '').trim()) {
-      setCourseModalError('Please select a major category or create one using "+ Add".');
-      return;
-    }
-
-    const chosenCat = isCreatingNewCategoryInline ? undefined : categories.find((c) => (c.name || '').toLowerCase() === (courseForm.category || '').toLowerCase());
-    if (chosenCat?.subcategories?.length && !(courseForm.subcategory || '').trim() && !(isCreatingNewSubcategoryInline && newSubcategoryInlineName.trim())) {
-      setCourseModalError('Please choose a subcategory: who is this course for? Choose "All Education Levels" when it is for everyone.');
+    const withoutSub = chosenRows.find((row) => row.subcategories.length === 0 && categories.find((c) => (c.name || '').toLowerCase() === row.category.toLowerCase())?.subcategories?.length);
+    if (withoutSub) {
+      setCourseModalError(`Please choose a subcategory in ${withoutSub.category}: who is this course for? Choose "All Education Levels" when it is for everyone.`);
       return;
     }
 
     setSavingCourse(true);
     try {
       const id = editingCourse ? editingCourse.id : `course_${Date.now()}`;
-      const finalCategory = isCreatingNewCategoryInline && newCategoryInlineName.trim()
-        ? newCategoryInlineName.trim()
-        : (courseForm.category || '').trim();
-
-      const finalSubcategoryName = isCreatingNewSubcategoryInline && newSubcategoryInlineName.trim()
-        ? newSubcategoryInlineName.trim()
-        : (courseForm.subcategory || '').trim();
-
-      // Resolve or create parent category & optional inline subcategory
-      let parentCat = categories.find(c => (c.name || '').toLowerCase() === finalCategory.toLowerCase());
-      let resolvedSubcategoryId = (courseForm.subcategoryId || '').trim();
-
-      if (finalSubcategoryName) {
-        const existingSub = parentCat?.subcategories?.find(
-          (s) => s.name.toLowerCase() === finalSubcategoryName.toLowerCase() || s.id === resolvedSubcategoryId
-        );
-        if (existingSub) {
-          resolvedSubcategoryId = existingSub.id;
-        } else {
-          resolvedSubcategoryId = `sub_${Date.now().toString(36)}_${finalSubcategoryName.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 20)}`;
-        }
-      } else {
-        resolvedSubcategoryId = '';
-      }
+      const placed = placementFields(chosenRows);
+      const finalCategory = placed.category;
+      const finalSubcategoryName = placed.subcategory;
+      const resolvedSubcategoryId = placed.subcategoryId;
 
       const courseYear = (courseForm.year || 'Year 1').trim() || 'Year 1';
       const courseSemester = (courseForm.semester || 'Semester 1').trim() || 'Semester 1';
-
-      if (!parentCat) {
-        const catId = `cat-${finalCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-        const initialSubs: CourseSubcategory[] = finalSubcategoryName
-          ? [{
-              id: resolvedSubcategoryId,
-              name: finalSubcategoryName,
-              slug: finalSubcategoryName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-              sortOrder: 1,
-            }]
-          : [];
-        const newCat: CourseCategory = {
-          id: catId,
-          name: finalCategory,
-          slug: finalCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-          description: `Educational curriculum track covering ${finalCategory}.`,
-          serviceId: 'all',
-          icon: 'BookOpen',
-          color: 'teal',
-          sortOrder: categories.length + 1,
-          subcategories: initialSubs,
-        };
-        await educationService.saveCategory(newCat);
-      } else if (finalSubcategoryName) {
-        const currentSubs = parentCat.subcategories || [];
-        const hasSub = currentSubs.some(
-          (s) => s.id === resolvedSubcategoryId || s.name.toLowerCase() === finalSubcategoryName.toLowerCase()
-        );
-        if (!hasSub) {
-          const updatedSubs: CourseSubcategory[] = [
-            ...currentSubs,
-            {
-              id: resolvedSubcategoryId,
-              name: finalSubcategoryName,
-              slug: finalSubcategoryName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-              sortOrder: currentSubs.length + 1,
-            },
-          ];
-          await educationService.saveCategory({
-            ...parentCat,
-            subcategories: updatedSubs,
-          });
-        }
-      }
 
       const existingUnits = courseLessonsMap[id] || [];
       const computedLessonCount = editingCourse
@@ -1762,9 +1693,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         title: courseForm.title.trim(),
         slug: courseForm.title.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-'),
         serviceId: (courseForm.serviceId as ServiceId) || 'code-academy',
-        category: finalCategory,
-        subcategory: finalSubcategoryName || undefined,
-        subcategoryId: resolvedSubcategoryId || undefined,
+        ...placed,
         year: courseYear,
         semester: courseSemester,
         description: courseForm.description || '',
@@ -1775,7 +1704,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         pedagogicalMethods: normalizeSpecLines(courseForm.pedagogicalMethods),
         assessmentCriteria: normalizeSpecLines(courseForm.assessmentCriteria),
         qualityWatchpoints: normalizeSpecLines(courseForm.qualityWatchpoints),
-        level: isInformal({ subcategory: finalSubcategoryName, subcategoryId: resolvedSubcategoryId }) && courseForm.level === 'All Levels' ? 'Beginner' : courseForm.level || 'Beginner',
+        level: isInformal(placed) && courseForm.level === 'All Levels' ? 'Beginner' : courseForm.level || 'Beginner',
         duration: courseForm.duration || '',
         prerequisites:
           courseForm.prerequisites ||
@@ -1881,10 +1810,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
       setCourseModalOpen(false);
       setEditingCourse(null);
-      setIsCreatingNewCategoryInline(false);
-      setNewCategoryInlineName('');
-      setIsCreatingNewSubcategoryInline(false);
-      setNewSubcategoryInlineName('');
       setCourseUnitsToCreate([]);
       setExpandedCourseLessons((prev) => ({ ...prev, [id]: true }));
       setActionSuccess(`Course "${courseToSave.title}" saved successfully!`);
@@ -1959,10 +1884,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     setCategoryModalOpen(true);
   };
 
-  /** From the course form: opens the chosen category, or the list to pick one. */
-  const openManagerFromCourseForm = () =>
-    openCreateCategoryModal(categories.find((c) => (c.name || '').toLowerCase() === (courseForm.category || '').toLowerCase()) || null);
-
   const openEditCategoryModal = (cat: CourseCategory) => {
     setEditingCategory(cat);
     setCategoryModalError(null);
@@ -2002,56 +1923,26 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     setNewSubcategoryDesc('');
   };
 
-  // Immediately save an inline subcategory under the currently selected Course Category so it joins the dropdown right away
-  const handleAddInlineSubcategoryToCourse = async () => {
-    const trimmed = newSubcategoryInlineName.trim();
-    if (!trimmed) return;
-    const targetCatName = (courseForm.category || '').trim();
-    const matchedCat = categories.find((c) => (c.name || '').toLowerCase() === targetCatName.toLowerCase());
-    if (!matchedCat) {
-      // Category is also being created inline; keep inline name to save together in handleSaveCourse
-      return;
-    }
+  /** The categories chosen in the course form. Rows without a category are kept while the form is open. */
+  const formPlacements = courseForm.placements ?? coursePlacements(courseForm);
+  const setFormPlacements = (placements: CoursePlacement[]) => setCourseForm((prev) => ({ ...prev, placements }));
 
-    const existingSubs = matchedCat.subcategories || [];
-    const existingMatch = existingSubs.find((s) => s.name.toLowerCase() === trimmed.toLowerCase());
-    if (existingMatch) {
-      setCourseForm((prev) => ({
-        ...prev,
-        subcategory: existingMatch.name,
-        subcategoryId: existingMatch.id,
-      }));
-      setIsCreatingNewSubcategoryInline(false);
-      setNewSubcategoryInlineName('');
-      return;
-    }
-
-    setSavingInlineSub(true);
+  // From the course form: a new subcategory joins the list of its category right away
+  const addSubcategoryFromCourseForm = async (cat: CourseCategory, name: string): Promise<CourseSubcategory | null> => {
+    const newSub: CourseSubcategory = {
+      id: `sub_${Date.now().toString(36)}_${name.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 18)}`,
+      name,
+      slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || `sub-${Date.now().toString(36)}`,
+      sortOrder: (cat.subcategories || []).length + 1,
+    };
     try {
-      const newSub: CourseSubcategory = {
-        id: `sub_${Date.now().toString(36)}_${trimmed.toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 18)}`,
-        name: trimmed,
-        slug: trimmed.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-        sortOrder: existingSubs.length + 1,
-      };
-      const updatedCat: CourseCategory = {
-        ...matchedCat,
-        subcategories: [...existingSubs, newSub],
-      };
+      const updatedCat: CourseCategory = { ...cat, subcategories: [...(cat.subcategories || []), newSub] };
       await educationService.saveCategory(updatedCat);
-      setCategories((prev) => prev.map((c) => (c.id === matchedCat.id ? updatedCat : c)));
-      setCourseForm((prev) => ({
-        ...prev,
-        subcategory: newSub.name,
-        subcategoryId: newSub.id,
-      }));
-      setNewSubcategoryInlineName('');
-      setIsCreatingNewSubcategoryInline(false);
+      setCategories((prev) => prev.map((c) => (c.id === cat.id ? updatedCat : c)));
+      return newSub;
     } catch (err) {
-      console.info('Error adding inline subcategory:', err);
-      setCourseModalError(getReadableErrorMessage(err, 'Failed to add subcategory to dropdown list.'));
-    } finally {
-      setSavingInlineSub(false);
+      setCourseModalError(getReadableErrorMessage(err, 'The subcategory was not added. Please try again.'));
+      return null;
     }
   };
 
@@ -2131,18 +2022,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       // Opened from the course form: the form follows too
       if (courseModalOpen) {
         setCourseForm((prev) => {
-          const was = (prev.category || '').trim().toLowerCase();
-          if (!editingCategory) {
-            const fits = !prev.serviceId || categoryInAcademy(savedCat, prev.serviceId);
-            return fits ? { ...prev, category: savedCat.name, subcategory: '', subcategoryId: '' } : prev;
-          }
-          if (was !== editingCategory.name.trim().toLowerCase()) return prev;
-          const old = (editingCategory.subcategories || []).find((s) => s.id === prev.subcategoryId || s.name === prev.subcategory);
-          const now = old && normalizedSubs.find((s) => s.id === old.id);
-          return { ...prev, category: savedCat.name, subcategory: now?.name || '', subcategoryId: now?.id || '' };
+          const rows = prev.placements ?? coursePlacements(prev);
+          if (editingCategory) return { ...prev, placements: renamePlacements(rows, editingCategory, savedCat) ?? rows };
+          if (prev.serviceId && !categoryInAcademy(savedCat, prev.serviceId)) return prev;
+          const added = { category: savedCat.name, subcategories: [] };
+          const empty = rows.findIndex((row) => !row.category);
+          return { ...prev, placements: empty >= 0 ? rows.map((row, i) => (i === empty ? added : row)) : [...rows, added] };
         });
-        setIsCreatingNewCategoryInline(false);
-        setIsCreatingNewSubcategoryInline(false);
       }
 
       setCategoryModalOpen(false);
@@ -2180,7 +2066,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     }
     const cat = categories.find(c => c.id === catId);
     const linkedCount = cat
-      ? courses.filter((c) => (c.category || '').trim().toLowerCase() === cat.name.trim().toLowerCase()).length
+      ? courses.filter((c) => courseInCategory(c, cat.name)).length
       : 0;
     setConfirmDialog({
       isOpen: true,
@@ -2201,11 +2087,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             setCategoryModalOpen(false);
             setEditingCategory(null);
           }
-          setCourseForm((prev) =>
-            cat && !editingCourse && (prev.category || '').toLowerCase() === cat.name.toLowerCase()
-              ? { ...prev, category: '', subcategory: '', subcategoryId: '' }
-              : prev
-          );
+          if (cat && !editingCourse) {
+            setCourseForm((prev) => ({ ...prev, placements: (prev.placements ?? coursePlacements(prev)).filter((row) => row.category.toLowerCase() !== cat.name.toLowerCase()) }));
+          }
           setActionSuccess('Category deleted successfully.');
           setTimeout(() => setActionSuccess(null), 4000);
           await loadAllAdminData();
@@ -4073,14 +3957,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 type="button"
                 onClick={() => {
                   setEditingCourse(null);
-                  setIsCreatingNewCategoryInline(false);
-                  setNewCategoryInlineName('');
-                  setIsCreatingNewSubcategoryInline(false);
-                  setNewSubcategoryInlineName('');
                   const defaultCatObj =
                     selectedCategoryFilter !== 'all'
                       ? categories.find((c) => c.name === selectedCategoryFilter)
-                      : filteredCategories[0] || categories[0];
+                      : undefined;
                   const defaultCatName = defaultCatObj?.name || '';
                   const defaultSub =
                     selectedSubcategoryFilter !== 'all'
@@ -4147,7 +4027,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   <option value="all">Category: All ({filteredCategories.length})</option>
                   {filteredCategories.map((cat) => {
                     const count = filteredCourses.filter(
-                      (c: Course) => c.category?.toLowerCase() === (cat.name || '').toLowerCase()
+                      (c: Course) => courseInCategory(c, cat.name || '')
                     ).length;
                     return (
                       <option key={cat.id} value={cat.name}>
@@ -4188,8 +4068,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 new Set([
                   ...sourceCats.flatMap((c) => (c.subcategories || []).map((s) => s.name)),
                   ...filteredCourses
-                    .filter((c) => selectedCategoryFilter === 'all' || c.category?.toLowerCase() === selectedCategoryFilter.toLowerCase())
-                    .map((c) => c.subcategory || '')
+                    .flatMap((c) => courseSubcategories(c, selectedCategoryFilter === 'all' ? undefined : selectedCategoryFilter).map((s) => s.name))
                     .filter(Boolean),
                 ])
               );
@@ -4307,39 +4186,41 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             <div className="space-y-8">
               {(selectedCategoryFilter === 'all' ? filteredCategories : filteredCategories.filter(c => c.name === selectedCategoryFilter)).map((cat) => {
                 const rawCategoryCourses = filteredCourses.filter(
-                  (c: Course) => c.category?.toLowerCase() === (cat.name || '').toLowerCase()
+                  (c: Course) => courseInCategory(c, cat.name || '')
                 );
                 const categoryCourses =
                   selectedSubcategoryFilter === 'all'
                     ? rawCategoryCourses
                     : rawCategoryCourses.filter(
-                        (c) => courseInSubcategory(c, selectedSubcategoryFilter, categories)
+                        (c) => courseInSubcategory(c, selectedSubcategoryFilter, categories, cat.name)
                       );
 
                 // Merge declared subcategories with any legacy subcategory strings used by courses
                 const declaredSubs: CourseSubcategory[] = Array.isArray(cat.subcategories) ? [...cat.subcategories] : [];
                 const declaredSubLower = new Set(declaredSubs.map((s) => s.name.toLowerCase()));
-                rawCategoryCourses.forEach((c) => {
-                  if (c.subcategory && !declaredSubLower.has(c.subcategory.toLowerCase())) {
-                    declaredSubLower.add(c.subcategory.toLowerCase());
+                rawCategoryCourses.flatMap((c) => courseSubcategories(c, cat.name)).forEach((s) => {
+                  if (!declaredSubLower.has(s.name.toLowerCase())) {
+                    declaredSubLower.add(s.name.toLowerCase());
                     declaredSubs.push({
-                      id: c.subcategoryId || `sub_legacy_${c.subcategory.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`,
-                      name: c.subcategory,
-                      slug: c.subcategory.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+                      id: s.id || `sub_legacy_${s.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`,
+                      name: s.name,
+                      slug: s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
                       sortOrder: declaredSubs.length + 1,
                     });
                   }
                 });
 
+                const inSub = (c: Course, s: CourseSubcategory) =>
+                  courseSubcategories(c, cat.name).some((x) => (x.id && x.id === s.id) || x.name.toLowerCase() === s.name.toLowerCase());
                 const hasCourses = (s: CourseSubcategory) =>
-                  categoryCourses.some((c) => c.subcategoryId === s.id || (c.subcategory || '').toLowerCase() === s.name.toLowerCase());
+                  categoryCourses.some((c) => inSub(c, s));
                 const emptySubcategories = selectedSubcategoryFilter === 'all' ? declaredSubs.filter((s) => !hasCourses(s)) : [];
                 const visibleSubcategories =
                   selectedSubcategoryFilter === 'all'
                     ? declaredSubs.filter(hasCourses)
                     : declaredSubs.filter((s) => s.name.toLowerCase() === selectedSubcategoryFilter.toLowerCase());
 
-                const coursesWithoutSub = categoryCourses.filter((c) => !c.subcategory || !c.subcategory.trim());
+                const coursesWithoutSub = categoryCourses.filter((c) => courseSubcategories(c, cat.name).length === 0);
 
                 const renderAdminCourseCard = (course: Course) => {
                   const units = courseLessonsMap[course.id] || [];
@@ -4371,14 +4252,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               </h4>
                                 <div className="flex items-center gap-1.5 mt-1 text-[11px] text-slate-500 flex-wrap">
                                   <span className="capitalize">{course.serviceId.replace('-', ' ')}</span>
-                                  {course.subcategory && (
-                                    <>
-                                      <span>•</span>
-                                      <span className="px-1.5 py-0.5 rounded font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200">
-                                        {subcategoryLabel(course)}
-                                      </span>
-                                    </>
-                                  )}
+                                  {placementLines(course).map((line) => (
+                                    <span key={line} className="px-1.5 py-0.5 rounded font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200">{line}</span>
+                                  ))}
                                   {(course.year || course.semester) && (
                                     <>
                                       <span>•</span>
@@ -4721,9 +4597,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               type="button"
                               onClick={() => {
                                 setEditingCourse(course);
-                                setIsCreatingNewCategoryInline(false);
-                                setIsCreatingNewSubcategoryInline(false);
-                                setNewSubcategoryInlineName('');
                                 setCourseForm({
                                   ...course,
                                   sportId: course.sportId || 'all-sports',
@@ -4762,10 +4635,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
                   const openAddCourseForCatSub = (sub?: CourseSubcategory) => {
                     setEditingCourse(null);
-                    setIsCreatingNewCategoryInline(false);
-                    setNewCategoryInlineName('');
-                    setIsCreatingNewSubcategoryInline(false);
-                    setNewSubcategoryInlineName('');
                     const catApp = resolveCategoryApp(cat);
                     const targetServiceId: ServiceId =
                       catApp !== 'all'
@@ -4914,9 +4783,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         {visibleSubcategories.map((sub, subIdx) => {
                           const subCourses = categoryCourses.filter(
                             (c) =>
-                              (selectedSubcategoryFilter !== 'all' && courseInSubcategory(c, sub.name, categories)) ||
-                              (c.subcategoryId && c.subcategoryId === sub.id) ||
-                              (c.subcategory && c.subcategory.toLowerCase() === sub.name.toLowerCase())
+                              (selectedSubcategoryFilter !== 'all' && courseInSubcategory(c, sub.name, categories, cat.name)) || inSub(c, sub)
                           );
 
                           return (
@@ -5049,8 +4916,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {filteredCourses.filter((c) =>
-                    (selectedCategoryFilter === 'all' || (c.category || '').toLowerCase() === selectedCategoryFilter.toLowerCase()) &&
-                    (selectedSubcategoryFilter === 'all' || courseInSubcategory(c, selectedSubcategoryFilter, categories))
+                    (selectedCategoryFilter === 'all' || courseInCategory(c, selectedCategoryFilter)) &&
+                    (selectedSubcategoryFilter === 'all' || courseInSubcategory(c, selectedSubcategoryFilter, categories, selectedCategoryFilter === 'all' ? undefined : selectedCategoryFilter))
                   ).length === 0 ? (
                     <tr>
                       <td colSpan={9} className="py-8 text-center text-slate-500">
@@ -5060,8 +4927,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   ) : (
                     filteredCourses
                       .filter((c) =>
-                        (selectedCategoryFilter === 'all' || (c.category || '').toLowerCase() === selectedCategoryFilter.toLowerCase()) &&
-                        (selectedSubcategoryFilter === 'all' || courseInSubcategory(c, selectedSubcategoryFilter, categories))
+                        (selectedCategoryFilter === 'all' || courseInCategory(c, selectedCategoryFilter)) &&
+                        (selectedSubcategoryFilter === 'all' || courseInSubcategory(c, selectedSubcategoryFilter, categories, selectedCategoryFilter === 'all' ? undefined : selectedCategoryFilter))
                       )
                       .map((course: Course) => {
                       const units = courseLessonsMap[course.id] || [];
@@ -5111,14 +4978,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           </td>
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-1 flex-wrap">
-                              <span className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${getCategoryColorClass(course.category)}`}>
-                                {course.category}
-                              </span>
-                              {course.subcategory && (
-                                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">
-                                  › {subcategoryLabel(course)}
-                                </span>
-                              )}
+                              {placementLines(course).map((line, i) => (
+                                <span key={line} className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${getCategoryColorClass(courseCategories(course)[i])}`}>{line}</span>
+                              ))}
                             </div>
                           </td>
                           <td className="py-3.5 px-4 font-semibold text-slate-700">
@@ -5174,9 +5036,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                 type="button"
                                 onClick={() => {
                                   setEditingCourse(course);
-                                  setIsCreatingNewCategoryInline(false);
-                                  setIsCreatingNewSubcategoryInline(false);
-                                  setNewSubcategoryInlineName('');
                                   setCourseForm({
                                     ...course,
                                     sportId: course.sportId || 'all-sports',
@@ -6410,20 +6269,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     value={courseForm.serviceId}
                     onChange={(e) => {
                       const newService = e.target.value as ServiceId;
-                      const appCats = categories.filter((c) => {
-                        return categoryInAcademy(c, newService);
-                      });
-                      const currentStillValid = appCats.some((c) => (c.name || '').toLowerCase() === (courseForm.category || '').toLowerCase());
-                      const nextCat = currentStillValid
-                        ? appCats.find((c) => (c.name || '').toLowerCase() === (courseForm.category || '').toLowerCase())
-                        : appCats[0];
-                      setCourseForm({
-                        ...courseForm,
-                        serviceId: newService,
-                        category: nextCat ? nextCat.name : courseForm.category,
-                        subcategory: currentStillValid ? courseForm.subcategory : '',
-                        subcategoryId: currentStillValid ? courseForm.subcategoryId : '',
-                      });
+                      // Categories that are not in the new academy come off
+                      const kept = formPlacements.filter((row) => !row.category || categories.some((c) => c.name === row.category && categoryInAcademy(c, newService)));
+                      setCourseForm({ ...courseForm, serviceId: newService, placements: kept });
                     }}
                     className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600 font-medium"
                   >
@@ -6459,185 +6307,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   </select>
                 </div>
 
-                {/* Major Category Dropdown + Room for Adding More Categories */}
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block font-semibold text-slate-700">Major Category *</label>
-                    {isAdmin && (
-                      <span className="flex items-center gap-2.5">
-                      {!isCreatingNewCategoryInline && (
-                        <button type="button" onClick={() => openManagerFromCourseForm()} className="text-[11px] text-slate-600 hover:underline font-semibold cursor-pointer">Manage</button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setIsCreatingNewCategoryInline(!isCreatingNewCategoryInline);
-                          if (!isCreatingNewCategoryInline) {
-                            setCourseForm((prev) => ({ ...prev, subcategory: '', subcategoryId: '' }));
-                          }
-                        }}
-                        className="text-[11px] text-blue-600 hover:underline font-semibold cursor-pointer"
-                      >
-                        {isCreatingNewCategoryInline ? 'Choose from Category Dropdown' : '+ Add'}
-                      </button>
-                      </span>
-                    )}
-                  </div>
-
-                  {isCreatingNewCategoryInline ? (
-                    <input
-                      type="text"
-                      required
-                      placeholder="Enter new category name..."
-                      value={newCategoryInlineName}
-                      onChange={(e) => setNewCategoryInlineName(e.target.value)}
-                      className="w-full px-3 py-2 bg-white border border-blue-400 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                    />
-                  ) : (
-                    <select
-                      value={courseForm.category || ''}
-                      onChange={(e) => {
-                        const catName = e.target.value;
-                        const matchedCat = categories.find((c) => (c.name || '').toLowerCase() === catName.toLowerCase());
-                        const matchedApp = matchedCat ? resolveCategoryApp(matchedCat) : 'all';
-                        setIsCreatingNewSubcategoryInline(false);
-                        setNewSubcategoryInlineName('');
-                        setCourseForm({
-                          ...courseForm,
-                          category: catName,
-                          serviceId: matchedApp !== 'all' ? matchedApp : courseForm.serviceId,
-                          subcategory: '',
-                          subcategoryId: '',
-                        });
-                      }}
-                      className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600 font-medium"
-                    >
-                      <option value="">-- Select or Add Category --</option>
-                      {categories
-                        .filter((c) => {
-                          if (!courseForm.serviceId) return true;
-                          return categoryInAcademy(c, courseForm.serviceId);
-                        })
-                        .map((cat) => (
-                          <option key={cat.id} value={cat.name}>
-                            {cat.name}
-                          </option>
-                        ))}
-                    </select>
-                  )}
-                </div>
-
-                {/* Subcategory Drop-down + Add Subcategory Placeholder */}
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block font-semibold text-slate-700">
-                      Subcategory (who is it for?) *
-                    </label>
-                    {isAdmin && (
-                      <span className="flex items-center gap-2.5">
-                      {!isCreatingNewCategoryInline && !isCreatingNewSubcategoryInline && courseForm.category && (
-                        <button type="button" onClick={() => openManagerFromCourseForm()} aria-label="Manage subcategories" className="text-[11px] text-slate-600 hover:underline font-semibold cursor-pointer">Manage</button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setIsCreatingNewSubcategoryInline(!isCreatingNewSubcategoryInline)}
-                        className="text-[11px] text-indigo-600 hover:underline font-semibold cursor-pointer"
-                      >
-                        {isCreatingNewSubcategoryInline ? 'Pick from Subcategory Dropdown' : '+ Add'}
-                      </button>
-                      </span>
-                    )}
-                  </div>
-
-                  {(() => {
-                    const activeCatObj = !isCreatingNewCategoryInline
-                      ? categories.find((c) => (c.name || '').toLowerCase() === (courseForm.category || '').toLowerCase())
-                      : undefined;
-                    const availableSubs = activeCatObj?.subcategories || [];
-
-                    return (
-                      <div className="space-y-2">
-                        <select
-                          value={courseForm.subcategory || ''}
-                          onChange={(e) => {
-                            const subName = e.target.value;
-                            const matchedSub = availableSubs.find((s) => s.name === subName);
-                            setCourseForm({
-                              ...courseForm,
-                              subcategory: subName,
-                              subcategoryId: matchedSub?.id || '',
-                              level: isInformal({ subcategory: subName, subcategoryId: matchedSub?.id }) && courseForm.level === 'All Levels' ? 'Beginner' : courseForm.level,
-                            });
-                          }}
-                          className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 font-medium"
-                        >
-                          <option value="">
-                            {availableSubs.length > 0
-                              ? '-- Pick from Subcategory Drop-down --'
-                              : '-- Subcategory Placeholder (Add below) --'}
-                          </option>
-                          {availableSubs.map((sub) => (
-                            <option key={sub.id} value={sub.name}>
-                              {sub.name}
-                            </option>
-                          ))}
-                          {courseForm.subcategory &&
-                            !availableSubs.some((s) => s.name.toLowerCase() === courseForm.subcategory!.toLowerCase()) && (
-                              <option value={courseForm.subcategory}>{courseForm.subcategory}</option>
-                            )}
-                        </select>
-
-                        {isInformal(courseForm) && (
-                          <div>
-                            <label htmlFor="course-informal-level" className="block font-semibold text-slate-700 mb-1">Level of this informal course *</label>
-                            <select
-                              id="course-informal-level"
-                              value={courseForm.level === 'All Levels' ? 'Beginner' : courseForm.level}
-                              onChange={(e) => setCourseForm({ ...courseForm, level: e.target.value as Course['level'] })}
-                              className="w-full px-3 py-2 bg-indigo-50 border border-indigo-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 font-medium"
-                            >
-                              <option value="Beginner">Beginner</option>
-                              <option value="Intermediate">Intermediate</option>
-                              <option value="Advanced">Advanced</option>
-                            </select>
-                          </div>
-                        )}
-                        {isForAllLevels(courseForm) && (
-                          <p className="text-[11px] text-slate-500">This course is found under every subcategory of {courseForm.category || 'its category'}.</p>
-                        )}
-
-                        {isAdmin && (isCreatingNewSubcategoryInline || availableSubs.length === 0) && (
-                          <div className="flex items-center gap-1.5">
-                            <input
-                              type="text"
-                              placeholder={`Add a subcategory under ${isCreatingNewCategoryInline ? (newCategoryInlineName || 'New Category') : (courseForm.category || 'Category')}...`}
-                              value={newSubcategoryInlineName}
-                              onChange={(e) => setNewSubcategoryInlineName(e.target.value)}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' && !isCreatingNewCategoryInline) {
-                                  e.preventDefault();
-                                  handleAddInlineSubcategoryToCourse();
-                                }
-                              }}
-                              className="flex-1 min-w-0 px-3 py-1.5 bg-white border border-indigo-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-                            />
-                            {!isCreatingNewCategoryInline && (
-                              <button
-                                type="button"
-                                disabled={!newSubcategoryInlineName.trim() || savingInlineSub}
-                                onClick={handleAddInlineSubcategoryToCourse}
-                                className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-[11px] disabled:opacity-50 cursor-pointer shrink-0"
-                              >
-                                {savingInlineSub ? 'Adding...' : '+ Add to Dropdown'}
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })()}
-                </div>
               </div>
+
+              <CoursePlacementFields
+                value={formPlacements}
+                categories={categories.filter((c) => !courseForm.serviceId || categoryInAcademy(c, courseForm.serviceId))}
+                level={courseForm.level || 'Beginner'}
+                onChange={setFormPlacements}
+                onLevel={(level) => setCourseForm({ ...courseForm, level })}
+                onManage={openCreateCategoryModal}
+                onAddSubcategory={addSubcategoryFromCourseForm}
+              />
 
               {/* Course Level, Duration, Default Academic Year & Semester */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -6667,7 +6347,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   </select>
                 </div>
 
-                {!isInformal(courseForm) && (
+                {!isInformal({ placements: formPlacements }) && (
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Target Level</label>
                   <select

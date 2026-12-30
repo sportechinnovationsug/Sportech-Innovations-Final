@@ -1,4 +1,4 @@
-import type { Course, CourseCategory, CourseSubcategory } from '../types';
+import type { Course, CourseCategory, CoursePlacement, CourseSubcategory } from '../types';
 
 /**
  * The course subcategories say who a course is for (owner's list, 30 Dec 2026).
@@ -26,11 +26,49 @@ export const EDUCATION_LEVELS: ReadonlyArray<{ id: string; name: string }> = [
 const same = (a?: string | null, b?: string | null) => (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
 const nameOf = (id: string) => EDUCATION_LEVELS.find((l) => l.id === id)!.name;
 
-type Placed = Pick<Course, 'subcategory' | 'subcategoryId'>;
-export const isForAllLevels = (c: Partial<Placed>) => c.subcategoryId === ALL_LEVELS_ID || same(c.subcategory, nameOf(ALL_LEVELS_ID));
-export const isInformal = (c: Partial<Placed>) => c.subcategoryId === INFORMAL_ID || same(c.subcategory, nameOf(INFORMAL_ID));
-export const isEducationLevel = (c: Partial<Placed>) =>
+type Sub = { id?: string; name?: string };
+const isAll = (s: Sub) => s.id === ALL_LEVELS_ID || same(s.name, nameOf(ALL_LEVELS_ID));
+const isInformalSub = (s: Sub) => s.id === INFORMAL_ID || same(s.name, nameOf(INFORMAL_ID));
+
+type Placed = Partial<Pick<Course, 'category' | 'subcategory' | 'subcategoryId' | 'placements'>>;
+
+/** The categories of a course with their subcategories. Older courses have one of each, in their own fields. */
+export const coursePlacements = (c: Placed): CoursePlacement[] => {
+  const list = (Array.isArray(c.placements) ? c.placements : [])
+    .filter((p) => p?.category?.trim())
+    .map((p) => ({ category: p.category, subcategories: (Array.isArray(p.subcategories) ? p.subcategories : []).filter((s) => s?.name?.trim()) }));
+  if (list.length > 0) return list;
+  if (!c.category?.trim()) return [];
+  return [{ category: c.category, subcategories: c.subcategory?.trim() ? [{ id: c.subcategoryId || '', name: c.subcategory }] : [] }];
+};
+
+/** The fields to save. The first category and subcategory are the main ones. */
+export const placementFields = (placements: CoursePlacement[]) => {
+  const list = coursePlacements({ placements });
+  const main = list[0]?.subcategories[0];
+  return { placements: list, category: list[0]?.category || '', subcategory: main?.name || undefined, subcategoryId: main?.id || undefined };
+};
+
+export const courseCategories = (c: Placed): string[] => coursePlacements(c).map((p) => p.category);
+export const courseInCategory = (c: Placed, category: string): boolean => coursePlacements(c).some((p) => same(p.category, category));
+/** The subcategories of a course, in one category or (without a name) in all of them, each once. */
+export const courseSubcategories = (c: Placed, category?: string): { id: string; name: string }[] =>
+  coursePlacements(c)
+    .filter((p) => category === undefined || same(p.category, category))
+    .flatMap((p) => p.subcategories)
+    .filter((s, i, all) => all.findIndex((x) => same(x.name, s.name)) === i);
+
+export const isForAllLevels = (c: Placed) => courseSubcategories(c).some(isAll) || isAll({ id: c.subcategoryId, name: c.subcategory });
+export const isInformal = (c: Placed) => courseSubcategories(c).some(isInformalSub) || isInformalSub({ id: c.subcategoryId, name: c.subcategory });
+export const isEducationLevel = (c: Placed) =>
   Boolean(c.subcategoryId?.startsWith('level-')) || EDUCATION_LEVELS.some((l) => same(l.name, c.subcategory));
+
+/** Ticks or unticks one subcategory. "All" already holds the others, so it stands alone. */
+export const toggleSubcategory = (chosen: CoursePlacement['subcategories'], sub: { id: string; name: string }): CoursePlacement['subcategories'] => {
+  if (chosen.some((s) => same(s.name, sub.name))) return chosen.filter((s) => !same(s.name, sub.name));
+  if (isAll(sub)) return [{ id: sub.id, name: sub.name }];
+  return [...chosen.filter((s) => !isAll(s)), { id: sub.id, name: sub.name }];
+};
 
 export const levelSubcategory = (level: { id: string; name: string }, sortOrder: number): CourseSubcategory => ({
   id: level.id,
@@ -53,21 +91,37 @@ export const withLevels = (subs: CourseSubcategory[] = [], ids: string[]): Cours
   return [...subs, ...added].sort((a, b) => rank(a) - rank(b)).map((s, i) => ({ ...s, sortOrder: i + 1 }));
 };
 
-/** Is this course found under this subcategory? A course for all levels is, when its category has the subcategory. */
+/**
+ * Is this course found under this subcategory (of this category, or of any)?
+ * A course for all levels is, when its category has the subcategory.
+ */
 export const courseInSubcategory = (
-  course: Placed & Pick<Course, 'category'>,
+  course: Placed,
   subcategory: string,
-  categories: Pick<CourseCategory, 'name' | 'subcategories'>[]
-): boolean => {
-  if (same(course.subcategory, subcategory)) return true;
-  if (!isForAllLevels(course)) return false;
-  return categories.some((c) => same(c.name, course.category) && (c.subcategories || []).some((s) => same(s.name, subcategory)));
-};
+  categories: Pick<CourseCategory, 'name' | 'subcategories'>[],
+  category?: string
+): boolean =>
+  coursePlacements(course).some(
+    (p) =>
+      (category === undefined || same(p.category, category)) &&
+      (p.subcategories.some((s) => same(s.name, subcategory)) ||
+        (p.subcategories.some(isAll) && categories.some((c) => same(c.name, p.category) && (c.subcategories || []).some((s) => same(s.name, subcategory)))))
+  );
 
-/** "Informal Learning · Beginner", or the name of the subcategory. */
-export const subcategoryLabel = (c: Partial<Placed & Pick<Course, 'level'>>): string => {
-  if (!c.subcategory) return '';
-  return isInformal(c) && c.level && c.level !== 'All Levels' ? `${c.subcategory} · ${c.level}` : c.subcategory;
+type Labelled = Placed & Partial<Pick<Course, 'level'>>;
+const withLevel = (s: Sub, level?: string) => (isInformalSub(s) && level && level !== 'All Levels' ? `${s.name} · ${level}` : s.name || '');
+/** Names of all subcategories of a course; "Informal Learning · Beginner" for an informal one. */
+export const subcategoryLabels = (c: Labelled): string[] => courseSubcategories(c).map((s) => withLevel(s, c.level));
+/** One line for each category: "Mathematics › Lower Primary (P1–P3), Upper Primary (P4–P7)". */
+export const placementLines = (c: Labelled): string[] =>
+  coursePlacements(c).map((p) => [p.category, p.subcategories.map((s) => withLevel(s, c.level)).join(', ')].filter(Boolean).join(' › '));
+/** One short line: the main category and subcategory, and how many more there are. */
+export const placementSummary = (c: Labelled): string => {
+  const list = coursePlacements(c);
+  if (list.length === 0) return '';
+  const main = list[0].subcategories[0];
+  const more = list.reduce((n, p) => n + Math.max(1, p.subcategories.length), 0) - 1;
+  return `${list[0].category}${main ? ` › ${withLevel(main, c.level)}` : ''}${more > 0 ? ` +${more} more` : ''}`;
 };
 
 /** A certificate never names a level: "Degree" there would read as a degree that was awarded. */
@@ -84,14 +138,28 @@ export const subcategoryFilterOptions = (names: string[]): string[] => {
 
 /** How many courses use this subcategory of this category. */
 export const coursesUsing = (sub: Pick<CourseSubcategory, 'id' | 'name'>, categoryName: string, courses: Course[]): number =>
-  courses.filter((c) => same(c.category, categoryName) && (c.subcategoryId === sub.id || same(c.subcategory, sub.name))).length;
+  courses.filter((c) => courseSubcategories(c, categoryName).some((s) => (s.id && s.id === sub.id) || same(s.name, sub.name))).length;
+
+/** Placements after a category or its subcategories got a new name; null when nothing changes. */
+export const renamePlacements = (placements: CoursePlacement[], before: CourseCategory, after: CourseCategory): CoursePlacement[] | null => {
+  const next = placements.map((p) => {
+    if (!same(p.category, before.name)) return p;
+    return {
+      category: after.name,
+      subcategories: p.subcategories.map((s) => {
+        const old = (before.subcategories || []).find((x) => (s.id && x.id === s.id) || same(x.name, s.name));
+        const now = old && (after.subcategories || []).find((x) => x.id === old.id);
+        return now ? { id: now.id, name: now.name } : s;
+      }),
+    };
+  });
+  const names = (l: CoursePlacement[]) => JSON.stringify(l.map((p) => [p.category, p.subcategories.map((s) => s.name)]));
+  return names(next) === names(placements) ? null : next;
+};
 
 /** The courses that must follow when a category or one of its subcategories gets a new name. */
 export const coursesToRename = (before: CourseCategory, after: CourseCategory, courses: Course[]): Course[] =>
   courses.flatMap((c) => {
-    if (!same(c.category, before.name)) return [];
-    const old = (before.subcategories || []).find((s) => s.id === c.subcategoryId || same(s.name, c.subcategory));
-    const now = old && (after.subcategories || []).find((s) => s.id === old.id);
-    const next = { ...c, category: after.name, ...(now ? { subcategory: now.name, subcategoryId: now.id } : {}) };
-    return next.category === c.category && next.subcategory === c.subcategory ? [] : [next];
+    const next = renamePlacements(coursePlacements(c), before, after);
+    return next ? [{ ...c, ...placementFields(next) }] : [];
   });

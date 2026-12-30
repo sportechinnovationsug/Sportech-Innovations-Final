@@ -1,4 +1,4 @@
-import { coursesToRename, coursesUsing } from '../../utils/educationLevels';
+import { courseInCategory, coursesToRename, coursesUsing } from '../../utils/educationLevels';
 import { StandardLevelsPicker } from './StandardLevelsPicker';
 import { AcademyPicker, academyLabel } from './AcademyPicker';
 import { academyScope, categoryAcademies, categoryInAcademy } from '../../utils/categoryAcademies';
@@ -374,7 +374,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
   };
 
   const getCoursesForCategory = (catName: string) =>
-    courses.filter((c) => (c.category || '').trim().toLowerCase() === catName.trim().toLowerCase());
+    courses.filter((c) => courseInCategory(c, catName));
 
   return (
     <div className="space-y-6">

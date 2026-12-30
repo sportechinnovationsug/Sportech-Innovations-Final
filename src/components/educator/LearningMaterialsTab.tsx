@@ -1,3 +1,4 @@
+import { courseInSubcategory, courseSubcategories } from '../../utils/educationLevels';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   FileText,
@@ -83,7 +84,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
   const subcategoryOptions = useMemo(() => {
     const subs = new Set<string>();
     courses.forEach((c) => {
-      if (c.subcategory) subs.add(c.subcategory);
+      courseSubcategories(c).forEach((s) => subs.add(s.name));
     });
     materials.forEach((m) => {
       if (m.subcategory) subs.add(m.subcategory);
@@ -101,8 +102,8 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
       // Subcategory filter
       if (selectedSubcategoryFilter !== 'all') {
         const matchedCourse = courses.find((c) => c.id === m.courseId);
-        const matSub = (m.subcategory || matchedCourse?.subcategory || '').toLowerCase();
-        if (matSub !== selectedSubcategoryFilter.toLowerCase()) {
+        const own = (m.subcategory || '').toLowerCase() === selectedSubcategoryFilter.toLowerCase();
+        if (!own && !(matchedCourse && courseInSubcategory(matchedCourse, selectedSubcategoryFilter, []))) {
           return false;
         }
       }

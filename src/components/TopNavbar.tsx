@@ -1,4 +1,4 @@
-import { courseInSubcategory } from '../utils/educationLevels';
+import { courseCategories, courseInCategory, courseInSubcategory, courseSubcategories } from '../utils/educationLevels';
 import { categoryInAcademy } from '../utils/categoryAcademies';
 import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
 import React, { useState, useEffect, useRef } from 'react';
@@ -435,7 +435,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     const seenCatLower = new Set(combinedCats.map((c) => c.name.trim().toLowerCase()));
 
     scopedCourses.forEach((course) => {
-      const catName = (course.category || '').trim();
+      courseCategories(course).forEach((catName) => {
       if (catName && !seenCatLower.has(catName.toLowerCase())) {
         seenCatLower.add(catName.toLowerCase());
         combinedCats.push({
@@ -447,12 +447,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           subcategories: [],
         });
       }
+      });
     });
 
     return combinedCats.map((cat) => {
-      const catLower = cat.name.trim().toLowerCase();
       const catCourses = scopedCourses.filter(
-        (c) => (c.category || '').trim().toLowerCase() === catLower
+        (c) => courseInCategory(c, cat.name)
       );
 
       const subList: {
@@ -473,8 +473,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         seenSubLower.add(subName.toLowerCase());
         const matchingCourses = catCourses.filter(
           (c) =>
-            courseInSubcategory(c, subName, [cat]) ||
-            (sub.id && c.subcategoryId === sub.id)
+            courseInSubcategory(c, subName, [cat], cat.name) ||
+            courseSubcategories(c, cat.name).some((s) => Boolean(s.id) && s.id === sub.id)
         );
         subList.push({
           key: `${cat.id}::${sub.id || subName}`,
@@ -485,11 +485,11 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
       // 2. Any extra subcategory names directly assigned on courses in this category
       catCourses.forEach((c) => {
-        const subName = (c.subcategory || '').trim();
+        courseSubcategories(c, cat.name).forEach(({ name: subName }) => {
         if (subName && !seenSubLower.has(subName.toLowerCase())) {
           seenSubLower.add(subName.toLowerCase());
           const matchingCourses = catCourses.filter(
-            (item) => (item.subcategory || '').trim().toLowerCase() === subName.toLowerCase()
+            (item) => courseInSubcategory(item, subName, [], cat.name)
           );
           subList.push({
             key: `${cat.id}::${subName.toLowerCase()}`,
@@ -497,11 +497,12 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             courses: matchingCourses,
           });
         }
+        });
       });
 
       // 3. Courses in this category without a subcategory
       const uncategorizedCourses = catCourses.filter(
-        (c) => !(c.subcategory || '').trim()
+        (c) => courseSubcategories(c, cat.name).length === 0
       );
       if (uncategorizedCourses.length > 0) {
         subList.push({
