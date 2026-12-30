@@ -30,6 +30,7 @@ import {
   Sport,
   Course,
   CourseCategory,
+  CourseModule,
   Lesson,
   Enrolment,
   UnitPaymentOrder,
@@ -1035,6 +1036,17 @@ export const educationService = {
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, `courses/${course.id}`);
     }
+  },
+
+  /** Saves the modules of a course, and the order and module of its units, in one step. */
+  async saveCourseStructure(courseId: string, modules: CourseModule[], units: Pick<Lesson, 'id' | 'moduleId'>[]): Promise<void> {
+    requireAuthUid('save course structure');
+    await callFunction('save_course_structure', {
+      p_course_id: courseId,
+      p_modules: modules.map((m) => ({ id: m.id, title: m.title.trim(), code: m.code?.trim() || '', year: m.year, semester: m.semester })),
+      p_units: units.map((u) => ({ id: u.id, moduleId: u.moduleId || null })),
+    });
+    window.dispatchEvent(new CustomEvent('sportech_courses_changed'));
   },
 
   // Admin / Educator: Delete course

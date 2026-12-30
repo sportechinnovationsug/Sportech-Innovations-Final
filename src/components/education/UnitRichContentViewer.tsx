@@ -1,3 +1,4 @@
+import { partNumber } from '../../utils/academicStructure';
 import React, { useState, useEffect } from 'react';
 import {
   Layers,
@@ -55,6 +56,8 @@ import { extractNormalizedQualitySpec, resolveTopicSubtopics } from '../../utils
 
 interface UnitRichContentViewerProps {
   lesson: Lesson;
+  /** The number of the unit in the course, e.g. "2.1". Its topics are then 2.1.1, 2.1.2 … */
+  number?: string;
   course?: Course | null;
   courseTitle?: string;
   materials?: LearningMaterial[];
@@ -79,6 +82,7 @@ interface UnitRichContentViewerProps {
 
 export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
   lesson,
+  number = '',
   course = null,
   courseTitle,
   materials = [],
@@ -1945,8 +1949,8 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                     className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-50 transition-colors cursor-pointer gap-2"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="w-6 h-6 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center border border-blue-200 shrink-0">
-                        {idx + 1}
+                      <span className="min-w-6 h-6 px-1.5 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs flex items-center justify-center border border-blue-200 shrink-0">
+                        {partNumber(number, idx)}
                       </span>
                       <div className="min-w-0">
                         <h5 className="font-bold text-slate-900 text-xs truncate">{topic.title}</h5>
@@ -2056,7 +2060,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                                       className="rounded-md border border-slate-200 bg-slate-50/70 p-2.5 text-[11px]"
                                     >
                                       <div className="font-bold text-slate-900">
-                                        {idx + 1}.{sIdx + 1} {sub.title}
+                                        {partNumber(partNumber(number, idx), sIdx)} {sub.title}
                                         {sub.duration ? (
                                           <span className="font-normal text-slate-500"> · {sub.duration}</span>
                                         ) : null}

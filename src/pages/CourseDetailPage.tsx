@@ -50,7 +50,8 @@ import { UnitRichContentViewer } from '../components/education/UnitRichContentVi
 import { CourseUnitOrderModal } from '../components/education/CourseUnitOrderModal';
 import { ConfirmDialogModal } from '../components/ConfirmDialogModal';
 import { getCourseCoverImage } from '../utils/courseImages';
-import { groupUnitsByYearAndSemester } from '../utils/academicStructure';
+import { groupUnitsByYearAndSemester, unitNumber } from '../utils/academicStructure';
+import { ModuleHeading } from '../components/courses/ModuleHeading';
 import { isMaterialVisibleToLearner } from '../utils/approvalHelpers';
 import { resolveCoursePricing, useForexRate } from '../utils/forex';
 import {
@@ -344,6 +345,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
   };
 
   const unitAllocations = resolveUnitFeeAllocations(course, lessons, rateData.ugxPerUsd);
+  const numberAt = (i: number) => (lessons[i] ? unitNumber(lessons[i].id, lessons, course) : String(i + 1));
   const accessInfo = getEnrolmentUnitAccess(activeEnrolment, lessons, hasCourseStaffPrivilege);
   const canViewContent = isEnrolled || hasCourseStaffPrivilege;
 
@@ -1057,17 +1059,35 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           {loadingLessons ? (
             <div className="py-6 text-center text-xs text-slate-500">Loading the course outline…</div>
           ) : lessons.length > 0 ? (
-            <ol className="divide-y divide-[#E6E6E0] border border-[#E6E6E0] rounded-xl">
-              {lessons.map((lesson, idx) => (
-                <li key={lesson.id} className="flex items-center gap-3 px-4 py-3">
-                  <span className="w-7 h-7 rounded-full bg-[#F5F5F0] text-[12px] font-bold text-black flex items-center justify-center shrink-0">
-                    {idx + 1}
-                  </span>
-                  <span className="flex-1 min-w-0 text-[14px] text-black">{lesson.title}</span>
-                  <Lock className="w-4 h-4 text-[#6B6B66] shrink-0" aria-label="Locked" />
-                </li>
-              ))}
-            </ol>
+            <div className="space-y-5">
+              {groupUnitsByYearAndSemester(lessons, course).map((yearGroup) =>
+                yearGroup.semesters.map((semGroup) => (
+                  <div key={`${yearGroup.yearLabel}_${semGroup.semesterLabel}`} className="space-y-3">
+                    {Boolean(course.modules?.length) && (
+                      <h3 className="text-[15px] font-bold text-[#245BFF]">
+                        {yearGroup.yearLabel}, {semGroup.semesterLabel}
+                      </h3>
+                    )}
+                    {semGroup.modules.map((group) => (
+                      <div key={group.module?.id || 'other'} className="space-y-2">
+                        <ModuleHeading group={group} hasModules={Boolean(course.modules?.length)} />
+                        <ol className="divide-y divide-[#E6E6E0] border border-[#E6E6E0] rounded-xl">
+                          {group.units.map(({ unit: lesson, number }) => (
+                            <li key={lesson.id} className="flex items-center gap-3 px-4 py-3">
+                              <span className="min-w-7 h-7 px-1.5 rounded-full bg-[#F5F5F0] text-[12px] font-bold text-black flex items-center justify-center shrink-0">
+                                {number}
+                              </span>
+                              <span className="flex-1 min-w-0 text-[14px] text-black">{lesson.title}</span>
+                              <Lock className="w-4 h-4 text-[#6B6B66] shrink-0" aria-label="Locked" />
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    ))}
+                  </div>
+                ))
+              )}
+            </div>
           ) : (
             <p className="text-[14px] text-[#6B6B66]">The unit list will appear here once it is published.</p>
           )}
@@ -1125,7 +1145,10 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                           </div>
 
                           <div className="space-y-3">
-                            {semGroup.units.map(({ unit: lesson, globalIndex: idx }) => {
+                            {semGroup.modules.map((group) => (
+                              <React.Fragment key={group.module?.id || 'other'}>
+                                <ModuleHeading group={group} hasModules={Boolean(course.modules?.length)} />
+                                {group.units.map(({ unit: lesson, globalIndex: idx, number }) => {
                               const isExpanded = expandedLessonId === lesson.id;
                               const unitAlloc = unitAllocations.allocationsByLessonId[lesson.id];
                               const {
@@ -1154,7 +1177,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                                   >
                                     <div className="flex items-center gap-3 min-w-0">
                                       <span className={`w-8 h-8 rounded-full font-bold text-[13px] flex items-center justify-center shrink-0 ${canAccessThisUnit ? 'bg-[#245BFF] text-white' : 'bg-[#F3F3EF] text-black'}`}>
-                                        {idx + 1}
+                                        {number}
                                       </span>
                                       <div className="min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
@@ -1171,7 +1194,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                                               <span>
                                                 {!isOwned
                                                   ? 'Locked'
-                                                  : `Finish unit ${(blockingUnitIndex ?? idx - 1) + 1} first`}
+                                                  : `Finish unit ${numberAt(blockingUnitIndex ?? idx - 1)} first`}
                                               </span>
                                             </span>
                                           )}
@@ -1246,6 +1269,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                               </div>
                             )}
                             <UnitRichContentViewer
+                              number={number}
                               lesson={lesson}
                               course={course}
                               courseTitle={course.title}
@@ -1300,10 +1324,10 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                               </div>
                               <div>
                                 <div className="font-bold text-black text-[15px]">
-                                  Opens after unit {(blockingUnitIndex ?? idx - 1) + 1}
+                                  Opens after unit {numberAt(blockingUnitIndex ?? idx - 1)}
                                 </div>
                                 <p className="text-[14px] text-[#5E6168] mt-0.5 leading-relaxed">
-                                  Units are studied in order. Finish unit {(blockingUnitIndex ?? idx - 1) + 1} in your study room to open this one.
+                                  Units are studied in order. Finish unit {numberAt(blockingUnitIndex ?? idx - 1)} in your study room to open this one.
                                 </p>
                               </div>
                             </div>
@@ -1321,6 +1345,8 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                                     </div>
                                   );
                                 })}
+                              </React.Fragment>
+                            ))}
                               </div>
                             </div>
                           ))}

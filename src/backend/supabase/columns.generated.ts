@@ -222,7 +222,8 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "updated_at",
     "extra",
     "included_in_trial",
-    "placements"
+    "placements",
+    "modules"
   ],
   "educator_usernames": [
     "username",
@@ -434,7 +435,8 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "quality_watchpoints",
     "created_at",
     "updated_at",
-    "extra"
+    "extra",
+    "module_id"
   ],
   "live_session_messages": [
     "session_id",

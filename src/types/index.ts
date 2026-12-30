@@ -84,6 +84,16 @@ export interface QADeliveryAcknowledgement {
   missingAdminSpecs?: string[];
 }
 
+/** A module of a course. Its sub-modules are the course units (Lesson) with its id as moduleId. */
+export interface CourseModule {
+  id: string;
+  title: string;
+  /** The code in the syllabus, e.g. NCITM111. */
+  code?: string;
+  year: string;
+  semester: string;
+}
+
 export interface Course extends Omit<CurriculumQualitySpec, 'prerequisites'> {
   id: string;
   title: string;
@@ -93,6 +103,8 @@ export interface Course extends Omit<CurriculumQualitySpec, 'prerequisites'> {
   category: string;
   subcategoryId?: string;
   subcategory?: string;
+  /** In the order of the course (see src/utils/academicStructure.ts). */
+  modules?: CourseModule[];
   /** All categories; the first is also in category and subcategory (see src/utils/educationLevels.ts). */
   placements?: CoursePlacement[];
   year?: string;
@@ -193,6 +205,7 @@ export interface UnitExercise {
 export interface Lesson extends CurriculumQualitySpec {
   id: string;
   courseId: string;
+  moduleId?: string;
   category?: string;
   subcategoryId?: string;
   subcategory?: string;

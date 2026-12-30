@@ -1,4 +1,4 @@
-import { Course, Lesson } from '../types';
+import type { Course, CourseModule, Lesson } from '../types';
 
 export const STANDARD_ACADEMIC_YEARS = [
   'Year 1',
@@ -13,9 +13,31 @@ export const STANDARD_SEMESTERS = [
   'Semester 3',
 ];
 
+/**
+ * How a course is built: year > semester > module > sub-module (a course unit) > topic > sub-topic.
+ * The numbers are counted from the order: Module 2, sub-module 2.1, topic 2.1.3, sub-topic 2.1.3.1.
+ * A course without modules keeps plain numbers: unit 1, topic 1.1, sub-topic 1.1.1.
+ */
+export interface NumberedUnit {
+  unit: Lesson;
+  /** Place in the list that was given. Units open one after another in this order. */
+  globalIndex: number;
+  /** "2.1", or "3" in a course without modules. */
+  number: string;
+}
+
+export interface ModuleUnitGroup {
+  /** Nothing for the units that are in no module. */
+  module: CourseModule | null;
+  /** "2", or an empty text for the units that are in no module. */
+  number: string;
+  units: NumberedUnit[];
+}
+
 export interface SemesterUnitGroup {
   semesterLabel: string;
-  units: Array<{ unit: Lesson; globalIndex: number }>;
+  modules: ModuleUnitGroup[];
+  units: NumberedUnit[];
 }
 
 export interface YearUnitGroup {
@@ -23,60 +45,95 @@ export interface YearUnitGroup {
   semesters: SemesterUnitGroup[];
 }
 
-function extractNumericOrder(label: string): number {
-  const match = label.match(/(\d+)/);
-  return match ? parseInt(match[1], 10) : 999;
+type CourseLike = Partial<Pick<Course, 'modules' | 'year' | 'semester'>> | null | undefined;
+
+const place = (label: string) => Number(label.match(/\d+/)?.[0] ?? 999);
+const byLabel = (a: string, b: string) => place(a) - place(b) || a.localeCompare(b);
+const yearOf = (x: { year?: string }, course: CourseLike) => (x.year || course?.year || 'Year 1').trim() || 'Year 1';
+const semesterOf = (x: { semester?: string }, course: CourseLike) => (x.semester || course?.semester || 'Semester 1').trim() || 'Semester 1';
+
+/** The modules in the order of the course: by year, by semester, then as the administrator placed them. */
+export function orderedModules(course: CourseLike): CourseModule[] {
+  return (Array.isArray(course?.modules) ? course!.modules! : [])
+    .map((module, i) => ({ module, i }))
+    .sort((a, b) => byLabel(a.module.year, b.module.year) || byLabel(a.module.semester, b.module.semester) || a.i - b.i)
+    .map(({ module }) => module);
 }
 
-/**
- * Organizes a course's units into Year -> Semester hierarchy while preserving
- * each unit's global sequential index for sequential progression & numbering.
- */
-export function groupUnitsByYearAndSemester(
-  units: Lesson[],
-  course?: Partial<Course> | null
-): YearUnitGroup[] {
-  if (!units || units.length === 0) return [];
+/** The course units by year, semester and module, with their numbers. */
+export function groupUnitsByYearAndSemester(units: Lesson[], course?: CourseLike, options: { emptyModules?: boolean } = {}): YearUnitGroup[] {
+  const modules = orderedModules(course);
+  const terms = new Map<string, Map<string, SemesterUnitGroup>>();
+  const term = (year: string, semester: string): SemesterUnitGroup => {
+    if (!terms.has(year)) terms.set(year, new Map());
+    const semesters = terms.get(year)!;
+    if (!semesters.has(semester)) semesters.set(semester, { semesterLabel: semester, modules: [], units: [] });
+    return semesters.get(semester)!;
+  };
+  const all = (units || []).map((unit, globalIndex) => ({ unit, globalIndex }));
 
-  const yearMap = new Map<string, Map<string, Array<{ unit: Lesson; globalIndex: number }>>>();
-
-  units.forEach((unit, idx) => {
-    const yearLabel = (unit.year || course?.year || 'Year 1').trim() || 'Year 1';
-    const semesterLabel = (unit.semester || course?.semester || 'Semester 1').trim() || 'Semester 1';
-
-    if (!yearMap.has(yearLabel)) {
-      yearMap.set(yearLabel, new Map());
-    }
-    const semMap = yearMap.get(yearLabel)!;
-    if (!semMap.has(semesterLabel)) {
-      semMap.set(semesterLabel, []);
-    }
-    semMap.get(semesterLabel)!.push({ unit, globalIndex: idx });
+  modules.forEach((module, i) => {
+    const own = all.filter(({ unit }) => unit.moduleId === module.id).map((u, n) => ({ ...u, number: `${i + 1}.${n + 1}` }));
+    if (own.length === 0 && !options.emptyModules) return;
+    const group = term(module.year, module.semester);
+    group.modules.push({ module, number: String(i + 1), units: own });
+    group.units.push(...own);
   });
+  for (const u of all) {
+    if (u.unit.moduleId && modules.some((m) => m.id === u.unit.moduleId)) continue;
+    const group = term(yearOf(u.unit, course), semesterOf(u.unit, course));
+    let loose = group.modules.find((m) => !m.module);
+    if (!loose) group.modules.push((loose = { module: null, number: '', units: [] }));
+    const numbered = { ...u, number: modules.length ? '–' : String(u.globalIndex + 1) };
+    loose.units.push(numbered);
+    group.units.push(numbered);
+  }
 
-  const sortedYears = Array.from(yearMap.entries()).sort((a, b) => {
-    const na = extractNumericOrder(a[0]);
-    const nb = extractNumericOrder(b[0]);
-    if (na !== nb) return na - nb;
-    return a[0].localeCompare(b[0]);
-  });
-
-  return sortedYears.map(([yearLabel, semMap]) => {
-    const sortedSemesters = Array.from(semMap.entries())
-      .sort((a, b) => {
-        const na = extractNumericOrder(a[0]);
-        const nb = extractNumericOrder(b[0]);
-        if (na !== nb) return na - nb;
-        return a[0].localeCompare(b[0]);
-      })
-      .map(([semesterLabel, items]) => ({
-        semesterLabel,
-        units: items,
-      }));
-
-    return {
+  return [...terms.entries()]
+    .sort((a, b) => byLabel(a[0], b[0]))
+    .map(([yearLabel, semesters]) => ({
       yearLabel,
-      semesters: sortedSemesters,
-    };
-  });
+      semesters: [...semesters.values()].sort((a, b) => byLabel(a.semesterLabel, b.semesterLabel)),
+    }));
+}
+
+const flat = (units: Lesson[], course: CourseLike) => groupUnitsByYearAndSemester(units, course).flatMap((y) => y.semesters.flatMap((s) => s.units));
+
+/** The units in the order in which they are studied. */
+export const unitsInOrder = (units: Lesson[], course: CourseLike): Lesson[] => flat(units, course).map((u) => u.unit);
+
+/** The number of a unit, e.g. "2.1". */
+export const unitNumber = (unitId: string, units: Lesson[], course: CourseLike): string => flat(units, course).find((u) => u.unit.id === unitId)?.number || '';
+
+/** "2.1.3" for the third topic of 2.1. A unit without a number of its own gives "3". */
+export const partNumber = (parent: string, index: number): string => (parent && parent !== '–' ? `${parent}.${index + 1}` : String(index + 1));
+
+/** Moves one item of a list a place up (-1) or down (1). */
+export function moved<T>(list: T[], index: number, by: -1 | 1): T[] {
+  const to = index + by;
+  if (index < 0 || to < 0 || to >= list.length) return list;
+  const next = [...list];
+  [next[index], next[to]] = [next[to], next[index]];
+  return next;
+}
+
+/** Moves a module among the modules of its own semester. */
+export function moveModule(course: CourseLike, moduleId: string, by: -1 | 1): CourseModule[] {
+  const list = orderedModules(course);
+  const i = list.findIndex((m) => m.id === moduleId);
+  const other = list[i + by];
+  return i >= 0 && other && other.year === list[i].year && other.semester === list[i].semester ? moved(list, i, by) : list;
+}
+
+/** Moves a unit among the units of its own module, or of its semester when it is in no module. */
+export function moveUnit(units: Lesson[], course: CourseLike, unitId: string, by: -1 | 1): Lesson[] {
+  const group = groupUnitsByYearAndSemester(units, course).flatMap((y) => y.semesters.flatMap((s) => s.modules)).find((m) => m.units.some((u) => u.unit.id === unitId));
+  const i = group?.units.findIndex((u) => u.unit.id === unitId) ?? -1;
+  const other = group?.units[i + by]?.unit;
+  const list = unitsInOrder(units, course);
+  if (!other) return list;
+  const a = list.findIndex((u) => u.id === unitId);
+  const b = list.findIndex((u) => u.id === other.id);
+  [list[a], list[b]] = [list[b], list[a]];
+  return list;
 }
