@@ -330,6 +330,32 @@ export const SportIcon: React.FC<SportIconProps> = ({
         </svg>
       );
 
+    case 'dance':
+      // Dancer: arms raised, one leg lifted out to the side
+      return (
+        <svg
+          viewBox="0 0 24 24"
+          width={size}
+          height={size}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+          aria-label="Dance"
+        >
+          <circle cx="11.5" cy="5" r="2" fill="currentColor" fillOpacity="0.75" />
+          {/* Arms: one up, one out */}
+          <path d="M5 3L7.5 8.5L11.5 9.5L16 8L19.5 4.5" />
+          {/* Body */}
+          <path d="M11.5 9.5L11 14.5" strokeWidth="2" />
+          {/* Standing leg on its toes, and the lifted leg */}
+          <path d="M11 14.5L10 18L10.5 22" />
+          <path d="M11 14.5L15.5 15.5L20 13" />
+        </svg>
+      );
+
     default:
       // Fallback: Sport Champion Medal
       return (

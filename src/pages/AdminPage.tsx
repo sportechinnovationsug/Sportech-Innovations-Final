@@ -6544,7 +6544,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                   handleAddInlineSubcategoryToCourse();
                                 }
                               }}
-                              className="flex-1 px-3 py-1.5 bg-white border border-indigo-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                              className="flex-1 min-w-0 px-3 py-1.5 bg-white border border-indigo-300 rounded-lg text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-100"
                             />
                             {!isCreatingNewCategoryInline && (
                               <button
