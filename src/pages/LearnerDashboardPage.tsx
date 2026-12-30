@@ -1,3 +1,4 @@
+import { lockedModules, moduleFee, payableModuleOf, payableModules } from '../utils/modulePayment';
 import { placementSummary } from '../utils/educationLevels';
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
@@ -618,12 +619,10 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     if (requested && isLessonUnlocked(effectiveLessonIndex, activeLessons, activeProgress, activeEnrolment)) {
       return requested;
     }
-    // Fallback to highest owned & sequentially unlocked unit
-    for (let i = activeLessons.length - 1; i >= 0; i--) {
-      if (isLessonUnlocked(i, activeLessons, activeProgress, activeEnrolment)) {
-        return activeLessons[i];
-      }
-    }
+    // Otherwise the first open part that is not finished yet
+    const open = activeLessons.filter((_, i) => isLessonUnlocked(i, activeLessons, activeProgress, activeEnrolment));
+    const next = open.find((l) => !activeProgress.some((p) => p.lessonId === l.id && p.completionStatus === 'completed')) || open[0];
+    if (next) return next;
     // Otherwise first owned unit if any
     const accessInfo = getEnrolmentUnitAccess(activeEnrolment, activeLessons, isEducator || isAdmin);
     const firstOwned = activeLessons.find((l) => accessInfo.ownedUnitIds.has(l.id));
@@ -1344,11 +1343,10 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
               const completedCount = progressList.filter((p) => p.completionStatus === 'completed').length;
               const isFinished = percentage === 100;
               const accessInfo = getEnrolmentUnitAccess(enrolment, lessons, isEducator || isAdmin);
-              const unitAllocations = course
-                ? resolveUnitFeeAllocations(course, lessons, rateData.ugxPerUsd)
-                : null;
               const isPartial = accessInfo.accessScope === 'partial_units';
               const headings = moduleHeadings(lessons, course);
+              const payable = payableModules(lessons, course);
+              const lockedPayable = lockedModules(payable, accessInfo.ownedUnitIds);
 
               return (
                 <div
@@ -1395,10 +1393,10 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           <span>Free trial</span>
                         </div>
                       ) : isPartial ? (
-                        <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-white text-black border border-[#E6E6E0] font-semibold text-[11px] flex items-center gap-1 shadow-xs">
+                        <div className="absolute bottom-3 right-3 px-2 py-0.5 rounded-md bg-white text-black border border-[#E6E6E0] font-semibold text-[11px] flex items-center gap-1 shadow-xs">
                           <Unlock className="w-3 h-3 text-[#245BFF]" aria-hidden="true" />
                           <span>
-                            {accessInfo.ownedUnitIds.size} of {partsLabel(lessons.length, course)} unlocked
+                            {payable.length - lockedPayable.length} of {payable.length} open
                           </span>
                         </div>
                       ) : null}
@@ -1436,7 +1434,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                             </span>
                             {isPartial && accessInfo.remainingUnitsCount > 0 && (
                               <span className="text-[10px] font-bold text-[#245BFF]">
-                                {accessInfo.remainingUnitsCount} to unlock
+                                {lockedPayable.length} {lockedPayable.length === 1 ? 'module' : 'modules'} to unlock
                               </span>
                             )}
                           </div>
@@ -1447,11 +1445,28 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               const isCompleted = progressList.some(
                                 (p) => p.lessonId === u.id && p.completionStatus === 'completed'
                               );
-                              const alloc = unitAllocations?.allocationsByLessonId[u.id];
+                              const toUnlock = payableModuleOf(u.id, lockedPayable);
+                              const fee = toUnlock && course ? moduleFee(toUnlock, course, lessons, accessInfo.ownedUnitIds, rateData.ugxPerUsd) : null;
+                              const price = fee && fee.amountUgx > 0 ? fee.ugxFormatted : 'Free';
+                              const priceInHeading = Boolean(toUnlock && headings[toUnlock.units[0].id]);
 
                               return (
                                 <React.Fragment key={u.id}>
-                                {headings[u.id] && <p className="pt-1.5 text-[12px] font-bold text-black">{headings[u.id]}</p>}
+                                {headings[u.id] && (
+                                  <div className="pt-1.5 flex items-center justify-between gap-2">
+                                    <p className="text-[12px] font-bold text-black">{headings[u.id]}</p>
+                                    {fee && course && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setOrderModalTarget({ course, lessons, enrolment, preselectedUnitIds: [u.id], mode: 'selected_units' })}
+                                        className="shrink-0 min-h-[32px] px-2.5 rounded-lg bg-[#245BFF] hover:bg-[#1A46D6] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                                      >
+                                        <Unlock className="w-3 h-3" aria-hidden="true" />
+                                        <span>Unlock: {price}</span>
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -1496,14 +1511,13 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                       <span className="font-semibold text-teal-700">
                                         {u.year || course?.year || 'Year 1'} • {u.semester || course?.semester || 'Semester 1'}
                                       </span>
-                                      {alloc ? ` • ${alloc.percentage}% Fee` : ''}
                                       {' • '}
                                       {isCompleted
                                         ? '✓ Completed'
                                         : !isOwned
-                                        ? alloc && alloc.priceUgx > 0
-                                          ? `${alloc.ugxFormatted} (${alloc.usdFormatted})`
-                                          : 'Free Module — Click to Unlock'
+                                        ? priceInHeading
+                                          ? 'Opens with the whole module'
+                                          : price
                                         : !isUnlocked
                                         ? 'Finish the one before it first'
                                         : u.instructorName || course?.instructorName || 'Sportech Faculty'}
@@ -1512,6 +1526,8 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                   <span className={`text-[10px] font-semibold px-2 py-0.5 rounded border shrink-0 transition-colors ${
                                     isCompleted
                                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                      : !isOwned && priceInHeading
+                                      ? 'bg-white text-black border-[#E6E6E0] flex items-center gap-1'
                                       : !isOwned
                                       ? 'bg-[#245BFF] text-white border-[#245BFF] flex items-center gap-1'
                                       : !isUnlocked
@@ -1520,6 +1536,11 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                   }`}>
                                     {isCompleted ? (
                                       'Done ✓'
+                                    ) : !isOwned && priceInHeading ? (
+                                      <>
+                                        <Lock className="w-3 h-3" aria-hidden="true" />
+                                        <span>Locked</span>
+                                      </>
                                     ) : !isOwned ? (
                                       <>
                                         <Unlock className="w-3 h-3" />
@@ -1609,7 +1630,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         className="btn-secondary w-full min-h-[44px] gap-2 text-sm"
                       >
                         <Unlock className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
-                        <span>Unlock more {partWord(course)}s ({accessInfo.remainingUnitsCount} left)</span>
+                        <span>Unlock more modules ({lockedPayable.length} left)</span>
                       </button>
                     )}
 
@@ -1696,10 +1717,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
               const courseProgress = progressMap[enrolment.courseId] || [];
               const courseMaterials = materials.filter((m) => m.courseId === enrolment.courseId);
               const accessInfo = getEnrolmentUnitAccess(enrolment, courseUnits, isEducator || isAdmin);
-              const unitAllocations = course
-                ? resolveUnitFeeAllocations(course, courseUnits, rateData.ugxPerUsd)
-                : null;
               const headings = moduleHeadings(courseUnits, course);
+              const payable = payableModules(courseUnits, course);
+              const lockedPayable = lockedModules(payable, accessInfo.ownedUnitIds);
 
               return (
                 <div
@@ -1724,7 +1744,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           )}
                           <span className="text-[10px] text-slate-500 font-medium">
                             {accessInfo.accessScope === 'partial_units'
-                              ? `Partial Access (${accessInfo.ownedUnitIds.size}/${courseUnits.length} Modules)`
+                              ? `${payable.length - lockedPayable.length} of ${payable.length} modules unlocked`
                               : 'Full Course Access'}
                           </span>
                         </div>
@@ -1790,7 +1810,10 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
 
                         const isOwned = accessInfo.ownedUnitIds.has(unit.id);
                         const isUnitUnlocked = isLessonUnlocked(uIdx, courseUnits, courseProgress, enrolment);
-                        const alloc = unitAllocations?.allocationsByLessonId[unit.id];
+                        // A module that the learner does not have shows once, with the price of the whole module.
+                        const toUnlock = isOwned ? undefined : payableModuleOf(unit.id, lockedPayable);
+                        if (toUnlock && toUnlock.units.find((u) => !accessInfo.ownedUnitIds.has(u.id))?.id !== unit.id) return null;
+                        const fee = toUnlock && course ? moduleFee(toUnlock, course, courseUnits, accessInfo.ownedUnitIds, rateData.ugxPerUsd) : null;
 
                         const number = unitNumber(unit.id, courseUnits, course) || String(uIdx + 1);
                         const word = wordFor(number);
@@ -1820,13 +1843,13 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                 </span>
                                 <div>
                                   <h4 className="font-bold text-slate-900 text-xs sm:text-sm flex items-center gap-2 flex-wrap">
-                                    <span>{unit.title}</span>
+                                    <span>{toUnlock && toUnlock.units.length > 1 ? `${toUnlock.units.length} sub-modules` : unit.title}</span>
                                     <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-teal-50 text-teal-800 border border-teal-200">
                                       {unit.year || course?.year || 'Year 1'} • {unit.semester || course?.semester || 'Semester 1'}
                                     </span>
-                                    {alloc && (
+                                    {fee && (
                                       <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                        {alloc.percentage}% Fee{alloc.priceUgx > 0 ? ` (${alloc.ugxFormatted})` : ' (Free)'}
+                                        {fee.amountUgx > 0 ? fee.ugxFormatted : 'Free'}
                                       </span>
                                     )}
                                     {!isOwned ? (
@@ -1843,7 +1866,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                   </h4>
                                   <span className="text-[10px] text-slate-500">
                                     {!isOwned
-                                      ? `Order and unlock only this ${word} (${alloc?.percentage || 0}% of course fee) to access its tasks and materials.`
+                                      ? 'Unlock the whole module to open its tasks and materials.'
                                       : !isUnitUnlocked
                                       ? 'You study in order. Finish the one before it first.'
                                       : `Instructor: ${unit.instructorName || course?.instructorName || 'Sportech Faculty'} • ${unit.instructorRole || 'Module Instructor'}`}
@@ -1860,9 +1883,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                 <div className="flex items-center gap-2">
                                   <Lock className="w-4 h-4 text-[#245BFF] shrink-0" />
                                   <span>
-                                    This {word} is not in your order yet
-                                    {alloc && alloc.priceUgx > 0
-                                      ? ` — ${alloc.ugxFormatted} (${alloc.usdFormatted}).`
+                                    This module is not in your order yet
+                                    {fee && fee.amountUgx > 0
+                                      ? `: ${fee.ugxFormatted} (${fee.usdFormatted}).`
                                       : '.'}
                                   </span>
                                 </div>
@@ -1881,7 +1904,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                     className="px-3.5 py-1.5 rounded-lg bg-[#245BFF] hover:bg-[#1A46D6] text-white font-semibold text-xs flex items-center gap-1.5 shrink-0 cursor-pointer"
                                   >
                                     <Unlock className="w-3.5 h-3.5" />
-                                    <span>Unlock this {word}</span>
+                                    <span>Unlock this module</span>
                                   </button>
                                 )}
                               </div>
@@ -2507,7 +2530,13 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
               {/* Sidebar with lessons grouped by Year & Semester */}
               {(() => {
                 const activeAccessInfo = getEnrolmentUnitAccess(activeEnrolment, activeLessons, isEducator || isAdmin);
-                const activeUnitAllocations = resolveUnitFeeAllocations(activeCourse, activeLessons, rateData.ugxPerUsd);
+                const payable = payableModules(activeLessons, activeCourse);
+                const lockedPayable = lockedModules(payable, activeAccessInfo.ownedUnitIds);
+                const priceOf = (unitId: string) => {
+                  const module = payableModuleOf(unitId, lockedPayable);
+                  const fee = module && moduleFee(module, activeCourse, activeLessons, activeAccessInfo.ownedUnitIds, rateData.ugxPerUsd);
+                  return fee && fee.amountUgx > 0 ? `Unlock: ${fee.ugxFormatted}` : 'Unlock free';
+                };
                 return (
                   <nav aria-label="Modules" className="w-full md:w-72 lg:w-80 max-h-[30dvh] md:max-h-none border-b md:border-b-0 md:border-r border-[#E2E2DC] bg-[#F7F7F3] p-3 sm:p-4 overflow-y-auto space-y-3 shrink-0">
                     <div className="flex items-baseline justify-between gap-2 px-1">
@@ -2516,7 +2545,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       </span>
                       <span className="text-[13px] text-[#5E6168]">
                         {activeAccessInfo.accessScope === 'partial_units'
-                          ? `${activeAccessInfo.ownedUnitIds.size} of ${activeLessons.length} unlocked`
+                          ? `${payable.length - lockedPayable.length} of ${payable.length} unlocked`
                           : modulesLabel(activeLessons, activeCourse)}
                       </span>
                     </div>
@@ -2532,7 +2561,18 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                             </div>
                             {semGroup.modules.map((group) => (
                               <React.Fragment key={group.module?.id || 'other'}>
-                                <ModuleHeading group={group} hasModules={Boolean(activeCourse.modules?.length)} small />
+                                <ModuleHeading group={group} hasModules={Boolean(activeCourse.modules?.length)} small>
+                                  {group.module && !group.direct && activeEnrolment && payableModuleOf(group.units[0].unit.id, lockedPayable) && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setOrderModalTarget({ course: activeCourse, lessons: activeLessons, enrolment: activeEnrolment, preselectedUnitIds: [group.units[0].unit.id], mode: 'selected_units' })}
+                                      className="min-h-[36px] px-3 rounded-[10px] bg-[#245BFF] hover:bg-[#1A46D6] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                                    >
+                                      <Unlock className="w-3.5 h-3.5" aria-hidden="true" />
+                                      <span>{priceOf(group.units[0].unit.id)}</span>
+                                    </button>
+                                  )}
+                                </ModuleHeading>
                                 {group.units.map(({ unit: lesson, globalIndex: idx, number }) => {
                               const isCompleted = activeProgress.some(
                                 (p) => p.lessonId === lesson.id && p.completionStatus === 'completed'
@@ -2540,7 +2580,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               const isOwned = activeAccessInfo.ownedUnitIds.has(lesson.id);
                               const isUnlocked = isLessonUnlocked(idx, activeLessons, activeProgress, activeEnrolment);
                               const isSelected = (currentLesson?.id || '') === lesson.id;
-                              const alloc = activeUnitAllocations.allocationsByLessonId[lesson.id];
+                              const inModule = Boolean(group.module) && !group.direct;
 
                               return (
                                 <button
@@ -2609,7 +2649,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                       !isOwned ? 'text-[#245BFF] font-semibold' : 'text-[#5E6168]'
                                     }`}>
                                       {!isOwned
-                                        ? `Unlock${alloc && alloc.priceUgx > 0 ? `: ${alloc.ugxFormatted}` : ' free'}`
+                                        ? inModule ? 'Opens with the whole module' : priceOf(lesson.id)
                                         : !isUnlocked
                                         ? 'Finish the one before it first'
                                         : isCompleted
@@ -2641,7 +2681,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         className="w-full min-h-[44px] px-3 rounded-[12px] bg-white border border-[#245BFF] text-[#245BFF] hover:bg-[#EEF2FF] font-semibold text-[14px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Unlock className="w-4 h-4" aria-hidden="true" />
-                        <span>Unlock {activeAccessInfo.remainingUnitsCount === 1 ? `the last ${partWord(activeCourse)}` : `${activeAccessInfo.remainingUnitsCount} more ${partWord(activeCourse)}s`}</span>
+                        <span>Unlock {lockedPayable.length === 1 ? 'the last module' : `${lockedPayable.length} more modules`}</span>
                       </button>
                     )}
                   </nav>

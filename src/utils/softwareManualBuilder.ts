@@ -314,7 +314,7 @@ export function buildLiveManualData(snapshot: LivePlatformSnapshot): LiveManualD
         {
           heading: '2. Sequential Module Unlocking & 8 Content Modalities',
           details: [
-            'Inside Learner Dashboard, modules unlock sequentially in order (complete Module 1 before Module 2 opens).',
+            'Inside Learner Dashboard, a learner can open any module they have. Sub-modules inside a module open in order (complete 1.1 before 1.2 opens). Paid courses are paid as a whole or per whole module.',
             'Each module provides 8 rich tabs: Overview Text & Key Takeaways, Topics (Sub-modules), Video Lectures, PDFs/Workbooks, Recommended Books, Web Links, Practical Exercises, and Interactive MCQs.',
           ],
         },

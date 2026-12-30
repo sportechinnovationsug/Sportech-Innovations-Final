@@ -1,4 +1,4 @@
-import { moduleHeadings, partsLabel, partWord, unitNumber } from '../../utils/academicStructure';
+import { lockedModules, moduleFee, payableModules, wholeModules } from '../../utils/modulePayment';
 import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
@@ -21,7 +21,6 @@ import {
   computeUnitOrderSummary,
   getEnrolmentUnitAccess,
   resolveUnitFeeAllocations,
-  formatUnitLabel,
 } from '../../utils/unitPricing';
 import { PopupMessageNotice } from '../PopupMessageNotice';
 import { notifyPopupError } from '../../utils/safeHelpers';
@@ -66,6 +65,10 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
     [lessons, accessInfo.ownedUnitIds]
   );
 
+  const modules = useMemo(() => payableModules(lessons, course), [lessons, course]);
+  const locked = lockedModules(modules, accessInfo.ownedUnitIds);
+  const count = (n: number) => `${n} module${n === 1 ? '' : 's'}`;
+
   const [mode, setMode] = useState<'full' | 'selected_units'>(initialMode);
   const [selectedUnitIds, setSelectedUnitIds] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -92,9 +95,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
       return;
     }
 
-    const validPreselected = preselectedUnitIds.filter(
-      (id) => !accessInfo.ownedUnitIds.has(id) && lessons.some((l) => l.id === id)
-    );
+    const validPreselected = wholeModules(preselectedUnitIds, modules, accessInfo.ownedUnitIds);
 
     if (validPreselected.length > 0) {
       setMode('selected_units');
@@ -104,10 +105,11 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
       setSelectedUnitIds(remainingUnitIds);
     } else {
       setMode('selected_units');
-      // Preselect the first unowned unit as a helpful starting choice
-      setSelectedUnitIds(remainingUnitIds.length > 0 ? [remainingUnitIds[0]] : []);
+      // Start with the first module that the learner does not have yet
+      const first = lockedModules(modules, accessInfo.ownedUnitIds)[0];
+      setSelectedUnitIds(first ? wholeModules([first.units[0].id], [first], accessInfo.ownedUnitIds) : []);
     }
-  }, [isOpen, initialMode, preselectedUnitIds, lessons, remainingUnitIds, accessInfo.ownedUnitIds]);
+  }, [isOpen, initialMode, preselectedUnitIds, lessons, modules, remainingUnitIds, accessInfo.ownedUnitIds]);
 
   const orderSummary = useMemo(
     () =>
@@ -122,33 +124,36 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
     [course, mode, selectedUnitIds, lessons, accessInfo.ownedUnitIds, rateData.ugxPerUsd]
   );
 
-  const headings = moduleHeadings(lessons, course);
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogA11y(dialogRef, { active: isOpen, onClose: onClose });
   if (!isOpen) return null;
 
   const isFreeOrder = orderSummary.coursePricing.isFree || orderSummary.amountUgx === 0;
 
-  const toggleUnitSelection = (unitId: string) => {
-    if (accessInfo.ownedUnitIds.has(unitId)) return;
+  const toggleModule = (unitIds: string[]) => {
+    const ids = wholeModules(unitIds, modules, accessInfo.ownedUnitIds);
+    if (ids.length === 0) return;
+    setSelectedUnitIds((prev) => {
+      const now = mode === 'full' ? remainingUnitIds : prev;
+      return ids.every((id) => now.includes(id)) ? now.filter((id) => !ids.includes(id)) : [...new Set([...now, ...ids])];
+    });
     setMode('selected_units');
-    setSelectedUnitIds((prev) =>
-      prev.includes(unitId) ? prev.filter((id) => id !== unitId) : [...prev, unitId]
-    );
   };
+  const chosenModules = mode === 'full' ? locked.length : locked.filter((m) => wholeModules([m.units[0].id], [m], accessInfo.ownedUnitIds).every((id) => selectedUnitIds.includes(id))).length;
 
   const handleConfirmOrder = async () => {
     setErrorMsg(null);
 
     if (mode === 'selected_units' && lessons.length > 0 && orderSummary.newUnitIds.length === 0) {
-      setErrorMsg(`Please select at least one ${partWord(course)} to unlock, or switch to Full Course.`);
+      setErrorMsg(`Please select at least one module to unlock, or switch to Full Course.`);
       return;
     }
 
     setSubmitting(true);
     try {
       const res = await educationService.enrolCourseUnitsOrFull(userId, course, {
-        mode,
+        // Every module chosen is the whole course, so that the certificate is not held back.
+        mode: orderSummary.willCompleteFullCourse ? 'full' : mode,
         unitIds: orderSummary.newUnitIds,
         allLessons: lessons,
         amountUgx: orderSummary.amountUgx,
@@ -190,7 +195,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
               {course.title}
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Choose single {partWord(course)}s, or unlock the whole course.
+              Pay for whole modules, or for the whole course.
             </p>
           </div>
           <button
@@ -229,10 +234,10 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                 </div>
                 <div className="min-w-0">
                   <div className="font-bold text-xs text-slate-900">
-                    Choose single {partWord(course)}s
+                    Choose modules
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Pick the {partWord(course)}s you want to study now and see the fee of each one.
+                    Pick the modules you want. Each one comes with everything inside it.
                   </p>
                 </div>
               </button>
@@ -264,8 +269,8 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                   </div>
                   <p className="text-[11px] text-slate-500 mt-0.5">
                     {accessInfo.ownedCount > 0
-                      ? `Unlock the other ${partsLabel(remainingUnitIds.length, course)} without paying again for the ones you have.`
-                      : `Complete syllabus (${partsLabel(lessons.length, course)}) for ${allocations.coursePricing.isFree ? 'Free' : `${allocations.coursePricing.ugxFormatted} / ${allocations.coursePricing.usdFormatted}`}.`}
+                      ? `Unlock the other ${count(locked.length)} without paying again for the ones you have.`
+                      : `Complete syllabus (${count(modules.length)}) for ${allocations.coursePricing.isFree ? 'Free' : `${allocations.coursePricing.ugxFormatted} / ${allocations.coursePricing.usdFormatted}`}.`}
                   </p>
                 </div>
               </button>
@@ -278,7 +283,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="font-bold text-slate-800 flex items-center gap-1.5">
                   <BookOpen className="w-4 h-4 text-blue-600" />
-                  <span>Select {partWord(course)}s in your order ({lessons.length})</span>
+                  <span>Choose your modules ({modules.length})</span>
                 </span>
 
                 <div className="flex items-center gap-2">
@@ -311,18 +316,20 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
               </div>
 
               <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                {lessons.map((unit, idx) => {
-                  const alloc = allocations.allocationsByLessonId[unit.id];
-                  const isOwned = accessInfo.ownedUnitIds.has(unit.id);
-                  const isChecked = isOwned || mode === 'full' || selectedUnitIds.includes(unit.id);
+                {modules.map((module) => {
+                  const unit = module.units[0];
+                  const ids = module.units.map((u) => u.id);
+                  const isOwned = ids.every((id) => accessInfo.ownedUnitIds.has(id));
+                  const isChecked = isOwned || mode === 'full' || ids.every((id) => accessInfo.ownedUnitIds.has(id) || selectedUnitIds.includes(id));
+                  const fee = moduleFee(module, course, lessons, isOwned ? new Set() : accessInfo.ownedUnitIds, rateData.ugxPerUsd);
 
                   return (
-                    <React.Fragment key={unit.id}>
-                    {headings[unit.id] && <p className="pt-1 text-[13px] font-bold text-black">{headings[unit.id]}</p>}
                     <button
+                      key={module.id}
                       type="button"
+                      aria-pressed={isChecked}
                       disabled={isOwned}
-                      onClick={() => toggleUnitSelection(unit.id)}
+                      onClick={() => toggleModule(ids)}
                       className={`w-full p-3 rounded-xl border text-left transition-all flex items-center justify-between gap-3 ${
                         isOwned
                           ? 'bg-emerald-50/70 border-emerald-200 cursor-default'
@@ -347,7 +354,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-bold text-slate-900">
-                              {formatUnitLabel(idx, unit.title, unitNumber(unit.id, lessons, course))}
+                              {module.title}
                             </span>
                             {isOwned && (
                               <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 text-[9px] font-bold uppercase inline-flex items-center gap-0.5">
@@ -359,7 +366,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                           <div className="text-[10px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
                             <span>{unit.year || course.year || 'Year 1'} • {unit.semester || course.semester || 'Semester 1'}</span>
                             <span>•</span>
-                            <span>{unit.estimatedDuration}</span>
+                            <span>{module.units.length > 1 ? `${module.units.length} sub-modules` : unit.estimatedDuration}</span>
                           </div>
                         </div>
                       </div>
@@ -367,19 +374,18 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                       {/* Percentage Share + Unit Amount */}
                       <div className="text-right shrink-0 space-y-0.5">
                         <span className="inline-block px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-extrabold text-slate-700">
-                          {alloc ? `${alloc.percentage}% of fee` : 'Equal %'}
+                          {fee.percentageToPay}% of fee
                         </span>
                         <div className="font-extrabold text-slate-900 text-xs">
-                          {allocations.coursePricing.isFree ? 'FREE' : alloc?.ugxFormatted || 'UGX 0'}
+                          {allocations.coursePricing.isFree ? 'FREE' : fee.ugxFormatted}
                         </div>
-                        {!allocations.coursePricing.isFree && alloc && (
+                        {!allocations.coursePricing.isFree && (
                           <div className="text-[10px] font-semibold text-emerald-700">
-                            &asymp; {alloc.usdFormatted} USD
+                            &asymp; {fee.usdFormatted} USD
                           </div>
                         )}
                       </div>
                     </button>
-                    </React.Fragment>
                   );
                 })}
               </div>
@@ -416,7 +422,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                 <div className="font-bold text-sm text-slate-900 mt-0.5">
                   {lessons.length === 0
                     ? 'Full Course'
-                    : `${orderSummary.selectedUnitsCount} of ${partsLabel(orderSummary.totalUnitsCount, course)}`}
+                    : `${chosenModules} of ${count(modules.length)}`}
                 </div>
               </div>
               <div className="p-2.5 rounded-lg bg-white border border-slate-200">
@@ -458,7 +464,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                 ? 'Nothing is charged here. We confirm your payment with you, then the course unlocks.'
                 : orderSummary.willCompleteFullCourse
                   ? 'Unlocks the whole course.'
-                  : `Unlocks the ${partWord(course)}s you chose. You can add the others at any time.`}
+                  : 'Unlocks the modules you chose. You can add the others at any time.'}
             </span>
           </div>
           <div className="flex items-center justify-end gap-2">
@@ -486,8 +492,8 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
                   <CheckCircle2 className="w-4 h-4" />
                   <span>
                     {isFreeOrder
-                      ? `Enrol Now (${orderSummary.willCompleteFullCourse ? 'whole course' : partsLabel(orderSummary.selectedUnitsCount, course)})`
-                      : `Send enrolment request (${orderSummary.willCompleteFullCourse ? 'whole course' : partsLabel(orderSummary.selectedUnitsCount, course)})`}
+                      ? `Enrol Now (${orderSummary.willCompleteFullCourse ? 'whole course' : count(chosenModules)})`
+                      : `Send enrolment request (${orderSummary.willCompleteFullCourse ? 'whole course' : count(chosenModules)})`}
                   </span>
                 </>
               )}

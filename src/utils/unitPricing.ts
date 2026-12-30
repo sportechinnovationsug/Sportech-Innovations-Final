@@ -289,7 +289,10 @@ export function getEnrolmentUnitAccess(
     };
   }
 
-  const ownedSet = new Set<string>(enrolment.paidUnitIds || []);
+  const paidIds = new Set<string>(enrolment.paidUnitIds || []);
+  // A learner pays for whole modules, so a sub-module added to a paid module later is theirs too (the server has the same rule).
+  const paidModules = new Set(lessons.filter((l) => l.moduleId && paidIds.has(l.id)).map((l) => l.moduleId));
+  const ownedSet = new Set<string>([...paidIds, ...lessons.filter((l) => l.moduleId && paidModules.has(l.moduleId)).map((l) => l.id)]);
   const ownedCount = lessons.filter((l) => ownedSet.has(l.id)).length;
   const remainingUnitsCount = Math.max(0, totalUnitsCount - ownedCount);
   const allOwned = totalUnitsCount > 0 && remainingUnitsCount === 0;
@@ -307,9 +310,8 @@ export function getEnrolmentUnitAccess(
 }
 
 /**
- * Checks whether a learner owns a unit AND meets sequential progression among their owned units.
- * Notice: If a learner purchases e.g. Unit 3 alone without Unit 1 or Unit 2, Unit 3 is immediately accessible
- * (earlier unpurchased units do NOT block a unit the learner specifically paid for).
+ * Is a part of the course open to the learner? Modules never wait for each other: the learner starts with any module
+ * they have. Inside a module the sub-modules open in order, each one after the sub-module before it is finished.
  */
 export function isOwnedUnitSequentiallyUnlocked(
   lessonIndex: number,
@@ -337,11 +339,10 @@ export function isOwnedUnitSequentiallyUnlocked(
     return { isOwned: false, isSequentiallyUnlocked: false, blockingUnitIndex: null };
   }
 
-  // Find the closest previous OWNED unit in the syllabus
+  // The sub-module before it in the same module. A part that is a module itself waits for nothing.
   let prevOwnedIdx: number | null = null;
-  for (let i = lessonIndex - 1; i >= 0; i--) {
-    const prev = lessonsList[i];
-    if (prev && (access.isFullCourse || access.ownedUnitIds.has(prev.id))) {
+  for (let i = lessonIndex - 1; lesson.moduleId && i >= 0; i--) {
+    if (lessonsList[i]?.moduleId === lesson.moduleId) {
       prevOwnedIdx = i;
       break;
     }

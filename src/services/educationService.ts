@@ -716,7 +716,7 @@ export const educationService = {
 
       const message = completesAllUnits
         ? `All modules unlocked for "${course.title}"!`
-        : `Successfully unlocked ${options.unitIds.length} module${options.unitIds.length === 1 ? '' : 's'} in "${course.title}".`;
+        : `The modules you chose in "${course.title}" are open now.`;
 
       return { success: true, message, enrolment: updatedEnrolment };
     } catch (err) {
