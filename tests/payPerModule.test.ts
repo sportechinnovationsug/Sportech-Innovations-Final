@@ -1,8 +1,9 @@
 // A learner pays for a whole module, opens any module they have, and follows the order inside it (owner's wish, 30 Dec 2026).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkRequest, lockedModules, moduleFee, payableModuleOf, payableModules, wholeModules } from '../src/utils/modulePayment';
+import { checkRequest, lockedModules, moduleFee, payableModuleOf, payableModules, shownModules, wholeModules } from '../src/utils/modulePayment';
 import { computeUnitOrderSummary, getEnrolmentUnitAccess, isOwnedUnitSequentiallyUnlocked, modulePriceError, readPrice, typedModulePrices } from '../src/utils/unitPricing';
+import { groupUnitsByYearAndSemester, onlyShown } from '../src/utils/academicStructure';
 import type { CourseModule, Enrolment, Lesson, Progress } from '../src/types';
 
 const mod = (id: string, direct = false): CourseModule => ({ id, title: id, year: 'Year 1', semester: 'Semester 1', direct });
@@ -85,4 +86,29 @@ test('a payment is confirmed by the prices of the course, not by what the reques
   assert.equal(checkRequest(asks({ unitIds: ['gone'] }), typed, units), null);
   assert.equal(checkRequest(asks({ unitIds: ['l1'] }), typed, []), null);
   assert.equal(checkRequest({ id: 'e', status: 'active', paymentOrders: [] } as unknown as Enrolment, typed, units), null);
+});
+
+test('a paid course shows what is inside step by step (owner, 31 Dec 2026)', () => {
+  const modules = payableModules(units, course);
+  const see = (e: Enrolment | null, c = course, staff = false) =>
+    shownModules(modules, c, e, getEnrolmentUnitAccess(e, units).ownedUnitIds, staff).map((m) => m.label);
+  assert.deepEqual(see(null), []);
+  assert.deepEqual(see({ ...enrolment(['l1']), status: 'pending_payment' } as Enrolment), []);
+  assert.deepEqual(see(enrolment(['l1', 'l2'])), ['Module 1', 'Module 2']);
+  assert.deepEqual(see(enrolment(['l1', 'l2', 'm1', 'm2'])), ['Module 1', 'Module 2', 'Module 3']);
+  // Bought out of order in the past: the first one that is missing comes next.
+  assert.deepEqual(see(enrolment(['p'])), ['Module 1', 'Module 3']);
+  // The whole course, a free course and staff: everything.
+  assert.equal(see(enrolment()).length, 3);
+  assert.equal(see(null, { ...course, isFree: true }).length, 3);
+  assert.equal(see(null, course, true).length, 3);
+});
+
+test('hiding parts keeps the numbers and drops empty semesters', () => {
+  const late = { ...unit('z', 'late'), semester: 'Semester 2' } as Lesson;
+  const c = { ...course, modules: [...course.modules, { ...mod('late'), semester: 'Semester 2' }] };
+  const all = groupUnitsByYearAndSemester([...units, late], c);
+  const left = onlyShown(all, new Set(['m1', 'm2']));
+  assert.deepEqual(left.map((y) => y.semesters.map((s) => s.modules.map((m) => [m.number, m.units.map((u) => `${u.number}@${u.globalIndex}`)]))), [[[['2', ['2.1@2', '2.2@3']]]]]);
+  assert.deepEqual(onlyShown(all, new Set()), []);
 });

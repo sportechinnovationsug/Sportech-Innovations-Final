@@ -252,7 +252,9 @@ export function buildLearnerProgressReport(
     const courseSubmissions = userSubmissions.filter((s) => s.courseId === enrolment.courseId);
 
     const groups = moduleGroups(courseLessons, course);
-    const units: UnitProgressDetail[] = courseLessons.map((lesson, idx) => {
+    // The database leaves out the name of a part that the learner may not see yet. Such a part counts, but is not listed.
+    const units: UnitProgressDetail[] = courseLessons.flatMap((lesson, idx) => {
+      if (!lesson.title) return [];
       const prog = courseProgress.find((p) => p.lessonId === lesson.id);
       const unitMats = courseStudyMaterials.filter((m) => m.lessonId === lesson.id);
       const unitAssessments = courseAssessments.filter((m) => m.lessonId === lesson.id);

@@ -1,5 +1,6 @@
 import type { Course, Enrolment, Lesson, UnitPaymentOrder } from '../types';
 import { moduleGroups } from './academicStructure';
+import { resolveCoursePricing } from './forex';
 import { computeUnitOrderSummary, formatUnitLabel, getEnrolmentUnitAccess, type UnitOrderSummary } from './unitPricing';
 
 /** What a learner can pay for: always a whole module, with everything inside it. */
@@ -7,6 +8,8 @@ export interface PayableModule {
   id: string;
   /** "Module 2: Basic Mathematics" */
   title: string;
+  /** "Module 2", for a module whose name is not shown yet. */
+  label: string;
   units: Lesson[];
 }
 
@@ -16,9 +19,24 @@ type PricedCourse = Pick<Course, 'isFree' | 'priceUgx' | 'priceUsd'> & Partial<P
 export const payableModules = (units: Lesson[], course: Partial<Pick<Course, 'modules' | 'year' | 'semester'>> | null | undefined): PayableModule[] =>
   moduleGroups(units, course).flatMap((group) =>
     group.module
-      ? [{ id: group.module.id, title: `Module ${group.number}: ${group.module.title}`, units: group.units.map((u) => u.unit) }]
-      : group.units.map((u) => ({ id: u.unit.id, title: formatUnitLabel(u.globalIndex, u.unit.title, u.number), units: [u.unit] })),
+      ? [{ id: group.module.id, title: `Module ${group.number}: ${group.module.title}`, label: `Module ${group.number}`, units: group.units.map((u) => u.unit) }]
+      : group.units.map((u) => ({ id: u.unit.id, title: formatUnitLabel(u.globalIndex, u.unit.title, u.number), label: u.number === '–' ? 'One more module' : `Module ${u.number}`, units: [u.unit] })),
   );
+
+/**
+ * What a paid course contains is shown step by step (owner's wish, 31 Dec 2026): nothing before the learner is enrolled;
+ * then the modules they have and the next one. A free course and a whole-course learner see everything.
+ * The database has the same rule (get_course_lessons), so a hidden part has no name here anyway.
+ */
+export const shownModules = (modules: PayableModule[], course: PricedCourse, enrolment: Enrolment | null | undefined, owned: Set<string>, seesAll = false): PayableModule[] => {
+  if (seesAll || resolveCoursePricing(course).isFree) return modules;
+  if (enrolment?.status !== 'active') return [];
+  const next = lockedModules(modules, owned)[0];
+  return modules.filter((m) => m === next || m.units.every((u) => owned.has(u.id)));
+};
+
+/** The ids of the parts inside these modules. */
+export const partIds = (modules: PayableModule[]): Set<string> => new Set(modules.flatMap((m) => m.units.map((u) => u.id)));
 
 /** The module that a sub-module belongs to. */
 export const payableModuleOf = (unitId: string, modules: PayableModule[]): PayableModule | undefined =>

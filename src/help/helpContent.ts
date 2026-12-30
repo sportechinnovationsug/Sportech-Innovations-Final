@@ -182,7 +182,8 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'join-course', topic: 'learning', title: 'Join a course',
     summary: 'Free and paid courses, whole or by module', words: 'enrol enroll start class study academy request unlock',
     body: [
-      { steps: ['Open **Sportech Education** and choose an academy.', 'Open a course and read what you will learn.', 'Sign in, if you have not yet.', 'Free course: press **Enrol for free**. It opens at once.', 'Paid course: choose the whole course, or press **Pay per module** to choose modules. A module comes with everything inside it.'] },
+      { steps: ['Open **Sportech Education** and choose an academy.', 'Open a course and read what it is about.', 'Sign in, if you have not yet.', 'Free course: press **Enrol for free**. It opens at once.', 'Paid course: choose the whole course, or press **Pay per module** to start with the first module. A module comes with everything inside it.'] },
+      { p: 'In a paid course you see what is inside after you are enrolled. If you pay module by module, you see the modules you have and the next one. The module after that shows once the next one is open.' },
       { p: 'After you send a request for a paid course, we confirm your payment with you. Then the course or the modules open, and you get an email.' },
       { p: 'You find your courses under **My courses**.' },
     ],
@@ -203,7 +204,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     body: [
       { list: [
         '**“Awaiting payment confirmation”:** we have your request but have not confirmed the payment yet. You get an email when it opens.',
-        '**You paid for some modules:** the other modules stay locked until you add them with **Unlock more**.',
+        '**You paid for some modules:** you see those and the next one. Press **Unlock the next module** to add it. The modules after it show later, one by one.',
         '**The sub-module before is not finished:** you can start with any module you have, but the sub-modules inside it open in order. Finish the checklist of the sub-module before it and press **Complete sub-module**.',
       ] },
       { p: 'You paid and it is still locked? Write to us with the course name, the date you paid and the confirmation code of the payment.' },
@@ -389,7 +390,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         '**Online:** when online payment is open, press the pay button on the course page. You pay with mobile money or a card through Pesapal, and the course opens when the payment is confirmed.',
         '**Another way:** press **Pay another way**. This sends a request and charges nothing. Our team agrees the payment with you, and the course opens when we have confirmed it.',
       ] },
-      { p: 'You can also pay per whole module with **Pay per module** and add more later.' },
+      { p: 'You can also start with the first module with **Pay per module** and add the next one later.' },
     ],
     actions: [{ label: 'See the courses', do: 'courses' }], related: ['course-locked', 'refund-course', 'safe-payment'],
   },
