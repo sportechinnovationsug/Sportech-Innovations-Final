@@ -1,3 +1,4 @@
+import { courseInSubcategory } from '../utils/educationLevels';
 import { categoryInAcademy } from '../utils/categoryAcademies';
 import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
 import React, { useState, useEffect, useRef } from 'react';
@@ -472,7 +473,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         seenSubLower.add(subName.toLowerCase());
         const matchingCourses = catCourses.filter(
           (c) =>
-            (c.subcategory || '').trim().toLowerCase() === subName.toLowerCase() ||
+            courseInSubcategory(c, subName, [cat]) ||
             (sub.id && c.subcategoryId === sub.id)
         );
         subList.push({

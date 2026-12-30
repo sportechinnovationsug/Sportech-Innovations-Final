@@ -1,3 +1,4 @@
+import { certificateSubcategory } from '../../utils/educationLevels';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -456,7 +457,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                     <div className="text-xs text-slate-600">
                       {[
                         cert.category,
-                        cert.subcategory,
+                        certificateSubcategory(cert),
                         sportLabel ? `Sport: ${sportLabel}` : '',
                         cert.level ? `Level: ${cert.level}` : '',
                         cert.duration,

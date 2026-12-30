@@ -1,3 +1,5 @@
+import { courseInSubcategory, coursesToRename, coursesUsing, isForAllLevels, isInformal, subcategoryLabel } from '../utils/educationLevels';
+import { StandardLevelsPicker } from '../components/admin/StandardLevelsPicker';
 import { courseSportLabel, NO_SPORT_ID, NO_SPORT_NAME } from '../utils/catalogueView';
 import { AcademyPicker, academyLabel } from '../components/admin/AcademyPicker';
 import { academyScope, categoryAcademies, categoryInAcademy } from '../utils/categoryAcademies';
@@ -1651,7 +1653,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       return;
     }
     if (!isCreatingNewCategoryInline && !(courseForm.category || '').trim()) {
-      setCourseModalError('Please select a major category or create one using "+ Add More Category".');
+      setCourseModalError('Please select a major category or create one using "+ Add".');
+      return;
+    }
+
+    const chosenCat = isCreatingNewCategoryInline ? undefined : categories.find((c) => (c.name || '').toLowerCase() === (courseForm.category || '').toLowerCase());
+    if (chosenCat?.subcategories?.length && !(courseForm.subcategory || '').trim() && !(isCreatingNewSubcategoryInline && newSubcategoryInlineName.trim())) {
+      setCourseModalError('Please choose a subcategory: who is this course for? Choose "All Education Levels" when it is for everyone.');
       return;
     }
 
@@ -1767,7 +1775,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         pedagogicalMethods: normalizeSpecLines(courseForm.pedagogicalMethods),
         assessmentCriteria: normalizeSpecLines(courseForm.assessmentCriteria),
         qualityWatchpoints: normalizeSpecLines(courseForm.qualityWatchpoints),
-        level: courseForm.level || 'Beginner',
+        level: isInformal({ subcategory: finalSubcategoryName, subcategoryId: resolvedSubcategoryId }) && courseForm.level === 'All Levels' ? 'Beginner' : courseForm.level || 'Beginner',
         duration: courseForm.duration || '',
         prerequisites:
           courseForm.prerequisites ||
@@ -1951,6 +1959,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
     setCategoryModalOpen(true);
   };
 
+  /** From the course form: opens the chosen category, or the list to pick one. */
+  const openManagerFromCourseForm = () =>
+    openCreateCategoryModal(categories.find((c) => (c.name || '').toLowerCase() === (courseForm.category || '').toLowerCase()) || null);
+
   const openEditCategoryModal = (cat: CourseCategory) => {
     setEditingCategory(cat);
     setCategoryModalError(null);
@@ -2112,16 +2124,25 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       };
       await educationService.saveCategory(savedCat);
 
-      // If category was renamed during edit, update courses referencing the old name
-      if (editingCategory && editingCategory.name.toLowerCase() !== trimmedName.toLowerCase()) {
-        const affectedCourses = courses.filter(
-          (c) => (c.category || '').toLowerCase() === editingCategory.name.toLowerCase()
-        );
-        if (affectedCourses.length > 0) {
-          await Promise.all(
-            affectedCourses.map((c) => educationService.saveCourse({ ...c, category: trimmedName }))
-          );
-        }
+      // Courses follow a new name of the category or of a subcategory
+      if (editingCategory) {
+        await Promise.all(coursesToRename(editingCategory, savedCat, courses).map((c) => educationService.saveCourse(c)));
+      }
+      // Opened from the course form: the form follows too
+      if (courseModalOpen) {
+        setCourseForm((prev) => {
+          const was = (prev.category || '').trim().toLowerCase();
+          if (!editingCategory) {
+            const fits = !prev.serviceId || categoryInAcademy(savedCat, prev.serviceId);
+            return fits ? { ...prev, category: savedCat.name, subcategory: '', subcategoryId: '' } : prev;
+          }
+          if (was !== editingCategory.name.trim().toLowerCase()) return prev;
+          const old = (editingCategory.subcategories || []).find((s) => s.id === prev.subcategoryId || s.name === prev.subcategory);
+          const now = old && normalizedSubs.find((s) => s.id === old.id);
+          return { ...prev, category: savedCat.name, subcategory: now?.name || '', subcategoryId: now?.id || '' };
+        });
+        setIsCreatingNewCategoryInline(false);
+        setIsCreatingNewSubcategoryInline(false);
       }
 
       setCategoryModalOpen(false);
@@ -2176,6 +2197,15 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         setActionError(null);
         try {
           await educationService.deleteCategory(catId);
+          if (editingCategory?.id === catId) {
+            setCategoryModalOpen(false);
+            setEditingCategory(null);
+          }
+          setCourseForm((prev) =>
+            cat && !editingCourse && (prev.category || '').toLowerCase() === cat.name.toLowerCase()
+              ? { ...prev, category: '', subcategory: '', subcategoryId: '' }
+              : prev
+          );
           setActionSuccess('Category deleted successfully.');
           setTimeout(() => setActionSuccess(null), 4000);
           await loadAllAdminData();
@@ -4055,7 +4085,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   const defaultSub =
                     selectedSubcategoryFilter !== 'all'
                       ? (defaultCatObj?.subcategories || []).find((s) => s.name === selectedSubcategoryFilter)
-                      : defaultCatObj?.subcategories?.[0];
+                      : undefined;
 
                   setCourseForm({
                     title: '',
@@ -4283,7 +4313,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   selectedSubcategoryFilter === 'all'
                     ? rawCategoryCourses
                     : rawCategoryCourses.filter(
-                        (c) => (c.subcategory || '').toLowerCase() === selectedSubcategoryFilter.toLowerCase()
+                        (c) => courseInSubcategory(c, selectedSubcategoryFilter, categories)
                       );
 
                 // Merge declared subcategories with any legacy subcategory strings used by courses
@@ -4301,9 +4331,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   }
                 });
 
+                const hasCourses = (s: CourseSubcategory) =>
+                  categoryCourses.some((c) => c.subcategoryId === s.id || (c.subcategory || '').toLowerCase() === s.name.toLowerCase());
+                const emptySubcategories = selectedSubcategoryFilter === 'all' ? declaredSubs.filter((s) => !hasCourses(s)) : [];
                 const visibleSubcategories =
                   selectedSubcategoryFilter === 'all'
-                    ? declaredSubs
+                    ? declaredSubs.filter(hasCourses)
                     : declaredSubs.filter((s) => s.name.toLowerCase() === selectedSubcategoryFilter.toLowerCase());
 
                 const coursesWithoutSub = categoryCourses.filter((c) => !c.subcategory || !c.subcategory.trim());
@@ -4342,7 +4375,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                     <>
                                       <span>•</span>
                                       <span className="px-1.5 py-0.5 rounded font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200">
-                                        {course.subcategory}
+                                        {subcategoryLabel(course)}
                                       </span>
                                     </>
                                   )}
@@ -4733,7 +4766,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     setNewCategoryInlineName('');
                     setIsCreatingNewSubcategoryInline(false);
                     setNewSubcategoryInlineName('');
-                    const fallbackSub = sub || declaredSubs[0];
                     const catApp = resolveCategoryApp(cat);
                     const targetServiceId: ServiceId =
                       catApp !== 'all'
@@ -4746,8 +4778,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       serviceId: targetServiceId,
                       sportId: selectedSportFilter !== 'all' ? selectedSportFilter : 'all-sports',
                       category: cat.name,
-                      subcategory: fallbackSub?.name || '',
-                      subcategoryId: fallbackSub?.id || '',
+                      subcategory: sub?.name || '',
+                      subcategoryId: sub?.id || '',
                       year: 'Year 1',
                       semester: 'Semester 1',
                       description: '',
@@ -4862,12 +4894,27 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         </div>
                       </div>
 
+                    {emptySubcategories.length > 0 && (
+                      <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <span className="block text-[11px] font-semibold text-slate-600">No courses yet. Press one to add a course:</span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {emptySubcategories.map((s) => (
+                            <button key={s.id} type="button" onClick={() => openAddCourseForCatSub(s)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-slate-700 border border-slate-200 text-[11px] font-semibold cursor-pointer">
+                              <Plus className="w-3 h-3 text-blue-600" aria-hidden="true" />
+                              {s.name}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     {/* Courses grouped by Subcategory (when subcategories exist) */}
                     {visibleSubcategories.length > 0 ? (
                       <div className="space-y-5">
                         {visibleSubcategories.map((sub, subIdx) => {
                           const subCourses = categoryCourses.filter(
                             (c) =>
+                              (selectedSubcategoryFilter !== 'all' && courseInSubcategory(c, sub.name, categories)) ||
                               (c.subcategoryId && c.subcategoryId === sub.id) ||
                               (c.subcategory && c.subcategory.toLowerCase() === sub.name.toLowerCase())
                           );
@@ -5003,7 +5050,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 <tbody className="divide-y divide-slate-100">
                   {filteredCourses.filter((c) =>
                     (selectedCategoryFilter === 'all' || (c.category || '').toLowerCase() === selectedCategoryFilter.toLowerCase()) &&
-                    (selectedSubcategoryFilter === 'all' || (c.subcategory || '').toLowerCase() === selectedSubcategoryFilter.toLowerCase())
+                    (selectedSubcategoryFilter === 'all' || courseInSubcategory(c, selectedSubcategoryFilter, categories))
                   ).length === 0 ? (
                     <tr>
                       <td colSpan={9} className="py-8 text-center text-slate-500">
@@ -5014,7 +5061,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     filteredCourses
                       .filter((c) =>
                         (selectedCategoryFilter === 'all' || (c.category || '').toLowerCase() === selectedCategoryFilter.toLowerCase()) &&
-                        (selectedSubcategoryFilter === 'all' || (c.subcategory || '').toLowerCase() === selectedSubcategoryFilter.toLowerCase())
+                        (selectedSubcategoryFilter === 'all' || courseInSubcategory(c, selectedSubcategoryFilter, categories))
                       )
                       .map((course: Course) => {
                       const units = courseLessonsMap[course.id] || [];
@@ -5069,7 +5116,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               </span>
                               {course.subcategory && (
                                 <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200">
-                                  › {course.subcategory}
+                                  › {subcategoryLabel(course)}
                                 </span>
                               )}
                             </div>
@@ -6370,13 +6417,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       const nextCat = currentStillValid
                         ? appCats.find((c) => (c.name || '').toLowerCase() === (courseForm.category || '').toLowerCase())
                         : appCats[0];
-                      const nextSub = currentStillValid ? undefined : nextCat?.subcategories?.[0];
                       setCourseForm({
                         ...courseForm,
                         serviceId: newService,
                         category: nextCat ? nextCat.name : courseForm.category,
-                        subcategory: currentStillValid ? courseForm.subcategory : (nextSub?.name || ''),
-                        subcategoryId: currentStillValid ? courseForm.subcategoryId : (nextSub?.id || ''),
+                        subcategory: currentStillValid ? courseForm.subcategory : '',
+                        subcategoryId: currentStillValid ? courseForm.subcategoryId : '',
                       });
                     }}
                     className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600 font-medium"
@@ -6418,6 +6464,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   <div className="flex items-center justify-between mb-1">
                     <label className="block font-semibold text-slate-700">Major Category *</label>
                     {isAdmin && (
+                      <span className="flex items-center gap-2.5">
+                      {!isCreatingNewCategoryInline && (
+                        <button type="button" onClick={() => openManagerFromCourseForm()} className="text-[11px] text-slate-600 hover:underline font-semibold cursor-pointer">Manage</button>
+                      )}
                       <button
                         type="button"
                         onClick={() => {
@@ -6428,8 +6478,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         }}
                         className="text-[11px] text-blue-600 hover:underline font-semibold cursor-pointer"
                       >
-                        {isCreatingNewCategoryInline ? 'Choose from Category Dropdown' : '+ Add More Category'}
+                        {isCreatingNewCategoryInline ? 'Choose from Category Dropdown' : '+ Add'}
                       </button>
+                      </span>
                     )}
                   </div>
 
@@ -6449,15 +6500,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                         const catName = e.target.value;
                         const matchedCat = categories.find((c) => (c.name || '').toLowerCase() === catName.toLowerCase());
                         const matchedApp = matchedCat ? resolveCategoryApp(matchedCat) : 'all';
-                        const firstSub = matchedCat?.subcategories?.[0];
                         setIsCreatingNewSubcategoryInline(false);
                         setNewSubcategoryInlineName('');
                         setCourseForm({
                           ...courseForm,
                           category: catName,
                           serviceId: matchedApp !== 'all' ? matchedApp : courseForm.serviceId,
-                          subcategory: firstSub?.name || '',
-                          subcategoryId: firstSub?.id || '',
+                          subcategory: '',
+                          subcategoryId: '',
                         });
                       }}
                       className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600 font-medium"
@@ -6481,16 +6531,21 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block font-semibold text-slate-700">
-                      Subcategory
+                      Subcategory (who is it for?) *
                     </label>
                     {isAdmin && (
+                      <span className="flex items-center gap-2.5">
+                      {!isCreatingNewCategoryInline && !isCreatingNewSubcategoryInline && courseForm.category && (
+                        <button type="button" onClick={() => openManagerFromCourseForm()} aria-label="Manage subcategories" className="text-[11px] text-slate-600 hover:underline font-semibold cursor-pointer">Manage</button>
+                      )}
                       <button
                         type="button"
                         onClick={() => setIsCreatingNewSubcategoryInline(!isCreatingNewSubcategoryInline)}
                         className="text-[11px] text-indigo-600 hover:underline font-semibold cursor-pointer"
                       >
-                        {isCreatingNewSubcategoryInline ? 'Pick from Subcategory Dropdown' : '+ Add Subcategory'}
+                        {isCreatingNewSubcategoryInline ? 'Pick from Subcategory Dropdown' : '+ Add'}
                       </button>
+                      </span>
                     )}
                   </div>
 
@@ -6511,6 +6566,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               ...courseForm,
                               subcategory: subName,
                               subcategoryId: matchedSub?.id || '',
+                              level: isInformal({ subcategory: subName, subcategoryId: matchedSub?.id }) && courseForm.level === 'All Levels' ? 'Beginner' : courseForm.level,
                             });
                           }}
                           className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 font-medium"
@@ -6530,6 +6586,25 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               <option value={courseForm.subcategory}>{courseForm.subcategory}</option>
                             )}
                         </select>
+
+                        {isInformal(courseForm) && (
+                          <div>
+                            <label htmlFor="course-informal-level" className="block font-semibold text-slate-700 mb-1">Level of this informal course *</label>
+                            <select
+                              id="course-informal-level"
+                              value={courseForm.level === 'All Levels' ? 'Beginner' : courseForm.level}
+                              onChange={(e) => setCourseForm({ ...courseForm, level: e.target.value as Course['level'] })}
+                              className="w-full px-3 py-2 bg-indigo-50 border border-indigo-200 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-100 focus:border-indigo-600 font-medium"
+                            >
+                              <option value="Beginner">Beginner</option>
+                              <option value="Intermediate">Intermediate</option>
+                              <option value="Advanced">Advanced</option>
+                            </select>
+                          </div>
+                        )}
+                        {isForAllLevels(courseForm) && (
+                          <p className="text-[11px] text-slate-500">This course is found under every subcategory of {courseForm.category || 'its category'}.</p>
+                        )}
 
                         {isAdmin && (isCreatingNewSubcategoryInline || availableSubs.length === 0) && (
                           <div className="flex items-center gap-1.5">
@@ -6592,6 +6667,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   </select>
                 </div>
 
+                {!isInformal(courseForm) && (
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Target Level</label>
                   <select
@@ -6605,6 +6681,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                     <option value="All Levels">All Levels</option>
                   </select>
                 </div>
+                )}
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Estimated Duration</label>
                   <input
@@ -7658,19 +7735,21 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                   </div>
                 </div>
 
+                <StandardLevelsPicker value={categoryForm.subcategories || []} onChange={(subcategories) => setCategoryForm((prev) => ({ ...prev, subcategories }))} />
+
                 {/* Added Subcategories List */}
                 {(categoryForm.subcategories || []).length === 0 ? (
                   <div className="p-3 rounded-lg bg-white border border-dashed border-slate-300 text-center text-[11px] text-slate-400">
                     Subcategories placeholder is empty. Enter a subcategory above and click &quot;Add to List&quot; to add it to this category&apos;s dropdown.
                   </div>
                 ) : (
-                  <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                  <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                     {(categoryForm.subcategories || []).map((sub, idx) => (
                       <div
                         key={sub.id}
-                        className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs"
+                        className="flex flex-wrap sm:flex-nowrap items-center justify-end gap-2 p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs"
                       >
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <div className="flex items-center gap-2 basis-full sm:basis-0 sm:flex-1 min-w-0">
                           <span className="w-5 h-5 rounded-md bg-indigo-100 text-indigo-800 font-bold text-[10px] flex items-center justify-center shrink-0">
                             {idx + 1}
                           </span>
@@ -7720,6 +7799,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           <button
                             type="button"
                             onClick={() => {
+                              const used = editingCategory ? coursesUsing(sub, editingCategory.name, courses) : 0;
+                              if (used > 0) {
+                                setCategoryModalError(`"${sub.name}" has ${used} ${used === 1 ? 'course' : 'courses'}. Move ${used === 1 ? 'it' : 'them'} to another subcategory first, or give this one a new name.`);
+                                return;
+                              }
                               setCategoryForm((prev) => ({
                                 ...prev,
                                 subcategories: (prev.subcategories || []).filter((_, i) => i !== idx),
@@ -7737,7 +7821,17 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 )}
               </div>
 
-              <div className="pt-3 flex justify-end gap-2 border-t border-slate-200">
+              <div className="pt-3 flex flex-wrap justify-end gap-2 border-t border-slate-200">
+                {editingCategory && (
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteCategory(editingCategory.id)}
+                    className="mr-auto px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-semibold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Delete Category</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {

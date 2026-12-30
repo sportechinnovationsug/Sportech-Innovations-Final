@@ -1,3 +1,4 @@
+import { subcategoryLabel } from '../../utils/educationLevels';
 import { NO_SPORT_ID } from '../../utils/catalogueView';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -434,7 +435,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                         {course.subcategory && (
                           <>
                             <span aria-hidden="true">&middot;</span>
-                            <span>{course.subcategory}</span>
+                            <span>{subcategoryLabel(course)}</span>
                           </>
                         )}
                       </div>
@@ -499,7 +500,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                       {activeCourse.subcategory && (
                         <>
                           <span aria-hidden="true">&middot;</span>
-                          <span>{activeCourse.subcategory}</span>
+                          <span>{subcategoryLabel(activeCourse)}</span>
                         </>
                       )}
                       <span aria-hidden="true">&middot;</span>

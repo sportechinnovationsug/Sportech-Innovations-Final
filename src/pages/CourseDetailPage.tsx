@@ -1,3 +1,4 @@
+import { subcategoryLabel } from '../utils/educationLevels';
 import React, { useEffect, useState } from 'react';
 import { applyFreeTrial, freeTrialDaysLeft, isTrialEnrolment, isTrialCourse, NO_FREE_TRIAL, type FreeTrialInfo } from '../utils/freeTrial';
 import {
@@ -463,7 +464,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
               </span>
               {course.category && (
                 <span className="px-2.5 py-1 rounded-full text-[12px] font-medium bg-white text-black border border-[#E2E2DC]">
-                  {course.category}{course.subcategory ? ` › ${course.subcategory}` : ''}
+                  {course.category}{course.subcategory ? ` › ${subcategoryLabel(course)}` : ''}
                 </span>
               )}
               {(course.year || course.semester) && (

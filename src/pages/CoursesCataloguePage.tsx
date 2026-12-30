@@ -1,3 +1,4 @@
+import { courseInSubcategory, isInformal, subcategoryFilterOptions, subcategoryLabel } from '../utils/educationLevels';
 import { categoryInAcademy } from '../utils/categoryAcademies';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { EmptyState } from '../components/common/EmptyState';
@@ -273,7 +274,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
       // 3b. Subcategory filter
       const matchesSubcategory =
         selectedSubcategory === 'all' ||
-        (c.subcategory || '').toLowerCase() === selectedSubcategory.toLowerCase();
+        courseInSubcategory(c, selectedSubcategory, categories);
 
       // 4. Sport filter (in relation to the sport selected)
       const matchesSport =
@@ -286,7 +287,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
 
       return matchesSearch && matchesCategory && matchesSubcategory && matchesSport && matchesLevel;
     });
-  }, [courses, activePlatform, searchTerm, selectedCategory, selectedSubcategory, selectedSport, selectedLevel]);
+  }, [courses, categories, activePlatform, searchTerm, selectedCategory, selectedSubcategory, selectedSport, selectedLevel]);
 
   // Distinct category list from categories table + any custom ones attached to courses
   const displayCategories = useMemo(() => {
@@ -328,7 +329,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
       if (selectedCategory !== 'all' && c.category?.toLowerCase() !== selectedCategory.toLowerCase()) return;
       if (c.subcategory) names.add(c.subcategory);
     });
-    return Array.from(names);
+    return subcategoryFilterOptions(Array.from(names));
   }, [displayCategories, courses, activePlatform, selectedCategory]);
 
   // Courses in the current academy (all of them outside an academy), before any filter.
@@ -405,10 +406,10 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     const facts = [
       course.duration,
       course.lessonCount ? `${course.lessonCount} ${course.lessonCount === 1 ? 'unit' : 'units'}` : '',
-      course.level,
+      isInformal(course) ? '' : course.level,
     ].filter(Boolean);
     const topics = [
-      course.subcategory,
+      subcategoryLabel(course),
       sportName,
       course.year || course.semester
         ? `${course.year || 'Year 1'}${course.semester ? `, ${course.semester}` : ''}`
@@ -700,14 +701,14 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
 
           {availableSubcategories.length > 0 && (
             <div className="min-w-0">
-              <label htmlFor="catalogue-topic" className={fieldLabel}>Topic</label>
+              <label htmlFor="catalogue-topic" className={fieldLabel}>Education level</label>
               <select
                 id="catalogue-topic"
                 value={selectedSubcategory}
                 onChange={(e) => setSelectedSubcategory(e.target.value)}
                 className={fieldControl}
               >
-                <option value="all">All topics</option>
+                <option value="all">Everyone</option>
                 {availableSubcategories.map((subName) => (
                   <option key={subName} value={subName}>{subName}</option>
                 ))}
