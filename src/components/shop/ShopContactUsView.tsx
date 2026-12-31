@@ -191,14 +191,14 @@ export const ShopContactUsView: React.FC<ShopContactUsViewProps> = ({
                       Telephone Inquiries
                     </div>
                     {phonePrimary && (
-                      <div className="text-sm font-bold text-slate-900 truncate">
+                      <div className="text-sm font-bold text-slate-900 min-w-0 wrap-break-word">
                         <a href={sanitizeTelHref(phonePrimary)} className="hover:text-[#245BFF] transition-colors">
                           {phonePrimary}
                         </a>
                       </div>
                     )}
                     {phoneSecondary && (
-                      <div className="text-xs text-slate-600 truncate">
+                      <div className="text-xs text-slate-600 min-w-0 wrap-break-word">
                         <a href={sanitizeTelHref(phoneSecondary)} className="hover:text-[#245BFF] transition-colors">
                           {phoneSecondary}
                         </a>
@@ -218,14 +218,14 @@ export const ShopContactUsView: React.FC<ShopContactUsViewProps> = ({
                       Official Email
                     </div>
                     {supportEmail && (
-                      <div className="text-sm font-bold text-slate-900 truncate">
+                      <div className="text-sm font-bold text-slate-900 min-w-0 wrap-break-word">
                         <a href={sanitizeMailtoHref(supportEmail)} className="hover:text-[#245BFF] transition-colors">
                           {supportEmail}
                         </a>
                       </div>
                     )}
                     {ordersEmail && (
-                      <div className="text-xs text-slate-600 truncate">Orders: {ordersEmail}</div>
+                      <div className="text-xs text-slate-600 min-w-0 wrap-anywhere">Orders: {ordersEmail}</div>
                     )}
                   </div>
                 </div>

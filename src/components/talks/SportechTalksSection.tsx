@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   Mic,
   Play,
@@ -527,7 +528,7 @@ export const SportechTalksSection: React.FC<SportechTalksSectionProps> = ({
                     </div>
 
                     <div className="bottom-3 left-3.5 right-3.5 absolute flex items-center justify-between text-[11px] text-white font-medium tabular-nums">
-                      <span className="truncate">
+                      <span className="min-w-0 wrap-break-word">
                         {inferTalkLanguage(talk)} · {getPodcastCategoryLabel(inferTalkCategory(talk), true)}
                         {talk.sportTopic ? ` · ${talk.sportTopic}` : ''}
                         {talk.status !== 'live' ? ` · ${getTalkStatusLabel(talk.status)}` : ''}
@@ -542,24 +543,24 @@ export const SportechTalksSection: React.FC<SportechTalksSectionProps> = ({
                   </div>
 
                   <div className="p-4 space-y-1.5">
-                    <div className="text-[11px] font-medium text-slate-500 truncate tabular-nums">
+                    <div className="text-[11px] font-medium text-slate-500 min-w-0 wrap-break-word tabular-nums">
                       {epTag ? `${epTag} · ` : ''}
                       {talk.speakerRole}
                       {talk.speakerOrganization ? ` · ${talk.speakerOrganization}` : ''}
                     </div>
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors wrap-break-word">
                       {talk.title}
                     </h3>
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                    <ReadMore lines={2} className="text-xs text-slate-600 leading-relaxed">
                       {talk.description || talk.topicTheme}
-                    </p>
+                    </ReadMore>
                   </div>
                 </div>
 
                 <div className="px-4 py-3 border-t border-stone-100 flex items-center justify-between gap-2 text-xs">
-                  <span className="font-semibold text-slate-800 flex items-center gap-1.5 min-w-0 truncate">
+                  <span className="font-semibold text-slate-800 flex items-center gap-1.5 min-w-0 wrap-break-word">
                     <UserCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                    <span className="truncate">{talk.speakerName}</span>
+                    <span className="min-w-0 wrap-break-word">{talk.speakerName}</span>
                   </span>
                   <span
                     className={`font-bold flex items-center gap-1 shrink-0 whitespace-nowrap ${

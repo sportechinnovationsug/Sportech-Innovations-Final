@@ -25,7 +25,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
               <h3 className="font-bold text-sm sm:text-base text-slate-900 leading-snug">
                 Sportech Education — System Architecture & PRD
               </h3>
-              <p className="text-xs text-slate-500 truncate">
+              <p className="text-xs text-slate-500 min-w-0 wrap-break-word">
                 Official Engineering Documentation • Sportech Innovations • Uganda & East Africa
               </p>
             </div>
@@ -39,7 +39,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1 px-4 sm:px-6 border-b border-slate-200 bg-slate-50/50 overflow-x-auto py-2">
+        <div className="flex items-center gap-1 px-4 sm:px-6 border-b border-slate-200 bg-slate-50/50 flex-wrap py-2">
           {[
             { id: 'architecture', label: 'Architecture & Flow', icon: Cpu },
             { id: 'schema', label: 'Data Dictionary', icon: Database },
@@ -326,7 +326,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({ isOpen, 
 
         {/* Modal Footer */}
         <div className="px-4 sm:px-6 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-          <span className="truncate">Backend: Supabase · Hosting: Cloudflare</span>
+          <span className="min-w-0 wrap-break-word">Backend: Supabase · Hosting: Cloudflare</span>
           <button
             onClick={onClose}
             className="px-4 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-medium transition-colors"

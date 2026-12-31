@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   Building2,
   CheckCircle2,
@@ -844,10 +845,10 @@ export const CompanyAdminTab: React.FC<CompanyAdminTabProps> = ({
                             </>
                           )}
                         </div>
-                        <h4 className="text-sm font-bold text-slate-900 truncate">
+                        <h4 className="text-sm font-bold text-slate-900 min-w-0 wrap-break-word">
                           {entry.title}
                         </h4>
-                        <p className="text-xs text-slate-600 line-clamp-2">{entry.summary}</p>
+                        <ReadMore lines={2} className="text-xs text-slate-600">{entry.summary}</ReadMore>
                       </div>
                     </div>
 
@@ -1098,12 +1099,12 @@ export const CompanyAdminTab: React.FC<CompanyAdminTabProps> = ({
                       </span>
                     </div>
                     {cat.headline && (
-                      <p className="text-xs font-semibold text-slate-700 truncate">
+                      <p className="text-xs font-semibold text-slate-700 min-w-0 wrap-break-word">
                         {cat.headline}
                       </p>
                     )}
                     {cat.description && (
-                      <p className="text-xs text-slate-500 line-clamp-2">{cat.description}</p>
+                      <ReadMore lines={2} className="text-xs text-slate-500">{cat.description}</ReadMore>
                     )}
                   </div>
 

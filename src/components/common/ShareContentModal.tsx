@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { ReadMore } from './ReadMore';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { createPortal } from 'react-dom';
 import {
@@ -211,7 +212,7 @@ export const ShareContentModal: React.FC<ShareContentModalProps> = ({
   };
 
   const renderBrandLockup = (variant: 'dark' | 'light' = 'dark', size: 'xs' | 'sm' = 'xs') => {
-    const textClass = `text-xs font-extrabold tracking-tight truncate ${
+    const textClass = `text-xs font-extrabold tracking-tight wrap-break-word ${
       variant === 'dark' ? 'text-white' : 'text-slate-900'
     }`;
 
@@ -305,11 +306,11 @@ export const ShareContentModal: React.FC<ShareContentModalProps> = ({
             <div className="min-w-0">
               <h3
                 id="share-modal-heading"
-                className="text-sm font-bold text-white truncate tracking-tight"
+                className="text-sm font-bold text-white min-w-0 wrap-break-word tracking-tight"
               >
                 Share Branded Link &amp; Promo Card
               </h3>
-              <p className="text-[11px] text-slate-300 truncate">
+              <p className="text-[11px] text-slate-300 min-w-0 wrap-break-word">
                 Styled for {theme.brandName} so recipients click straight in
               </p>
             </div>
@@ -395,14 +396,14 @@ export const ShareContentModal: React.FC<ShareContentModalProps> = ({
                         <span aria-hidden="true" className="text-white/40">
                           ·
                         </span>
-                        <span className="truncate max-w-[380px]">
+                        <span className="min-w-0 wrap-break-word max-w-[380px]">
                           {payload.metaLine || payload.subtitle}
                         </span>
                       </>
                     )}
                   </div>
                   <h4
-                    className="text-base sm:text-lg font-extrabold text-white leading-snug line-clamp-2"
+                    className="text-base sm:text-lg font-extrabold text-white leading-snug wrap-break-word"
                     style={{ textWrap: 'balance' }}
                   >
                     {payload.title}
@@ -414,11 +415,11 @@ export const ShareContentModal: React.FC<ShareContentModalProps> = ({
               <div className="px-4 sm:px-5 py-3.5 bg-white border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="min-w-0 space-y-0.5 flex-1">
                   {payload.description && (
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                    <ReadMore lines={2} insideButton className="text-xs text-slate-600 leading-relaxed">
                       {payload.description}
-                    </p>
+                    </ReadMore>
                   )}
-                  <div className="text-[11px] font-medium text-slate-400 truncate">
+                  <div className="text-[11px] font-medium text-slate-400 min-w-0 wrap-break-word">
                     {theme.displayUrlLabel}
                   </div>
                 </div>
@@ -588,8 +589,8 @@ export const ShareContentModal: React.FC<ShareContentModalProps> = ({
                       {renderChannelGlyph(ch.id)}
                     </span>
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-slate-900 truncate">{ch.label}</div>
-                      <div className="text-[10px] text-slate-500 truncate">{style.desc}</div>
+                      <div className="text-xs font-bold text-slate-900 min-w-0 wrap-break-word">{ch.label}</div>
+                      <div className="text-[10px] text-slate-500 min-w-0 wrap-break-word">{style.desc}</div>
                     </div>
                   </a>
                 );

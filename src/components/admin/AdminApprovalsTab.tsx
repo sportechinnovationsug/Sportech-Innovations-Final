@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   Award,
   CheckCircle2,
@@ -375,7 +376,7 @@ export const AdminApprovalsTab: React.FC<AdminApprovalsTabProps> = ({
       </div>
 
       {/* Category Filter Buttons */}
-      <div className="flex items-center gap-1.5 overflow-x-auto p-1 bg-slate-100 rounded-lg text-xs">
+      <div className="flex items-center gap-1.5 flex-wrap p-1 bg-slate-100 rounded-lg text-xs">
         {(
           [
             { id: 'all' as const, label: `All Queues (${counts.total})` },
@@ -461,9 +462,9 @@ export const AdminApprovalsTab: React.FC<AdminApprovalsTabProps> = ({
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200/80 whitespace-pre-line line-clamp-4">
+                  <ReadMore lines={4} className="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200/80 whitespace-pre-line">
                     {mat.content || mat.description}
-                  </p>
+                  </ReadMore>
 
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-slate-100">
                     <input

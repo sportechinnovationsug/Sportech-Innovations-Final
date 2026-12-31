@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { ReadMore } from './common/ReadMore';
 import {
   ChevronLeft,
   ChevronRight,
@@ -203,7 +204,7 @@ export const SportsVisualSlider: React.FC<SportsVisualSliderProps> = ({
                 </div>
                 <ul className="text-xs text-slate-700 space-y-1.5">
                   {activeSport.coachingTopics.slice(0, 3).map((topic, i) => (
-                    <li key={i} className="flex items-start gap-1.5 line-clamp-1">
+                    <li key={i} className="flex items-start gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#245BFF] shrink-0 mt-0.5" />
                       <span>{topic}</span>
                     </li>
@@ -319,9 +320,9 @@ export const SportsVisualSlider: React.FC<SportsVisualSliderProps> = ({
 
               {/* Top Controls Bar on White */}
               <div className="absolute top-3 left-3.5 right-3.5 z-[4] flex items-center justify-between gap-2 text-xs">
-                <span className="px-3 py-1 rounded-lg bg-white/95 text-slate-900 font-bold uppercase tracking-wider inline-flex items-center gap-1.5 backdrop-blur-xs border border-blue-200/80 shadow-xs max-w-[65%] truncate">
+                <span className="px-3 py-1 rounded-lg bg-white/95 text-slate-900 font-bold uppercase tracking-wider inline-flex items-center gap-1.5 backdrop-blur-xs border border-blue-200/80 shadow-xs max-w-[65%] min-w-0 wrap-break-word">
                   <SportIcon sportId={activeSport.id} size={14} />
-                  <span className="truncate">
+                  <span className="min-w-0 wrap-break-word">
                     Sport {activeIndex + 1} of {sports.length}
                   </span>
                 </span>
@@ -357,15 +358,15 @@ export const SportsVisualSlider: React.FC<SportsVisualSliderProps> = ({
             {/* Clean White Footer Bar */}
             <div className="shrink-0 bg-white border-t border-blue-100 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
               <div className="min-w-0 space-y-0.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#245BFF] truncate">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#245BFF] min-w-0 wrap-break-word">
                   Coaching Track &amp; Methodology
                 </div>
-                <h3 className="text-base sm:text-lg font-extrabold leading-snug line-clamp-1 text-slate-950">
+                <h3 className="text-base sm:text-lg font-extrabold leading-snug wrap-break-word text-slate-950">
                   {activeSport.name}
                 </h3>
-                <p className="text-xs text-slate-600 line-clamp-1">
+                <ReadMore lines={1} className="text-xs text-slate-600">
                   {activeSport.keyCompetencies.slice(0, 3).join(' · ')}
-                </p>
+                </ReadMore>
               </div>
 
               <span className="w-9 h-9 rounded-full bg-[#245BFF] group-hover:bg-[#1A46D6] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:translate-x-0.5 transition-all">
@@ -433,7 +434,7 @@ export const SportsVisualSlider: React.FC<SportsVisualSliderProps> = ({
                 {/* Card Title & Topics */}
                 <div className="p-2.5">
                   <div className="flex items-center justify-between">
-                    <h4 className={`text-xs font-bold truncate ${
+                    <h4 className={`text-xs font-bold min-w-0 wrap-break-word ${
                       isActive ? 'text-blue-900' : 'text-slate-800'
                     }`}>
                       {sport.name}
@@ -442,7 +443,7 @@ export const SportsVisualSlider: React.FC<SportsVisualSliderProps> = ({
                       #{index + 1}
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-600 truncate mt-0.5">
+                  <p className="text-[10px] text-slate-600 min-w-0 wrap-break-word mt-0.5">
                     {sport.keyCompetencies[0] || 'Technical Mastery'}
                   </p>
                 </div>

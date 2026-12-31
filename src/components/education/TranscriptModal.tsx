@@ -123,7 +123,7 @@ export const TranscriptModal: React.FC<TranscriptModalProps> = ({
                 </span>
               )}
             </div>
-            <h3 className="text-sm sm:text-base font-bold text-white truncate">
+            <h3 className="text-sm sm:text-base font-bold text-white min-w-0 wrap-break-word">
               {transcript.studentName} &mdash; {transcript.scopeLabel}
             </h3>
           </div>

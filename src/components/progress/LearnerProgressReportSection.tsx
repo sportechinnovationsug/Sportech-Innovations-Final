@@ -285,7 +285,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
               <div key={course.courseId} className="space-y-1.5">
                 <div className="flex items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-bold text-slate-800 truncate">{course.courseTitle}</span>
+                    <span className="font-bold text-slate-800 min-w-0 wrap-break-word">{course.courseTitle}</span>
                     <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 shrink-0">
                       {course.serviceId}
                     </span>
@@ -390,7 +390,7 @@ export const LearnerProgressReportSection: React.FC<LearnerProgressReportSection
                       {course.lastMaterialTitle && (
                         <>
                           <span>•</span>
-                          <span className="truncate max-w-xs">
+                          <span className="min-w-0 wrap-break-word max-w-xs">
                             Last studied: <strong className="text-slate-700">{course.lastMaterialTitle}</strong>
                           </span>
                         </>

@@ -245,14 +245,14 @@ export const Footer: React.FC<FooterProps> = ({
                     key={sport.id}
                     type="button"
                     onClick={() => handleNavClick('coach-education')}
-                    className="text-left text-[#9A9DA4] hover:text-white transition-colors font-medium flex items-center gap-2 group truncate cursor-pointer"
+                    className="text-left text-[#9A9DA4] hover:text-white transition-colors font-medium flex items-center gap-2 group min-w-0 wrap-break-word cursor-pointer"
                   >
                     <SportIcon
                       sportId={sport.id}
                       size={14}
                       className="text-white group-hover:text-white transition-colors shrink-0"
                     />
-                    <span className="truncate">{sport.name}</span>
+                    <span className="min-w-0 wrap-break-word">{sport.name}</span>
                   </button>
                 ))}
               </div>

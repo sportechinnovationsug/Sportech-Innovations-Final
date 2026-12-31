@@ -1,4 +1,5 @@
 import { courseInSubcategory, courseSubcategories } from '../../utils/educationLevels';
+import { ReadMore } from '../common/ReadMore';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   FileText,
@@ -278,14 +279,14 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
           <input
             type="text"
-            placeholder="Search learning materials by title, content, or course..."
+            placeholder="Search materials"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
           />
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto">
+        <div className="flex items-center gap-2 flex-wrap">
           {/* Subcategory filter */}
           {subcategoryOptions.length > 0 && (
             <select
@@ -413,7 +414,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
 
                   {/* Title & Description */}
                   <div>
-                    <h3 className="font-bold text-slate-900 text-sm leading-snug line-clamp-2">
+                    <h3 className="font-bold text-slate-900 text-sm leading-snug wrap-break-word">
                       {mat.title}
                     </h3>
                     <div className="text-xs text-slate-500 mt-1 flex items-center gap-1.5 flex-wrap">
@@ -449,9 +450,9 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                  <ReadMore lines={2} className="text-xs text-slate-600 leading-relaxed">
                     {mat.description || mat.content}
-                  </p>
+                  </ReadMore>
                   {mat.approvalNotes && (
                     <div className="p-2.5 rounded-lg bg-black/5 border border-black/10 text-[11px] text-black/70">
                       <span className="font-bold">Admin Review Note: </span>

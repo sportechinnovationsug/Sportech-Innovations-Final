@@ -1,4 +1,5 @@
 import { courseTerms } from '../utils/academicStructure';
+import { ReadMore } from '../components/common/ReadMore';
 import {
   courseCategories, courseInCategory, courseInSubcategory, courseSubcategories, isInformal, levelTabs, placementLines, subcategoryFilterOptions, subcategoryLabels,
 } from '../utils/educationLevels';
@@ -464,7 +465,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                 {course.title}
               </button>
             </Heading>
-            <p className={`mt-2 line-clamp-3 ${cardText}`}>{course.description}</p>
+            <ReadMore className={`mt-2 ${cardText}`}>{course.description}</ReadMore>
             {topics.length > 0 && (
               <div className="mt-3 flex gap-1.5 flex-wrap">
                 {topics.map((topic) => (
@@ -487,7 +488,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
             )}
           </div>
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className={`truncate max-w-[160px] ${cardMeta}`}>{course.instructorName || 'Sportech Education'}</span>
+            <span className={`min-w-0 wrap-break-word max-w-[160px] ${cardMeta}`}>{course.instructorName || 'Sportech Education'}</span>
             <div className="flex items-center gap-2 shrink-0">
               {onManageCourse && (isAdmin || isEducator) && (
                 <button
@@ -660,7 +661,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
               onClick={() => setCategoryMenuOpen(!categoryMenuOpen)}
               className={`${fieldControl} !pl-4 flex items-center justify-between gap-2 cursor-pointer text-left`}
             >
-              <span className="truncate">{selectedCategory === 'all' ? 'All categories' : selectedCategory}</span>
+              <span className="min-w-0 wrap-break-word">{selectedCategory === 'all' ? 'All categories' : selectedCategory}</span>
               <ChevronDown className={`w-4 h-4 shrink-0 transition-transform motion-reduce:transition-none ${categoryMenuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
 
@@ -695,7 +696,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                         <span className="shrink-0" aria-hidden="true">
                           {option.name === 'all' ? <Layers className="w-4 h-4" /> : renderCategoryIcon(option.name, 'w-4 h-4')}
                         </span>
-                        <span className="truncate">{option.label}</span>
+                        <span className="min-w-0 wrap-break-word">{option.label}</span>
                       </span>
                       <span className={`text-[13px] shrink-0 ${isSelected ? 'text-white' : 'text-[#5E6168]'}`}>{option.count}</span>
                     </button>
@@ -763,7 +764,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
               aria-label={`Remove filter ${filter.label}`}
               className={`min-h-[40px] max-w-full px-3.5 rounded-full bg-white border border-[#C9CAC2] hover:border-black text-[13px] font-semibold text-black inline-flex items-center gap-1.5 transition-colors cursor-pointer ${focusRing}`}
             >
-              <span className="truncate">{filter.label}</span>
+              <span className="min-w-0 wrap-break-word">{filter.label}</span>
               <X className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </button>
           ))}

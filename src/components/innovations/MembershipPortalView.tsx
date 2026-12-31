@@ -563,7 +563,7 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
                 </span>
               </div>
 
-              <h2 className=" text-xl sm:text-3xl lg:text-4xl font-bold text-slate-950 leading-[1.14] tracking-[0.02em] line-clamp-2 text-balance">
+              <h2 className=" text-xl sm:text-3xl lg:text-4xl font-bold text-slate-950 leading-[1.14] tracking-[0.02em] wrap-break-word text-balance">
                 {selectedTab === 'education'
                   ? 'Join Sportech Education'
                   : selectedTab === 'podcast'
@@ -772,7 +772,7 @@ export const MembershipPortalView: React.FC<MembershipPortalViewProps> = ({
             <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#245BFF]">
               Existing User Rules
             </div>
-            <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight line-clamp-none">
+            <h3 className="text-xl sm:text-2xl font-extrabold text-slate-950 tracking-tight">
               What Applies When Joining Sportech Education, Podcasts, Shop or Fitness
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">

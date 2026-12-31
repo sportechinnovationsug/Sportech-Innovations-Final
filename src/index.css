@@ -105,23 +105,8 @@
     color: #000000;
     letter-spacing: -0.015em;
     text-wrap: balance;
-  }
-
-  :is(h1, h2, h3, h4, h5, h6):not(.truncate) {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-  }
-
-  :is(h1, h2, h3, h4, h5, h6).flex > span,
-  :is(h1, h2, h3, h4, h5, h6).inline-flex > span {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
+    /* A heading is always readable in full: it wraps, and only a word longer than the line is broken. */
+    overflow-wrap: break-word;
   }
 
   /* Prevent fixed-width embeds or images from breaking mobile/tablet layouts */
@@ -136,7 +121,7 @@
   }
 }
 
-/* Opening hero headings behind image backgrounds: enlarge first line, keep second line at current size, enforce <= 2 lines */
+/* Opening hero headings behind image backgrounds: enlarge first line, keep the other lines at current size */
 .heading-first-line-lg {
   display: block;
   -webkit-box-orient: initial;
@@ -146,8 +131,6 @@
   line-height: 1.2;
   padding-top: 0.06em;
   padding-bottom: 0.06em;
-  max-height: 2.9em;
-  overflow: hidden;
 }
 
 .heading-first-line-lg::first-line {

@@ -615,7 +615,7 @@ export const ShopAdvertsAndBannerCMS: React.FC<ShopAdvertsAndBannerCMSProps> = (
                         </span>
                       </div>
 
-                      <h4 className="font-black text-slate-900 text-sm sm:text-base tracking-tight truncate">
+                      <h4 className="font-black text-slate-900 text-sm sm:text-base tracking-tight min-w-0 wrap-break-word">
                         {slide.headlineTitle} · {slide.headlineSubtitle}
                       </h4>
 

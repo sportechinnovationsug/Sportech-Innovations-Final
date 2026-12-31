@@ -24,7 +24,7 @@ export const FitnessExercisePicker: React.FC<{ title: string; exercises: Fitness
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-900/50 backdrop-blur-xs sm:items-center sm:p-4">
       <div ref={dialog} role="dialog" aria-modal="true" aria-label="Pick exercises" className="flex h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl bg-white text-slate-900 sm:h-[80dvh] sm:rounded-2xl">
         <div className="flex items-center justify-between gap-3 border-b border-slate-200 p-4">
-          <div className="min-w-0"><h3 className="text-sm font-bold text-slate-900">Pick exercises</h3><p className="truncate text-xs text-slate-500">{title}</p></div>
+          <div className="min-w-0"><h3 className="text-sm font-bold text-slate-900">Pick exercises</h3><p className="min-w-0 wrap-break-word text-xs text-slate-500">{title}</p></div>
           <button type="button" onClick={onClose} aria-label="Close" className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-slate-50"><X className="h-5 w-5" aria-hidden="true" /></button>
         </div>
         <div className="grid grid-cols-2 gap-2 p-4 pb-2">

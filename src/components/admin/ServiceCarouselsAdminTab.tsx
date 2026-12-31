@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   ArrowLeftRight,
   CheckCircle2,
@@ -426,7 +427,7 @@ export const ServiceCarouselsAdminTab: React.FC<ServiceCarouselsAdminTabProps> =
               Synced to Sportech Innovations
             </span>
           </div>
-          <h2 className="text-lg sm:text-xl font-bold mt-2">
+          <h2 className="text-lg sm:text-xl font-bold mt-2 text-white">
             Manage Service Highlight Carousels &amp; Detail Cards
           </h2>
           <p className="text-xs text-blue-100 mt-1 max-w-2xl">
@@ -505,7 +506,7 @@ export const ServiceCarouselsAdminTab: React.FC<ServiceCarouselsAdminTabProps> =
                           group.containerBgClass || 'bg-blue-600'
                         }`}
                       />
-                      <span className="text-sm font-extrabold text-slate-900 truncate">
+                      <span className="text-sm font-extrabold text-slate-900 min-w-0 wrap-break-word">
                         {group.title}
                       </span>
                     </div>
@@ -526,7 +527,7 @@ export const ServiceCarouselsAdminTab: React.FC<ServiceCarouselsAdminTabProps> =
                 </div>
 
                 {group.subtitle && (
-                  <p className="text-[11px] text-slate-600 line-clamp-2">{group.subtitle}</p>
+                  <ReadMore lines={2} className="text-[11px] text-slate-600">{group.subtitle}</ReadMore>
                 )}
 
                 <div
@@ -1034,7 +1035,7 @@ export const ServiceCarouselsAdminTab: React.FC<ServiceCarouselsAdminTabProps> =
                               {card.badgeText}
                             </span>
                             {card.metaText && (
-                              <span className="text-[10px] font-bold text-blue-600 truncate">
+                              <span className="text-[10px] font-bold text-blue-600 min-w-0 wrap-break-word">
                                 {card.metaText}
                               </span>
                             )}
@@ -1044,12 +1045,12 @@ export const ServiceCarouselsAdminTab: React.FC<ServiceCarouselsAdminTabProps> =
                               </span>
                             )}
                           </div>
-                          <h4 className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                          <h4 className="text-xs sm:text-sm font-bold text-slate-900 min-w-0 wrap-break-word">
                             {card.title}
                           </h4>
-                          <p className="text-[11px] text-slate-600 line-clamp-2">
+                          <ReadMore lines={2} className="text-[11px] text-slate-600">
                             {card.description}
-                          </p>
+                          </ReadMore>
                         </div>
                       </div>
 

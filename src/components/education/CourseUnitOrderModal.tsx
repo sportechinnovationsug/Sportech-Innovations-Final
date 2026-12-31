@@ -199,7 +199,7 @@ export const CourseUnitOrderModal: React.FC<CourseUnitOrderModalProps> = ({
             <span className="text-[10px] font-bold uppercase tracking-wider text-blue-600 block">
               Flexible Course &amp; Module Enrolment Order
             </span>
-            <h3 className="font-bold text-base sm:text-lg text-slate-900 truncate">
+            <h3 className="font-bold text-base sm:text-lg text-slate-900 min-w-0 wrap-break-word">
               {course.title}
             </h3>
             <p className="text-[11px] text-slate-500 mt-0.5">

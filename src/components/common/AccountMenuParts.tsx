@@ -45,8 +45,8 @@ export const AccountMenuHeader: React.FC<HeaderProps> = ({ name, email, photoURL
       )}
     </div>
     <div className="min-w-0 flex-1">
-      <p className="text-[15px] font-bold text-black truncate leading-tight">{name}</p>
-      {email && <p className="text-[12px] text-[#5E6168] truncate mt-0.5">{email}</p>}
+      <p className="text-[15px] font-bold text-black min-w-0 wrap-break-word leading-tight">{name}</p>
+      {email && <p className="text-[12px] text-[#5E6168] min-w-0 wrap-anywhere mt-0.5">{email}</p>}
       <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[11px] font-semibold text-[#245BFF]">{roleLabel}</span>
     </div>
   </div>

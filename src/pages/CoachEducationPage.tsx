@@ -1,4 +1,5 @@
 import { NO_SPORT_ID } from '../utils/catalogueView';
+import { ReadMore } from '../components/common/ReadMore';
 import React, { useEffect, useState } from 'react';
 import { EmptyState } from '../components/common/EmptyState';
 import { AcademyCourseCard } from '../components/courses/AcademyCourseCard';
@@ -177,7 +178,7 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
                 }`}>
                   <SportIcon sportId={sport.id} size={22} />
                 </div>
-                <span className="text-xs truncate w-full">{sport.name}</span>
+                <span className="text-xs min-w-0 wrap-break-word w-full">{sport.name}</span>
               </button>
             );
           })}
@@ -202,14 +203,14 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
                 <div className="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 space-y-2">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white text-slate-900 text-xs font-bold shadow-sm max-w-full">
                     <SportIcon sportId={activeSport.id} size={16} className="text-blue-600 shrink-0" />
-                    <span className="truncate">{activeSport.name} Coaching Curriculum</span>
+                    <span className="min-w-0 wrap-break-word">{activeSport.name} Coaching Curriculum</span>
                   </div>
                   <h3 className="text-xl sm:text-3xl font-extrabold text-white">
                     {activeSport.name} Coach Pathway
                   </h3>
-                  <p className="text-xs text-slate-200 line-clamp-2 max-w-sm">
+                  <ReadMore lines={2} onDark className="text-xs text-slate-200 max-w-sm">
                     {activeSport.description}
-                  </p>
+                  </ReadMore>
                 </div>
               </div>
 
@@ -218,7 +219,7 @@ export const CoachEducationPage: React.FC<CoachEducationPageProps> = ({
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-wider text-blue-700 mb-1 flex items-center gap-2">
                     <Sparkles className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                    <span className="line-clamp-2">Sport Overview & Pedagogical Methodology</span>
+                    <span className="wrap-break-word">Sport Overview & Pedagogical Methodology</span>
                   </h4>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     {activeSport.description}

@@ -147,7 +147,7 @@ export const TalkShowcaseLightboxModal: React.FC<TalkShowcaseLightboxModalProps>
         {/* Top Bar */}
         <div className="px-4 sm:px-6 py-3 border-b border-[#E6E6E0] flex items-center justify-between gap-3 shrink-0">
           <span className="min-w-0 inline-flex items-center px-3 py-1 rounded-full text-[13px] font-semibold bg-[#EEF2FF] text-[#1A46D6]">
-            <span className="truncate">{headerBadge}</span>
+            <span className="min-w-0 wrap-break-word">{headerBadge}</span>
           </span>
 
           <div className="flex items-center gap-2 shrink-0">

@@ -407,7 +407,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
               )}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-sm text-slate-900 truncate">
+                  <span className="font-bold text-sm text-slate-900 min-w-0 wrap-break-word">
                     {displayName || user.displayName || 'Sportech Member'}
                   </span>
                   <span
@@ -418,7 +418,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
                     {isAdmin ? 'Admin' : isEducator ? 'Educator' : 'Learner'}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 truncate mt-0.5">{user.email}</p>
+                <p className="text-[11px] text-slate-500 min-w-0 wrap-anywhere mt-0.5">{user.email}</p>
                 <div className="mt-1 flex items-center gap-1 text-[10px] text-blue-600 font-semibold">
                   <Sparkles className="w-3 h-3 text-blue-500 shrink-0" />
                   <span>Account Profile Synced</span>
@@ -447,7 +447,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
               <div className="flex items-center justify-between gap-2 text-slate-700 font-mono text-xs">
                 <div className="flex items-center gap-2 min-w-0">
                   <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span className="truncate">{user.email}</span>
+                  <span className="min-w-0 wrap-anywhere">{user.email}</span>
                 </div>
                 {emailVerified ? (
                   <span className="px-2 py-0.5 rounded text-[10px] font-sans font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
@@ -688,7 +688,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
                       className="p-2.5 rounded-xl bg-white border border-emerald-200 flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <div className="font-bold text-slate-900 truncate">
+                        <div className="font-bold text-slate-900 min-w-0 wrap-break-word">
                           {factor.displayName || 'Authenticator App'}
                         </div>
                         {factor.enrollmentTime && (

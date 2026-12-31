@@ -1,4 +1,5 @@
 import { placementSummary } from '../../utils/educationLevels';
+import { ReadMore } from '../common/ReadMore';
 import React, { useRef, useState, useEffect } from 'react';
 import {
   X,
@@ -827,7 +828,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
               <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200">
                 {year} • {semester}
               </span>
-              <span className="text-xs text-slate-500 font-medium truncate max-w-xs sm:max-w-md">
+              <span className="text-xs text-slate-500 font-medium min-w-0 wrap-break-word max-w-xs sm:max-w-md">
                 Course: {course.title}
               </span>
             </div>
@@ -856,7 +857,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
         )}
 
         {/* Tab Navigation Menu */}
-        <div className="flex items-center gap-1 px-6 pt-2 border-b border-slate-200 bg-white overflow-x-auto scrollbar-none text-xs">
+        <div className="flex items-center gap-1 px-6 pt-2 border-b border-slate-200 bg-white flex-wrap text-xs">
           <button
             type="button"
             onClick={() => setActiveTab('overview')}
@@ -2085,7 +2086,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                           <div className="flex items-center gap-2 text-[10px] text-slate-500 mt-0.5">
                             <span>{vid.duration}</span>
                             <span>•</span>
-                            <span className="truncate max-w-xs text-blue-600">{vid.url}</span>
+                            <span className="min-w-0 wrap-anywhere max-w-xs text-blue-600">{vid.url}</span>
                           </div>
                         </div>
                       </div>
@@ -2184,9 +2185,9 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                             {source.badge}
                           </span>
                         </div>
-                        <p className="text-[10px] text-slate-400 line-clamp-2">
+                        <ReadMore lines={2} insideButton onDark className="text-[10px] text-slate-400">
                           {source.description}
-                        </p>
+                        </ReadMore>
                         <span className="text-[10px] text-indigo-400 font-semibold group-hover:underline inline-flex items-center gap-1 pt-1">
                           <span>Use {source.name} Link</span>
                           <ExternalLink className="w-3 h-3" />
@@ -2579,7 +2580,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                         </div>
                         <div>
                           <h5 className="font-bold text-slate-900 text-xs">{link.title}</h5>
-                          <span className="text-[10px] text-blue-600 truncate max-w-sm block">
+                          <span className="text-[10px] text-blue-600 min-w-0 wrap-anywhere max-w-sm block">
                             {link.url}
                           </span>
                           {link.description && <p className="text-[11px] text-slate-500 mt-0.5">{link.description}</p>}
@@ -2710,9 +2711,9 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-600 line-clamp-3 leading-relaxed whitespace-pre-line">
+                        <ReadMore className="text-[11px] text-slate-600 leading-relaxed whitespace-pre-line">
                           {ex.instructions}
-                        </p>
+                        </ReadMore>
                       </div>
                       <button
                         type="button"
@@ -2868,7 +2869,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                             <span className="w-5 h-5 rounded-full bg-white text-slate-800 text-[10px] font-bold flex items-center justify-center border border-slate-300 shrink-0">
                               {String.fromCharCode(65 + oIdx)}
                             </span>
-                            <span className="truncate">{opt}</span>
+                            <span className="min-w-0 wrap-break-word">{opt}</span>
                             {mcq.correctOptionIndex === oIdx && (
                               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 ml-auto shrink-0" />
                             )}

@@ -48,13 +48,12 @@ test('SportechShopPage keeps all screens and wires segment/screen landing callba
   assert.match(source, /onNavigateToScreen=/);
 });
 
-test('ShopHomeLandingView formats Equipment Ranges as 5-card sliding coverflow and Shop by Sport Discipline as LTR catalog carousel', () => {
+test('ShopHomeLandingView formats Equipment Ranges as 5-card sliding coverflow and Shop by Sport Discipline as a row of whole cards', () => {
   const source = fs.readFileSync(SHOP_LANDING_PATH, 'utf8');
   assert.match(source, /key=\{segment\.id\}/);
   assert.match(source, /translate3d\(calc\(-50% \+ \$\{xShiftExpr\}\), -50%, 0\) scale\(\$\{scale\}\)/);
   assert.match(source, /const showcaseRanges = SEGMENTS_LIST/);
-  assert.match(source, /partner-marquee-viewport/);
-  assert.match(source, /partner-marquee-track-ltr/);
+  assert.match(source, /<CardRow count=\{rowDisciplines\.length\} name="Sports">/);
   assert.match(source, /useShopSports\(\)/);
   assert.match(source, /Explore range/);
 });

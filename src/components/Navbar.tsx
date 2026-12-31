@@ -604,7 +604,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     )}
                   </div>
                   <div className="text-left">
-                    <div className="text-xs font-semibold text-white max-w-[110px] truncate">
+                    <div className="text-xs font-semibold text-white max-w-[110px] min-w-0 wrap-anywhere">
                       {profile?.displayName || user.displayName || user.email?.split('@')[0]}
                     </div>
                     <div className="text-[10px] text-sky-300 font-medium">
@@ -632,10 +632,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-white truncate">
+                        <p className="text-xs font-bold text-white min-w-0 wrap-anywhere">
                           {profile?.displayName || user.displayName || user.email?.split('@')[0]}
                         </p>
-                        <p className="text-[11px] text-slate-400 truncate">{user.email}</p>
+                        <p className="text-[11px] text-slate-400 min-w-0 wrap-anywhere">{user.email}</p>
                         <div className="mt-1 flex items-center gap-1.5 flex-wrap">
                           <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase ${
                             isAdmin ? 'bg-purple-500/20 text-purple-300 border border-purple-400/30' : isEducator ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30' : 'bg-blue-500/20 text-blue-300 border border-blue-400/30'
@@ -643,7 +643,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                             {isAdmin ? 'Admin' : isEducator ? 'Educator' : 'Learner'}
                           </span>
                           {profile?.targetService && (
-                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-slate-800 text-slate-300 truncate border border-slate-700">
+                            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-slate-800 text-slate-300 min-w-0 wrap-break-word border border-slate-700">
                               {profile.targetService.replace('-', ' ')}
                             </span>
                           )}
@@ -953,10 +953,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold text-white truncate">
+                    <p className="text-xs font-bold text-white min-w-0 wrap-anywhere">
                       {profile?.displayName || user.displayName || user.email?.split('@')[0]}
                     </p>
-                    <p className="text-[10px] text-slate-400 truncate">{user.email}</p>
+                    <p className="text-[10px] text-slate-400 min-w-0 wrap-anywhere">{user.email}</p>
                     <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-blue-500/20 text-blue-300">
                       {isAdmin ? 'Admin' : isEducator ? 'Educator' : 'Learner'}
                     </span>

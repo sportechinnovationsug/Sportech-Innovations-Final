@@ -134,7 +134,7 @@ export const TranscriptDocumentView: React.FC<TranscriptDocumentViewProps> = ({
             <div className="text-sm sm:text-base font-bold text-slate-950 mt-0.5">
               {transcript.studentName}
             </div>
-            <div className="text-[11px] text-slate-500 mt-0.5 truncate" title={transcript.scopeLabel}>
+            <div className="text-[11px] text-slate-500 mt-0.5 min-w-0 wrap-break-word" title={transcript.scopeLabel}>
               {transcript.totalCoursesCount}{' '}
               {transcript.totalCoursesCount === 1 ? 'Course' : 'Courses'} Recorded
             </div>

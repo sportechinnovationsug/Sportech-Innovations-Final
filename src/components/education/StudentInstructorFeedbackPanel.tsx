@@ -239,14 +239,14 @@ export const StudentInstructorFeedbackModal: React.FC<StudentInstructorFeedbackM
                 <MessageSquare className="w-3 h-3" />
                 <span>Direct Instructor Interaction</span>
               </span>
-              <span className="text-[11px] font-semibold text-slate-500 truncate">
+              <span className="text-[11px] font-semibold text-slate-500 min-w-0 wrap-break-word">
                 {target.courseTitle}
               </span>
             </div>
-            <h3 className="font-bold text-base sm:text-lg text-slate-900 truncate">
+            <h3 className="font-bold text-base sm:text-lg text-slate-900 min-w-0 wrap-break-word">
               {target.materialTitle || target.topicTitle || target.lessonTitle}
             </h3>
-            <p className="text-[11px] text-slate-500 truncate">
+            <p className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
               Module: {target.lessonTitle}
               {target.topicTitle ? ` • Topic: ${target.topicTitle}` : ''}
             </p>
@@ -281,10 +281,10 @@ export const StudentInstructorFeedbackModal: React.FC<StudentInstructorFeedbackM
                       : 'Course Lead Instructor'}
                   </span>
                 </div>
-                <div className="font-bold text-sm text-slate-900 truncate">
+                <div className="font-bold text-sm text-slate-900 min-w-0 wrap-break-word">
                   {chosenInstructor.instructorName}
                 </div>
-                <div className="text-[11px] text-slate-500 truncate">
+                <div className="text-[11px] text-slate-500 min-w-0 wrap-anywhere">
                   {chosenInstructor.instructorRole}
                   {chosenInstructor.instructorEmail ? ` • ${chosenInstructor.instructorEmail}` : ''}
                 </div>

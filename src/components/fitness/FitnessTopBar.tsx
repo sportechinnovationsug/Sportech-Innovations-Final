@@ -130,7 +130,7 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
                     <span className={topBarAvatar} aria-hidden="true">
                       {photo ? <img src={photo} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" /> : name.charAt(0).toUpperCase()}
                     </span>
-                    <span className="hidden max-w-[130px] truncate text-sm font-semibold xl:inline">{name.split(' ')[0]}</span>
+                    <span className="hidden max-w-[130px] min-w-0 wrap-break-word text-sm font-semibold xl:inline">{name.split(' ')[0]}</span>
                     <span className="sr-only">Account menu</span>
                   </button>
                   {menu === 'account' && (

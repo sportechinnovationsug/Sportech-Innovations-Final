@@ -33,7 +33,7 @@ export const FitnessShopLinks: React.FC<{ things: string[]; onOpen: (productId: 
               {p.imageUrl ? <img src={p.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" /> : <ShoppingBag className="h-6 w-6" aria-hidden="true" />}
             </span>
             <div className="min-w-0 flex-1">
-              <h4 className="line-clamp-2 break-words text-[15px] font-bold leading-snug"><button type="button" data-card-target onClick={() => onOpen(p.id)} className={cardStretchedButton}>{p.name}</button></h4>
+              <h4 className=" wrap-break-word break-words text-[15px] font-bold leading-snug"><button type="button" data-card-target onClick={() => onOpen(p.id)} className={cardStretchedButton}>{p.name}</button></h4>
               <p className="text-[14px] text-[#5E6168]">{formatUGX(p.price)}</p>
             </div>
             <ArrowRight className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" />

@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import React, { useMemo } from 'react';
+import { CardRowSteps, cardRowCard, cardRowSet, cardRowViewport, useCardRow } from '../common/cardRow';
 import { EmptyState } from '../common/EmptyState';
 import { BrandMedallion, useServiceBrand } from '../common/BrandSurfaces';
 import { BookOpen, ChevronLeft, ChevronRight, Plus, Star } from 'lucide-react';
@@ -69,14 +70,6 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
   const { rateData } = useForexRate();
   const { logo: academyLogo, zoom: academyZoom } = useServiceBrand(serviceId);
 
-  const viewportRef = useRef<HTMLDivElement | null>(null);
-  const firstCopyRef = useRef<HTMLDivElement | null>(null);
-  const floatScrollRef = useRef<number>(0);
-  const pauseUntilRef = useRef<number>(0);
-  const pendingTargetRef = useRef<number | null>(null);
-  const targetResetTimerRef = useRef<number | null>(null);
-  const resumeTimerRef = useRef<number | null>(null);
-
   // Only loop infinitely when there are enough distinct real courses (>= 4);
   // for 1-3 real courses, show each course once cleanly without repetitive cloning.
   const shouldLoopMarquee = courses.length >= 4;
@@ -93,127 +86,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
     return expanded;
   }, [courses, shouldLoopMarquee]);
 
-  // Continuous right-to-left glide powered by requestAnimationFrame when looping
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    if (!viewport || unitSequence.length === 0 || !shouldLoopMarquee) return;
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
-    let rafId = 0;
-    let lastTime = performance.now();
-    const speedPxPerSec = 42;
-
-    const tick = (now: number) => {
-      const dt = Math.min((now - lastTime) / 1000, 0.1);
-      lastTime = now;
-
-      if (now >= pauseUntilRef.current) {
-        const halfWidth = firstCopyRef.current?.offsetWidth || viewport.scrollWidth / 2;
-        if (halfWidth > 0) {
-          if (Math.abs(viewport.scrollLeft - floatScrollRef.current) > 4) {
-            floatScrollRef.current = viewport.scrollLeft % halfWidth;
-          }
-          floatScrollRef.current += speedPxPerSec * dt;
-          if (floatScrollRef.current >= halfWidth) {
-            floatScrollRef.current -= halfWidth;
-          }
-          viewport.scrollLeft = floatScrollRef.current;
-        }
-      }
-
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    rafId = window.requestAnimationFrame(tick);
-    return () => {
-      window.cancelAnimationFrame(rafId);
-    };
-  }, [unitSequence.length, shouldLoopMarquee]);
-
-  useEffect(() => {
-    return () => {
-      if (targetResetTimerRef.current !== null) {
-        window.clearTimeout(targetResetTimerRef.current);
-      }
-      if (resumeTimerRef.current !== null) {
-        window.clearTimeout(resumeTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleQuickNavigate = useCallback(
-    (direction: 'prev' | 'next') => {
-      const viewport = viewportRef.current;
-      if (!viewport) return;
-
-      const firstCard = firstCopyRef.current?.firstElementChild as HTMLElement | null;
-      const singleCardStep = firstCard ? firstCard.offsetWidth + 20 : 280;
-      const cardsPerClick = viewport.clientWidth >= 768 ? 2 : 1;
-      const step = singleCardStep * cardsPerClick;
-
-      if (!shouldLoopMarquee) {
-        const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-        const target =
-          direction === 'prev'
-            ? Math.max(0, viewport.scrollLeft - step)
-            : Math.min(maxScroll, viewport.scrollLeft + step);
-        viewport.scrollTo({ left: target, behavior: 'smooth' });
-        return;
-      }
-
-      const halfWidth = firstCopyRef.current?.offsetWidth || viewport.scrollWidth / 2;
-      if (halfWidth <= 0) return;
-
-      pauseUntilRef.current = performance.now() + 2600;
-      if (resumeTimerRef.current !== null) {
-        window.clearTimeout(resumeTimerRef.current);
-      }
-      resumeTimerRef.current = window.setTimeout(() => {
-        if (viewportRef.current) {
-          const half = firstCopyRef.current?.offsetWidth || viewportRef.current.scrollWidth / 2;
-          if (half > 0) {
-            floatScrollRef.current = viewportRef.current.scrollLeft % half;
-          }
-        }
-      }, 2650);
-
-      let base = pendingTargetRef.current !== null ? pendingTargetRef.current : viewport.scrollLeft;
-      let target: number;
-
-      if (direction === 'prev') {
-        if (base - step < 0) {
-          const shifted = base + halfWidth;
-          viewport.scrollTo({ left: shifted, behavior: 'auto' });
-          base = shifted;
-        }
-        target = Math.max(0, base - step);
-      } else {
-        const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-        if (base + step > maxScroll) {
-          const shifted = Math.max(0, base - halfWidth);
-          viewport.scrollTo({ left: shifted, behavior: 'auto' });
-          base = shifted;
-        }
-        target = Math.min(viewport.scrollWidth - viewport.clientWidth, base + step);
-      }
-
-      pendingTargetRef.current = target;
-      floatScrollRef.current = target % halfWidth;
-      viewport.scrollTo({ left: target, behavior: 'smooth' });
-
-      if (targetResetTimerRef.current !== null) {
-        window.clearTimeout(targetResetTimerRef.current);
-      }
-      targetResetTimerRef.current = window.setTimeout(() => {
-        pendingTargetRef.current = null;
-      }, 450);
-    },
-    [shouldLoopMarquee]
-  );
+  const { viewportRef, firstCopyRef, go: handleQuickNavigate, place } = useCardRow({ count: courses.length, loop: shouldLoopMarquee });
 
   return (
     <div
@@ -225,7 +98,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
         <div className="min-w-0 flex-1 flex items-center gap-3 sm:gap-4">
           <BrandMedallion src={academyLogo} zoom={academyZoom} className="w-12 h-12 sm:w-14 sm:h-14 shadow-[0_6px_16px_-8px_rgba(0,0,0,0.35)]" />
           <div className="min-w-0">
-            <h2 className="text-[20px] sm:text-[24px] lg:text-[28px] font-extrabold tracking-tight text-black leading-[1.15] pb-[0.15em] -mb-[0.15em]">
+            <h2 className="text-[18px] sm:text-[24px] lg:text-[28px] font-extrabold tracking-tight text-black leading-[1.15] pb-[0.15em] -mb-[0.15em]">
               {title}
             </h2>
             <p className="text-[13px] sm:text-[14px] text-[#5E6168] mt-0.5 leading-snug">
@@ -315,30 +188,6 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
       ) : (
         /* Course Slider / Row */
         <div className="relative z-10 group/slider w-full min-w-0">
-          {shouldLoopMarquee && (
-            <>
-              <button
-                type="button"
-                onClick={() => handleQuickNavigate('prev')}
-                className="hidden sm:flex items-center justify-center absolute -left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-slate-900 hover:text-blue-700 shadow-xl border border-slate-200/80 transition-all hover:scale-110 active:scale-95 cursor-pointer"
-                aria-label={`Scroll ${title} courses left`}
-                title="Slide left quickly"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleQuickNavigate('next')}
-                className="hidden sm:flex items-center justify-center absolute -right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-slate-900 hover:text-blue-700 shadow-xl border border-slate-200/80 transition-all hover:scale-110 active:scale-95 cursor-pointer"
-                aria-label={`Scroll ${title} courses right`}
-                title="Slide right quickly"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </>
-          )}
-
           <div
             ref={viewportRef}
             tabIndex={0}
@@ -352,7 +201,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
                 handleQuickNavigate('next');
               }
             }}
-            className="w-full max-w-full min-w-0 overflow-x-auto touch-auto py-3 -my-1 px-1 sm:px-2 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] focus:outline-none"
+            className={cardRowViewport}
           >
             <div className="flex w-max items-stretch">
               {(shouldLoopMarquee ? [0, 1] : [0]).map((copyIndex) => (
@@ -360,7 +209,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
                   key={copyIndex}
                   ref={copyIndex === 0 ? firstCopyRef : undefined}
                   aria-hidden={copyIndex === 1}
-                  className="flex items-stretch gap-4 sm:gap-5 pr-4 sm:pr-5 shrink-0"
+                  className={cardRowSet}
                 >
                   {unitSequence.map((course, idx) => {
                     const isFree = Boolean(course.isFree) || course.priceUgx <= 0;
@@ -368,7 +217,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
                     return (
                       <div
                         key={`${copyIndex}_${course.id}_${idx}`}
-                        className={`w-[min(74vw,240px)] sm:w-[260px] lg:w-[275px] 2xl:w-[295px] 3xl:w-[325px] shrink-0 p-3.5 sm:p-4 flex flex-col justify-between select-none ${cardSurface} ${cardInteractiveWithin(true)}`}
+                        className={`${cardRowCard} p-3.5 sm:p-4 flex flex-col justify-between select-none ${cardSurface} ${cardInteractiveWithin(true)}`}
                       >
                         {/* Top Image Container with Quick Action '+' and Category Badge */}
                         <div>
@@ -481,6 +330,7 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
               ))}
             </div>
           </div>
+          <CardRowSteps place={place} count={courses.length} name={`courses in ${title}`} onGo={handleQuickNavigate} />
         </div>
       )}
     </div>

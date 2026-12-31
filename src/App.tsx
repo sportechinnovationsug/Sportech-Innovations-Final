@@ -1766,9 +1766,9 @@ function AppContent() {
                         <span className="flex items-center gap-2 min-w-0">
                           <ArrowLeft className="w-3.5 h-3.5 shrink-0 opacity-75" />
                           <span className="min-w-0">
-                            <span className="block font-bold truncate">{item.label}</span>
+                            <span className="block font-bold min-w-0 wrap-break-word">{item.label}</span>
                             {item.subtitle && (
-                              <span className="block text-[10px] text-slate-500 truncate">
+                              <span className="block text-[10px] text-slate-500 min-w-0 wrap-break-word">
                                 {item.subtitle}
                               </span>
                             )}

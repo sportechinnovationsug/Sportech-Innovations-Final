@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   ArrowRight,
   Award,
@@ -188,7 +189,7 @@ export const CardVisualCarousel: React.FC<CardVisualCarouselProps> = ({
               <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                 <div className="space-y-1.5">
                   {(item.badgeLabel || item.metaLabel) && (
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] truncate">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] min-w-0 wrap-break-word">
                       {item.badgeLabel && (
                         <span
                           className={
@@ -208,17 +209,17 @@ export const CardVisualCarousel: React.FC<CardVisualCarouselProps> = ({
                         </span>
                       )}
                       {item.metaLabel && (
-                        <span className="text-[#245BFF] truncate">{item.metaLabel}</span>
+                        <span className="text-[#245BFF] min-w-0 wrap-break-word">{item.metaLabel}</span>
                       )}
                     </div>
                   )}
-                  <h3 className=" text-lg sm:text-xl font-bold text-slate-950 group-hover:text-[#245BFF] transition-colors tracking-tight line-clamp-2">
+                  <h3 className=" text-lg sm:text-xl font-bold text-slate-950 group-hover:text-[#245BFF] transition-colors tracking-tight wrap-break-word">
                     {item.title}
                   </h3>
                   {item.caption && (
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
+                    <ReadMore lines={2} className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                       {item.caption}
-                    </p>
+                    </ReadMore>
                   )}
                 </div>
 
@@ -350,7 +351,7 @@ export const SingleFrameCarousel: React.FC<SingleFrameCarouselProps> = ({
               {active.title}
             </h3>
             {active.caption && (
-              <p className="text-xs sm:text-sm text-blue-100/90 line-clamp-2">{active.caption}</p>
+              <ReadMore lines={2} className="text-xs sm:text-sm text-blue-100/90">{active.caption}</ReadMore>
             )}
           </div>
 

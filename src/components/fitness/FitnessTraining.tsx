@@ -175,7 +175,7 @@ export const FitnessTraining: React.FC<{
         <div className="flex items-center gap-3 px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <button type="button" onClick={askStop} aria-label={finished ? 'Close' : 'Stop training'} className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/30 hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-[#6E93FF]"><X className="h-5 w-5" aria-hidden="true" /></button>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[14px] font-semibold">{title}</p>
+            <p className="min-w-0 wrap-break-word text-[14px] font-semibold">{title}</p>
             <div role="progressbar" aria-label="Sets done" aria-valuemin={0} aria-valuemax={total} aria-valuenow={s.setsDone} className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-[#245BFF] transition-[width]" style={{ width: `${(s.setsDone / total) * 100}%` }} /></div>
           </div>
           <button type="button" onClick={() => { unlock(); setQuiet(!quiet); setQuietState(!quiet); }} aria-pressed={quiet} aria-label={quiet ? 'Turn sound on' : 'Turn sound off'} className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/30 hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-[#6E93FF]">{quiet ? <VolumeX className="h-5 w-5" aria-hidden="true" /> : <Volume2 className="h-5 w-5" aria-hidden="true" />}</button>

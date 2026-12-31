@@ -159,7 +159,7 @@ export const NotificationBell: React.FC<Props> = ({ onOpen }) => {
                       <span className={`block text-sm ${n.readAt ? 'font-medium text-slate-700' : 'font-semibold text-[#111111]'}`}>
                         {n.title}
                       </span>
-                      {n.body && <span className="block text-xs text-slate-600 mt-0.5 line-clamp-2">{n.body}</span>}
+                      {n.body && <span className="block text-xs text-slate-600 mt-0.5 wrap-break-word">{n.body}</span>}
                       <span className="block text-[11px] text-slate-500 mt-1">{timeAgo(n.createdAt)}</span>
                     </span>
                     {!n.readAt && <span className="mt-2 w-2 h-2 rounded-full bg-[#245BFF] shrink-0" aria-label="Unread" />}

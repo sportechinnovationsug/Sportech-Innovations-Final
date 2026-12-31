@@ -248,7 +248,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               type="search"
               value={heroSearch}
               onChange={(e) => setHeroSearch(e.target.value)}
-              placeholder="Search courses, e.g. Python or coaching"
+              placeholder="Search courses"
               className="flex-1 min-w-0 min-h-[48px] px-4 rounded-full bg-white text-black placeholder:text-[#6B6B66] text-base sm:text-sm border border-[#E6E6E0] outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
             />
             <button type="submit" className="btn-primary min-h-[48px] px-5 gap-2 text-sm rounded-full shrink-0">
@@ -618,7 +618,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             }`}
                           >
                             <BrandMedallion src={academyBrands[choice.id].logo} zoom={academyBrands[choice.id].zoom} className="w-8 h-8" />
-                            <span className="text-[14px] font-semibold leading-tight truncate">{choice.label}</span>
+                            <span className="text-[14px] font-semibold leading-tight min-w-0 wrap-break-word">{choice.label}</span>
                           </button>
                         );
                       })}

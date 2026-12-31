@@ -466,8 +466,8 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder={
               ledgerMode === 'transcripts'
-                ? 'Search by Transcript ID, Student Name, Scope, or Checksum...'
-                : 'Search by Certificate ID, Scholar Name, Course Title, or Checksum...'
+                ? 'ID or student name'
+                : 'ID, name or course'
             }
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200 bg-slate-50 focus:bg-white text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
           />

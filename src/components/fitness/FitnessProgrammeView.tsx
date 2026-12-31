@@ -163,7 +163,7 @@ export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack
           {doneCount > 0 && <p className="text-[14px] font-semibold text-[#0B7A3B]">{doneCount} of {count(size.training, 'training day')} done</p>}
         </div>
         {page.plan.length > 1 && (
-          <div role="group" aria-label="Choose a week" className="flex gap-2 overflow-x-auto pb-1">
+          <div role="group" aria-label="Choose a week" className="flex gap-2 flex-wrap pb-1">
             {page.plan.map((w, i) => <button key={w.id} type="button" aria-pressed={i === week} onClick={() => { setWeek(i); setOpenDay(w.days.find((d) => !d.rest)?.id || ''); }} className={`min-h-[44px] shrink-0 cursor-pointer rounded-full px-5 text-[14px] font-semibold ${i === week ? 'bg-black text-white' : 'border border-[#C9CAC4] bg-white text-black hover:bg-[#EEF2FF]'}`}>Week {i + 1}</button>)}
           </div>
         )}

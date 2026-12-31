@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   AlertCircle,
   AlertTriangle,
@@ -631,12 +632,12 @@ export const ErrorReportsTab: React.FC<ErrorReportsTabProps> = ({
                         >
                           {report.title}
                         </h4>
-                        <p className="text-xs text-slate-600 mt-0.5 line-clamp-2 wrap-break-word">
+                        <ReadMore lines={2} insideButton className="text-xs text-slate-600 mt-0.5 wrap-break-word">
                           <span className="font-semibold text-slate-700">
                             {report.locationLabel || report.source || 'Runtime'}:
                           </span>{' '}
                           {report.technicalDetails}
-                        </p>
+                        </ReadMore>
                       </button>
                     </div>
                   </div>
@@ -833,7 +834,7 @@ export const ErrorReportsTab: React.FC<ErrorReportsTabProps> = ({
                       </div>
                       <div>
                         <div className="text-slate-400 font-medium">Page URL</div>
-                        <div className="font-mono text-slate-800 truncate" title={report.pageUrl}>
+                        <div className="font-mono text-slate-800 min-w-0 wrap-anywhere" title={report.pageUrl}>
                           {report.pageUrl || '—'}
                         </div>
                       </div>

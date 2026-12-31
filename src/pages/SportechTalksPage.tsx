@@ -1,4 +1,5 @@
 import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
+import { ReadMore } from '../components/common/ReadMore';
 import { openFitnessPage } from '../services/fitness/fitnessAddress';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { HelpMenuPanel } from '../components/help/HelpMenu';
@@ -1241,7 +1242,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
 
   /** The title is the card's real button; its invisible layer covers the whole card. */
   const renderCardTitle = (title: string, onOpen: () => void, visuallyHidden = false, Heading: 'h3' | 'h4' = 'h3') => (
-    <Heading className={`${cardTitle} !text-[17px] !line-clamp-none`}>
+    <Heading className={`${cardTitle} !text-[17px]`}>
       <button type="button" data-card-target onClick={onOpen} className={cardStretchedButton}>
         <span className={visuallyHidden ? 'sr-only' : undefined}>{title}</span>
       </button>
@@ -1334,7 +1335,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             {renderCardTitle(talk.title, () => openGuardedTalk(talk), false, heading)}
             <p className={cardMeta}>{[talk.speakerName, talk.speakerRole].filter(Boolean).join(' · ')}</p>
             {(talk.description || talk.topicTheme) && (
-              <p className={`${cardText} line-clamp-2`}>{talk.description || talk.topicTheme}</p>
+              <ReadMore lines={2} className={`${cardText} `}>{talk.description || talk.topicTheme}</ReadMore>
             )}
           </div>
           <div className={`pt-3 ${cardDivider}`}>
@@ -1370,7 +1371,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           {picture && playMark}
           {item.showBadge !== false && item.badgeText?.trim() && (
             <span className={`${cardChipLight} !bg-white absolute top-3 left-3 max-w-[calc(100%-76px)]`}>
-              <span className="truncate">{item.badgeText.trim()}</span>
+              <span className="min-w-0 wrap-break-word">{item.badgeText.trim()}</span>
             </span>
           )}
           {renderCardShare(item.title, buildShowcaseSharePayload(item), 'absolute top-3 right-3')}
@@ -1380,7 +1381,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             {showText && facts && <p className={cardMeta}>{facts}</p>}
             {renderCardTitle(item.title, () => openGuardedShowcase(item), !showText)}
             {showText && item.speakerName && <p className={cardMeta}>{item.speakerName}</p>}
-            {showText && item.caption && <p className={`${cardText} line-clamp-2`}>{item.caption}</p>}
+            {showText && item.caption && <ReadMore lines={2} className={`${cardText} `}>{item.caption}</ReadMore>}
           </div>
           {buttons.length > 0 && (
             <div className={`${cardOverlayAbove} flex flex-wrap items-center gap-2`}>
@@ -1638,7 +1639,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         'U'
                       )}
                     </div>
-                    <span className="text-sm font-semibold text-white max-w-[130px] truncate hidden xl:inline">
+                    <span className="text-sm font-semibold text-white max-w-[130px] min-w-0 wrap-anywhere hidden xl:inline">
                       {profile?.displayName?.split(' ')[0] ||
                         user.displayName?.split(' ')[0] ||
                         user.email?.split('@')[0]}
@@ -1672,7 +1673,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           className={topBarMenuLink}
                         >
                           <ShieldCheck className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
-                          <span className="truncate">
+                          <span className="min-w-0 wrap-break-word">
                             {isSuperAdmin || isAdmin ? 'Podcast Studio (admin)' : 'Podcast Studio'}
                           </span>
                         </button>
@@ -2174,9 +2175,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                       className="px-4 py-2 bg-[#faf8f5] border-b border-stone-200 rounded-t-2xl flex items-center justify-between gap-2"
                     >
                       <div className="min-w-0 flex items-center gap-1.5 text-xs">
-                        <span className="font-extrabold text-slate-950 truncate">Explore</span>
+                        <span className="font-extrabold text-slate-950 min-w-0 wrap-break-word">Explore</span>
                         <span className="text-stone-300" aria-hidden="true">·</span>
-                        <span className="font-semibold text-[#245BFF] truncate">Sportech Podcast</span>
+                        <span className="font-semibold text-[#245BFF] min-w-0 wrap-break-word">Sportech Podcast</span>
                       </div>
                       <button
                         type="button"
@@ -2226,8 +2227,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                 }`}
                               />
                               <span className="min-w-0">
-                                <span className="block text-xs font-bold truncate">{heading.label}</span>
-                                <span className="block text-[11px] text-slate-500 truncate">
+                                <span className="block text-xs font-bold min-w-0 wrap-break-word">{heading.label}</span>
+                                <span className="block text-[11px] text-slate-500 min-w-0 wrap-break-word">
                                   {heading.countLabel}
                                 </span>
                               </span>
@@ -2280,8 +2281,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                     }`}
                                   />
                                   <span className="min-w-0">
-                                    <span className="block text-xs font-bold truncate">{heading.label}</span>
-                                    <span className="block text-[11px] text-slate-500 truncate">
+                                    <span className="block text-xs font-bold min-w-0 wrap-break-word">{heading.label}</span>
+                                    <span className="block text-[11px] text-slate-500 min-w-0 wrap-break-word">
                                       {heading.countLabel}
                                     </span>
                                   </span>
@@ -2306,10 +2307,10 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         <div className="relative md:w-[390px] lg:w-[460px] bg-white border border-stone-200 rounded-2xl shadow-[0_24px_60px_-14px_rgba(15,23,42,0.22)] p-4 space-y-3">
                           <div className="px-1.5 pb-2 border-b border-stone-100 flex items-center justify-between gap-3">
                             <div className="min-w-0">
-                              <h3 className="text-sm font-extrabold text-slate-950 truncate">
+                              <h3 className="text-sm font-extrabold text-slate-950 min-w-0 wrap-break-word">
                                 {activeHeadingObj.label}
                               </h3>
-                              <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                              <p className="text-[11px] text-slate-500 min-w-0 wrap-break-word mt-0.5">
                                 {activeHeadingObj.subtitle}
                               </p>
                             </div>
@@ -2333,7 +2334,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     <div className={topBarPhoneMenuHeader}>
                       <div className={topBarPhoneMenuTitle}>
                         <span className="font-scoreboard text-base tracking-[0.03em]">Explore</span>
-                        <span className="text-xs font-semibold text-[#9A9DA4] truncate">Sportech Podcast</span>
+                        <span className="text-xs font-semibold text-[#9A9DA4] min-w-0 wrap-break-word">Sportech Podcast</span>
                       </div>
                       <button
                         type="button"
@@ -2364,7 +2365,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                           >
                             <span className="flex items-center gap-2.5 min-w-0">
                               <Icon className="w-4 h-4 shrink-0" />
-                              <span className="text-sm font-bold truncate">{heading.label}</span>
+                              <span className="text-sm font-bold min-w-0 wrap-break-word">{heading.label}</span>
                             </span>
                             <ChevronDown
                               className={`w-4 h-4 shrink-0 transition-transform ${
@@ -2688,7 +2689,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                       }`}
                     >
                       {currentHeroSlide.isLive && <span className="w-2 h-2 rounded-full bg-white" aria-hidden="true" />}
-                      <span className="truncate">{currentHeroSlide.badgeText}</span>
+                      <span className="min-w-0 wrap-break-word">{currentHeroSlide.badgeText}</span>
                     </span>
                   )}
                 </div>
@@ -2711,7 +2712,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 {currentHeroSlide.showOverlayText && currentHeroSlide.metaLine && (
                   <p className="text-[13px] sm:text-[14px] text-[#5E6168] leading-snug">{currentHeroSlide.metaLine}</p>
                 )}
-                <h2 className="text-[26px] sm:text-[34px] font-extrabold tracking-tight leading-[1.12] text-black text-balance line-clamp-3">
+                <h2 className="text-[26px] sm:text-[34px] font-extrabold tracking-tight leading-[1.12] text-black text-balance wrap-break-word">
                   {heroHasTarget ? (
                     <button type="button" data-card-target onClick={() => handleOpenSlide(currentHeroSlide)} className={cardStretchedButton}>
                       {currentHeroSlide.title}
@@ -2721,9 +2722,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   )}
                 </h2>
                 {currentHeroSlide.showOverlayText && (currentHeroSlide.talkRef?.description || currentHeroSlide.subtitle) && (
-                  <p className="text-[15px] text-[#5E6168] leading-relaxed line-clamp-3 max-w-[60ch]">
+                  <ReadMore className="text-[15px] text-[#5E6168] leading-relaxed max-w-[60ch]">
                     {currentHeroSlide.talkRef?.description || currentHeroSlide.subtitle}
-                  </p>
+                  </ReadMore>
                 )}
               </div>
 
@@ -2959,7 +2960,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         {renderCover(posterImg, 'w-24 h-24', true)}
                         {poster.showBadge !== false && poster.badgeText?.trim() && (
                           <span className={`${cardChipLight} !bg-white absolute top-3 left-3 max-w-[calc(100%-76px)]`}>
-                            <span className="truncate">{poster.badgeText.trim()}</span>
+                            <span className="min-w-0 wrap-break-word">{poster.badgeText.trim()}</span>
                           </span>
                         )}
                         {renderCardShare(poster.title, buildShowcaseSharePayload(poster), 'absolute top-3 right-3')}
@@ -2982,7 +2983,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                                   {[poster.speakerName, poster.speakerRole].filter(Boolean).join(' · ')}
                                 </p>
                               )}
-                              {poster.caption && <p className={`${cardText} line-clamp-3`}>{poster.caption}</p>}
+                              {poster.caption && <ReadMore className={`${cardText} `}>{poster.caption}</ReadMore>}
                             </>
                           )}
                         </div>
@@ -3054,7 +3055,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   aria-label={`Remove filter ${filter.label}`}
                   className="min-h-[40px] max-w-full px-3.5 rounded-full bg-white border border-[#C9CAC2] hover:border-black text-[13px] font-semibold text-black inline-flex items-center gap-1.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
                 >
-                  <span className="truncate">{filter.label}</span>
+                  <span className="min-w-0 wrap-break-word">{filter.label}</span>
                   <X className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 </button>
               ))}

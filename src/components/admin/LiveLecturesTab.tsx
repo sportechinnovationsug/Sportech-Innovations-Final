@@ -1,4 +1,5 @@
 import { ModuleUnitOptions } from '../courses/ModuleUnitOptions';
+import { ReadMore } from '../common/ReadMore';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Radio,
@@ -1140,7 +1141,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
               </div>
             </div>
             {(quickBrief.aggregated.learningOutcomes[0] || quickBrief.aggregated.qualityWatchpoints[0]) && (
-              <div className="mt-1 text-[11px] text-slate-600 line-clamp-2">
+              <div className="mt-1 text-[11px] text-slate-600 wrap-break-word">
                 {quickBrief.aggregated.learningOutcomes[0]
                   ? `Primary Outcome: ${quickBrief.aggregated.learningOutcomes[0].text}`
                   : ''}
@@ -1446,7 +1447,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
                           </div>
                         </div>
                         {monitorSource && (
-                          <div className="text-[10px] text-amber-800/90 truncate font-mono">
+                          <div className="text-[10px] text-amber-800/90 min-w-0 wrap-break-word font-mono">
                             Source: {monitorSource}
                           </div>
                         )}
@@ -1455,7 +1456,7 @@ export const LiveLecturesTab: React.FC<LiveLecturesTabProps> = ({
                   })()}
 
                   {session.description && (
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{session.description}</p>
+                    <ReadMore lines={2} className="text-xs text-slate-600 leading-relaxed">{session.description}</ReadMore>
                   )}
 
                   <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-1">

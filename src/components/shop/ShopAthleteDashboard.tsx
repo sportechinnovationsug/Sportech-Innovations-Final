@@ -1,4 +1,5 @@
 import React from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   ArrowRight,
   Plus,
@@ -144,7 +145,7 @@ export const ShopAthleteDashboard: React.FC<ShopAthleteDashboardProps> = ({
                   </div>
 
                   <div className="space-y-1">
-                    <h3 className="font-bold text-[#111111] text-sm sm:text-base group-hover:text-[#245BFF] transition-colors line-clamp-1">
+                    <h3 className="font-bold text-[#111111] text-sm sm:text-base group-hover:text-[#245BFF] transition-colors wrap-break-word">
                       {prod.name}
                     </h3>
                     <p className="text-[11px] text-slate-500 font-medium">
@@ -229,12 +230,12 @@ export const ShopAthleteDashboard: React.FC<ShopAthleteDashboardProps> = ({
                     </div>
 
                     <div>
-                      <h3 className="font-bold text-[#111111] text-xs group-hover:text-[#245BFF] transition-colors line-clamp-1">
+                      <h3 className="font-bold text-[#111111] text-xs group-hover:text-[#245BFF] transition-colors wrap-break-word">
                         {prod.name}
                       </h3>
-                      <p className="text-[11px] text-slate-500 mt-1 line-clamp-2">
+                      <ReadMore lines={2} className="text-[11px] text-slate-500 mt-1">
                         {prod.description}
-                      </p>
+                      </ReadMore>
                     </div>
 
                     <div className="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between text-[11px]">

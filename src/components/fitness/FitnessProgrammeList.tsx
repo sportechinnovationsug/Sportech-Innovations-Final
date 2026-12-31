@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import { ArrowRight, CalendarDays, ClipboardList, Dumbbell, Languages, Search } from 'lucide-react';
 import { EXERCISE_EQUIPMENT, EXERCISE_LEVELS } from '../../services/fitness/fitnessExercisesService';
 import {
@@ -90,7 +91,7 @@ export const FitnessProgrammeList: React.FC<{ onOpen: (id: string) => void }> = 
                 <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
                   <p className="text-[13px] font-semibold text-[#245BFF]">{PROGRAMME_GOALS[p.goal]}</p>
                   <h3 className="break-words text-[18px] font-bold leading-snug"><button type="button" data-card-target onClick={() => onOpen(p.id)} className={cardStretchedButton}>{p.name}</button></h3>
-                  <p className="line-clamp-3 flex-1 whitespace-pre-line break-words text-[14px] leading-relaxed text-[#5E6168]">{p.summary}</p>
+                  <ReadMore className="flex-1 whitespace-pre-line break-words text-[14px] leading-relaxed text-[#5E6168]">{p.summary}</ReadMore>
                   <ul className="mt-1 space-y-1 border-t border-[#EDEDE8] pt-3 text-[14px]">
                     <li className="flex items-center gap-2"><Languages className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" />{languageText(p.language)}</li>
                     <li className="flex items-center gap-2"><CalendarDays className="h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" />{count(p.weeks, 'week')}, {count(p.trainingDays, 'training day')}</li>

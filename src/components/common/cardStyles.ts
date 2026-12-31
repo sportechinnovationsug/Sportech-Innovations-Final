@@ -70,7 +70,7 @@ export const cardMediaImage =
 
 /** Small label on top of a picture (category, level…). */
 export const cardChip =
-  'inline-flex items-center gap-1 max-w-full truncate px-2.5 py-[3px] rounded-full bg-black/75 backdrop-blur-sm text-white text-[11px] font-semibold';
+  'inline-flex items-center gap-1 max-w-full wrap-break-word px-2.5 py-[3px] rounded-full bg-black/75 backdrop-blur-sm text-white text-[11px] font-semibold';
 
 /** Small label on white (inside the card body). */
 export const cardChipLight =
@@ -81,7 +81,7 @@ export const cardIconButton =
   'w-[40px] h-[40px] rounded-full bg-black/75 hover:bg-[#245BFF] text-white flex items-center justify-center transition-colors cursor-pointer focus:outline-none focus-visible:ring-[3px] focus-visible:ring-white';
 
 export const cardTitle =
-  'text-[15px] font-bold leading-snug text-black line-clamp-2 transition-colors group-hover:text-[#245BFF]';
+  'text-[15px] font-bold leading-snug text-black wrap-break-word transition-colors group-hover:text-[#245BFF]';
 
 export const cardText = 'text-[13px] leading-relaxed text-[#5E6168]';
 

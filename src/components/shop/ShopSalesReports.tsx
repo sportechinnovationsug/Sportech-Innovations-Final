@@ -305,7 +305,7 @@ export const ShopSalesReports: React.FC<{ orders: ShopOrder[] }> = ({ orders }) 
                 <li key={o.id} className="py-2 flex items-start justify-between gap-3 text-sm">
                   <div className="min-w-0">
                     <p className="font-semibold text-[#111111]">{o.orderNumber}</p>
-                    <p className="text-xs text-slate-600 truncate">
+                    <p className="text-xs text-slate-600 min-w-0 wrap-break-word">
                       {o.customerName}
                       {o.customerPhone ? ` · ${o.customerPhone}` : ''}
                     </p>

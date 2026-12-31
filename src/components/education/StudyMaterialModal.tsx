@@ -845,7 +845,7 @@ export const StudyMaterialModal: React.FC<StudyMaterialModalProps> = ({
                   </span>
                 )}
               </div>
-              <h3 id="study-material-title" className="text-base sm:text-lg font-bold text-slate-900 mt-1 leading-snug truncate">
+              <h3 id="study-material-title" className="text-base sm:text-lg font-bold text-slate-900 mt-1 leading-snug min-w-0 wrap-break-word">
                 {material.title}
               </h3>
             </div>
@@ -888,9 +888,9 @@ export const StudyMaterialModal: React.FC<StudyMaterialModalProps> = ({
         {/* Resume Banner */}
         {resumedBanner && (
           <div className="px-5 py-2 bg-indigo-50 border-b border-indigo-200 text-indigo-900 text-xs flex items-center justify-between gap-2 shrink-0">
-            <div className="flex items-center gap-2 truncate">
+            <div className="flex items-center gap-2 min-w-0 wrap-break-word">
               <RotateCcw className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-              <span className="font-semibold truncate">{resumedBanner}</span>
+              <span className="font-semibold min-w-0 wrap-break-word">{resumedBanner}</span>
             </div>
           </div>
         )}
@@ -1239,7 +1239,7 @@ export const StudyMaterialModal: React.FC<StudyMaterialModalProps> = ({
                 <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-between text-xs gap-3">
                   <div className="flex items-center gap-2 min-w-0">
                     <BookOpen className="w-4 h-4 text-blue-600 shrink-0" />
-                    <span className="font-medium text-blue-900 truncate">{material.mediaUrl}</span>
+                    <span className="font-medium text-blue-900 min-w-0 wrap-anywhere">{material.mediaUrl}</span>
                   </div>
                   <button
                     type="button"
@@ -1281,9 +1281,9 @@ export const StudyMaterialModal: React.FC<StudyMaterialModalProps> = ({
                     key={idx}
                     className="p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 flex items-center justify-between gap-2 text-xs transition-colors"
                   >
-                    <div className="flex items-center gap-2 truncate">
+                    <div className="flex items-center gap-2 min-w-0 wrap-break-word">
                       <FileText className="w-4 h-4 text-blue-600 shrink-0" />
-                      <span className="font-semibold text-slate-800 truncate">{rl.title}</span>
+                      <span className="font-semibold text-slate-800 min-w-0 wrap-break-word">{rl.title}</span>
                     </div>
                     <button
                       type="button"

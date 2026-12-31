@@ -1,4 +1,5 @@
 import { lockedModules, moduleFee, partIds, payableModuleOf, payableModules, shownModules } from '../utils/modulePayment';
+import { ReadMore } from '../components/common/ReadMore';
 import { placementSummary } from '../utils/educationLevels';
 import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
@@ -950,11 +951,11 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                   </span>
                 )}
               </div>
-              <h3 className="text-base sm:text-lg font-bold text-slate-900 truncate">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 min-w-0 wrap-break-word">
                 {lastJourneyPos.lastCourseTitle || coursesMap[lastJourneyPos.lastCourseId]?.title}
                 {lastJourneyPos.lastLessonTitle ? ` — ${lastJourneyPos.lastLessonTitle}` : ''}
               </h3>
-              <p className="text-xs text-slate-600 truncate">
+              <p className="text-xs text-slate-600 min-w-0 wrap-break-word">
                 {lastJourneyPos.lastMaterialTitle ? (
                   <>
                     Last material: <strong className="text-slate-900">{lastJourneyPos.lastMaterialTitle}</strong>
@@ -1026,11 +1027,11 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                   <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-ping" />
                   <span>LIVE LECTURE IN PROGRESS</span>
                 </span>
-                <span className="text-xs font-semibold text-rose-100 truncate">
+                <span className="text-xs font-semibold text-rose-100 min-w-0 wrap-break-word">
                   {liveNowSessions[0].courseTitle}
                 </span>
               </div>
-              <h3 className="text-base sm:text-lg font-bold truncate mt-1">
+              <h3 className="text-base sm:text-lg font-bold min-w-0 wrap-break-word mt-1">
                 {liveNowSessions[0].title}
               </h3>
               <p className="text-xs text-rose-100/90 mt-0.5">
@@ -1063,11 +1064,11 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                   <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-ping" />
                   <span>LIVE LECTURE STARTING SOON</span>
                 </span>
-                <span className="text-xs font-semibold text-white/80 truncate">
+                <span className="text-xs font-semibold text-white/80 min-w-0 wrap-break-word">
                   {startingSoonSessions[0].courseTitle}
                 </span>
               </div>
-              <h3 className="text-base sm:text-lg font-bold truncate mt-1">
+              <h3 className="text-base sm:text-lg font-bold min-w-0 wrap-break-word mt-1">
                 {startingSoonSessions[0].title}
               </h3>
               <p className="text-xs text-white/80 mt-0.5">
@@ -1243,7 +1244,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       {session.topicTitle ? ` • Topic: ${session.topicTitle}` : ''}
                     </p>
                     {session.description && (
-                      <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">{session.description}</p>
+                      <ReadMore lines={2} className="text-xs text-slate-600 leading-relaxed">{session.description}</ReadMore>
                     )}
 
                     <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 pt-1">
@@ -1404,7 +1405,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                     </div>
 
                     <div className="p-5 space-y-3">
-                      <h3 className="text-[17px] font-bold text-black leading-snug line-clamp-2">
+                      <h3 className="text-[17px] font-bold text-black leading-snug wrap-break-word">
                         {enrolment.courseTitle}
                       </h3>
 
@@ -1499,8 +1500,8 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                       : 'bg-slate-50 hover:bg-blue-50 border-slate-200 hover:border-blue-200 cursor-pointer group'
                                   }`}
                                 >
-                                  <div className="truncate mr-2">
-                                    <span className={`font-medium block truncate ${
+                                  <div className="min-w-0 wrap-break-word mr-2">
+                                    <span className={`font-medium block min-w-0 wrap-break-word ${
                                       !isOwned
                                         ? 'text-black'
                                         : !isUnlocked
@@ -1509,7 +1510,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                     }`}>
                                       {formatUnitLabel(uIdx, u.title, unitNumber(u.id, lessons, course))}
                                     </span>
-                                    <span className="text-[10px] text-slate-500 truncate block">
+                                    <span className="text-[10px] text-slate-500 min-w-0 wrap-break-word block">
                                       <span className="font-semibold text-teal-700">
                                         {u.year || course?.year || 'Year 1'} • {u.semester || course?.semester || 'Semester 1'}
                                       </span>
@@ -1574,7 +1575,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       return (
                         <>
                           {hasSavedPosition && !isFinished && (
-                            <div className="text-[10px] text-[#245BFF] bg-[#245BFF]/10 px-2.5 py-1 rounded-lg border border-[#245BFF]/20 truncate font-medium">
+                            <div className="text-[10px] text-[#245BFF] bg-[#245BFF]/10 px-2.5 py-1 rounded-lg border border-[#245BFF]/20 min-w-0 wrap-break-word font-medium">
                               Paused at: {courseResumePos?.lastMaterialTitle || courseResumePos?.lastLessonTitle}
                             </div>
                           )}
@@ -1954,19 +1955,19 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                           )}
                                         </div>
 
-                                        <h5 className="font-bold text-xs text-slate-900 leading-snug line-clamp-2">
+                                        <h5 className="font-bold text-xs text-slate-900 leading-snug wrap-break-word">
                                           {mat.title}
                                         </h5>
 
                                         {mat.topicTitle && (
-                                          <span className="inline-block px-1.5 py-0.2 rounded text-[9px] font-semibold bg-[#245BFF]/10 text-[#245BFF] border border-[#245BFF]/20 truncate">
+                                          <span className="inline-block px-1.5 py-0.2 rounded text-[9px] font-semibold bg-[#245BFF]/10 text-[#245BFF] border border-[#245BFF]/20 min-w-0 wrap-break-word">
                                             Topic: {mat.topicTitle}
                                           </span>
                                         )}
 
-                                        <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
+                                        <ReadMore lines={2} className="text-[11px] text-slate-600 leading-relaxed">
                                           {mat.description || mat.content}
-                                        </p>
+                                        </ReadMore>
 
                                         {isAssessment && mat.dueDate && (
                                           <div className="text-[10px] text-slate-500 flex items-center gap-1">
@@ -2050,7 +2051,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                             })()
                                           )}
 
-                                          <span className="text-[11px] text-slate-600 truncate max-w-[130px]">
+                                          <span className="text-[11px] text-slate-600 min-w-0 wrap-break-word max-w-[130px]">
                                             {resolveTargetInstructor({ material: mat, lesson: unit, course }).instructorName}
                                           </span>
                                         </div>
@@ -2512,8 +2513,8 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                   className="hidden sm:flex w-11 h-11 ring-1 ring-[#E2E2DC]"
                 />
                 <div className="min-w-0">
-                  <p className="text-[13px] text-[#5E6168] truncate">{activeCourse.title}</p>
-                  <h2 id="study-room-title" className="font-bold text-[16px] sm:text-[18px] text-black leading-tight truncate">
+                  <p className="text-[13px] text-[#5E6168] min-w-0 wrap-break-word">{activeCourse.title}</p>
+                  <h2 id="study-room-title" className="font-bold text-[16px] sm:text-[18px] text-black leading-tight min-w-0 wrap-break-word">
                     {currentLesson ? currentLesson.title : 'Study room'}
                   </h2>
                 </div>
@@ -2645,12 +2646,12 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                     )}
                                   </span>
                                   <div className="min-w-0 flex-1">
-                                    <div className={`text-[14px] font-semibold leading-snug truncate ${
+                                    <div className={`text-[14px] font-semibold leading-snug min-w-0 wrap-break-word ${
                                       !isUnlocked && isOwned ? 'text-[#5E6168]' : 'text-black'
                                     }`}>
                                       {lesson.title}
                                     </div>
-                                    <div className={`text-[12px] mt-0.5 truncate ${
+                                    <div className={`text-[12px] mt-0.5 min-w-0 wrap-break-word ${
                                       !isOwned ? 'text-[#245BFF] font-semibold' : 'text-[#5E6168]'
                                     }`}>
                                       {!isOwned
@@ -2785,9 +2786,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           readingsCompleted ? 'bg-white border-emerald-200 text-black' : 'bg-white border-[#E2E2DC] text-black'
                         }`}>
                           <div className="min-w-0">
-                            <div className="font-semibold flex items-center gap-1.5 truncate">
+                            <div className="font-semibold flex items-center gap-1.5 min-w-0 wrap-break-word">
                               <BookOpen className={`w-3.5 h-3.5 shrink-0 ${readingsCompleted ? 'text-emerald-600' : 'text-[#245BFF]'}`} />
-                              <span className="truncate">Readings</span>
+                              <span className="min-w-0 wrap-break-word">Readings</span>
                             </div>
                             <div className="text-[12px] text-[#5E6168] mt-0.5">
                               {readingsCount === 0 ? 'No reading items' : `${completedReadingsCount} of ${readingsCount} studied`}
@@ -2807,9 +2808,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           videosCompleted ? 'bg-white border-emerald-200 text-black' : 'bg-white border-[#E2E2DC] text-black'
                         }`}>
                           <div className="min-w-0">
-                            <div className="font-semibold flex items-center gap-1.5 truncate">
+                            <div className="font-semibold flex items-center gap-1.5 min-w-0 wrap-break-word">
                               <PlayCircle className={`w-3.5 h-3.5 shrink-0 ${videosCompleted ? 'text-emerald-600' : 'text-[#245BFF]'}`} />
-                              <span className="truncate">Videos</span>
+                              <span className="min-w-0 wrap-break-word">Videos</span>
                             </div>
                             <div className="text-[12px] text-[#5E6168] mt-0.5">
                               {videosCount === 0 ? 'No videos' : `${watchedVideosCount} of ${videosCount} watched`}
@@ -2830,9 +2831,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                             audiosCompleted ? 'bg-white border-emerald-200 text-black' : 'bg-white border-[#E2E2DC] text-black'
                           }`}>
                             <div className="min-w-0">
-                              <div className="font-semibold flex items-center gap-1.5 truncate">
+                              <div className="font-semibold flex items-center gap-1.5 min-w-0 wrap-break-word">
                                 <Sparkles className={`w-3.5 h-3.5 shrink-0 ${audiosCompleted ? 'text-emerald-600' : 'text-[#245BFF]'}`} />
-                                <span className="truncate">Audio</span>
+                                <span className="min-w-0 wrap-break-word">Audio</span>
                               </div>
                               <div className="text-[12px] text-[#5E6168] mt-0.5">
                                 {completedAudioCount} of {audioCount} completed
@@ -2853,9 +2854,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                           assessmentsCompleted ? 'bg-white border-emerald-200 text-black' : 'bg-white border-[#E2E2DC] text-black'
                         }`}>
                           <div className="min-w-0">
-                            <div className="font-semibold flex items-center gap-1.5 truncate">
+                            <div className="font-semibold flex items-center gap-1.5 min-w-0 wrap-break-word">
                               <FileCheck className={`w-3.5 h-3.5 shrink-0 ${assessmentsCompleted ? 'text-emerald-600' : 'text-[#245BFF]'}`} />
-                              <span className="truncate">Tasks</span>
+                              <span className="min-w-0 wrap-break-word">Tasks</span>
                             </div>
                             <div className="text-[12px] text-[#5E6168] mt-0.5">
                               {assessmentsCount === 0 ? 'No assessments' : `${submittedAssessmentsCount} of ${assessmentsCount} submitted`}

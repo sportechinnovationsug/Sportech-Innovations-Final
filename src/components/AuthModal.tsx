@@ -859,7 +859,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           ) : (
                             <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                           )}
-                          <span className="truncate">{plat.label}</span>
+                          <span className="min-w-0 wrap-break-word">{plat.label}</span>
                         </button>
                       );
                     })}
@@ -883,7 +883,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                             className={brandChip(selectedService === srv.id)}
                           >
                             <BrandMedallion src={logoFor(srv.id)} zoom={zoomFor(srv.id)} className="w-6 h-6" />
-                            <span className="truncate">{srv.label}</span>
+                            <span className="min-w-0 wrap-break-word">{srv.label}</span>
                           </button>
                         ))}
                       </div>
@@ -910,7 +910,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           className={brandChip(selectedService === srv.id)}
                         >
                           <BrandMedallion src={logoFor(srv.id)} zoom={zoomFor(srv.id)} className="w-7 h-7" />
-                          <span className="truncate">{srv.label}</span>
+                          <span className="min-w-0 wrap-break-word">{srv.label}</span>
                         </button>
                       );
                     })}
@@ -1041,8 +1041,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               !isRegisteredForApp(selectedService, activeTargetPlatform) && (
               <div className="mb-3 p-2.5 rounded-xl bg-blue-50/80 border border-blue-200 text-xs text-blue-950 flex items-center justify-between gap-2.5">
                 <div className="min-w-0">
-                  <div className="font-semibold text-slate-900 truncate text-[11px]">{user.email}</div>
-                  <div className="text-[10px] text-slate-600 truncate">
+                  <div className="font-semibold text-slate-900 min-w-0 wrap-anywhere text-[11px]">{user.email}</div>
+                  <div className="text-[10px] text-slate-600 min-w-0 wrap-break-word">
                     Unlock {destinationDisplayName}
                   </div>
                 </div>
@@ -1268,7 +1268,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       }}
                       className={secondaryButton}
                     >
-                      <span className="truncate">
+                      <span className="min-w-0 wrap-break-word">
                         {resendingVerify
                           ? 'Sending…'
                           : resendCooldown > 0
@@ -1577,7 +1577,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       <span className="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
                     ) : (
                       <>
-                        <span className="truncate">
+                        <span className="min-w-0 wrap-break-word">
                           {mode === 'signin' &&
                             (selectedRole === 'educator'
                               ? `Sign in as ${isPodcastDestination ? 'host' : 'educator'}`

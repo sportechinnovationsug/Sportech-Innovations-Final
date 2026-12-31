@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   ChevronLeft,
   ChevronRight,
@@ -104,9 +105,9 @@ export const CourseAdvertisementBillboard: React.FC<CourseAdvertisementBillboard
             </div>
 
             {/* Bold Two-Line Editorial Headline */}
-            <h2 className="text-[clamp(1.35rem,2.7vw,2.35rem)] font-extrabold tracking-[0.02em] leading-[1.16] text-slate-950 line-clamp-2">
-              <span className="block line-clamp-1">{currentSlide.titleLine1}</span>
-              <span className="block text-slate-800 line-clamp-1">{currentSlide.titleLine2}</span>
+            <h2 className="text-[clamp(1.35rem,2.7vw,2.35rem)] font-extrabold tracking-[0.02em] leading-[1.16] text-slate-950 wrap-break-word">
+              <span className="block">{currentSlide.titleLine1}</span>
+              <span className="block text-slate-800">{currentSlide.titleLine2}</span>
             </h2>
 
             {/* Cohort / Offer Subtitle Line */}
@@ -133,7 +134,7 @@ export const CourseAdvertisementBillboard: React.FC<CourseAdvertisementBillboard
                 onClick={handleAction}
                 className="max-w-full px-5 py-3 rounded-xl bg-slate-950 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2.5 shadow-sm transition-colors cursor-pointer"
               >
-                <span className="line-clamp-1 text-left">{currentSlide.pillButtonText}</span>
+                <span className="text-left">{currentSlide.pillButtonText}</span>
                 <span className="text-slate-400">|</span>
                 <span className="text-sky-300 font-black whitespace-nowrap shrink-0">
                   {currentSlide.pillButtonPrice}
@@ -154,7 +155,7 @@ export const CourseAdvertisementBillboard: React.FC<CourseAdvertisementBillboard
             <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-stone-200 text-xs text-slate-500">
               <div className="flex items-center gap-2 font-medium min-w-0">
                 <Zap className="w-3.5 h-3.5 text-[#245BFF] shrink-0" />
-                <span className="truncate">{currentSlide.dispatchFooter}</span>
+                <span className="min-w-0 wrap-break-word">{currentSlide.dispatchFooter}</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
                 <span className="shrink-0">{currentSlide.termsText || 'T&Cs apply'}</span>
               </div>
@@ -216,9 +217,9 @@ export const CourseAdvertisementBillboard: React.FC<CourseAdvertisementBillboard
 
               {/* Top Controls Bar on White */}
               <div className="absolute top-3 left-3.5 right-3.5 z-[4] flex items-center justify-between gap-2 text-xs">
-                <span className="px-3 py-1 rounded-lg bg-white/95 text-slate-900 font-bold uppercase tracking-wider inline-flex items-center gap-1.5 backdrop-blur-xs border border-blue-200/80 shadow-xs max-w-[65%] truncate">
+                <span className="px-3 py-1 rounded-lg bg-white/95 text-slate-900 font-bold uppercase tracking-wider inline-flex items-center gap-1.5 backdrop-blur-xs border border-blue-200/80 shadow-xs max-w-[65%] min-w-0 wrap-break-word">
                   {renderBadgeIcon(currentSlide.certificationBadge.icon)}
-                  <span className="truncate">{currentSlide.certificationBadge.title}</span>
+                  <span className="min-w-0 wrap-break-word">{currentSlide.certificationBadge.title}</span>
                 </span>
 
                 {slides.length > 1 && (
@@ -254,15 +255,15 @@ export const CourseAdvertisementBillboard: React.FC<CourseAdvertisementBillboard
             {/* Clean White Footer Bar */}
             <div className="shrink-0 bg-white border-t border-blue-100 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3">
               <div className="min-w-0 space-y-0.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#245BFF] truncate">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#245BFF] min-w-0 wrap-break-word">
                   {currentSlide.certificationBadge.subtitle}
                 </div>
-                <h2 className="text-base sm:text-lg font-extrabold leading-snug line-clamp-1 text-slate-950">
+                <h2 className="text-base sm:text-lg font-extrabold leading-snug wrap-break-word text-slate-950">
                   {currentSlide.titleLine1} · {currentSlide.badgeLabel}
                 </h2>
-                <p className="text-xs text-slate-600 line-clamp-1">
+                <ReadMore lines={1} className="text-xs text-slate-600">
                   {currentSlide.dispatchFooter}
-                </p>
+                </ReadMore>
               </div>
 
               <span className="w-9 h-9 rounded-full bg-[#245BFF] group-hover:bg-[#1A46D6] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:translate-x-0.5 transition-all">

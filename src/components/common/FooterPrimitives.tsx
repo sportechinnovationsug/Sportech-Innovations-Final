@@ -18,7 +18,7 @@ interface FooterNewsletterSignupProps {
 export const FooterNewsletterSignup: React.FC<FooterNewsletterSignupProps> = ({
   title = 'Ecosystem Dispatches & Cohort Updates',
   description = 'Receive verified announcements on admissions, live broadcasts, and gear releases.',
-  placeholder = 'Enter your email address',
+  placeholder = 'Your email',
   buttonLabel = 'Subscribe',
   sourceLabel = 'Sportech',
 }) => {
@@ -64,7 +64,7 @@ export const FooterNewsletterSignup: React.FC<FooterNewsletterSignupProps> = ({
         >
           <span className="inline-flex items-center gap-2 min-w-0">
             <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
-            <span className="truncate">
+            <span className="min-w-0 wrap-anywhere">
               Signed up: <strong className="font-semibold">{subscribedEmail}</strong>
             </span>
           </span>

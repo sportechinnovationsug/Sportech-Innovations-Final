@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   X,
   Plus,
@@ -239,10 +240,10 @@ export const TalkShowcaseOverlayEditorModal: React.FC<TalkShowcaseOverlayEditorM
           <div className="flex items-center gap-2.5 min-w-0">
             <Type className="w-5 h-5 text-blue-400 shrink-0" />
             <div className="min-w-0">
-              <h3 className="text-base font-bold truncate text-white">
+              <h3 className="text-base font-bold min-w-0 wrap-break-word text-white">
                 Edit Text &amp; Buttons on Uploaded Media
               </h3>
-              <p className="text-[11px] text-slate-400 truncate">
+              <p className="text-[11px] text-slate-400 min-w-0 wrap-break-word">
                 Add, update, hide, or delete badges, captions, and interactive action buttons
               </p>
             </div>
@@ -308,14 +309,14 @@ export const TalkShowcaseOverlayEditorModal: React.FC<TalkShowcaseOverlayEditorM
                     <div className="bg-white border-t border-blue-100 px-3.5 py-3 space-y-2">
                       {showOverlayText && (
                         <div className="space-y-0.5">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#245BFF] truncate">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#245BFF] min-w-0 wrap-break-word">
                             {eyebrowText.trim() || defaultEyebrow}
                           </div>
-                          <div className="text-sm font-extrabold text-slate-950 line-clamp-1">
+                          <div className="text-sm font-extrabold text-slate-950 wrap-break-word">
                             {title.trim() || 'Untitled Talk'}
                           </div>
                           {caption.trim() && (
-                            <p className="text-[11px] text-slate-600 line-clamp-2">{caption.trim()}</p>
+                            <ReadMore lines={2} className="text-[11px] text-slate-600">{caption.trim()}</ReadMore>
                           )}
                         </div>
                       )}

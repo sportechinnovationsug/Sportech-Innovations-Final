@@ -625,7 +625,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={handleSearchKeyPress}
-                placeholder="What do you want to learn today? Search courses, sports..."
+                placeholder="Search"
                 className={topBarSearchInput}
               />
               {searchQuery && (
@@ -747,7 +747,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       'U'
                     )}
                   </div>
-                  <span className="text-sm font-semibold text-white max-w-[130px] truncate hidden xl:inline">
+                  <span className="text-sm font-semibold text-white max-w-[130px] min-w-0 wrap-anywhere hidden xl:inline">
                     {profile?.displayName?.split(' ')[0] ||
                       user.displayName?.split(' ')[0] ||
                       user.email?.split('@')[0]}
@@ -788,7 +788,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         className={topBarMenuLink}
                       >
                         <ShieldCheck className="w-4 h-4 text-[#245BFF] shrink-0" aria-hidden="true" />
-                        <span className="truncate">
+                        <span className="min-w-0 wrap-break-word">
                           {isSuperAdmin
                             ? `Super Admin · ${getPlatformDisplayName(effectiveNavAdminPlatform)}`
                             : isAdmin
@@ -848,7 +848,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={handleSearchKeyPress}
-                placeholder="Search courses, curricula, sports..."
+                placeholder="Search"
                 aria-label="Search courses"
                 className={topBarDrawerInput}
               />
@@ -1017,7 +1017,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                             }}
                             className="flex-1 text-left min-w-0 cursor-pointer"
                           >
-                            <div className="text-xs font-bold text-slate-900 truncate">
+                            <div className="text-xs font-bold text-slate-900 min-w-0 wrap-break-word">
                               {cat.name}
                             </div>
                             <div className="text-[11px] text-slate-500">
@@ -1082,7 +1082,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                                         : 'text-slate-700 hover:bg-slate-50'
                                     }`}
                                   >
-                                    <span className="truncate">{sub.name}</span>
+                                    <span className="min-w-0 wrap-break-word">{sub.name}</span>
                                     <span className="flex items-center gap-1.5 shrink-0 text-[11px] text-slate-500 tabular-nums">
                                       <span>{sub.courses.length}</span>
                                       {hasCourses && (
@@ -1104,10 +1104,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                                           onClick={() => handleCourseSelectNav(course)}
                                           className="w-full text-left px-2.5 py-2 rounded-lg bg-white hover:bg-blue-50 border border-stone-200/70 transition-colors cursor-pointer"
                                         >
-                                          <div className="text-xs font-bold text-slate-900 truncate">
+                                          <div className="text-xs font-bold text-slate-900 min-w-0 wrap-break-word">
                                             {course.title}
                                           </div>
-                                          <div className="text-[11px] text-slate-500 truncate">
+                                          <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                                             {course.level} · {course.duration}
                                           </div>
                                         </button>
@@ -1140,7 +1140,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     <Home className={`w-4 h-4 mt-0.5 shrink-0 ${isHomeActive ? 'text-[#245BFF]' : 'text-slate-500'}`} />
                     <div className="min-w-0">
                       <div className="text-xs font-bold leading-snug">Home &amp; Gateway</div>
-                      <div className="text-[11px] text-slate-500 truncate">Unified overview &amp; highlights</div>
+                      <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">Unified overview &amp; highlights</div>
                     </div>
                   </button>
 
@@ -1156,7 +1156,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     <BookOpen className={`w-4 h-4 mt-0.5 shrink-0 ${isCoursesActive ? 'text-[#245BFF]' : 'text-slate-500'}`} />
                     <div className="min-w-0">
                       <div className="text-xs font-bold leading-snug">Courses Catalogue</div>
-                      <div className="text-[11px] text-slate-500 truncate">Browse courses &amp; modules</div>
+                      <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">Browse courses &amp; modules</div>
                     </div>
                   </button>
 
@@ -1180,7 +1180,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                             : 'Educator Dashboard'
                           : 'My Dashboard'}
                       </div>
-                      <div className="text-[11px] text-slate-500 truncate">
+                      <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                         {user ? 'Progress, grades & saved courses' : 'Sign in to access your workspace'}
                       </div>
                     </div>
@@ -1198,7 +1198,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     <Info className={`w-4 h-4 mt-0.5 shrink-0 ${currentView === 'about' ? 'text-[#245BFF]' : 'text-slate-500'}`} />
                     <div className="min-w-0">
                       <div className="text-xs font-bold leading-snug">About Us</div>
-                      <div className="text-[11px] text-slate-500 truncate">Mission, leadership &amp; vision</div>
+                      <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">Mission, leadership &amp; vision</div>
                     </div>
                   </button>
 
@@ -1214,7 +1214,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     <Phone className={`w-4 h-4 mt-0.5 shrink-0 ${currentView === 'contact' ? 'text-[#245BFF]' : 'text-slate-500'}`} />
                     <div className="min-w-0">
                       <div className="text-xs font-bold leading-snug">Contact Us</div>
-                      <div className="text-[11px] text-slate-500 truncate">Campus desk &amp; direct support</div>
+                      <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">Campus desk &amp; direct support</div>
                     </div>
                   </button>
 
@@ -1230,7 +1230,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     <QrCode className={`w-4 h-4 mt-0.5 shrink-0 ${currentView === 'verify-certificate' ? 'text-[#245BFF]' : 'text-emerald-600'}`} />
                     <div className="min-w-0">
                       <div className="text-xs font-bold leading-snug">Verify Certificate</div>
-                      <div className="text-[11px] text-slate-500 truncate">Check QR code or credential ID</div>
+                      <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">Check QR code or credential ID</div>
                     </div>
                   </button>
 
@@ -1246,7 +1246,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     <Sparkles className="w-4 h-4 mt-0.5 shrink-0 text-rose-600" />
                     <div className="min-w-0">
                       <div className="text-xs font-bold leading-snug">Sportech Innovations</div>
-                      <div className="text-[11px] text-slate-500 truncate">Parent portal &amp; company overview</div>
+                      <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">Parent portal &amp; company overview</div>
                     </div>
                   </button>
 
@@ -1258,7 +1258,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     <Newspaper className="w-4 h-4 mt-0.5 shrink-0 text-[#245BFF]" />
                     <div className="min-w-0">
                       <div className="text-xs font-bold leading-snug">Sportech Newsroom</div>
-                      <div className="text-[11px] text-slate-500 truncate">Dispatches, launches &amp; cohorts</div>
+                      <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">Dispatches, launches &amp; cohorts</div>
                     </div>
                   </button>
 
@@ -1274,7 +1274,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     <ShoppingBag className="w-4 h-4 mt-0.5 shrink-0 text-[#245BFF]" />
                     <div className="min-w-0">
                       <div className="text-xs font-bold leading-snug">Sportech Shop</div>
-                      <div className="text-[11px] text-slate-500 truncate">Sports gear, kits &amp; equipment</div>
+                      <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">Sports gear, kits &amp; equipment</div>
                     </div>
                   </button>
                   {canOpenFitness && (
@@ -1286,7 +1286,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       <Dumbbell className="w-4 h-4 mt-0.5 shrink-0 text-[#245BFF]" />
                       <div className="min-w-0">
                         <div className="text-xs font-bold leading-snug">Sportech Fitness</div>
-                        <div className="text-[11px] text-slate-500 truncate">Training programmes &amp; fitness tests</div>
+                        <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">Training programmes &amp; fitness tests</div>
                       </div>
                     </button>
                   )}
@@ -1315,10 +1315,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                             <Icon className="w-4.5 h-4.5" />
                           </div>
                           <div className="min-w-0">
-                            <div className={`text-xs font-bold truncate ${isActive ? 'text-[#245BFF]' : 'text-slate-900'}`}>
+                            <div className={`text-xs font-bold min-w-0 wrap-break-word ${isActive ? 'text-[#245BFF]' : 'text-slate-900'}`}>
                               {academy.title}
                             </div>
-                            <div className="text-[11px] text-slate-500 truncate">
+                            <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                               {academy.desc}
                             </div>
                           </div>
@@ -1347,7 +1347,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       className="text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:text-[#245BFF] hover:bg-blue-50/70 border border-stone-200/60 flex items-center gap-2.5 transition-colors cursor-pointer min-w-0"
                     >
                       <SportIcon sportId={sport.id} size={15} className="text-[#245BFF] shrink-0" />
-                      <span className="truncate">{sport.name}</span>
+                      <span className="min-w-0 wrap-break-word">{sport.name}</span>
                     </button>
                   ))}
                 </div>
@@ -1494,7 +1494,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         }`}
                       >
                         <Icon className="w-4 h-4 shrink-0" />
-                        <span className="truncate">{item.label}</span>
+                        <span className="min-w-0 wrap-break-word">{item.label}</span>
                       </button>
                     );
                   })}
@@ -1560,7 +1560,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       }`}
                     >
                       <Layers className="w-4 h-4 shrink-0" />
-                      <span className="truncate">
+                      <span className="min-w-0 wrap-break-word">
                         {getPlatformDisplayName(effectiveNavAdminPlatform)} Console
                       </span>
                     </button>
@@ -1622,7 +1622,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         }`}
                       >
                         <Icon className="w-4 h-4 shrink-0" />
-                        <span className="truncate">{item.label}</span>
+                        <span className="min-w-0 wrap-break-word">{item.label}</span>
                       </button>
                     );
                   })}
@@ -1705,7 +1705,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                           }`}
                         >
                           <Icon className="w-4 h-4 shrink-0" />
-                          <span className="truncate">{item.label}</span>
+                          <span className="min-w-0 wrap-break-word">{item.label}</span>
                         </button>
                       );
                     })}
@@ -1867,8 +1867,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     }`}
                   >
                     <span className="min-w-0">
-                      <span className="block text-xs font-bold truncate">{cat.name}</span>
-                      <span className="block text-[11px] text-slate-500 truncate leading-tight">
+                      <span className="block text-xs font-bold min-w-0 wrap-break-word">{cat.name}</span>
+                      <span className="block text-[11px] text-slate-500 min-w-0 wrap-break-word leading-tight">
                         {cat.subItems.length}{' '}
                         {cat.subItems.length === 1 ? 'subcategory' : 'subcategories'} ·{' '}
                         {cat.totalCourses} {cat.totalCourses === 1 ? 'course' : 'courses'}
@@ -1926,8 +1926,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   }`}
                 />
                 <span className="min-w-0">
-                  <span className="block text-xs font-bold truncate">{heading.label}</span>
-                  <span className="block text-[11px] text-slate-500 truncate">
+                  <span className="block text-xs font-bold min-w-0 wrap-break-word">{heading.label}</span>
+                  <span className="block text-[11px] text-slate-500 min-w-0 wrap-break-word">
                     {heading.countLabel}
                   </span>
                 </span>
@@ -1975,11 +1975,11 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                     className="px-4 py-2 bg-[#faf8f5] border-b border-stone-200 rounded-t-2xl flex items-center justify-between gap-2"
                   >
                     <div className="min-w-0 flex items-center gap-1.5 text-xs">
-                      <span className="font-extrabold text-slate-950 truncate">
+                      <span className="font-extrabold text-slate-950 min-w-0 wrap-break-word">
                         Explore
                       </span>
                       <span className="text-stone-300" aria-hidden="true">·</span>
-                      <span className="font-semibold text-[#245BFF] truncate">
+                      <span className="font-semibold text-[#245BFF] min-w-0 wrap-break-word">
                         {activePlatformLabel}
                       </span>
                     </div>
@@ -2031,10 +2031,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       >
                         <div className="px-1.5 pb-2 border-b border-stone-100 flex items-center justify-between gap-3">
                           <div className="min-w-0">
-                            <h3 className="text-sm font-extrabold text-slate-950 truncate">
+                            <h3 className="text-sm font-extrabold text-slate-950 min-w-0 wrap-break-word">
                               {activeHeadingObj.label}
                             </h3>
-                            <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                            <p className="text-[11px] text-slate-500 min-w-0 wrap-break-word mt-0.5">
                               {activeHeadingObj.subtitle}
                             </p>
                           </div>
@@ -2057,10 +2057,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                             <div className="relative md:w-40 lg:w-56 bg-white border border-stone-200 rounded-2xl shadow-[0_24px_60px_-14px_rgba(15,23,42,0.22)] p-2.5 space-y-1.5 overflow-visible">
                               <div className="px-2 pb-2 border-b border-stone-100 flex items-center justify-between gap-2">
                                 <div className="min-w-0">
-                                  <div className="text-xs font-extrabold text-slate-950 truncate">
+                                  <div className="text-xs font-extrabold text-slate-950 min-w-0 wrap-break-word">
                                     {activeHoveredCategory.name}
                                   </div>
-                                  <div className="text-[11px] text-slate-500 truncate">
+                                  <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                                     Sub-categories
                                   </div>
                                 </div>
@@ -2117,7 +2117,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                                         }`}
                                       >
                                         <span className="min-w-0">
-                                          <span className="block text-xs font-bold truncate">
+                                          <span className="block text-xs font-bold min-w-0 wrap-break-word">
                                             {sub.name}
                                           </span>
                                           <span className="block text-[11px] text-slate-500 tabular-nums">
@@ -2157,10 +2157,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                                   >
                                     <div className="px-1 pb-2 border-b border-stone-100 flex items-center justify-between gap-2">
                                       <div className="min-w-0">
-                                        <div className="text-xs font-extrabold text-slate-950 truncate">
+                                        <div className="text-xs font-extrabold text-slate-950 min-w-0 wrap-break-word">
                                           {activeHoveredSubcategory.name}
                                         </div>
-                                        <div className="text-[11px] text-slate-500 truncate">
+                                        <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                                           Courses in {activeHoveredCategory.name}
                                         </div>
                                       </div>
@@ -2214,10 +2214,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                                                 : 'py-2'
                                             } rounded-xl hover:bg-[#EEF2FF] border border-stone-200/60 hover:border-blue-200/80 transition-colors cursor-pointer group`}
                                           >
-                                            <div className="text-xs font-bold text-slate-900 group-hover:text-[#245BFF] truncate">
+                                            <div className="text-xs font-bold text-slate-900 group-hover:text-[#245BFF] min-w-0 wrap-break-word">
                                               {course.title}
                                             </div>
-                                            <div className="text-[11px] text-slate-500 truncate mt-0.5">
+                                            <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word mt-0.5">
                                               {course.level} · {course.duration}
                                               {course.isFree ? ' · Free' : ''}
                                             </div>
@@ -2246,7 +2246,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                   <div className={topBarPhoneMenuHeader}>
                     <div className={topBarPhoneMenuTitle}>
                       <span className="font-scoreboard text-base tracking-[0.03em]">Explore</span>
-                      <span className="text-xs font-semibold text-[#9A9DA4] truncate">{activePlatformLabel}</span>
+                      <span className="text-xs font-semibold text-[#9A9DA4] min-w-0 wrap-break-word">{activePlatformLabel}</span>
                     </div>
                     <button
                       type="button"
@@ -2269,7 +2269,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         onKeyDown={handleSearchKeyPress}
-                        placeholder="Search courses, curricula, sports..."
+                        placeholder="Search"
                         className="w-full min-h-11 pl-9 pr-20 bg-[#faf8f5] border border-stone-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF] focus:bg-white"
                       />
                       <button
@@ -2307,8 +2307,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                             <span className="flex items-center gap-2.5 min-w-0">
                               <Icon className={`w-4 h-4 shrink-0 ${isExpanded ? 'text-[#245BFF]' : 'text-slate-500'}`} />
                               <span className="min-w-0">
-                                <span className="block text-sm font-bold truncate">{heading.label}</span>
-                                <span className="block text-xs text-[#5E6168] truncate">{heading.countLabel}</span>
+                                <span className="block text-sm font-bold min-w-0 wrap-break-word">{heading.label}</span>
+                                <span className="block text-xs text-[#5E6168] min-w-0 wrap-break-word">{heading.countLabel}</span>
                               </span>
                             </span>
                             <ChevronDown

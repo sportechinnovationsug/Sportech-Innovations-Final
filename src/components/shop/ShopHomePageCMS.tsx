@@ -167,7 +167,7 @@ export const ShopHomePageCMS: React.FC<ShopHomePageCMSProps> = ({
         </div>
       )}
 
-      <div className="flex overflow-x-auto gap-2 border-b border-stone-200 pb-2 text-xs font-bold">
+      <div className="flex flex-wrap gap-2 border-b border-stone-200 pb-2 text-xs font-bold">
         {[
           { id: 'adverts', label: 'Top Deals & Adverts', icon: <Sparkles className="w-4 h-4" /> },
           {

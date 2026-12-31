@@ -664,9 +664,9 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
                           {checked && <Check className="w-2.5 h-2.5" />}
                         </span>
                         <Icon className="w-3.5 h-3.5 shrink-0 opacity-80" />
-                        <span className="font-bold truncate">{plat.label}</span>
+                        <span className="font-bold min-w-0 wrap-break-word">{plat.label}</span>
                       </span>
-                      <span className={`text-[10px] truncate ${checked ? 'text-slate-300' : 'text-slate-500'}`}>
+                      <span className={`text-[10px] min-w-0 wrap-break-word ${checked ? 'text-slate-300' : 'text-slate-500'}`}>
                         {plat.hint}
                       </span>
                     </button>
@@ -710,7 +710,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
                         >
                           {checked && <Check className="w-2.5 h-2.5" />}
                         </span>
-                        <span className="truncate">{opt.label}</span>
+                        <span className="min-w-0 wrap-break-word">{opt.label}</span>
                       </button>
                     );
                   })}
