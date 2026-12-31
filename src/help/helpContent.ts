@@ -239,6 +239,17 @@ export const HELP_ARTICLES: HelpArticle[] = [
     actions: [{ label: 'My courses', do: 'my-courses' }], related: ['grades', 'study-unit', 'own-work'],
   },
   {
+    id: 'module-project', topic: 'learning', title: 'The project of a module',
+    summary: 'Choose one of five projects, change it and hand it in', words: 'project choose pick real work practical five module 20 marks',
+    body: [
+      { p: 'Every module has five projects about real work, for example records for a shop. You choose one of them. It carries 20 of the 100 marks of the module.' },
+      { steps: ['Open the course in **My courses**.', 'Under the module, open **Module project**.', 'Press **See the whole project** to read what you make and what you hand in.', 'Press **Choose this project**.', 'When your work is ready, press **Hand in my project**.'] },
+      { h: 'Good to know' },
+      { list: ['You can start on the first day of the module and work on the project while you study.', 'You can change your choice with **Choose another project** until you hand something in.', 'You need the project for the certificate of the module and of the course.', 'When you do not see a project, the five projects of that module are not ready yet.'] },
+    ],
+    actions: [{ label: 'My courses', do: 'my-courses' }], related: ['hand-in', 'grades', 'own-work'],
+  },
+  {
     id: 'grades', topic: 'learning', title: 'My grades and feedback',
     summary: 'What A+ to F mean, the pass mark and why a grade is missing', words: 'marks score result gpa cgpa class pass fail retake feedback revision percent',
     body: [

@@ -18,6 +18,7 @@ import {
   BookOpen,
   Eye,
   Volume2,
+  Hammer,
 } from 'lucide-react';
 import { Course, LearningMaterial, MaterialType, ServiceId } from '../../types';
 import { LearningMaterialModal } from './LearningMaterialModal';
@@ -27,6 +28,8 @@ import { getReadableErrorMessage } from '../../firebase/errors';
 import { dispatchRuntimeNotice, safeFormatDate } from '../../utils/safeHelpers';
 import { InAppMediaViewerModal, InAppMediaItem } from '../education/InAppMediaViewerModal';
 import { isMaterialApproved } from '../../utils/approvalHelpers';
+import { isModuleProject } from '../../utils/moduleProjects';
+import { ModuleProjectsWindow } from './ModuleProjectsWindow';
 
 interface LearningMaterialsTabProps {
   materials: LearningMaterial[];
@@ -56,6 +59,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
   );
   const [selectedSubcategoryFilter, setSelectedSubcategoryFilter] = useState<string>('all');
   const [modalOpen, setModalOpen] = useState(false);
+  const [projectsAt, setProjectsAt] = useState<{ courseId?: string; moduleId?: string; projectId?: string } | null>(null);
   const [editingMaterial, setEditingMaterial] = useState<LearningMaterial | null>(null);
   const [previewMaterial, setPreviewMaterial] = useState<LearningMaterial | null>(null);
   const [activeMediaToRead, setActiveMediaToRead] = useState<InAppMediaItem | null>(null);
@@ -253,16 +257,27 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
           </p>
         </div>
 
-        <button
-          onClick={() => {
-            setEditingMaterial(null);
-            setModalOpen(true);
-          }}
-          className="px-4 py-2.5 rounded-xl bg-[#245BFF] hover:bg-[#1d4ed8] text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-xs shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Create material</span>
-        </button>
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setProjectsAt({ courseId: selectedCourseFilter !== 'all' ? selectedCourseFilter : preselectedCourseId })}
+            className="min-h-[44px] px-4 rounded-xl border border-[#245BFF] bg-white hover:bg-[#EEF2FF] text-[#245BFF] font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <Hammer className="w-4 h-4" aria-hidden="true" />
+            <span>Module projects</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingMaterial(null);
+              setModalOpen(true);
+            }}
+            className="min-h-[44px] px-4 rounded-xl bg-[#245BFF] hover:bg-[#1d4ed8] text-white font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors shadow-xs cursor-pointer"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span>Create material</span>
+          </button>
+        </div>
       </div>
 
       {/* Success / Error Alerts */}
@@ -498,6 +513,10 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
                     <button
                       type="button"
                       onClick={() => {
+                        if (isModuleProject(mat)) {
+                          setProjectsAt({ courseId: mat.courseId, moduleId: mat.moduleId, projectId: isAdmin || !isMaterialApproved(mat) ? mat.id : undefined });
+                          return;
+                        }
                         setEditingMaterial(mat);
                         setModalOpen(true);
                       }}
@@ -545,6 +564,21 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
         isAdmin={isAdmin}
       />
 
+      {projectsAt && (
+        <ModuleProjectsWindow
+          courses={courses.filter((c) => selectedService === 'all' || c.serviceId === selectedService)}
+          materials={materials}
+          startCourseId={projectsAt.courseId}
+          startModuleId={projectsAt.moduleId}
+          startProjectId={projectsAt.projectId}
+          isAdmin={isAdmin}
+          userId={currentUserId}
+          userName={currentUserName}
+          onChanged={onRefresh}
+          onClose={() => setProjectsAt(null)}
+        />
+      )}
+
       {/* Preview Modal */}
       {previewMaterial && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
@@ -580,7 +614,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-slate-800 leading-relaxed whitespace-pre-wrap">
-              {previewMaterial.content}
+              {(previewMaterial.content || '').replace(/^### /gm, '')}
             </div>
 
             {previewMaterial.resourceLinks && previewMaterial.resourceLinks.length > 0 && (
