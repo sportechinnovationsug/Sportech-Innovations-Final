@@ -1,5 +1,6 @@
 import { FinalExam } from '../components/education/FinalExam';
 import { FinalPanel } from '../components/education/FinalPanel';
+import { MyMarks } from '../components/education/MyMarks';
 import { finalsService, type FinalPaper, type ModuleFinal } from '../services/finalsService';
 import { ModuleProjectPanel } from '../components/education/ModuleProjectPanel';
 import { moduleProject, type ModuleProject } from '../utils/moduleProjects';
@@ -87,7 +88,7 @@ import {
   learningSessionTracker,
   LearnerJourneyPosition,
 } from '../utils/learningSessionTracker';
-import { groupUnitsByYearAndSemester, moduleGroups, moduleHeadings, modulesLabel, onlyShown, partsLabel, partWord, unitNumber, wordFor } from '../utils/academicStructure';
+import { groupUnitsByYearAndSemester, moduleGroups, moduleHeadings, modulesLabel, onlyShown, partsLabel, partWord, unitNumber, wordFor, unitsInOrder } from '../utils/academicStructure';
 import { ModuleHeading } from '../components/courses/ModuleHeading';
 import {
   isMaterialVisibleToLearner,
@@ -163,7 +164,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   } | null>(null);
   const [unenrolling, setUnenrolling] = useState(false);
   const [dashboardNotice, setDashboardNotice] = useState<string | null>(null);
-  const [dashboardView, setDashboardView] = useState<'workspace' | 'progress-reports' | 'live-lectures'>('workspace');
+  const [dashboardView, setDashboardView] = useState<'workspace' | 'my-marks' | 'progress-reports' | 'live-lectures'>('workspace');
   const [liveSessions, setLiveSessions] = useState<LiveLectureSession[]>([]);
   const [activeLiveSession, setActiveLiveSession] = useState<LiveLectureSession | null>(null);
 
@@ -1025,6 +1026,20 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
           <button
             type="button"
             role="tab"
+            aria-selected={dashboardView === 'my-marks'}
+            onClick={() => setDashboardView('my-marks')}
+            className={`min-h-[44px] px-3 sm:px-4 rounded-xl text-sm font-semibold flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
+              dashboardView === 'my-marks'
+                ? 'bg-[#245BFF] text-white'
+                : 'text-[#3A3A36] hover:text-black hover:bg-[#F5F5F0]'
+            }`}
+          >
+            <GraduationCap className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>My marks</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={dashboardView === 'live-lectures'}
             onClick={() => setDashboardView('live-lectures')}
             className={`min-h-[44px] px-3 sm:px-4 rounded-xl text-sm font-semibold flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
@@ -1064,7 +1079,18 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
           </button>
       </div>
 
-      {dashboardView === 'progress-reports' ? (
+      {dashboardView === 'my-marks' ? (
+        <MyMarks
+          courses={enrolments.map((e) => ({ id: e.courseId, title: coursesMap[e.courseId]?.title || e.courseTitle }))}
+          onOpenModule={(courseId, moduleId) => {
+            const first = unitsInOrder((lessonsMap[courseId] || []).filter((l) => l.moduleId === moduleId), coursesMap[courseId] || {})[0];
+            setDashboardView('workspace');
+            setOpenModuleTask(null);
+            setActiveCourseId(courseId);
+            if (first) setActiveLessonId(first.id);
+          }}
+        />
+      ) : dashboardView === 'progress-reports' ? (
         <LearnerProgressReportSection
           report={learnerProgressReport}
           brandName={
