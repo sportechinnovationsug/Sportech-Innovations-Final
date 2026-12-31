@@ -9,10 +9,10 @@ const WIDTH = 186;
 const RIGHT = LEFT + WIDTH;
 /** The table ends here at the latest: below it are the results, the grades, the signatures and the code. */
 const TABLE_END = 211;
-/** Where a column begins (number, code, title), or ends. */
-const COL = { number: LEFT + 3, code: LEFT + 11, hours: 141, percent: 158, grade: 175, points: RIGHT - 4 };
+/** Where a column begins (number, code, title), has its middle (grade), or ends. */
+const COL = { number: LEFT + 3, code: LEFT + 11, hours: 148, grade: 170, points: RIGHT - 4 };
 
-/** One A4 page, standing, however long the course is: a line for each module, by semester. The lines are lower when there are more of them. */
+/** One A4 page, standing, however long the course is: a line for each module, by semester. It shows grades and points, not the marks (owner's wish). The lines are lower when there are more of them. */
 export function transcriptPages(tr: IssuedTranscript, extras: DocumentExtras): PaperPage[] {
   const { measure } = extras;
   const course = tr.courses[0];
@@ -67,17 +67,16 @@ export function transcriptPages(tr: IssuedTranscript, extras: DocumentExtras): P
   const hasCodes = modules.some((m) => m.code);
   const titleAt = hasCodes ? COL.code + 32 : COL.code;
   shapes.push({ kind: 'rect', x: LEFT, y, w: WIDTH, h: 7, r: 2.4, fill: INK.black });
-  const head = (x: number, words: string, right = true) => text(x, y + 4.7, words, 7.4, 600, INK.white, right ? 'right' : undefined);
-  if (hasCodes) head(COL.code, 'Code', false);
-  head(titleAt, 'Module', false);
-  if (hours) head(COL.hours, 'Hours');
-  head(COL.percent, 'Mark');
-  head(COL.grade, 'Grade');
-  head(COL.points, 'Points');
+  const head = (x: number, words: string, align?: 'center' | 'right') => text(x, y + 4.7, words, 7.4, 600, INK.white, align);
+  if (hasCodes) head(COL.code, 'Code');
+  head(titleAt, 'Module');
+  if (hours) head(COL.hours, 'Hours', 'right');
+  head(COL.grade, 'Grade', 'center');
+  head(COL.points, 'Points', 'right');
   y += 8;
 
   const terms = modules.filter((m, i) => m.term && m.term !== modules[i - 1]?.term).length;
-  const titles = (size: number) => modules.map((m) => fitText(m.title, (hours ? COL.hours - 9 : COL.percent - 10) - titleAt, 1, [size, size - 0.7, size - 1.4], 600, measure));
+  const titles = (size: number) => modules.map((m) => fitText(m.title, (hours ? COL.hours - 10 : COL.grade - 10) - titleAt, 1, [size, size - 0.7, size - 1.4], 600, measure));
   const lineHeight = (size: number) => (TABLE_END - y) / (terms * 1.25 + titles(size).reduce((n, t) => n + t.lines.length, 0) || 1);
   // As large as the number of modules allows.
   const sizes = [9, 8.6, 8.2, 7.8, 7.4, 7, 6.6, 6.2, 5.8, 5.4, 5];
@@ -102,8 +101,8 @@ export function transcriptPages(tr: IssuedTranscript, extras: DocumentExtras): P
     }
     lines[i].lines.forEach((line, n) => text(titleAt, base + n * step, line, lines[i].size, 600, INK.black));
     if (m.hours) text(COL.hours, base, String(m.hours), size, 400, INK.black, 'right');
-    text(COL.percent, base, typeof m.percent === 'number' ? `${m.percent}%` : '–', size, 600, INK.black, 'right');
-    text(COL.grade, base, m.letter, size, 800, INK.black, 'right');
+    // The letters stand exactly under each other; a plus comes after the letter.
+    text(COL.grade - measure('B', size, 800) / 2, base, m.letter, size, 800, INK.black);
     text(COL.points, base, typeof m.gradePoint === 'number' ? m.gradePoint.toFixed(1) : '–', size, 600, INK.black, 'right');
     y += step * lines[i].lines.length;
   });
@@ -111,7 +110,7 @@ export function transcriptPages(tr: IssuedTranscript, extras: DocumentExtras): P
   // The result of the course
   y += 3;
   const results: [string, string, number][] = [
-    ['Result of the course', typeof tr.overallAveragePercent === 'number' ? `${tr.overallAveragePercent}%, grade ${tr.overallGradeLetter}` : 'Completed', 48],
+    ['Result of the course', typeof tr.overallAveragePercent === 'number' ? `Grade ${tr.overallGradeLetter}` : 'Completed', 48],
     ['Cumulative GPA (CGPA)', typeof tr.cgpa === 'number' ? gpaLabel(tr.cgpa) : 'No marks yet', 48],
     ['Class of the award', typeof tr.cgpa === 'number' ? tr.academicStanding : 'Completed', 90],
   ];
@@ -126,18 +125,21 @@ export function transcriptPages(tr: IssuedTranscript, extras: DocumentExtras): P
   });
 
   // What the grades mean
-  y = 233.5;
-  const cell = WIDTH / GRADES.length;
-  shapes.push({ kind: 'rect', x: LEFT, y, w: WIDTH, h: 10.6, r: 2.4, stroke: INK.border, line: 0.2 });
+  y = 231;
+  const first = 18;
+  const cell = (WIDTH - first) / GRADES.length;
+  shapes.push({ kind: 'rect', x: LEFT, y, w: WIDTH, h: 13.6, r: 2.4, stroke: INK.border, line: 0.2 });
+  ['Grade', 'Points', 'Range'].forEach((label, n) => text(LEFT + 3, y + 4.2 + n * 3.8, label, 6.8, 400, INK.grey));
   GRADES.forEach((g, i) => {
-    const x = LEFT + cell * (i + 0.5);
-    if (i) shapes.push({ kind: 'line', x1: LEFT + cell * i, y1: y + 1.8, x2: LEFT + cell * i, y2: y + 8.8, stroke: INK.border, line: 0.2 });
-    text(x, y + 4.4, `${g.grade}: ${g.points.toFixed(1)}`, 7.4, 800, INK.black, 'center');
-    text(x, y + 8.2, g.grade === 'F' ? 'below 50%' : `${g.from}–${g.to}%`, 6.6, 400, INK.grey, 'center');
+    const x = LEFT + first + cell * (i + 0.5);
+    shapes.push({ kind: 'line', x1: x - cell / 2, y1: y + 1.8, x2: x - cell / 2, y2: y + 11.8, stroke: INK.border, line: 0.2 });
+    text(x, y + 4.2, g.grade, 7.6, 800, INK.black, 'center');
+    text(x, y + 8, g.points.toFixed(1), 7, 600, INK.black, 'center');
+    text(x, y + 11.8, g.grade === 'F' ? 'below 50%' : `${g.from}–${g.to}%`, 6.6, 400, INK.grey, 'center');
   });
-  y += 14.2;
+  y += 17.2;
   wrapText(
-    `Under each grade: its points and its marks. ${modules.some((m) => m.letter === 'P') ? 'P: completed, without a mark. ' : ''}${course?.terms?.length ? 'The GPA is the average of the points; longer modules count more. ' : ''}Class by CGPA: ${AWARD_CLASSES.map((c) => `${c.name.replace(/ \(.*/, '')} from ${c.from.toFixed(2)}`).join('; ')}.`,
+    `${modules.some((m) => m.letter === 'P') ? 'P: completed, without a mark. ' : ''}${course?.terms?.length ? 'The GPA is the average of the points; longer modules count more. ' : ''}Class by CGPA: ${AWARD_CLASSES.map((c) => `${c.name.replace(/ \(.*/, '')} from ${c.from.toFixed(2)}`).join('; ')}.`,
     WIDTH, 6.6, 400, measure
   ).forEach((line) => {
     text(LEFT, y, line, 6.6, 400, INK.grey);

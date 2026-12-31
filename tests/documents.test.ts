@@ -90,10 +90,11 @@ test('a transcript is always one page: every module once, the GPA of each semest
     const all = words(pages);
     for (const m of modules) if (m.title !== long) assert.equal(all.filter((t) => t === m.title).length, 1, m.title);
     if (count > 4) assert.ok(all.join(' ').includes('Regional Academy Coaches'));
+    assert.ok(!all.some((t) => /^\d+%/.test(t)), 'no marks of the learner');
     const rows = pages[0].shapes.flatMap((s) => (s.kind === 'text' && /^Module title/.test(s.text) ? [s] : []));
     rows.slice(1).forEach((r, i) => assert.ok(r.y - rows[i].y >= r.size * PT, 'the lines do not touch'));
     assert.ok(rows.at(-1)!.y < 211 && rows.every((r) => r.size >= 5.4), `${count}: ${rows[0].size}`);
-    assert.match(all.join(' '), /Semester GPA 4\.00.*70%, grade B.*4\.00 of 5\.00.*Second Class, Upper Division \(Credit\)/);
+    assert.match(all.join(' '), /Semester GPA 4\.00.*Grade B.*4\.00 of 5\.00.*Second Class, Upper Division \(Credit\)/);
   }
 });
 
