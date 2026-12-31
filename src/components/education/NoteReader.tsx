@@ -95,7 +95,7 @@ export const NoteReader: React.FC<{
             ) : (
               <>
                 <Clock className="h-4 w-4" aria-hidden="true" />
-                {left > 0 ? `Read to the end. ${left > 90 ? `About ${Math.ceil(left / 60)} minutes` : `${left} seconds`} left.` : 'Scroll to the end of the text.'}
+                {left > 0 ? `Read to the end. ${left > 90 ? `About ${Math.ceil(left / 60)} minutes` : `${left} second${left === 1 ? '' : 's'}`} left.` : 'Scroll to the end of the text.'}
               </>
             )}
           </p>

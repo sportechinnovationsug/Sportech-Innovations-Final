@@ -42,6 +42,9 @@ export function noteRuns(text: string): Run[] {
 
 export const runsText = (runs: Run[]): string => runs.map((r) => r.text).join('');
 
+/** A piece of a worksheet: the head is empty and then A, B, C. */
+export const isSheetTable = (head: Run[][]): boolean => head.length > 2 && !runsText(head[0]) && head.slice(1).every((h, i) => runsText(h) === String.fromCharCode(65 + i));
+
 const BULLET = /^[-•]\s+(.*)$/;
 const STEP = /^(\d{1,3})\.\s+(.*)$/;
 const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => noteRuns(c.trim()));

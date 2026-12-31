@@ -102,6 +102,20 @@ test('a table of short words and numbers stays a table, a wordy one becomes a li
   assert.ok(words(doc(`| Item | One | Two | Three |\n|---|---|---|---|\n| Pens | ${long} | ${long} | ${long} |`)).includes('One:'));
 });
 
+test('a piece of a worksheet keeps its columns and its lines, and no number is cut in two', () => {
+  const sheet = '|  | A | B | C | D | E | F | G |\n|---|---|---|---|---|---|---|---|\n| 1 | Name | ICT | Maths | Comm. | Total | Average | Result |\n| 2 | Amina | 70 | 65 | 80 |  |  |  |';
+  // Digits of ordinary letters can be wider than those of heavier letters.
+  const real: Measure = (text, size, weight) => text.length * size * PT * (weight === 400 ? 0.6 : 0.54);
+  for (const look of LOOKS) {
+    const pages = notePages({ course: 'C', module: 'M', subModule: 'S', parts: [{ number: '1', title: 'T', text: `${sheet}\n\n| price list |  |  |\n|---|---|---|\n| item | qty | price |\n| sugar | 20 | 50000 |` }] }, look, { measure: real });
+    const all = words(pages);
+    assert.ok(!all.includes('Name:') && all.includes('Average') && all.includes('50000'), look.size);
+    const upright = pages.flatMap((p) => p.shapes.filter((s) => s.kind === 'line' && s.x1 === s.x2));
+    assert.equal(upright.length, 2 * 9 + pages.length, 'and one in the foot of every page');
+    for (const p of pages) for (const s of p.shapes) if (s.kind === 'text') assert.ok(s.x + (s.align ? 0 : real(s.text, s.size, s.weight)) < p.width - 8, s.text);
+  }
+});
+
 test('the letters of the PDF have the signs that lessons use', () => {
   for (const name of ['regular', 'semibold', 'extrabold']) {
     const file = readFileSync(new URL(`../public/fonts/document-${name}.ttf`, import.meta.url));

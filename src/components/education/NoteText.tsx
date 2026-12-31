@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { CircleHelp, TriangleAlert } from 'lucide-react';
 import { NOTE_PAPERS, type NoteLook } from '../../documents/notesLayout';
-import { readNote, runsText, type NoteBlock, type Run } from '../../utils/noteText';
+import { isSheetTable, readNote, runsText, type NoteBlock, type Run } from '../../utils/noteText';
 
 const Runs: React.FC<{ runs: Run[] }> = ({ runs }) => (
   <>
@@ -43,12 +43,15 @@ export const NoteText: React.FC<{ text: string; look: NoteLook }> = ({ text, loo
       case 'table': {
         // On a narrow screen each row becomes a small list, so nobody has to push a table sideways.
         // A table of numbers and short words stays a table: its columns are the point of it.
-        const isShort = !isLarge && b.head.length <= 4 && [b.head, ...b.rows].every((row) => row.every((cell) => runsText(cell).length <= 18));
-        const pad = isShort ? 'px-1.5 sm:px-3' : 'px-3';
-        const wide = isShort ? 'hidden min-[430px]:table text-[0.86em] sm:text-[1em]' : isLarge ? 'hidden lg:table' : b.head.length > 2 ? 'hidden md:table' : 'hidden sm:table';
-        const small = isShort ? 'min-[430px]:hidden' : isLarge ? 'lg:hidden' : b.head.length > 2 ? 'md:hidden' : 'sm:hidden';
+        const isSheet = isSheetTable(b.head);
+        const isShort = !isLarge && b.head.length <= 5 && [b.head, ...b.rows].every((row) => row.every((cell) => runsText(cell).length <= 18));
+        const pad = isSheet ? 'px-2 border' : isShort ? 'px-1.5 sm:px-3' : 'px-3';
+        const wide = isSheet ? 'table text-[0.86em]' : isShort ? `hidden ${b.head.length > 4 ? 'min-[600px]:table' : 'min-[430px]:table'} text-[0.86em] sm:text-[1em]` : isLarge ? 'hidden lg:table' : b.head.length > 2 ? 'hidden md:table' : 'hidden sm:table';
+        const small = isSheet ? 'hidden' : isShort ? (b.head.length > 4 ? 'min-[600px]:hidden' : 'min-[430px]:hidden') : isLarge ? 'lg:hidden' : b.head.length > 2 ? 'md:hidden' : 'sm:hidden';
         return (
           <React.Fragment key={i}>
+            {/* Only a piece of a worksheet can be wider than a phone. It moves sideways, as in Excel. */}
+            <div className={isSheet ? 'overflow-x-auto' : undefined} {...(isSheet ? { tabIndex: 0, role: 'region', 'aria-label': 'Worksheet' } : {})}>
             <table className={`${wide} w-full border-collapse text-left`}>
               <thead>
                 <tr style={{ background: c.head, color: c.headInk }}>
@@ -63,6 +66,7 @@ export const NoteText: React.FC<{ text: string; look: NoteLook }> = ({ text, loo
                 ))}
               </tbody>
             </table>
+            </div>
             <ul className={`${small} border-t`} style={{ borderColor: c.line }}>
               {b.rows.map((row, r) => (
                 <li key={r} className="border-b py-2.5" style={{ borderColor: c.line }}>
