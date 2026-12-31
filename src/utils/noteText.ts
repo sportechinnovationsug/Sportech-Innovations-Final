@@ -1,6 +1,7 @@
 /**
  * The notes of a course are written as plain text with a few simple marks, so that an educator can type them anywhere:
  *   ### Heading      **bold**      *name*      - point      1. step      | table | row |      > quoted text
+ * Lines between two lines of ``` are code: they stay as they were typed.
  * A text without marks shows as it always did. The same reading is used on the screen (NoteText.tsx) and in the PDF
  * (notesLayout.ts).
  */
@@ -17,6 +18,8 @@ export type NoteBlock =
   /** A text that stands out. It always begins with its own word ("Warning", "Example"), so the colour is never the only sign. */
   | { kind: 'box'; box: BoxKind; runs: Run[] }
   | { kind: 'quote'; paragraphs: Run[][] }
+  /** Code, such as SQL. Every line stands alone and no sign in it is a mark. */
+  | { kind: 'code'; lines: string[] }
   | { kind: 'list'; ordered: boolean; start: number; items: Run[][] }
   | { kind: 'table'; head: Run[][]; rows: Run[][][] };
 
@@ -60,11 +63,17 @@ export function readNote(text: string): NoteBlock[] {
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   const blocks: NoteBlock[] = [];
   let i = 0;
-  const isStart = (l: string) => !l.trim() || /^#{1,6}\s/.test(l) || BULLET.test(l) || STEP.test(l) || /^>/.test(l) || (l.startsWith('|') && l.trimEnd().endsWith('|'));
+  const isStart = (l: string) => !l.trim() || l.startsWith('```') || /^#{1,6}\s/.test(l) || BULLET.test(l) || STEP.test(l) || /^>/.test(l) || (l.startsWith('|') && l.trimEnd().endsWith('|'));
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) {
       i += 1;
+    } else if (line.startsWith('```')) {
+      const code: string[] = [];
+      i += 1;
+      while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++].trimEnd());
+      i += 1;
+      if (code.some(Boolean)) blocks.push({ kind: 'code', lines: code });
     } else if (/^#{1,6}\s/.test(line)) {
       blocks.push({ kind: 'heading', runs: noteRuns(line.replace(/^#+\s+/, '').trim()) });
       i += 1;

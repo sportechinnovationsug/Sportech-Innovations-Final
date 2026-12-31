@@ -34,6 +34,12 @@ export const NoteText: React.FC<{ text: string; look: NoteLook }> = ({ text, loo
             {b.paragraphs.map((p, n) => <p key={n} className="whitespace-pre-line wrap-break-word"><Runs runs={p} /></p>)}
           </blockquote>
         );
+      case 'code':
+        return (
+          <pre key={i} className="border-l-4 px-3.5 py-3 font-sans whitespace-pre-wrap wrap-break-word" style={{ background: c.box, borderColor: c.accent }}>
+            <code className="font-sans font-semibold">{b.lines.join('\n')}</code>
+          </pre>
+        );
       case 'list': {
         const items = b.items.map((item, n) => <li key={n} className="pl-1 wrap-break-word"><Runs runs={item} /></li>);
         return b.ordered
@@ -44,14 +50,16 @@ export const NoteText: React.FC<{ text: string; look: NoteLook }> = ({ text, loo
         // On a narrow screen each row becomes a small list, so nobody has to push a table sideways.
         // A table of numbers and short words stays a table: its columns are the point of it.
         const isSheet = isSheetTable(b.head);
-        const isShort = !isLarge && b.head.length <= 5 && [b.head, ...b.rows].every((row) => row.every((cell) => runsText(cell).length <= 18));
-        const pad = isSheet ? 'px-2 border' : isShort ? 'px-1.5 sm:px-3' : 'px-3';
-        const wide = isSheet ? 'table text-[0.86em]' : isShort ? `hidden ${b.head.length > 4 ? 'min-[600px]:table' : 'min-[430px]:table'} text-[0.86em] sm:text-[1em]` : isLarge ? 'hidden lg:table' : b.head.length > 2 ? 'hidden md:table' : 'hidden sm:table';
-        const small = isSheet ? 'hidden' : isShort ? (b.head.length > 4 ? 'min-[600px]:hidden' : 'min-[430px]:hidden') : isLarge ? 'lg:hidden' : b.head.length > 2 ? 'md:hidden' : 'sm:hidden';
+        const isAllShort = [b.head, ...b.rows].every((row) => row.every((cell) => runsText(cell).length <= 18));
+        const isShort = !isLarge && b.head.length <= 5 && isAllShort;
+        // A worksheet, or a table of records with many columns, can be wider than a phone. It moves sideways, as in Excel and Access.
+        const isMoved = isSheet || (b.head.length > 5 && isAllShort);
+        const pad = isSheet ? 'px-2 border' : isMoved ? 'px-2' : isShort ? 'px-1.5 sm:px-3' : 'px-3';
+        const wide = isMoved ? 'table text-[0.86em]' : isShort ? `hidden ${b.head.length > 4 ? 'min-[600px]:table' : 'min-[430px]:table'} text-[0.86em] sm:text-[1em]` : isLarge ? 'hidden lg:table' : b.head.length > 2 ? 'hidden md:table' : 'hidden sm:table';
+        const small = isMoved ? 'hidden' : isShort ? (b.head.length > 4 ? 'min-[600px]:hidden' : 'min-[430px]:hidden') : isLarge ? 'lg:hidden' : b.head.length > 2 ? 'md:hidden' : 'sm:hidden';
         return (
           <React.Fragment key={i}>
-            {/* Only a piece of a worksheet can be wider than a phone. It moves sideways, as in Excel. */}
-            <div className={isSheet ? 'overflow-x-auto' : undefined} {...(isSheet ? { tabIndex: 0, role: 'region', 'aria-label': 'Worksheet' } : {})}>
+            <div className={isMoved ? 'overflow-x-auto' : undefined} {...(isMoved ? { tabIndex: 0, role: 'region', 'aria-label': isSheet ? 'Worksheet' : 'Wide table' } : {})}>
             <table className={`${wide} w-full border-collapse text-left`}>
               <thead>
                 <tr style={{ background: c.head, color: c.headInk }}>
