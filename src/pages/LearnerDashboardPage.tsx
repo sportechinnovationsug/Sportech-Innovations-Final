@@ -3147,7 +3147,8 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
               }
               return [saved, ...prev];
             });
-            setActiveMaterialToSubmit(null);
+            // After a quiz the window stays: it shows the marks and the reason for each answer.
+            if (activeMaterialToSubmit.type !== 'quiz') setActiveMaterialToSubmit(null);
           }}
         />
       )}

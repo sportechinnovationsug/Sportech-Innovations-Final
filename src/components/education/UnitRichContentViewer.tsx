@@ -56,6 +56,7 @@ import { extractNormalizedQualitySpec, resolveTopicSubtopics } from '../../utils
 import { exercisePartId, noteParts, quizPartId, textPartId, topicPartId, type NotePart } from '../../utils/studyParts';
 import { playerGuard, useContentDownloads, usePrintGuard } from '../../hooks/useContentDownloads';
 import { NoteReader, ReadMark, SubTopicNote } from './NoteReader';
+import { TaskText, TopicTasks } from './TopicTasks';
 import { NotePdfButton, NotesPdfList, NotesPdfModal, type NotePlace } from './NotesPdf';
 
 interface UnitRichContentViewerProps {
@@ -241,7 +242,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
   // Tasks that are about the whole sub-module. A task about one topic stands in that topic.
   const taskCount =
     unitMaterials.filter((m) => !m.topicId && !m.topicTitle && (m.isGradable || ['assignment', 'quiz', 'test', 'project', 'question'].includes(m.type))).length +
-    (lesson.exercises?.length || 0) + (lesson.quizQuestions?.length ? 1 : 0);
+    (lesson.exercises || []).filter((e) => !(lesson.topics || []).some((t) => t.id === e.topicId)).length + (lesson.quizQuestions?.length ? 1 : 0);
   const hasText =
     Boolean(lesson.content?.trim()) || !(lesson.topics || []).length || Boolean(lesson.keyTakeaways?.length) ||
     unitSpecOfText.learningOutcomes.length + unitSpecOfText.competences.length + unitSpecOfText.learningTools.length > 0;
@@ -315,20 +316,8 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
   const books = lesson.books || [];
   const links = lesson.links || [];
 
-  // Aggregate exercises & practical assignments
-  const exercises: UnitExercise[] = [...(lesson.exercises || [])];
-  assignmentMaterials.forEach((am) => {
-    if (!exercises.some((e) => e.title === am.title)) {
-      exercises.push({
-        id: am.id,
-        title: am.title,
-        instructions: am.content || am.description,
-        difficulty: 'intermediate',
-        expectedDuration: '45 mins',
-        hints: ['Review core lecture notes before completing'],
-      });
-    }
-  });
+  // Exercises to practise. What is handed in and marked stands in its own list.
+  const exercises: UnitExercise[] = lesson.exercises || [];
 
   // Aggregate quiz questions
   const quizQuestions: UnitQuizQuestion[] = [...(lesson.quizQuestions || [])];
@@ -399,6 +388,34 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
       </button>
     );
   };
+
+  const taskList = (own: UnitExercise[], tasks: LearningMaterial[]) => (
+    <TopicTasks
+      exercises={own}
+      tasks={tasks}
+      submissions={submissions}
+      userId={currentUser?.uid}
+      isStaff={Boolean(isStaffView)}
+      isExerciseDone={(ex) => isNoteRead(exercisePartId(lesson, ex.id))}
+      doneButton={doneButton}
+      onOpen={setActiveAssessmentToHandIn}
+      onMedia={(m) =>
+        setActiveMediaToView({
+          materialId: m.id,
+          title: m.title,
+          url: m.mediaUrl || '',
+          type: m.type,
+          description: m.description,
+          content: m.content,
+          pageCount: m.pageCount,
+          courseTitle: lesson.title,
+          courseId: lesson.courseId,
+          lessonId: lesson.id,
+          lessonTitle: lesson.title,
+        })
+      }
+    />
+  );
 
   // Auto-open specific material when learner clicks "Resume From Where You Left Off"
   useEffect(() => {
@@ -1638,264 +1655,13 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
             </div>
           )}
 
-          {/* 4. GRADED ASSIGNMENTS & PRACTICAL EXERCISES SECTION */}
+          {/* 4. EXERCISES, QUIZZES, TESTS AND ASSIGNMENTS */}
           {(assignmentMaterials.length > 0 || exercises.length > 0) &&
-            (materialGroupFilter === 'all' || materialGroupFilter === 'assignments') && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-black text-[16px] flex items-center gap-2">
-                    <Award className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
-                    <span>Assignments and drills ({assignmentMaterials.length + exercises.length})</span>
-                  </h4>
-                  <span className="text-[12px] text-[#5E6168]">
-                    Graded
-                  </span>
-                </div>
-
-                <div className="space-y-3">
-                  {/* Top-Level Assignment Materials */}
-                  {assignmentMaterials.map((asm) => {
-                    const existingSub = submissions.find(
-                      (s) => s.materialId === asm.id && (!currentUser || s.userId === currentUser.uid)
-                    );
-
-                    return (
-                      <div
-                        key={asm.id}
-                        className="p-4 rounded-2xl bg-white border border-amber-200 shadow-2xs space-y-3"
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-amber-100 text-amber-800 border border-amber-300">
-                              Assignment Assessment
-                            </span>
-                            <span className="text-xs font-bold text-slate-900">{asm.title}</span>
-                            {asm.topicTitle && (
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 flex items-center gap-1">
-                                <Layers className="w-3 h-3 text-purple-600" />
-                                <span>Topic: {asm.topicTitle}</span>
-                              </span>
-                            )}
-                            {existingSub && (
-                              <span
-                                className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                                  isGradeApprovedForLearner(existingSub)
-                                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                    : existingSub.gradeApprovalStatus === 'pending_approval'
-                                    ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                    : isGradeRevisionApproved(existingSub)
-                                    ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                    : 'bg-blue-50 text-blue-800 border-blue-200'
-                                }`}
-                              >
-                                {isGradeApprovedForLearner(existingSub)
-                                  ? `Graded: ${existingSub.score}/${existingSub.maxScore} (${existingSub.gradeLetter || 'Done'})`
-                                  : existingSub.gradeApprovalStatus === 'pending_approval'
-                                  ? 'Evaluated • Pending Admin Approval'
-                                  : isGradeRevisionApproved(existingSub)
-                                  ? 'Revision Requested'
-                                  : 'Handed In • Under Review'}
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 self-start sm:self-auto">
-                            Total Marks: {asm.totalPoints || 100} pts
-                          </span>
-                        </div>
-
-                        <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line">
-                          {asm.content || asm.description}
-                        </p>
-
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-slate-100">
-                          {asm.dueDate ? (
-                            <div className="text-[11px] text-slate-500 flex items-center gap-1">
-                              <Clock className="w-3.5 h-3.5 text-slate-400" />
-                              <span>Due Date: {safeFormatDate(asm.dueDate)}</span>
-                            </div>
-                          ) : (
-                            <span className="text-[11px] text-slate-600">Open submission period</span>
-                          )}
-
-                          <div className="flex items-center gap-2">
-                            {asm.mediaUrl && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setActiveMediaToView({
-                                    title: asm.title,
-                                    url: asm.mediaUrl || '',
-                                    type: asm.type,
-                                    description: asm.content || asm.description,
-                                    courseTitle: lesson.title,
-                                  })
-                                }
-                                className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 cursor-pointer transition-colors"
-                              >
-                                <BookOpen className="w-3.5 h-3.5 text-slate-500" />
-                                <span>View Prompt</span>
-                              </button>
-                            )}
-
-                            {!isStaffView ? (
-                              <button
-                                type="button"
-                                onClick={() => setActiveAssessmentToHandIn(asm)}
-                                className="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
-                              >
-                                <Upload className="w-3.5 h-3.5" />
-                                <span>{existingSub ? 'View / Resubmit Assignment' : 'Hand In Assignment / Solution'}</span>
-                              </button>
-                            ) : (
-                              <span className="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold">
-                                Graded Assignment · Evaluated in Grading Console
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-
-                  {/* Unit-Level Practical Exercises */}
-                  {exercises.map((ex) => (
-                    <div
-                      key={ex.id}
-                      className="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-2.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-blue-50 text-blue-700 border border-blue-200">
-                            Practical Drill
-                          </span>
-                          <span className="text-xs font-bold text-slate-900">{ex.title}</span>
-                        </div>
-                        <span className="text-[10px] font-semibold text-slate-500">
-                          {ex.expectedDuration || '45 mins'} • {ex.difficulty || 'Intermediate'}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line">
-                        {ex.instructions}
-                      </p>
-
-                      {ex.hints && ex.hints.length > 0 && (
-                        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
-                          <strong>Coach Hint:</strong> {ex.hints[0]}
-                        </div>
-                      )}
-                      {doneButton(ex)}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-          {/* 5. TESTS, EXAMS & INTERACTIVE QUIZZES SECTION */}
+            (materialGroupFilter === 'all' || materialGroupFilter === 'assignments') && taskList(exercises, assignmentMaterials)}
           {(testMaterials.length > 0 || quizQuestions.length > 0) &&
             (materialGroupFilter === 'all' || materialGroupFilter === 'tests') && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-black text-[16px] flex items-center gap-2">
-                    <HelpCircle className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
-                    <span>Tests and quizzes ({testMaterials.length + quizQuestions.length})</span>
-                  </h4>
-                  <span className="text-[12px] text-[#5E6168]">
-                    Graded
-                  </span>
-                </div>
-
-                {/* Individual Test / Quiz Materials */}
-                {testMaterials.length > 0 && (
-                  <div className="space-y-3">
-                    {testMaterials.map((tm) => {
-                      const existingSub = submissions.find(
-                        (s) => s.materialId === tm.id && (!currentUser || s.userId === currentUser.uid)
-                      );
-
-                      return (
-                        <div
-                          key={tm.id}
-                          className="p-4 rounded-2xl bg-white border border-rose-200 shadow-2xs space-y-2.5"
-                        >
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-rose-100 text-rose-800 border border-rose-300">
-                                {tm.type === 'quiz' ? 'Interactive Quiz' : 'Graded Test'}
-                              </span>
-                              <span className="text-xs font-bold text-slate-900">{tm.title}</span>
-                              {tm.topicTitle && (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 flex items-center gap-1">
-                                  <Layers className="w-3 h-3 text-purple-600" />
-                                  <span>Topic: {tm.topicTitle}</span>
-                                </span>
-                              )}
-                              {existingSub && (
-                                <span
-                                  className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                                    isGradeApprovedForLearner(existingSub)
-                                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                      : existingSub.gradeApprovalStatus === 'pending_approval'
-                                      ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                      : isGradeRevisionApproved(existingSub)
-                                      ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                      : 'bg-blue-50 text-blue-800 border-blue-200'
-                                  }`}
-                                >
-                                  {isGradeApprovedForLearner(existingSub)
-                                    ? `Completed: ${existingSub.score}/${existingSub.maxScore} (${existingSub.gradeLetter || 'Done'})`
-                                    : existingSub.gradeApprovalStatus === 'pending_approval'
-                                    ? 'Evaluated • Pending Admin Approval'
-                                    : isGradeRevisionApproved(existingSub)
-                                    ? 'Revision Requested'
-                                    : 'Submitted • Under Review'}
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200 self-start sm:self-auto">
-                              Total Marks: {tm.totalPoints || 100} pts
-                            </span>
-                          </div>
-
-                          <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line">
-                            {tm.content || tm.description}
-                          </p>
-
-                          <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                            <span className="text-[11px] text-slate-600">
-                              {tm.quizData?.questions?.length
-                                ? `${tm.quizData.questions.length} question(s)`
-                                : 'Written assessment / file upload'}
-                            </span>
-
-                            {!isStaffView ? (
-                              <button
-                                type="button"
-                                onClick={() => setActiveAssessmentToHandIn(tm)}
-                                className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
-                              >
-                                <Send className="w-3.5 h-3.5" />
-                                <span>
-                                  {existingSub
-                                    ? tm.type === 'quiz'
-                                      ? 'Retake Quiz'
-                                      : 'View / Resubmit Answers'
-                                    : tm.type === 'quiz'
-                                    ? 'Take Quiz Now'
-                                    : 'Take Test / Hand In Answers'}
-                                </span>
-                              </button>
-                            ) : (
-                              <span className="px-3 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold">
-                                {tm.type === 'quiz' ? 'Quiz Preview · Managed in Materials' : 'Test Prompt · Evaluated in Grading'}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                {testMaterials.length > 0 && taskList([], testMaterials)}
 
                 {quizQuestions.length > 0 && (
                   <div className="p-4 rounded-2xl bg-white border border-rose-200 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2035,6 +1801,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                   (m.topicId && m.topicId === topic.id) ||
                     (m.topicTitle && m.topicTitle.trim().toLowerCase() === topic.title.trim().toLowerCase())
                 );
+              const topicExercises = exercises.filter((e) => e.topicId === topic.id);
               const topicVideos = videoMaterials.filter(matchesTopic);
               const topicStudyDocs = documentMaterials.filter(matchesTopic);
               const topicAssessments = unitMaterials.filter((m) => {
@@ -2339,158 +2106,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                         </div>
                       )}
 
-                      {/* Topic-Bound Assessments Section */}
-                      {topicAssessments.length > 0 && <div className="pt-2 border-t border-slate-200/80 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-bold text-slate-800 capitalize flex items-center gap-1.5">
-                            <Award className="w-3.5 h-3.5 text-amber-600" />
-                            <span>Topic Assessments & Practical Drills ({topicAssessments.length})</span>
-                          </span>
-                          {topicAssessments.length > 0 && (
-                            <span className="text-[10px] text-amber-800 bg-amber-100/70 px-2 py-0.5 rounded font-semibold border border-amber-200">
-                              Inside this Topic
-                            </span>
-                          )}
-                        </div>
-
-                        {(
-                          <div className="space-y-2">
-                            {topicAssessments.map((asm) => {
-                              const existingSub = submissions.find(
-                                (s) => s.materialId === asm.id && (!currentUser || s.userId === currentUser.uid)
-                              );
-
-                              return (
-                                <div
-                                  key={asm.id}
-                                  className="p-3.5 rounded-xl bg-white border border-amber-200 shadow-2xs space-y-2"
-                                >
-                                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                      <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-amber-100 text-amber-800 border border-amber-300">
-                                        {asm.type}
-                                      </span>
-                                      <span className="text-xs font-bold text-slate-900">{asm.title}</span>
-                                      {existingSub && (
-                                        <span
-                                          className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                                            isGradeApprovedForLearner(existingSub)
-                                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                              : existingSub.gradeApprovalStatus === 'pending_approval'
-                                              ? 'bg-amber-50 text-amber-800 border-amber-200'
-                                              : isGradeRevisionApproved(existingSub)
-                                              ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                              : 'bg-blue-50 text-blue-800 border-blue-200'
-                                          }`}
-                                        >
-                                          {isGradeApprovedForLearner(existingSub)
-                                            ? `Graded: ${existingSub.score}/${existingSub.maxScore}`
-                                            : existingSub.gradeApprovalStatus === 'pending_approval'
-                                            ? 'Pending Admin Approval'
-                                            : isGradeRevisionApproved(existingSub)
-                                            ? 'Revision'
-                                            : 'Handed In'}
-                                        </span>
-                                      )}
-                                    </div>
-                                    <div className="flex items-center gap-2 self-start sm:self-auto">
-                                      <span className="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200">
-                                        {asm.totalPoints || 100} pts
-                                      </span>
-                                      {asm.mediaUrl && (
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            setActiveMediaToView({
-                                              materialId: asm.id,
-                                              title: asm.title,
-                                              url: asm.mediaUrl || '',
-                                              type: asm.type,
-                                              description: asm.description,
-                                              content: asm.content,
-                                              pageCount: asm.pageCount,
-                                              courseTitle: lesson.title,
-                                              courseId: lesson.courseId,
-                                              lessonId: lesson.id,
-                                              lessonTitle: lesson.title,
-                                            })
-                                          }
-                                          className="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-medium flex items-center gap-1 cursor-pointer transition-colors"
-                                        >
-                                          <BookOpen className="w-3 h-3 text-slate-500" />
-                                          <span>Overview</span>
-                                        </button>
-                                      )}
-                                      {(asm.isGradable !== false && ['assignment', 'quiz', 'test', 'project', 'question'].includes(asm.type)) ? (
-                                        isStaffView ? (
-                                          <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-semibold">
-                                            Graded Assessment ({asm.totalPoints || 100} pts)
-                                          </span>
-                                        ) : (
-                                          <button
-                                            type="button"
-                                            onClick={() => setActiveAssessmentToHandIn(asm)}
-                                            className="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
-                                          >
-                                            <Send className="w-3 h-3" />
-                                            <span>
-                                              {existingSub
-                                                ? asm.type === 'quiz'
-                                                  ? 'Retake Quiz'
-                                                  : 'View / Resubmit'
-                                                : asm.type === 'quiz'
-                                                ? 'Take Quiz'
-                                                : 'Hand In Work'}
-                                            </span>
-                                          </button>
-                                        )
-                                      ) : (
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            setActiveMediaToView({
-                                              materialId: asm.id,
-                                              title: asm.title,
-                                              url: asm.mediaUrl || '',
-                                              type: asm.type,
-                                              description: asm.description,
-                                              content: asm.content,
-                                              pageCount: asm.pageCount,
-                                              courseTitle: lesson.title,
-                                              courseId: lesson.courseId,
-                                              lessonId: lesson.id,
-                                              lessonTitle: lesson.title,
-                                            })
-                                          }
-                                          className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition-colors shadow-2xs"
-                                        >
-                                          <BookOpen className="w-3 h-3" />
-                                          <span>
-                                            {isStaffView
-                                              ? 'Preview Material →'
-                                              : readMaterialIds?.has(asm.id)
-                                              ? 'Reviewed ✓'
-                                              : 'Study Material →'}
-                                          </span>
-                                        </button>
-                                      )}
-                                    </div>
-                                  </div>
-                                  <p className="text-[11px] text-slate-600 leading-relaxed whitespace-pre-line">
-                                    {asm.content || asm.description}
-                                  </p>
-                                  {asm.dueDate && (
-                                    <div className="text-[10px] text-slate-500 flex items-center gap-1">
-                                      <Clock className="w-3 h-3 text-slate-400" />
-                                      <span>Due Date: {safeFormatDate(asm.dueDate)}</span>
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>}
+                      {(topicExercises.length > 0 || topicAssessments.length > 0) && taskList(topicExercises, topicAssessments)}
                     </div>
                   )}
                 </div>
@@ -3197,9 +2813,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                     </div>
                   </div>
 
-                  <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-slate-700 text-xs leading-relaxed whitespace-pre-line font-normal">
-                    {ex.instructions}
-                  </div>
+                  <TaskText text={ex.instructions} />
 
                   {ex.hints && ex.hints.length > 0 && (
                     <div className="p-2.5 rounded-lg bg-amber-50/60 border border-amber-200/80 text-[11px] text-amber-900 space-y-1">

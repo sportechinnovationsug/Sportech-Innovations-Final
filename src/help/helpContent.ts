@@ -223,6 +223,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { p: '**Module assessment:** some modules have an assessment about everything in the module. It stands after the last sub-module and opens when you have completed all of them. You need it for your certificate.' },
       { p: 'Do you see **Content is coming soon**? Then the lesson is still being written, and you can complete it when it is there.' },
       { p: '**Study Material** is only for reading or watching; you hand in nothing. A task has the button **Submit Task**, a quiz has **Take Quiz**.' },
+      { p: 'Exercises, the quiz and the assignment of a topic stand under its notes, below **Practise what you read** and **Show what you know**. After a quiz you see your marks and the reason for each answer.' },
       { p: 'A question about the content? Use **Ask Instructor** beside the material.' },
     ],
     actions: [{ label: 'My courses', do: 'my-courses' }], related: ['hand-in', 'course-locked', 'grades'],

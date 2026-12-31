@@ -202,6 +202,8 @@ export interface UnitExercise {
   id: string;
   title: string;
   instructions: string;
+  /** The topic to which it belongs. Without it, the exercise is about the whole sub-module. */
+  topicId?: string;
   deliverableType?: 'text_submission' | 'code' | 'link' | 'practical_task';
   difficulty?: 'beginner' | 'intermediate' | 'advanced';
   expectedDuration?: string;
