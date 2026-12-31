@@ -230,7 +230,8 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "extra",
     "included_in_trial",
     "placements",
-    "modules"
+    "modules",
+    "grading_scheme"
   ],
   "educator_usernames": [
     "username",
@@ -936,7 +937,8 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "grade_reviewed_at",
     "created_at",
     "updated_at",
-    "extra"
+    "extra",
+    "marking"
   ],
   "transcript_verifications": [
     "transcript_id",

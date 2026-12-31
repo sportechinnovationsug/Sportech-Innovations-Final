@@ -1,4 +1,4 @@
-import type { LearningMaterial, Submission } from '../types';
+import type { LearningMaterial, ProjectMarkingSheet, Submission } from '../types';
 
 /**
  * The project of a module (owner's rule, 31 Dec 2026): in every course the educator or an administrator enters five
@@ -35,15 +35,39 @@ export function readProject(content: string | undefined): ProjectText {
   return out;
 }
 
-/** How the 20 marks are given. The learner sees this before choosing. */
-export const PROJECT_MARKING: { label: string; marks: number }[] = [
-  { label: 'You understood the need and made a plan', marks: 3 },
-  { label: 'You used the skills of this module well', marks: 7 },
-  { label: 'The finished work is complete and tidy', marks: 4 },
-  { label: 'You show that it is your own work', marks: 2 },
-  { label: 'Your report is clear', marks: 2 },
-  { label: 'You explain it in a 3-minute video or call', marks: 2 },
+export type MarkingKey = 'plan' | 'skills' | 'work' | 'proof' | 'report' | 'talk';
+
+/** How the 20 marks are given. The learner sees `label` before choosing; the educator sees the rest while marking. The database has the same lines (private.marking_line). */
+export const PROJECT_MARKING: { key: MarkingKey; label: string; marks: number; name: string; full: string; half: string; none: string }[] = [
+  { key: 'plan', label: 'You understood the need and made a plan', marks: 3, name: 'Need and plan', full: 'A real need, described after talking to the person who has it, with clear steps', half: 'The need is general; the plan has gaps', none: 'No need or plan' },
+  { key: 'skills', label: 'You used the skills of this module well', marks: 7, name: 'Skills of the module', full: 'The right tools from the module, used correctly throughout', half: 'Tools used with several mistakes or only at a basic level', none: 'Tools missing or wrong' },
+  { key: 'work', label: 'The finished work is complete and tidy', marks: 4, name: 'Finished work', full: 'Complete, tidy and ready to use', half: 'Usable after corrections', none: 'Cannot be used' },
+  { key: 'proof', label: 'You show that it is your own work', marks: 2, name: 'Proof of own work', full: 'Photos, drafts or screenshots of the steps, and sources named', half: 'Some proof', none: 'None' },
+  { key: 'report', label: 'Your report is clear', marks: 2, name: 'Written report', full: 'Clear, one or two pages, with what was learned', half: 'Unclear or incomplete', none: 'None' },
+  { key: 'talk', label: 'You explain it in a 3-minute video or call', marks: 2, name: 'Explanation', full: 'Explains the work and answers two questions', half: 'Explains only part of it', none: 'Cannot explain it' },
 ];
+export const LATE_MARKS = 2;
+
+/** The sheet, more than once as large for a project of 100 marks. */
+export const markingLines = (maxScore: number) => PROJECT_MARKING.map((l) => ({ ...l, marks: (l.marks * maxScore) / PROJECT_MARKS }));
+
+/** The sum of a sheet, as the database adds it up (private.marking_total). */
+export function markingTotal(sheet: ProjectMarkingSheet, maxScore: number): number {
+  const sum = PROJECT_MARKING.reduce((n, l) => n + (sheet.lines[l.key]?.marks ?? 0), 0);
+  return Math.max(0, sum - (sheet.late ? (LATE_MARKS * maxScore) / PROJECT_MARKS : 0));
+}
+
+/** The first thing that is wrong with a sheet, in plain words. Empty when it is right. */
+export function markingProblem(sheet: ProjectMarkingSheet, maxScore: number, mustBeComplete: boolean): string {
+  for (const l of markingLines(maxScore)) {
+    const m = sheet.lines[l.key]?.marks;
+    if (m === undefined) {
+      if (mustBeComplete) return `Give marks for “${l.name}”. Use 0 when there is nothing.`;
+    } else if (!Number.isFinite(m) || m < 0 || m > l.marks) return `“${l.name}” can have 0 to ${l.marks} marks.`;
+    else if (m * 2 !== Math.floor(m * 2)) return `“${l.name}”: use whole or half marks, such as 2 or 2.5.`;
+  }
+  return '';
+}
 
 export const isModuleProject = (m: Pick<LearningMaterial, 'type' | 'moduleId'>): boolean => m.type === 'project' && Boolean(m.moduleId);
 

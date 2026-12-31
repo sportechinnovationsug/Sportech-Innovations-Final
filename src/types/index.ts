@@ -498,6 +498,13 @@ export interface LearningMaterial {
 
 export type ApprovalStatus = 'pending_approval' | 'approved' | 'rejected';
 
+/** How an educator marked a project, line by line (src/utils/moduleProjects.ts). */
+export interface ProjectMarkingSheet {
+  lines: Partial<Record<'plan' | 'skills' | 'work' | 'proof' | 'report' | 'talk', { marks?: number; comment?: string }>>;
+  /** Up to one week late: 2 of the 20 marks less. */
+  late?: boolean;
+}
+
 export interface Submission {
   id: string;
   materialId: string;
@@ -532,6 +539,8 @@ export interface Submission {
   percentage?: number;
   gradeLetter?: import('../utils/gradeScale').GradeLetter;
   feedback?: string;
+  /** Only for a project of a module. */
+  marking?: ProjectMarkingSheet;
   gradedBy?: string;
   gradedByName?: string;
   gradedAt?: string;

@@ -39,6 +39,8 @@ export const ModuleProjectsWindow: React.FC<{
     const start = materials.find((m) => m.id === startProjectId);
     return start ? formOf(start) : null;
   });
+  const [guide, setGuide] = useState('');
+  const [guides, setGuides] = useState<Record<string, string>>({});
   const [isDirty, setIsDirty] = useState(false);
   const [leave, setLeave] = useState<'form' | 'window' | null>(null);
   const [toDelete, setToDelete] = useState<LearningMaterial | null>(null);
@@ -52,6 +54,17 @@ export const ModuleProjectsWindow: React.FC<{
   useEffect(() => {
     top.current?.parentElement?.scrollTo({ top: 0 });
   }, [isWriting, moduleId, problem, done]);
+
+  const ids = materials.filter((m) => isModuleProject(m) && m.courseId === courseId && m.moduleId === moduleId).map((m) => m.id).join(' ');
+  useEffect(() => {
+    if (ids) educationService.getMarkingGuides(ids.split(' ')).then(setGuides).catch(() => setGuides({}));
+  }, [ids]);
+  const formId = form?.id;
+  // A guide that arrives after the form was opened goes in, but never over something that was typed.
+  const typedGuide = useRef(false);
+  useEffect(() => {
+    if (!typedGuide.current) setGuide((formId && guides[formId]) || '');
+  }, [formId, guides]);
 
   const course = withModules.find((c) => c.id === courseId);
   const modules = orderedModules(course);
@@ -69,6 +82,8 @@ export const ModuleProjectsWindow: React.FC<{
   const show = (next: Form | null) => {
     setForm(next);
     setIsDirty(false);
+    typedGuide.current = false;
+    setGuide((next?.id && guides[next.id]) || '');
     setProblem('');
     setDone('');
   };
@@ -83,12 +98,13 @@ export const ModuleProjectsWindow: React.FC<{
     if (all.some((m) => m.id !== form.id && m.title.trim().toLowerCase() === form.title.trim().toLowerCase())) return setProblem('Another project of this module has the same name. Please use a different one.');
     const old = materials.find((m) => m.id === form.id);
     const now = new Date().toISOString();
+    const id = form.id || `mat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
     setBusy(true);
     setProblem('');
     try {
       await educationService.saveLearningMaterial({
         ...old,
-        id: form.id || `mat_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        id,
         courseId: course.id,
         courseTitle: course.title,
         serviceId: course.serviceId,
@@ -102,7 +118,8 @@ export const ModuleProjectsWindow: React.FC<{
         description: form.situation.trim(),
         content: projectContent(form),
         isGradable: true,
-        totalPoints: old?.totalPoints || PROJECT_MARKS,
+        // The five projects of a module carry the same marks.
+        totalPoints: old?.totalPoints || counted[0]?.totalPoints || PROJECT_MARKS,
         format: 'text',
         publicationStatus: isAdmin ? 'published' : 'draft',
         approvalStatus: isAdmin ? 'approved' : 'pending_approval',
@@ -114,6 +131,12 @@ export const ModuleProjectsWindow: React.FC<{
         createdByName: old?.createdByName || userName,
         createdAt: old?.createdAt || now,
       });
+      if (typedGuide.current && guide.trim() !== (guides[id] || '')) {
+        // From here on it is the same project, so another try does not make a second one.
+        setForm((f) => (f ? { ...f, id } : f));
+        await educationService.saveMarkingGuide(id, guide);
+        setGuides((g) => ({ ...g, [id]: guide.trim() }));
+      }
       await onChanged();
       show(null);
       setDone(isAdmin ? 'The project is saved.' : 'The project is saved. Learners see it when an Education admin approves it.');
@@ -161,6 +184,11 @@ export const ModuleProjectsWindow: React.FC<{
                 <textarea id={`${id}-${p.key}`} aria-describedby={`${id}-${p.key}-hint`} rows={p.key === 'situation' ? 4 : 6} maxLength={4000} value={form[p.key]} onChange={(e) => set({ [p.key]: e.target.value })} className={field} />
               </div>
             ))}
+            <div className="rounded-xl border border-[#C9D6FF] bg-[#F5F8FF] p-3.5">
+              <label htmlFor={`${id}-guide`} className={label}>Marking guide <span className="font-normal text-slate-600">(if you want one)</span></label>
+              <p id={`${id}-guide-hint`} className="text-[13px] text-slate-600">What a good answer has, and what to look for. Only staff can read it; learners never see it.</p>
+              <textarea id={`${id}-guide`} aria-describedby={`${id}-guide-hint`} rows={4} maxLength={20000} value={guide} onChange={(e) => { typedGuide.current = true; setGuide(e.target.value); setIsDirty(true); }} className={field} />
+            </div>
             <div className="flex flex-wrap justify-end gap-2">
               <button type="button" disabled={busy} onClick={back} className={`${adminCancel} ${big}`}>Cancel</button>
               <button type="submit" disabled={busy} className={`${adminPrimary} ${big}`}>{busy ? 'Saving…' : 'Save project'}</button>
@@ -207,7 +235,7 @@ export const ModuleProjectsWindow: React.FC<{
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="text-[14px] leading-relaxed text-slate-600">Every module needs five projects about real work that fits the module. The learner chooses one of them. It carries {PROJECT_MARKS} of the 100 marks.</p>
+            <p className="text-[14px] leading-relaxed text-slate-600">Every module needs five projects about real work that fits the module. The learner chooses one of them. It carries {PROJECT_MARKS} of the 100 marks; in a project or training module it carries all 100.</p>
             <label className={label}>
               Course
               <select value={courseId} onChange={(e) => setCourseId(e.target.value)} className={field}>
