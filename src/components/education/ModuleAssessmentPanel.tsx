@@ -3,6 +3,7 @@ import { CheckCircle2, ClipboardCheck, Clock, FileCheck, HelpCircle, Lock } from
 import type { LearningMaterial, Submission } from '../../types';
 import type { ModuleTask } from '../../utils/studyParts';
 import { isGradeApprovedForLearner, isGradeRevisionApproved } from '../../utils/approvalHelpers';
+import { TaskText } from './TopicTasks';
 import { safeFormatDate } from '../../utils/safeHelpers';
 
 const KIND: Record<string, string> = { quiz: 'Quiz', test: 'Test', project: 'Project', assignment: 'Assignment', question: 'Question' };
@@ -48,7 +49,7 @@ export const ModuleAssessmentPanel: React.FC<{
               <span className="shrink-0 text-[14px] font-semibold text-black">{m.totalPoints || 100} marks</span>
             </div>
             {(m.description || m.content) && task.isOpen && (
-              <p className="max-w-[70ch] whitespace-pre-line wrap-break-word text-[15px] leading-relaxed text-[#3A3D44]">{m.content || m.description}</p>
+              <TaskText text={m.content || m.description} />
             )}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <span className="text-[14px] text-[#5E6168]">
