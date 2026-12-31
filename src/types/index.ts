@@ -94,6 +94,8 @@ export interface CourseModule {
   semester: string;
   /** The module has no sub-modules: its topics belong to it directly. They are kept in its one row of lessons. */
   direct?: boolean;
+  /** Nothing: 20 coursework, 20 project, 60 final assessment. `whole`: one project of 100 marks. `training`: industrial training, 100 marks. */
+  marking?: 'whole' | 'training';
   /** What a learner pays for this module. When every module has a price, the course costs their sum. */
   priceUgx?: number;
 }
@@ -500,7 +502,9 @@ export type ApprovalStatus = 'pending_approval' | 'approved' | 'rejected';
 
 /** How an educator marked a project, line by line (src/utils/moduleProjects.ts). */
 export interface ProjectMarkingSheet {
-  lines: Partial<Record<'plan' | 'skills' | 'work' | 'proof' | 'report' | 'talk', { marks?: number; comment?: string }>>;
+  /** A project when it is not said. Industrial training has a sheet of its own. */
+  kind?: 'project' | 'training';
+  lines: Partial<Record<'plan' | 'skills' | 'work' | 'proof' | 'report' | 'talk' | 'supervisor' | 'logbook', { marks?: number; comment?: string }>>;
   /** Up to one week late: 2 of the 20 marks less. */
   late?: boolean;
 }
@@ -1367,6 +1371,8 @@ export interface TranscriptModuleEntry {
   letter: string;
   gradePoint?: number;
   hours?: number;
+  /** The learner took the final assessment more than once. */
+  retaken?: boolean;
   parts?: { number: string; title: string; percent?: number }[];
 }
 

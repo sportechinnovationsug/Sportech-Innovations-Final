@@ -1,7 +1,7 @@
 -- Grading: 20 coursework, 20 project, 60 final assessment; letters, points out of 5, GPA, CGPA and class.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(39);
 select is(private.grade_letter_for(p), l, p || ' is ' || l) from (values (100, 'A+'), (90, 'A+'), (89.4, 'A'), (80, 'A'), (79.5, 'A'), (75, 'B+'), (74, 'B'), (65, 'C+'), (60, 'C'), (59, 'D'), (50, 'D'), (49.4, 'F')) x(p, l);
 select is((select string_agg(private.grade_point_for(p)::text, ' ' order by p desc) from unnest(array[95, 85, 77, 72, 67, 62, 55, 30]::numeric[]) p), '5.0 5.0 4.5 4.0 3.5 3.0 2.0 0.0', 'the grade points');
 select is(private.standing_for(p), s, 'class for ' || p) from (values (4.40, 'First Class (Distinction)'), (4.39, 'Second Class, Upper Division (Credit)'), (3.59, 'Second Class, Lower Division (Credit)'), (2.00, 'Pass'), (1.99, 'Completed')) x(p, s);
@@ -20,11 +20,16 @@ insert into public.enrolments (id, user_id, course_id, course_title, service_id,
 insert into public.learning_materials (id, course_id, service_id, title, type, is_gradable, lesson_id, module_id, topic_id, total_points, publication_status, approval_status)
  select x.id, 'c-gr', 'code-academy', x.id, x.type, true, x.lesson, x.module, x.topic, x.points, 'published', 'approved' from (values
  ('q1', 'quiz', 'a', null, 't1', 10), ('q2', 'quiz', 'a', null, 't2', 10), ('as1', 'assignment', 'a', null, 't1', 20), ('as2', 'assignment', 'b', null, null, 20),
- ('p1', 'project', null, 'one', null, 20), ('p2', 'project', null, 'one', null, 20), ('f1', 'quiz', null, 'one', null, 20), ('f2', 'test', null, 'one', null, 40),
+ ('p1', 'project', null, 'one', null, 20), ('p2', 'project', null, 'one', null, 20),
  ('tr', 'project', 'w', null, null, 100)) x(id, type, lesson, module, topic, points);
 create function pg_temp.mark(p_task text, p_score numeric, p_of numeric, p_status text default 'graded', p_ok text default null) returns void language sql as $$
  insert into public.submissions (id, material_id, course_id, lesson_id, user_id, status, score, max_score, percentage, grade_approval_status)
  values ('s39-' || p_task || '-' || (select count(*) from public.submissions where material_id = p_task), p_task, 'c-gr', null, '00000000-0000-4000-8000-0000000003b1', p_status, p_score, p_of, round(p_score / p_of * 100), p_ok) $$;
+insert into private.final_questions (course_id, module_id, section, question, options, correct, is_approved)
+ select 'c-gr', 'one', case when n <= 40 then 'A' else 'B' end, 'Question ' || n, case when n <= 40 then '["a","b"]'::jsonb end, case when n <= 40 then 0 end, true from generate_series(1, 48) n;
+create function pg_temp.final(p_marks numeric, p_state text default 'approved') returns void language sql as $$
+ insert into private.final_papers (user_id, learner_name, course_id, module_id, attempt, questions, ends_at, state, marks, approved_at)
+ values ('00000000-0000-4000-8000-0000000003b1', 'L', 'c-gr', 'one', (select count(*) + 1 from private.final_papers), '[]', now(), p_state, p_marks, now()) $$;
 create function pg_temp.m(p_key text) returns text language sql as $$ select private.module_marks('00000000-0000-4000-8000-0000000003b1', 'c-gr', 'one') ->> p_key $$;
 
 select is(pg_temp.m('soFar'), '0.0', 'nothing handed in is no marks');
@@ -44,12 +49,13 @@ select is(pg_temp.m('waits'), 'true', 'the module waits for them');
 update public.submissions set grade_approval_status = 'approved' where material_id = 'p1';
 select is(pg_temp.m('project'), '18.0', 'one chosen project is enough');
 select is(pg_temp.m('soFar') || ' ' || pg_temp.m('isOpen'), '28.4 true', 'with 16 marks or more the final assessment is open');
-select pg_temp.mark('f1', 15, 20);
-select is(pg_temp.m('percent'), null, 'no result while half of the final assessment is missing');
-select pg_temp.mark('f2', 5, 40);
+select is(pg_temp.m('percent'), null, 'no result without the final assessment');
+select pg_temp.final(20);
 select is(pg_temp.m('final') || ' ' || pg_temp.m('percent'), '20.0 48', '20 of 60, together 48');
 select is(private.not_passed('00000000-0000-4000-8000-0000000003b1', 'c-gr', 'one'), 'You have 48% in the module One. You need 50% to pass. Retake the module first.', 'below 50 is a retake');
-select pg_temp.mark('f2', 25, 40);
+select pg_temp.final(40, 'marked');
+select is(pg_temp.m('percent'), null, 'a paper that waits for its marks holds the result back');
+update private.final_papers set state = 'approved' where marks = 40;
 select is(pg_temp.m('percent'), '68', 'the better result counts');
 select is(private.not_passed('00000000-0000-4000-8000-0000000003b1', 'c-gr', 'one'), null, 'and the module is passed');
 select is(private.not_passed('00000000-0000-4000-8000-0000000003b1', 'c-gr', null), 'The module Two is not fully marked yet.', 'the course needs every module');

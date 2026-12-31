@@ -86,6 +86,14 @@ export const CourseModuleDialog: React.FC<{
           {subModules === 1 && !module?.direct && form.direct && <p className="text-xs text-slate-600">The topics of its one sub-module become the topics of the module.</p>}
         </fieldset>
         <label className="block text-sm font-semibold text-slate-800">
+          How is it marked? *
+          <select value={form.marking || ''} onChange={(e) => set({ marking: (e.target.value || undefined) as CourseModule['marking'] })} className={field}>
+            <option value="">Coursework 20, project 20, final assessment 60</option>
+            <option value="whole">One project of 100 marks</option>
+            <option value="training">Industrial training, 100 marks</option>
+          </select>
+        </label>
+        <label className="block text-sm font-semibold text-slate-800">
           Code in the syllabus <span className="font-normal text-slate-500">(if it has one)</span>
           <input maxLength={60} value={form.code || ''} onChange={(e) => set({ code: e.target.value })} placeholder="e.g. NCITM111" className={field} />
         </label>

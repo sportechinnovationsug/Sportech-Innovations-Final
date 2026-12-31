@@ -51,6 +51,8 @@ interface GradingModalProps {
   educatorId: string;
   educatorName: string;
   isAdmin?: boolean;
+  /** Industrial training has a marking sheet of its own. */
+  isTraining?: boolean;
 }
 
 export const GradingModal: React.FC<GradingModalProps> = ({
@@ -62,6 +64,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
   educatorId,
   educatorName,
   isAdmin = false,
+  isTraining = false,
 }) => {
   const [score, setScore] = useState<number>(0);
   const [maxScore, setMaxScore] = useState<number>(100);
@@ -96,7 +99,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
           : Math.round(currentMax * 0.85);
       setScore(currentScore);
       setFeedback(submission.feedback || '');
-      setSheet(submission.marking || { lines: {} });
+      setSheet(submission.marking || { ...(isTraining ? { kind: 'training' as const } : {}), lines: {} });
       setSheetProblem('');
       setStatus(submission.status === 'revision_requested' ? 'revision_requested' : 'graded');
 
@@ -106,7 +109,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
         letterOf(pct)
       );
     }
-  }, [submission, material]);
+  }, [submission, material, isTraining]);
 
   if (!isOpen || !submission) return null;
 

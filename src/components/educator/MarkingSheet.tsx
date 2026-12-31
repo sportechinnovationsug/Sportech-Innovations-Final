@@ -12,7 +12,7 @@ export const MarkingSheet: React.FC<{ sheet: ProjectMarkingSheet; maxScore: numb
     <fieldset className="min-w-0 space-y-3">
       <legend className="mb-1 text-[16px] font-bold text-black">Marking sheet</legend>
       <ol className="space-y-3">
-        {markingLines(maxScore).map((l) => {
+        {markingLines(maxScore, sheet.kind).map((l) => {
           const line = sheet.lines[l.key];
           const steps = [l.marks, Math.round(l.marks) / 2, 0];
           return (

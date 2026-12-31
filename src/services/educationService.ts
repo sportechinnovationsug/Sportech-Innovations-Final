@@ -1058,7 +1058,7 @@ export const educationService = {
     requireAuthUid('save course structure');
     await callFunction('save_course_structure', {
       p_course_id: courseId,
-      p_modules: modules.map((m) => ({ id: m.id, title: m.title.trim(), code: m.code?.trim() || '', year: m.year, semester: m.semester, ...(m.direct ? { direct: true } : {}), ...(m.priceUgx ? { priceUgx: m.priceUgx } : {}) })),
+      p_modules: modules.map((m) => ({ id: m.id, title: m.title.trim(), code: m.code?.trim() || '', year: m.year, semester: m.semester, ...(m.direct ? { direct: true } : {}), ...(m.marking ? { marking: m.marking } : {}), ...(m.priceUgx ? { priceUgx: m.priceUgx } : {}) })),
       p_units: units.map((u) => ({ id: u.id, moduleId: u.moduleId || null })),
     });
     window.dispatchEvent(new CustomEvent('sportech_courses_changed'));
@@ -2460,8 +2460,11 @@ export const educationService = {
         snapshot = await getDocs(submissionsCol);
       }
       let list: Submission[] = [];
-      if (!snapshot.empty) {
-        list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Submission);
+      // Work whose marks wait for approval comes without the marks, from a function of its own.
+      const waiting = filters?.userId && filters.userId === auth.currentUser?.uid ? await this.getMyWaitingSubmissions() : [];
+      if (!snapshot.empty || waiting.length) {
+        const got = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Submission);
+        list = [...got, ...waiting.filter((w) => !got.some((s) => s.id === w.id))];
         if (!filters?.courseId && !filters?.materialId && !filters?.userId) {
           sessionSubmissionsCache = list;
         }
@@ -2505,6 +2508,11 @@ export const educationService = {
       throw new Error('The quiz could not be marked. Please try again.');
     }
     return result;
+  },
+
+  async getMyWaitingSubmissions(): Promise<Submission[]> {
+    const rows = await callFunction<Record<string, unknown>[] | null>('my_waiting_submissions');
+    return (rows || []).map((row) => documentRow<Submission>('submissions', row));
   },
 
   async saveSubmission(submission: Submission): Promise<void> {
@@ -5548,7 +5556,7 @@ export interface CertificateSigner {
 type SignerRow = { slot: number; full_name: string; job_title: string; signature: string };
 const toSigner = (r: SignerRow): CertificateSigner => ({ slot: r.slot, fullName: r.full_name, jobTitle: r.job_title, signature: r.signature });
 
-function documentRow<T>(collectionName: 'certificates' | 'transcripts', row: Record<string, unknown> | Record<string, unknown>[] | null): T {
+function documentRow<T>(collectionName: 'certificates' | 'transcripts' | 'submissions', row: Record<string, unknown> | Record<string, unknown>[] | null): T {
   const one = Array.isArray(row) ? row[0] : row;
   if (!one) throw new Error('The document could not be made. Please try again.');
   return fromRow<T>(resolveCollection([collectionName]).spec, one);

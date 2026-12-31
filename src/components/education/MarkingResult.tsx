@@ -9,7 +9,7 @@ export const MarkingResult: React.FC<{ submission: Submission }> = ({ submission
   const max = submission.maxScore || PROJECT_MARKS;
   return (
     <ul className="divide-y divide-[#E2E2DC] text-[15px] text-black">
-      {markingLines(max).map((l) => (
+      {markingLines(max, sheet.kind).map((l) => (
         <li key={l.key} className="py-2">
           <p className="flex items-baseline justify-between gap-4">
             <span className="min-w-0 font-semibold">{l.name}</span>
