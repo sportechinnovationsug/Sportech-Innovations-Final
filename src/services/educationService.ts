@@ -5339,6 +5339,17 @@ export const educationService = {
    * The certificate of one finished module. The database makes it from its own records, and refuses when something in the
    * module is still to do. Asking again gives the same certificate.
    */
+  /** The learner chooses one of the five projects of a module. */
+  async chooseProject(materialId: string): Promise<void> {
+    requireAuthUid('choose a project');
+    await callFunction('choose_project', { p_material_id: materialId });
+  },
+
+  /** The ids of the projects that this learner chose. */
+  async getMyProjectChoices(): Promise<string[]> {
+    return (await callFunction<string[] | null>('my_project_choices')) || [];
+  },
+
   async requestModuleCertificate(courseId: string, moduleId: string): Promise<IssuedCertificate> {
     requireAuthUid('ask for a module certificate');
     return documentRow<IssuedCertificate>('certificates', await callFunction('issue_module_certificate', { p_course_id: courseId, p_module_id: moduleId }));

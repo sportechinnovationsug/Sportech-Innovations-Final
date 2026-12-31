@@ -1,3 +1,5 @@
+import { ModuleProjectPanel } from '../components/education/ModuleProjectPanel';
+import { moduleProject, type ModuleProject } from '../utils/moduleProjects';
 import { courseModuleTasks, isModuleFinished, moduleTask, unitChecklist, type ModuleTask } from '../utils/studyParts';
 import { ModuleAssessmentPanel } from '../components/education/ModuleAssessmentPanel';
 import { lockedModules, moduleFee, partIds, payableModuleOf, payableModules, shownModules } from '../utils/modulePayment';
@@ -36,6 +38,7 @@ import {
   Calendar,
   Film,
   Users,
+  Hammer,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { educationService } from '../services/educationService';
@@ -173,7 +176,8 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   const [activeCourseId, setActiveCourseId] = useState<string | null>(null);
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   // The assessment of a whole module that is open in the study room, instead of a sub-module.
-  const [openModuleTask, setOpenModuleTask] = useState<{ courseId: string; moduleId: string } | null>(null);
+  const [openModuleTask, setOpenModuleTask] = useState<{ courseId: string; moduleId: string; isProject?: boolean } | null>(null);
+  const [projectChoices, setProjectChoices] = useState<string[]>([]);
   useEffect(() => {
     if (!activeCourseId) setOpenModuleTask(null);
   }, [activeCourseId]);
@@ -309,11 +313,13 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
       const activeEnrolments = userEnrolments.filter((e) => e.status === 'active');
       const enrolledCourseIds = new Set(activeEnrolments.map((e) => e.courseId));
 
-      const [userSubs, allMaterials, userInteractions] = await Promise.all([
+      const [userSubs, allMaterials, userInteractions, choices] = await Promise.all([
         educationService.getSubmissions({ userId: user.uid }),
         educationService.getLearningMaterials(),
         educationService.getCourseInteractions({ studentId: user.uid }).catch(() => [] as CourseInteraction[]),
+        educationService.getMyProjectChoices().catch(() => [] as string[]),
       ]);
+      setProjectChoices(choices);
       setEnrolments(activeEnrolments);
       setInteractions(userInteractions);
 
@@ -581,10 +587,21 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   const moduleTaskOf = (courseId: string, moduleId: string): ModuleTask | null =>
     moduleTask(moduleId, { courseId, lessons: lessonsMap[courseId] || [], progress: progressMap[courseId] || [], materials, submissions, userId: user?.uid });
   const activeModuleTask = (() => {
-    if (!openModuleTask || !activeCourse || openModuleTask.courseId !== activeCourse.id) return null;
+    if (!openModuleTask || openModuleTask.isProject || !activeCourse || openModuleTask.courseId !== activeCourse.id) return null;
     const task = moduleTaskOf(activeCourse.id, openModuleTask.moduleId);
     const group = moduleGroups(activeLessons, activeCourse).find((g) => g.module?.id === openModuleTask.moduleId);
     return task && group?.module ? { id: group.module.id, heading: `Module ${group.number}: ${group.module.title}`, parts: group.units.length, task } : null;
+  })();
+
+  // The project of a module: one of five, open from the first day of the module.
+  const moduleProjectOf = (courseId: string, moduleId: string): ModuleProject | null =>
+    moduleProject(moduleId, { courseId, materials, submissions, choices: projectChoices, userId: user?.uid });
+  const projectState = (p: ModuleProject) => (p.isDone ? 'Handed in' : p.chosen ? `You chose: ${p.chosen.title}` : `Choose one of ${p.projects.length} projects`);
+  const activeModuleProject = (() => {
+    if (!openModuleTask?.isProject || !activeCourse || openModuleTask.courseId !== activeCourse.id) return null;
+    const project = moduleProjectOf(activeCourse.id, openModuleTask.moduleId);
+    const group = moduleGroups(activeLessons, activeCourse).find((g) => g.module?.id === openModuleTask.moduleId);
+    return project && group?.module ? { id: group.module.id, heading: `Module ${group.number}: ${group.module.title}`, project } : null;
   })();
 
   const isEnrolledInActiveCourse = activeCourseId
@@ -1678,6 +1695,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         // After the last sub-module of a module: the assessment of the whole module.
                         const isLastOfModule = Boolean(unit.moduleId) && !courseUnits.slice(uIdx + 1).some((u) => u.moduleId === unit.moduleId);
                         const wholeModule = isLastOfModule ? moduleTaskOf(enrolment.courseId, unit.moduleId!) : null;
+                        const project = isLastOfModule ? moduleProjectOf(enrolment.courseId, unit.moduleId!) : null;
                         const isOwned = accessInfo.ownedUnitIds.has(unit.id);
                         const isUnitUnlocked = isLessonUnlocked(uIdx, courseUnits, courseProgress, enrolment);
                         // A module that the learner does not have shows once, with the price of the whole module.
@@ -1966,6 +1984,25 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               </div>
                             )}
                           </div>
+                          {project && isOwned && (
+                            <div className="p-4 rounded-2xl border border-[#C9D6FF] bg-[#F5F8FF] flex flex-wrap items-center justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="text-[15px] font-bold text-black">Module project</p>
+                                <p className="wrap-break-word text-[13px] text-[#5E6168]">{projectState(project)}</p>
+                              </div>
+                              <button
+                                type="button"
+                                aria-label="Open the module project"
+                                onClick={() => {
+                                  setActiveCourseId(enrolment.courseId);
+                                  setOpenModuleTask({ courseId: enrolment.courseId, moduleId: unit.moduleId!, isProject: true });
+                                }}
+                                className="min-h-[44px] px-4 rounded-[12px] border border-[#245BFF] bg-white text-[14px] font-semibold text-[#245BFF] hover:bg-[#EEF2FF] cursor-pointer"
+                              >
+                                Open
+                              </button>
+                            </div>
+                          )}
                           {wholeModule && isOwned && (
                             <div className="p-4 rounded-2xl border border-[#C9D6FF] bg-[#F5F8FF] flex flex-wrap items-center justify-between gap-3">
                               <div className="min-w-0">
@@ -2368,7 +2405,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                 <div className="min-w-0">
                   <p className="text-[13px] text-[#5E6168] min-w-0 wrap-break-word">{activeCourse.title}</p>
                   <h2 id="study-room-title" className="font-bold text-[16px] sm:text-[18px] text-black leading-tight min-w-0 wrap-break-word">
-                    {activeModuleTask ? 'Module assessment' : currentLesson ? currentLesson.title : 'Study room'}
+                    {activeModuleProject ? 'Module project' : activeModuleTask ? 'Module assessment' : currentLesson ? currentLesson.title : 'Study room'}
                   </h2>
                 </div>
               </div>
@@ -2438,7 +2475,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               );
                               const isOwned = activeAccessInfo.ownedUnitIds.has(lesson.id);
                               const isUnlocked = isLessonUnlocked(idx, activeLessons, activeProgress, activeEnrolment);
-                              const isSelected = !activeModuleTask && (currentLesson?.id || '') === lesson.id;
+                              const isSelected = !activeModuleTask && !activeModuleProject && (currentLesson?.id || '') === lesson.id;
                               const inModule = Boolean(group.module) && !group.direct;
 
                               return (
@@ -2521,6 +2558,29 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               );
                             })}
                                 {(() => {
+                                  const project = group.module && group.units.every(({ unit }) => activeAccessInfo.ownedUnitIds.has(unit.id)) && moduleProjectOf(activeCourse.id, group.module.id);
+                                  if (!project) return null;
+                                  const isSelected = activeModuleProject?.id === group.module!.id;
+                                  return (
+                                    <button
+                                      type="button"
+                                      aria-current={isSelected ? 'true' : undefined}
+                                      onClick={() => setOpenModuleTask({ courseId: activeCourse.id, moduleId: group.module!.id, isProject: true })}
+                                      className={`w-full p-3 rounded-[14px] text-left flex items-start gap-3 border transition-colors cursor-pointer ${
+                                        isSelected ? 'bg-white border-[#245BFF] ring-1 ring-[#245BFF]' : 'bg-[#F5F8FF] border-[#C9D6FF] hover:border-[#245BFF]'
+                                      }`}
+                                    >
+                                      <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${project.isDone ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-[#EEF2FF] text-[#245BFF]'}`}>
+                                        {project.isDone ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Hammer className="w-3.5 h-3.5" aria-hidden="true" />}
+                                      </span>
+                                      <span className="min-w-0 flex-1">
+                                        <span className="block text-[14px] font-semibold leading-snug text-black">Module project</span>
+                                        <span className="block wrap-break-word text-[12px] mt-0.5 text-[#5E6168]">{projectState(project)}</span>
+                                      </span>
+                                    </button>
+                                  );
+                                })()}
+                                {(() => {
                                   // The assessment of the whole module: after its sub-modules, not inside one of them.
                                   const task = group.module && group.units.every(({ unit }) => activeAccessInfo.ownedUnitIds.has(unit.id)) && moduleTaskOf(activeCourse.id, group.module.id);
                                   if (!task) return null;
@@ -2594,7 +2654,19 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                   </div>
                 )}
 
-                {activeModuleTask ? (
+                {activeModuleProject ? (
+                  <ModuleProjectPanel
+                    key={activeModuleProject.id}
+                    heading={activeModuleProject.heading}
+                    project={activeModuleProject.project}
+                    onChoose={async (m) => {
+                      await educationService.chooseProject(m.id);
+                      const others = new Set(activeModuleProject.project.projects.map((p) => p.id));
+                      setProjectChoices((prev) => [...prev.filter((x) => !others.has(x)), m.id]);
+                    }}
+                    onOpen={(m) => setActiveMaterialToSubmit(m)}
+                  />
+                ) : activeModuleTask ? (
                   <ModuleAssessmentPanel
                     heading={activeModuleTask.heading}
                     parts={activeModuleTask.parts}

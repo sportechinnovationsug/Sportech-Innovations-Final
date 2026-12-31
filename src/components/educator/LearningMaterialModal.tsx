@@ -392,6 +392,10 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
       setError('Please select an assigned course.');
       return;
     }
+    if (type === 'project' && place.covers === 'module') {
+      setError('The project of a whole module is entered with the button “Module projects”, because every module has five.');
+      return;
+    }
     if (type !== 'quiz' && !content.trim() && !mediaUrl.trim()) {
       setError(
         type === 'question'

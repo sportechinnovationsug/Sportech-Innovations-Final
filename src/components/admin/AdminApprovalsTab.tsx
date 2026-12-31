@@ -463,7 +463,7 @@ export const AdminApprovalsTab: React.FC<AdminApprovalsTabProps> = ({
                   </div>
 
                   <ReadMore lines={4} className="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200/80 whitespace-pre-line">
-                    {mat.content || mat.description}
+                    {(mat.content || mat.description || '').replace(/^### /gm, '')}
                   </ReadMore>
 
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-slate-100">

@@ -21,6 +21,7 @@ import { notifyPopupError, safeFormatDate, safeFormatDateTime } from '../../util
 import { readLocalDocumentFile } from '../../utils/fileUpload';
 import { isGradeApprovedForLearner, isGradeRevisionApproved } from '../../utils/approvalHelpers';
 import { PopupMessageNotice } from '../PopupMessageNotice';
+import { ProjectTextView } from './ModuleProjectPanel';
 
 interface AssessmentHandInModalProps {
   material: LearningMaterial;
@@ -465,9 +466,13 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
             <span className="font-bold text-slate-900 text-xs block">
               Instructions
             </span>
-            <p className="text-slate-700 leading-relaxed whitespace-pre-line">
-              {material.content || material.description}
-            </p>
+            {material.type === 'project' ? (
+              <ProjectTextView text={material.content || material.description} />
+            ) : (
+              <p className="text-slate-700 leading-relaxed whitespace-pre-line">
+                {material.content || material.description}
+              </p>
+            )}
 
             {material.resourceLinks && material.resourceLinks.length > 0 && (
               <div className="pt-2 border-t border-slate-200 space-y-1">
