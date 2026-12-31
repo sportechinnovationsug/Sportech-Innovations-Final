@@ -35,7 +35,7 @@ test('only an informal course shows its level next to the subcategory', () => {
 test('a certificate never names an education level', () => {
   for (const l of EDUCATION_LEVELS) assert.equal(certificateSubcategory({ subcategory: l.name }), undefined, l.name);
   assert.equal(certificateSubcategory({ subcategory: 'Match Data Systems' }), 'Match Data Systems');
-  for (const f of ['src/components/education/CertificateAwardView.tsx', 'src/components/education/CertificateVerificationPage.tsx', 'src/utils/certificatePdf.ts']) {
+  for (const f of ['src/documents/certificateLayout.ts']) {
     assert.match(fs.readFileSync(f, 'utf8'), /certificateSubcategory\((course|cert)\)/, f);
   }
 });

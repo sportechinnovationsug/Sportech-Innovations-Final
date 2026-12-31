@@ -102,9 +102,7 @@ import {
 } from '../utils/learnerProgressReporting';
 import { LiveLectureClassroomModal } from '../components/live/LiveLectureClassroomModal';
 import { formatCountdownUntil, formatScheduledDateTime } from '../utils/streamEmbed';
-import { CertificateAwardModal } from '../components/education/CertificateAwardModal';
-import { TranscriptModal } from '../components/education/TranscriptModal';
-import { buildAcademicTranscriptDraft } from '../utils/transcriptConfig';
+import { DocumentModal } from '../components/education/DocumentModal';
 
 interface LearnerDashboardPageProps {
   setCurrentView: (view: string) => void;
@@ -180,19 +178,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   }, [activeCourseId]);
   const [updatingProgress, setUpdatingProgress] = useState(false);
 
-  // Certificate Modal & Canonical Registry state
-  const [certificateCourse, setCertificateCourse] = useState<Course | null>(null);
-  const [issuedCertMap, setIssuedCertMap] = useState<Record<string, IssuedCertificate>>({});
-  const [certRegistrySyncing, setCertRegistrySyncing] = useState(false);
-  const [certRegistryError, setCertRegistryError] = useState<string | null>(null);
-  // Certificates of single modules. The learner asks for them.
-  const [moduleCertificate, setModuleCertificate] = useState<{ course: Course; certificate: IssuedCertificate } | null>(null);
-  const [askingModuleId, setAskingModuleId] = useState<string | null>(null);
-
-  // Verifiable Partial & Full Academic Transcript state
-  const [activeTranscript, setActiveTranscript] = useState<IssuedTranscript | null>(null);
-  const [transcriptSyncing, setTranscriptSyncing] = useState(false);
-  const [transcriptError, setTranscriptError] = useState<string | null>(null);
+  // The certificate or transcript that is open. The database makes it when the learner asks.
+  const [openDocument, setOpenDocument] = useState<{ certificate?: IssuedCertificate; transcript?: IssuedTranscript } | null>(null);
+  const [askingFor, setAskingFor] = useState<string | null>(null);
 
   // In-App Media Viewer Modal state
   const [activeMediaModal, setActiveMediaModal] = useState<InAppMediaItem | null>(null);
@@ -320,21 +308,13 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
       const activeEnrolments = userEnrolments.filter((e) => e.status === 'active');
       const enrolledCourseIds = new Set(activeEnrolments.map((e) => e.courseId));
 
-      const [userSubs, allMaterials, userInteractions, userCertificates] = await Promise.all([
+      const [userSubs, allMaterials, userInteractions] = await Promise.all([
         educationService.getSubmissions({ userId: user.uid }),
         educationService.getLearningMaterials(),
         educationService.getCourseInteractions({ studentId: user.uid }).catch(() => [] as CourseInteraction[]),
-        educationService.getUserCertificates(user.uid).catch(() => [] as IssuedCertificate[]),
       ]);
       setEnrolments(activeEnrolments);
       setInteractions(userInteractions);
-      const certMap: Record<string, IssuedCertificate> = {};
-      userCertificates.forEach((cert) => {
-        if (cert.courseId && !cert.moduleId) {
-          certMap[cert.courseId] = cert;
-        }
-      });
-      setIssuedCertMap(certMap);
 
       // Learners strictly view approved & published learning materials (admins can inspect drafts)
       const enrolledMaterials = allMaterials.filter(
@@ -415,25 +395,25 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     Boolean(user && enrolment && enrolment.status === 'active' && !isTrialEnrolment(enrolment)) &&
     isModuleFinished(moduleId, { courseId, lessons: lessonsMap[courseId] || [], progress: progressMap[courseId] || [], materials, submissions, userId: user?.uid });
 
-  const handleAskModuleCertificate = async (course: Course, moduleId: string) => {
+  /** Asks the database for a document and opens it. `key` says which button waits. */
+  const askForDocument = async (key: string, ask: () => Promise<{ certificate?: IssuedCertificate; transcript?: IssuedTranscript }>) => {
     if (requiresEmailVerification) {
       dispatchRuntimeNotice({ severity: 'warning', title: 'Confirm your email first', message: 'Then you can get your certificate.', userTaskPrompt: 'Open the email we sent you and press the link in it.', source: 'learner-dashboard' });
       return;
     }
-    setAskingModuleId(moduleId);
+    setAskingFor(key);
     try {
-      const certificate = await educationService.requestModuleCertificate(course.id, moduleId);
-      setModuleCertificate({ course, certificate });
+      setOpenDocument(await ask());
     } catch (err) {
       dispatchRuntimeNotice({
         severity: 'warning',
-        title: 'No certificate yet',
-        message: getReadableErrorMessage(err, 'The certificate could not be made. Please try again.'),
+        title: 'Not ready yet',
+        message: getReadableErrorMessage(err, 'The document could not be made. Please try again.'),
         userTaskPrompt: 'Finish what is missing and ask again.',
         source: 'learner-dashboard',
       });
     } finally {
-      setAskingModuleId(null);
+      setAskingFor(null);
     }
   };
 
@@ -441,137 +421,14 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   const moduleCertificateButton = (course: Course, moduleId: string, label = 'Get module certificate') => (
     <button
       type="button"
-      disabled={askingModuleId === moduleId}
-      onClick={() => void handleAskModuleCertificate(course, moduleId)}
+      disabled={askingFor === moduleId}
+      onClick={() => void askForDocument(moduleId, async () => ({ certificate: await educationService.requestModuleCertificate(course.id, moduleId) }))}
       className="w-full min-h-[44px] px-3.5 py-2 rounded-[14px] border border-emerald-300 bg-emerald-50 text-left text-[14px] font-semibold text-emerald-900 hover:bg-emerald-100 inline-flex items-center gap-2 cursor-pointer disabled:opacity-70"
     >
       <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
-      <span className="min-w-0 wrap-break-word">{askingModuleId === moduleId ? 'One moment…' : label}</span>
+      <span className="min-w-0 wrap-break-word">{askingFor === moduleId ? 'One moment…' : label}</span>
     </button>
   );
-
-  const issueCourseCertificate = async (course: Course): Promise<boolean> => {
-    setCertRegistryError(null);
-    if (!user) return false;
-
-    const existing = issuedCertMap[course.id];
-    if (existing) return existing.status === 'active';
-
-    setCertRegistrySyncing(true);
-    try {
-      const certLessons = lessonsMap[course.id] || [];
-      const certProgress = progressMap[course.id] || [];
-      const completedProgress = certProgress.filter((p) => p.completionStatus === 'completed');
-      const approvedCourseSubs = submissions.filter(
-        (s) => s.courseId === course.id && isGradeApprovedForLearner(s)
-      );
-      const earnedPoints = approvedCourseSubs.reduce(
-        (acc, s) => acc + safeFiniteNumber(s.score, 0),
-        0
-      );
-      const maxPoints = approvedCourseSubs.reduce(
-        (acc, s) => acc + safeFiniteNumber(s.maxScore, 0),
-        0
-      );
-      const approvedScorePercent =
-        approvedCourseSubs.length > 0 && maxPoints > 0
-          ? safePercentage(earnedPoints, maxPoints)
-          : undefined;
-      const approvedGradeLetter =
-        approvedScorePercent !== undefined
-          ? percentageToGradeLetter(approvedScorePercent)
-          : undefined;
-      const latestCompletedAt = completedProgress
-        .map((p) => p.completedAt || p.updatedAt || '')
-        .filter(Boolean)
-        .sort()
-        .pop();
-
-      const recipientName =
-        profile?.displayName || user.displayName || user.email || 'Sportech Scholar';
-
-      const { certificate } = await educationService.issueOrGetCanonicalCertificate({
-        course,
-        userId: user.uid,
-        recipientName,
-        completedUnitsCount: completedProgress.length,
-        totalUnitsCount: certLessons.length,
-        approvedScorePercent,
-        approvedGradeLetter,
-        issuedAtIso: latestCompletedAt || undefined,
-        issuedBy: 'system_completion',
-        issuedByUid: user.uid,
-      });
-
-      setIssuedCertMap((prev) => ({
-        ...prev,
-        [course.id]: certificate,
-      }));
-      return certificate.status === 'active';
-    } catch (err) {
-      setCertRegistryError(
-        getReadableErrorMessage(
-          err,
-          'Could not confirm registry sync right now. Preview shown; please retry in a moment.'
-        )
-      );
-      return false;
-    } finally {
-      setCertRegistrySyncing(false);
-    }
-  };
-
-  const handleOpenCompletionCertificate = (course: Course) => {
-    setCertificateCourse(course);
-    void issueCourseCertificate(course);
-  };
-
-  /** A transcript is for one finished course and comes together with its certificate. */
-  const handleOpenTranscript = async (scopeCourseId: string) => {
-    if (!user || requiresEmailVerification) {
-      setDashboardNotice('Please sign in and verify your account to access official academic transcripts.');
-      return;
-    }
-
-    const studentName =
-      profile?.displayName || user.displayName || user.email?.split('@')[0] || 'Sportech Scholar';
-
-    const draft = buildAcademicTranscriptDraft({
-      userId: user.uid,
-      studentName,
-      // Courses studied through the free trial are not paid yet: no transcript.
-      courseReports: learnerProgressReport.courses.filter(
-        (c) => !enrolments.some((e) => isTrialEnrolment(e) && e.courseId === c.courseId)
-      ),
-      coursesMap,
-      scopeCourseId,
-    });
-
-    if (!draft || draft.transcriptType !== 'full') {
-      setDashboardNotice(
-        'You get the transcript at the end of the course, together with its certificate.'
-      );
-      return;
-    }
-
-    setActiveTranscript(draft);
-    setTranscriptError(null);
-    setTranscriptSyncing(true);
-    try {
-      if (coursesMap[scopeCourseId]) await issueCourseCertificate(coursesMap[scopeCourseId]);
-      const { transcript } = await educationService.issueOrGetCanonicalTranscript(draft);
-      setActiveTranscript(transcript);
-    } catch (err) {
-      setTranscriptError(
-        getReadableErrorMessage(
-          err,
-          'Could not sync transcript to official registry right now. Preview ready; please retry verification sync shortly.'
-        )
-      );
-    } finally {
-      setTranscriptSyncing(false);
-    }
-  };
 
   const handleToggleLessonComplete = async (courseId: string, lessonId: string, currentCompleted: boolean) => {
     if (!user) return;
@@ -1656,20 +1513,21 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                     })()}
 
                     {!isTrialEnrolment(enrolment) && isFinished && course && (
-                      <button type="button" onClick={() => void handleOpenTranscript(course.id)} className="btn-secondary w-full min-h-[44px] gap-2 text-sm">
+                      <button type="button" disabled={askingFor === `t:${course.id}`} onClick={() => void askForDocument(`t:${course.id}`, async () => ({ transcript: await educationService.requestTranscript(course.id) }))} className="btn-secondary w-full min-h-[44px] gap-2 text-sm">
                         <FileText className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
-                        <span>Full transcript (GPA)</span>
+                        <span>{askingFor === `t:${course.id}` ? 'One moment…' : 'Full transcript (GPA)'}</span>
                       </button>
                     )}
 
                     {!isTrialEnrolment(enrolment) && isFinished && course && (
                       <button
                         type="button"
-                        onClick={() => void handleOpenCompletionCertificate(course)}
-                        className="w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs border border-emerald-200 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                        disabled={askingFor === `c:${course.id}`}
+                        onClick={() => void askForDocument(`c:${course.id}`, async () => ({ certificate: await educationService.requestCourseCertificate(course.id) }))}
+                        className="w-full min-h-[44px] py-2 rounded-[14px] bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-semibold text-sm border border-emerald-300 transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-70"
                       >
                         <Award className="w-4 h-4 text-emerald-600" />
-                        <span>View completion certificate</span>
+                        <span>{askingFor === `c:${course.id}` ? 'One moment…' : 'View completion certificate'}</span>
                       </button>
                     )}
 
@@ -3059,91 +2917,8 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         </div>
       )}
 
-      {/* Certificate Award Modal (Branded with Global Sportech Education + Academy Logo) */}
-      {certificateCourse && (() => {
-        const certLessons = lessonsMap[certificateCourse.id] || [];
-        const certProgress = progressMap[certificateCourse.id] || [];
-        const completedProgress = certProgress.filter((p) => p.completionStatus === 'completed');
-        const approvedCourseSubs = submissions.filter(
-          (s) => s.courseId === certificateCourse.id && isGradeApprovedForLearner(s)
-        );
-        const earnedPoints = approvedCourseSubs.reduce(
-          (acc, s) => acc + safeFiniteNumber(s.score, 0),
-          0
-        );
-        const maxPoints = approvedCourseSubs.reduce(
-          (acc, s) => acc + safeFiniteNumber(s.maxScore, 0),
-          0
-        );
-        const approvedScorePercent =
-          approvedCourseSubs.length > 0 && maxPoints > 0
-            ? safePercentage(earnedPoints, maxPoints)
-            : null;
-        const approvedGradeLetter =
-          approvedScorePercent !== null ? percentageToGradeLetter(approvedScorePercent) : null;
-        const latestCompletedAt = completedProgress
-          .map((p) => p.completedAt || p.updatedAt || '')
-          .filter(Boolean)
-          .sort()
-          .pop();
-
-        const syncedCert = issuedCertMap[certificateCourse.id] || null;
-
-        return (
-          <CertificateAwardModal
-            isOpen={Boolean(certificateCourse)}
-            onClose={() => {
-              setCertificateCourse(null);
-              setCertRegistryError(null);
-            }}
-            course={certificateCourse}
-            recipientName={profile?.displayName || user.displayName || user.email || 'Sportech Scholar'}
-            recipientEmail={user.email || ''}
-            userId={user.uid}
-            completedUnitsCount={completedProgress.length}
-            totalUnitsCount={certLessons.length}
-            approvedScorePercent={approvedScorePercent}
-            approvedGradeLetter={approvedGradeLetter}
-            issuedAtIso={latestCompletedAt || undefined}
-            brandingOverride={brandingConfig}
-            issuedCertificate={syncedCert}
-            registrySyncing={certRegistrySyncing}
-            registryError={certRegistryError}
-            onVerifyCertificate={onVerifyCertificate}
-          />
-        );
-      })()}
-
-      {/* The certificate of one module */}
-      {moduleCertificate && (
-        <CertificateAwardModal
-          isOpen
-          onClose={() => setModuleCertificate(null)}
-          course={moduleCertificate.course}
-          recipientName={moduleCertificate.certificate.recipientName}
-          recipientEmail={user.email || ''}
-          userId={user.uid}
-          brandingOverride={brandingConfig}
-          issuedCertificate={moduleCertificate.certificate}
-          onVerifyCertificate={onVerifyCertificate}
-        />
-      )}
-
-      {/* THE TRANSCRIPT OF A FINISHED COURSE */}
-      <TranscriptModal
-        isOpen={Boolean(activeTranscript)}
-        transcript={activeTranscript}
-        isRegistering={transcriptSyncing}
-        registrationError={transcriptError}
-        onClose={() => {
-          setActiveTranscript(null);
-          setTranscriptError(null);
-        }}
-        onVerifyTranscript={(trnId) => {
-          setActiveTranscript(null);
-          onVerifyCertificate?.(trnId);
-        }}
-      />
+      {/* A certificate of a course or a module, or a transcript */}
+      {openDocument && <DocumentModal {...openDocument} isOwner onClose={() => setOpenDocument(null)} onVerify={onVerifyCertificate} />}
 
       {/* IN-APP MEDIA READER & VIDEO PLAYER MODAL */}
       <InAppMediaViewerModal

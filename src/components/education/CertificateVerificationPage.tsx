@@ -1,762 +1,177 @@
-import { certificateSubcategory } from '../../utils/educationLevels';
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  AlertTriangle,
-  Award,
-  Calendar,
-  Check,
-  CheckCircle2,
-  Copy,
-  FileSearch,
-  FileText,
-  GraduationCap,
-  Loader2,
-  QrCode,
-  Search,
-  ShieldAlert,
-  ShieldCheck,
-  ShieldX,
-  UserCheck,
-} from 'lucide-react';
-import {
-  CertificateVerificationResult,
-  Course,
-  IssuedCertificate,
-  TranscriptVerificationResult,
-} from '../../types';
+import { CheckCircle2, Loader2, Search, ShieldAlert, ShieldX } from 'lucide-react';
+import type { CheckedDocument } from '../../types';
 import { educationService } from '../../services/educationService';
 import { getReadableErrorMessage } from '../../firebase/errors';
-import {
-  ACADEMY_CERTIFICATE_THEMES,
-  formatSportDisciplineLabel,
-  normalizeCertificateId,
-  resolveCertificateBranding,
-} from '../../utils/certificateConfig';
-import {
-  isTranscriptCredentialId,
-  normalizeTranscriptId,
-} from '../../utils/transcriptConfig';
-import { getLogoTransformStyle } from '../../utils/branding';
-import { safeFormatDate } from '../../utils/safeHelpers';
-import { CertificateAwardModal } from './CertificateAwardModal';
-import { TranscriptModal } from './TranscriptModal';
+import { ACADEMY_CERTIFICATE_THEMES, normalizeCertificateId } from '../../utils/certificateConfig';
+import { isTranscriptCredentialId, normalizeTranscriptId } from '../../utils/transcriptConfig';
+import { documentDate } from '../../documents/certificateLayout';
+import { pitchLines } from '../../documents/shapes';
 
 export interface CertificateVerificationPageProps {
   initialCertificateId?: string;
   onBackHome?: () => void;
 }
 
-function normalizeCourseLevel(raw?: string): Course['level'] {
-  if (raw === 'Beginner' || raw === 'Intermediate' || raw === 'Advanced' || raw === 'All Levels') {
-    return raw;
-  }
-  return 'All Levels';
-}
+const clean = (raw: string) => (raw.includes('verifyTranscript=') || isTranscriptCredentialId(raw) ? normalizeTranscriptId(raw) : normalizeCertificateId(raw));
 
-function buildSyntheticCourseFromCertificate(cert: IssuedCertificate): Course {
-  return {
-    id: cert.courseId,
-    title: cert.courseTitle,
-    slug: cert.courseId,
-    serviceId: cert.serviceId,
-    sportId: cert.sportId,
-    category: cert.category || 'Sports Education',
-    subcategory: cert.subcategory,
-    description: 'Verified credential record retrieved from the official Sportech Education registry.',
-    learningObjectives: [],
-    level: normalizeCourseLevel(cert.level),
-    duration: cert.duration || 'Sportech course',
-    prerequisites: 'Completed Course Pathway',
-    deliveryMode: 'Online & Practical Assessment',
-    thumbnail: '',
-    publicationStatus: 'published',
-    instructorName: cert.instructorName,
-    instructorRole: cert.instructorRole,
-  };
-}
+const KIND = { course: 'Certificate of a whole course', module: 'Certificate of one module', transcript: 'Transcript of a whole course' } as const;
 
-export const CertificateVerificationPage: React.FC<CertificateVerificationPageProps> = ({
-  initialCertificateId = '',
-}) => {
-  const [inputValue, setInputValue] = useState<string>(initialCertificateId);
-  const [loading, setLoading] = useState<boolean>(Boolean(initialCertificateId.trim()));
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [certResult, setCertResult] = useState<CertificateVerificationResult | null>(null);
-  const [transcriptResult, setTranscriptResult] = useState<TranscriptVerificationResult | null>(null);
-  const [copiedId, setCopiedId] = useState(false);
-  const [showCertificateModal, setShowCertificateModal] = useState(false);
-  const [showTranscriptModal, setShowTranscriptModal] = useState(false);
+type Answer = { number: string; found: CheckedDocument | null };
 
-  const runVerification = useCallback(
-    async (rawQuery: string, verifierType: 'qr_scan' | 'manual_id') => {
-      const normalizedTranscript = normalizeTranscriptId(rawQuery);
-      const normalizedCert = normalizeCertificateId(rawQuery);
-      const isTranscriptQuery =
-        rawQuery.includes('verifyTranscript=') || isTranscriptCredentialId(normalizedTranscript);
-      const cleaned = isTranscriptQuery ? normalizedTranscript : normalizedCert;
+const Pitch: React.FC = () => (
+  <svg aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="xMaxYMid slice" className="hidden sm:block absolute inset-y-0 right-0 h-full w-[38%]">
+    {pitchLines(4, 4, 192, 52, '#444444', 0.3, false).map((s, i) =>
+      s.kind === 'rect' ? <rect key={i} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.r} fill="none" stroke={s.stroke} strokeWidth={s.line} />
+        : s.kind === 'circle' ? <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="none" stroke={s.stroke} strokeWidth={s.line} />
+          : s.kind === 'line' ? <line key={i} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke={s.stroke} strokeWidth={s.line} /> : null
+    )}
+  </svg>
+);
 
-      if (!cleaned) {
-        setCertResult(null);
-        setTranscriptResult(null);
-        setErrorMsg(
-          'Please enter a Sportech Certificate ID or Academic Transcript ID, or paste a scanned QR verification link.'
-        );
-        return;
-      }
+const Fact: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+  <div className="min-w-0">
+    <dt className="text-sm text-[#5E6168]">{label}</dt>
+    <dd className="mt-0.5 text-[17px] font-bold text-black wrap-break-word">{children}</dd>
+  </div>
+);
 
-      setLoading(true);
-      setErrorMsg(null);
-      try {
-        if (isTranscriptQuery) {
-          const res = await educationService.verifyTranscriptById(rawQuery, verifierType);
-          setTranscriptResult(res);
-          setCertResult(null);
-          setInputValue(res.checkedId || cleaned);
-          if (typeof window !== 'undefined' && res.checkedId) {
-            const url = new URL(window.location.href);
-            url.searchParams.delete('verify');
-            url.searchParams.set('verifyTranscript', res.checkedId);
-            window.history.replaceState({}, '', url.toString());
-          }
-        } else {
-          const res = await educationService.verifyCertificateById(rawQuery, verifierType);
-          setCertResult(res);
-          setTranscriptResult(null);
-          setInputValue(res.checkedId || cleaned);
-          if (typeof window !== 'undefined' && res.checkedId) {
-            const url = new URL(window.location.href);
-            url.searchParams.delete('verifyTranscript');
-            url.searchParams.set('verify', res.checkedId);
-            window.history.replaceState({}, '', url.toString());
-          }
-        }
-      } catch (err) {
-        setCertResult(null);
-        setTranscriptResult(null);
-        setErrorMsg(
-          getReadableErrorMessage(
-            err,
-            'Unable to reach the Sportech verification registry right now. Please try again.'
-          )
-        );
-      } finally {
-        setLoading(false);
-      }
-    },
-    []
-  );
+/** Anyone can check here whether a certificate or transcript is real and still valid. */
+export const CertificateVerificationPage: React.FC<CertificateVerificationPageProps> = ({ initialCertificateId = '' }) => {
+  const [value, setValue] = useState(initialCertificateId);
+  const [loading, setLoading] = useState(Boolean(initialCertificateId.trim()));
+  const [problem, setProblem] = useState('');
+  const [answer, setAnswer] = useState<Answer | null>(null);
 
-  useEffect(() => {
-    const trimmed = (initialCertificateId || '').trim();
-    if (trimmed) {
-      const cleaned = isTranscriptCredentialId(trimmed)
-        ? normalizeTranscriptId(trimmed)
-        : normalizeCertificateId(trimmed);
-      setInputValue(cleaned);
-      void runVerification(trimmed, 'qr_scan');
-    } else {
+  const check = useCallback(async (raw: string, how: 'qr_scan' | 'manual_id') => {
+    const number = clean(raw);
+    setAnswer(null);
+    if (!number) {
+      setLoading(false);
+      setProblem('Type the number that stands on the document, or paste the link of its code.');
+      return;
+    }
+    setValue(number);
+    setProblem('');
+    setLoading(true);
+    try {
+      setAnswer({ number, found: await educationService.checkDocument(number, how) });
+      const url = new URL(window.location.href);
+      const isTranscript = isTranscriptCredentialId(number);
+      url.searchParams.delete(isTranscript ? 'verify' : 'verifyTranscript');
+      url.searchParams.set(isTranscript ? 'verifyTranscript' : 'verify', number);
+      window.history.replaceState({}, '', url.toString());
+    } catch (err) {
+      setProblem(getReadableErrorMessage(err, 'The register cannot be reached right now. Please try again in a moment.'));
+    } finally {
       setLoading(false);
     }
-  }, [initialCertificateId, runVerification]);
+  }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    void runVerification(inputValue, 'manual_id');
-  };
+  useEffect(() => {
+    if (initialCertificateId.trim()) void check(initialCertificateId, 'qr_scan');
+  }, [initialCertificateId, check]);
 
-  const handleCopyId = (idText: string) => {
-    navigator.clipboard
-      ?.writeText(idText)
-      .then(() => {
-        setCopiedId(true);
-        window.setTimeout(() => setCopiedId(false), 2000);
-      })
-      .catch(() => {});
-  };
-
-  const cert = certResult?.certificate || null;
-  const resolvedBrand = cert ? resolveCertificateBranding(cert.serviceId) : null;
-  const sportLabel = cert?.sportId ? formatSportDisciplineLabel(cert.sportId) : null;
-  const transcript = transcriptResult?.transcript || null;
+  const d = answer?.found;
+  const isValid = d?.status === 'active';
 
   return (
-    <div className="min-h-[82vh] bg-[#faf8f5] py-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto space-y-6">
-        {/* Top Portal Header */}
-        <section className="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
-          <div className="bg-linear-to-r from-[#0F172A] via-[#1E3A8A] to-[#245BFF] px-6 py-6 sm:px-8 text-white">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/10 border border-white/20 text-[11px] font-bold uppercase tracking-wider mb-3">
-              <QrCode className="w-3.5 h-3.5 text-amber-300" />
-              <span>Official Credential &amp; Transcript Registry</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Certificate &amp; Academic Transcript Verification
-            </h1>
-            <p className="text-xs sm:text-sm text-blue-100 mt-1.5 max-w-2xl leading-relaxed">
-              Check a course certificate, a module certificate or a transcript of Sportech Education
-              against our own register. Only this page shows whether a document is genuine and still valid.
-            </p>
-          </div>
-
-          {/* Search / Paste QR Link Bar */}
-          <form onSubmit={handleSubmit} className="p-5 sm:p-6 bg-white space-y-3">
-            <label
-              htmlFor="certificate-verify-input"
-              className="block text-xs font-bold uppercase tracking-wider text-slate-600"
-            >
-              Enter Certificate or Transcript ID, or Paste Scanned QR Verification URL
-            </label>
-            <div className="flex flex-col sm:flex-row gap-2.5">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+    <div className="min-h-[70vh] py-6 sm:py-10 px-4 sm:px-6">
+      <div className="max-w-3xl mx-auto space-y-5">
+        <section className="relative overflow-hidden rounded-[24px] bg-black text-white p-6 sm:p-9">
+          <Pitch />
+          <div className="relative">
+            <h1 className="text-[28px] sm:text-4xl font-extrabold leading-tight tracking-tight text-white">Check a certificate or transcript</h1>
+            <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-white/85">Every document of Sportech Education is in our register. Only this page shows whether it is real and still valid.</p>
+            <form onSubmit={(e) => { e.preventDefault(); void check(value, 'manual_id'); }} className="mt-6 space-y-2">
+              <label htmlFor="document-number" className="block text-sm font-semibold text-white">Number on the document</label>
+              <div className="flex flex-col sm:flex-row gap-2.5">
                 <input
-                  id="certificate-verify-input"
+                  id="document-number"
                   type="text"
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="e.g. SPT-CCH-AB12CD34-9F8E7D6C or SPT-TRN-FUL-..."
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-stone-200 bg-slate-50 focus:bg-white text-sm font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF] transition-all"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  placeholder="SPT-…"
+                  className="flex-1 min-w-0 min-h-[48px] rounded-[14px] bg-white px-3 text-base tracking-tight text-black placeholder:text-[#5E6168] focus:outline-3 focus:outline-offset-2 focus:outline-[#245BFF]"
                 />
+                <button type="submit" disabled={loading} className="btn-primary min-h-[48px] px-6 gap-2 text-[15px]">
+                  {loading ? <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> : <Search className="w-5 h-5" aria-hidden="true" />}
+                  {loading ? 'Checking…' : 'Check'}
+                </button>
               </div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="px-6 py-3 rounded-xl bg-[#245BFF] hover:bg-[#1A46D6] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer disabled:opacity-60 shrink-0"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Verifying...</span>
-                  </>
-                ) : (
-                  <>
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>Verify Record</span>
-                  </>
-                )}
-              </button>
-            </div>
-            <p className="text-[11px] text-slate-500">
-              The number stands at the bottom of the document. A certificate starts with{' '}
-              <span className="font-mono text-slate-700">SPT-</span> and a transcript with{' '}
-              <span className="font-mono text-slate-700">SPT-TRN-</span>.
-            </p>
-          </form>
+            </form>
+          </div>
         </section>
 
-        {/* Loading State */}
-        {loading && (
-          <div className="bg-white rounded-2xl border border-stone-200 p-10 text-center space-y-3 shadow-xs">
-            <Loader2 className="w-8 h-8 text-[#245BFF] animate-spin mx-auto" />
-            <p className="text-sm font-bold text-slate-800">
-              Checking official Sportech Education registry...
-            </p>
-            <p className="text-xs text-slate-500">
-              Looking up the record and whether it is still valid
-            </p>
-          </div>
-        )}
+        <div aria-live="polite" className="space-y-5">
+          {problem && <p className="rounded-[20px] bg-white border border-[#DEDED6] p-5 text-[15px] font-semibold text-black">{problem}</p>}
 
-        {/* Network / Unexpected Error */}
-        {!loading && errorMsg && (
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-            <div>
-              <h2 className="text-sm font-extrabold text-amber-950">Verification Lookup Notice</h2>
-              <p className="text-xs text-amber-800 mt-0.5 leading-relaxed">{errorMsg}</p>
-            </div>
-          </div>
-        )}
-
-        {/* CERTIFICATE VERIFICATION RESULTS */}
-        {!loading && certResult && (
-          <section className="space-y-5">
-            {certResult.status === 'valid' && cert && (
-              <div className="rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-3.5">
-                  <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                    <CheckCircle2 className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
-                      Authentic &amp; Active Credential
-                    </div>
-                    <h2 className="text-lg sm:text-xl font-extrabold text-emerald-950">
-                      Verified in Sportech Education Registry
-                    </h2>
-                    <p className="text-xs text-emerald-800 mt-0.5 leading-relaxed">
-                      {certResult.message}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowCertificateModal(true)}
-                  className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
-                >
-                  <Award className="w-4 h-4" />
-                  <span>View &amp; Download Certificate</span>
-                </button>
+          {answer && !d && (
+            <section className="rounded-[24px] bg-[#FBE9EA] p-6 flex gap-4">
+              <ShieldX className="w-8 h-8 shrink-0 text-[#D21F2B]" aria-hidden="true" />
+              <div className="min-w-0">
+                <h2 className="text-xl font-extrabold text-black">Not in our register</h2>
+                <p className="mt-1 text-[15px] leading-relaxed text-black">
+                  There is no document with the number <strong className="break-all">{answer.number}</strong>. Look at the number again. If it is the same as on the document, the document is not from Sportech Education.
+                </p>
               </div>
-            )}
+            </section>
+          )}
 
-            {certResult.status === 'revoked' && cert && (
-              <div className="rounded-2xl border-2 border-red-500 bg-red-50 p-5 sm:p-6 shadow-xs space-y-3">
-                <div className="flex items-start gap-3.5">
-                  <div className="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
-                    <ShieldAlert className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-red-700">
-                      Revoked Credential — Do Not Accept
-                    </div>
-                    <h2 className="text-lg sm:text-xl font-extrabold text-red-950">
-                      This Certificate Has Been Revoked
-                    </h2>
-                    <p className="text-xs text-red-800 mt-1 leading-relaxed">
-                      {certResult.message}
-                    </p>
-                  </div>
-                </div>
-                <div className="bg-white/80 rounded-xl border border-red-200 px-4 py-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-red-900">
-                  <div>
-                    <span className="font-bold">Revoked On:</span>{' '}
-                    {cert.revokedAt ? safeFormatDate(cert.revokedAt) : 'Recorded by Admin'}
-                  </div>
-                  {cert.revokedByName && (
-                    <div>
-                      <span className="font-bold">Action By:</span> {cert.revokedByName}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {(certResult.status === 'not_found' ||
-              certResult.status === 'invalid_format' ||
-              certResult.status === 'tampered') && (
-              <div className="rounded-2xl border-2 border-rose-500 bg-rose-50 p-5 sm:p-6 shadow-xs flex items-start gap-3.5">
-                <div className="w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
-                  <ShieldX className="w-6 h-6" />
-                </div>
+          {d && (
+            <section className="rounded-[24px] bg-white border border-[#DEDED6] overflow-hidden">
+              <div className={`p-6 flex gap-4 ${isValid ? 'bg-[#E7F3EC]' : 'bg-[#FBE9EA]'}`}>
+                {isValid ? <CheckCircle2 className="w-8 h-8 shrink-0 text-[#10803F]" aria-hidden="true" /> : <ShieldAlert className="w-8 h-8 shrink-0 text-[#D21F2B]" aria-hidden="true" />}
                 <div>
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">
-                    {certResult.status === 'tampered'
-                      ? 'Anti-Tamper Integrity Failure'
-                      : certResult.status === 'invalid_format'
-                      ? 'Unrecognized Credential Format'
-                      : 'No Registry Match Found'}
-                  </div>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-rose-950">
-                    {certResult.status === 'tampered'
-                      ? 'Credential Checksum Mismatch'
-                      : 'Certificate Could Not Be Verified'}
-                  </h2>
-                  <p className="text-xs text-rose-800 mt-1 leading-relaxed">{certResult.message}</p>
-                  {certResult.checkedId && (
-                    <div className="mt-2 text-[11px] font-mono text-rose-900 bg-white/80 inline-block px-2.5 py-1 rounded-md border border-rose-200">
-                      Checked ID: {certResult.checkedId}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {cert && resolvedBrand && certResult.status !== 'tampered' && (
-              <div className="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
-                <div
-                  className="px-6 py-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-4"
-                  style={{ backgroundColor: resolvedBrand.theme.tintBgHex }}
-                >
-                  <div className="flex items-center gap-3">
-                    {[
-                      { brand: resolvedBrand.global, label: resolvedBrand.globalDisplayName },
-                      { brand: resolvedBrand.academy, label: resolvedBrand.academyDisplayName },
-                    ].map((crest, idx) => {
-                      const fit = crest.brand.objectFit || 'contain';
-                      const fitCls =
-                        fit === 'cover'
-                          ? 'object-cover object-center'
-                          : fit === 'fill'
-                          ? 'object-fill object-center'
-                          : 'object-contain object-center';
-                      const padCls = fit === 'contain' ? 'p-[9%]' : 'p-0';
-                      const transformStyle = getLogoTransformStyle(
-                        crest.brand.logoScale,
-                        crest.brand.offsetX,
-                        crest.brand.offsetY
-                      );
-                      return (
-                        <div
-                          key={idx}
-                          className={`w-10 h-10 rounded-full bg-white ${padCls} border border-stone-200 shadow-xs inline-flex items-center justify-center overflow-hidden shrink-0`}
-                        >
-                          <img
-                            src={crest.brand.logoUrl}
-                            alt={crest.label}
-                            style={transformStyle}
-                            className={`block w-full h-full ${fitCls} origin-center select-none`}
-                          />
-                        </div>
-                      );
-                    })}
-                    <div>
-                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
-                        {resolvedBrand.globalDisplayName}
-                      </div>
-                      <div
-                        className="text-sm font-extrabold"
-                        style={{ color: resolvedBrand.theme.accentDarkHex }}
-                      >
-                        {resolvedBrand.academyDisplayName}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold bg-white px-3 py-1.5 rounded-lg border border-stone-200 text-slate-900">
-                      {cert.verificationId}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyId(cert.verificationId)}
-                      className="p-2 rounded-lg bg-white hover:bg-slate-50 border border-stone-200 text-slate-600 cursor-pointer"
-                      title="Copy Verification ID"
-                    >
-                      {copiedId ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      <UserCheck className="w-3.5 h-3.5 text-[#245BFF]" />
-                      <span>Awarded To Scholar</span>
-                    </div>
-                    <div className="text-base font-extrabold text-slate-950">
-                      {cert.recipientName}
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      <GraduationCap className="w-3.5 h-3.5 text-[#245BFF]" />
-                      <span>{cert.moduleTitle ? 'Completed module' : 'Completed Course'}</span>
-                    </div>
-                    <div className="text-base font-extrabold text-slate-950">
-                      {cert.moduleTitle || cert.courseTitle}
-                    </div>
-                    {cert.moduleTitle && (
-                      <p className="text-[13px] text-slate-700">
-                        {[cert.moduleCode, cert.moduleTerm].filter(Boolean).join(', ')}
-                        {cert.moduleCode || cert.moduleTerm ? '. ' : ''}
-                        One module of the course <strong>{cert.courseTitle}</strong>, not the whole course.
-                      </p>
-                    )}
-                    <div className="text-xs text-slate-600">
-                      {[
-                        cert.category,
-                        certificateSubcategory(cert),
-                        sportLabel ? `Sport: ${sportLabel}` : '',
-                        cert.level ? `Level: ${cert.level}` : '',
-                        cert.duration,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      <Calendar className="w-3.5 h-3.5 text-[#245BFF]" />
-                      <span>Conferral Date</span>
-                    </div>
-                    <div className="text-sm font-bold text-slate-900">
-                      {safeFormatDate(cert.issuedAt)}
-                    </div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                      <FileSearch className="w-3.5 h-3.5 text-[#245BFF]" />
-                      <span>Academic Standing &amp; Modules</span>
-                    </div>
-                    <div className="text-sm font-bold text-slate-900">
-                      {typeof cert.completedUnitsCount === 'number' &&
-                      typeof cert.totalUnitsCount === 'number' &&
-                      cert.totalUnitsCount > 0
-                        ? `${cert.completedUnitsCount} of ${cert.totalUnitsCount} parts completed`
-                        : 'All Curriculum Modules Completed'}
-                      {typeof cert.approvedScorePercent === 'number'
-                        ? ` · ${cert.approvedScorePercent}%${
-                            cert.approvedGradeLetter ? ` (Grade ${cert.approvedGradeLetter})` : ''
-                          }`
-                        : ''}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="px-6 py-3.5 bg-slate-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>
-                      Checksum Verified:{' '}
-                      <span className="font-mono font-bold text-slate-900">
-                        {cert.securityFingerprint}
-                      </span>
-                    </span>
-                  </div>
-                  <span>Lead Instructor: {cert.instructorName || 'Sportech Academic Faculty'}</span>
-                </div>
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* TRANSCRIPT VERIFICATION RESULTS */}
-        {!loading && transcriptResult && (
-          <section className="space-y-5">
-            {transcriptResult.status === 'valid' && transcript && (
-              <div className="rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-start gap-3.5">
-                  <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
-                    <CheckCircle2 className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
-                      Verified{' '}
-                      {transcript.transcriptType === 'full'
-                        ? 'Full Academic Transcript'
-                        : 'Partial Academic Transcript'}
-                    </div>
-                    <h2 className="text-lg sm:text-xl font-extrabold text-emerald-950">
-                      Authentic Registrar Record Confirmed
-                    </h2>
-                    <p className="text-xs text-emerald-800 mt-0.5 leading-relaxed">
-                      {transcriptResult.message}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowTranscriptModal(true)}
-                  className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer shrink-0"
-                >
-                  <FileText className="w-4 h-4" />
-                  <span>View &amp; Download Transcript</span>
-                </button>
-              </div>
-            )}
-
-            {transcriptResult.status === 'revoked' && transcript && (
-              <div className="rounded-2xl border-2 border-red-500 bg-red-50 p-5 sm:p-6 shadow-xs space-y-3">
-                <div className="flex items-start gap-3.5">
-                  <div className="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
-                    <ShieldAlert className="w-6 h-6" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-red-700">
-                      Revoked Academic Transcript — Do Not Accept
-                    </div>
-                    <h2 className="text-lg sm:text-xl font-extrabold text-red-950">
-                      This Transcript Has Been Revoked
-                    </h2>
-                    <p className="text-xs text-red-800 mt-1 leading-relaxed">
-                      {transcriptResult.message}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {(transcriptResult.status === 'not_found' ||
-              transcriptResult.status === 'invalid_format' ||
-              transcriptResult.status === 'tampered') && (
-              <div className="rounded-2xl border-2 border-rose-500 bg-rose-50 p-5 sm:p-6 shadow-xs flex items-start gap-3.5">
-                <div className="w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
-                  <ShieldX className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">
-                    {transcriptResult.status === 'tampered'
-                      ? 'Anti-Tamper Integrity Failure'
-                      : transcriptResult.status === 'invalid_format'
-                      ? 'Unrecognized Transcript Format'
-                      : 'No Registry Match Found'}
-                  </div>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-rose-950">
-                    Transcript Could Not Be Verified
-                  </h2>
-                  <p className="text-xs text-rose-800 mt-1 leading-relaxed">
-                    {transcriptResult.message}
+                  <h2 className="text-xl font-extrabold text-black">{isValid ? 'Real and valid' : 'Cancelled, not valid'}</h2>
+                  <p className="mt-1 text-[15px] text-black">
+                    {isValid
+                      ? 'Compare the name, the course and the date below with those on the document. They must be the same.'
+                      : `Sportech Education cancelled this document${d.revokedAt ? ` on ${documentDate(d.revokedAt)}` : ''}. Do not accept it.`}
                   </p>
-                  {transcriptResult.checkedId && (
-                    <div className="mt-2 text-[11px] font-mono text-rose-900 bg-white/80 inline-block px-2.5 py-1 rounded-md border border-rose-200">
-                      Checked ID: {transcriptResult.checkedId}
-                    </div>
+                </div>
+              </div>
+              <dl className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <Fact label="Name">{d.name}</Fact>
+                <Fact label="Document">{KIND[d.kind]}</Fact>
+                <Fact label={d.module ? 'Module' : 'Course'}>
+                  {d.module || d.course}
+                  {d.module && (
+                    <span className="block mt-1 text-[15px] font-normal text-black">
+                      {[d.moduleCode, d.moduleTerm].filter(Boolean).join(', ')}
+                      {d.moduleCode || d.moduleTerm ? '. ' : ''}One module of the course <strong>{d.course}</strong>, not the whole course.
+                    </span>
                   )}
+                </Fact>
+                <Fact label="Academy">{ACADEMY_CERTIFICATE_THEMES[d.serviceId]?.academyDefaultName || 'Sportech Education'}</Fact>
+                <Fact label="Issued">{documentDate(d.issuedAt)}</Fact>
+                <Fact label="Number"><span className="text-[15px] break-all">{d.number}</span></Fact>
+                {typeof d.percent === 'number' && <Fact label="Result">{d.percent}%, grade {d.letter}</Fact>}
+                {typeof d.gpa === 'number' && <Fact label="Grade point average">{Number(d.gpa).toFixed(2)} of 4.00</Fact>}
+              </dl>
+              {d.modules && (
+                <div className="border-t border-[#DEDED6] px-6 py-5">
+                  <h3 className="text-base font-extrabold text-black">Modules</h3>
+                  <ul className="mt-2 divide-y divide-[#DEDED6]">
+                    {d.modules.map((m) => (
+                      <li key={m.number} className="py-2.5 flex items-baseline gap-3 text-[15px] text-black">
+                        <span className="w-7 shrink-0 text-[#5E6168]">{m.number}</span>
+                        <span className="min-w-0 flex-1 wrap-break-word">{m.title}</span>
+                        <strong className="shrink-0">{typeof m.percent === 'number' ? `${m.percent}% ${m.letter}` : 'Completed'}</strong>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
-            )}
-
-            {transcript && transcriptResult.status !== 'tampered' && (
-              <div className="bg-white rounded-2xl border border-stone-200 shadow-xs overflow-hidden">
-                <div className="px-6 py-4 bg-slate-950 text-white flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-blue-300">
-                      {transcript.transcriptType === 'full'
-                        ? 'Full Official Transcript'
-                        : 'Partial Official Transcript'}
-                    </div>
-                    <h3 className="text-base sm:text-lg font-bold text-white">
-                      {transcript.studentName}
-                    </h3>
-                    <p className="text-xs text-slate-300">{transcript.scopeLabel}</p>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold bg-white/10 px-3 py-1.5 rounded-lg border border-white/20 text-white">
-                      {transcript.verificationId}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyId(transcript.verificationId)}
-                      className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-                      title="Copy Transcript ID"
-                    >
-                      {copiedId ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-300" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="p-6 grid grid-cols-2 sm:grid-cols-4 gap-4 border-b border-stone-100 tabular-nums">
-                  <div>
-                    <div className="text-[10px] font-bold uppercase text-slate-500">
-                      Cumulative CGPA
-                    </div>
-                    <div className="text-xl font-extrabold text-blue-700">
-                      {transcript.cgpa !== undefined
-                        ? `${transcript.cgpa.toFixed(2)} / 4.00`
-                        : 'Credit Pass'}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-bold uppercase text-slate-500">
-                      Modules Completed
-                    </div>
-                    <div className="text-xl font-extrabold text-slate-900">
-                      {transcript.completedUnitsTotal} / {transcript.totalUnitsAcrossScope}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-bold uppercase text-slate-500">
-                      Standing
-                    </div>
-                    <div className="text-sm font-bold text-emerald-700 mt-1">
-                      {transcript.academicStanding}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] font-bold uppercase text-slate-500">
-                      Issued On
-                    </div>
-                    <div className="text-sm font-bold text-slate-900 mt-1">
-                      {safeFormatDate(transcript.issuedAt)}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-6 space-y-3">
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Courses &amp; GPA Summary
-                  </div>
-                  <div className="space-y-2.5">
-                    {transcript.courses.map((course) => {
-                      const acadName =
-                        ACADEMY_CERTIFICATE_THEMES[course.serviceId]?.academyDefaultName ||
-                        'Sportech Academy';
-                      return (
-                        <div
-                          key={course.courseId}
-                          className="p-3.5 rounded-xl border border-stone-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 tabular-nums"
-                        >
-                          <div>
-                            <div className="text-[11px] font-semibold text-blue-700">{acadName}</div>
-                            <div className="text-sm font-bold text-slate-950">
-                              {course.courseTitle}
-                            </div>
-                            <div className="text-[11px] text-slate-600">
-                              {course.completedUnits}/{course.totalUnits} modules ({course.completionPercent}%) &bull;{' '}
-                              {course.gradedUnitsCount} graded modules
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span className="px-2.5 py-1 rounded-lg bg-white border border-stone-200 text-xs font-bold text-slate-900">
-                              Grade {course.courseGradeLetter}
-                            </span>
-                            <span className="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-xs font-extrabold text-blue-800">
-                              {course.courseGpa !== undefined
-                                ? `GPA ${course.courseGpa.toFixed(2)}`
-                                : 'Credit Pass'}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="px-6 py-3.5 bg-slate-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>
-                      Checksum Verified:{' '}
-                      <span className="font-mono font-bold text-slate-900">
-                        {transcript.securityFingerprint}
-                      </span>
-                    </span>
-                  </div>
-                  <span>Office of the Academic Registrar · Sportech Education</span>
-                </div>
-              </div>
-            )}
-          </section>
-        )}
-
-        {/* Modal to inspect/download full verified certificate */}
-        {cert && (
-          <CertificateAwardModal
-            isOpen={showCertificateModal}
-            onClose={() => setShowCertificateModal(false)}
-            course={buildSyntheticCourseFromCertificate(cert)}
-            recipientName={cert.recipientName}
-            userId={cert.userId}
-            completedUnitsCount={cert.completedUnitsCount}
-            totalUnitsCount={cert.totalUnitsCount}
-            approvedScorePercent={cert.approvedScorePercent ?? null}
-            approvedGradeLetter={cert.approvedGradeLetter ?? null}
-            issuedAtIso={cert.issuedAt}
-            issuedCertificate={cert}
-          />
-        )}
-
-        {/* Modal to inspect/download full verified academic transcript */}
-        {transcript && (
-          <TranscriptModal
-            isOpen={showTranscriptModal}
-            transcript={transcript}
-            onClose={() => setShowTranscriptModal(false)}
-          />
-        )}
+              )}
+              <p className="border-t border-[#DEDED6] px-6 py-4 text-sm text-[#5E6168]">
+                {typeof d.percent === 'number' ? 'The learner allows you to see these marks.' : 'This page does not show marks unless the learner allows it. Ask the learner when you need them.'}
+              </p>
+            </section>
+          )}
+        </div>
       </div>
     </div>
   );

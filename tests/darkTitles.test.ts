@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const FILES: Record<string, number> = {
   'admin/PlatformServiceAdminTab.tsx': 1, 'admin/CompanyAdminTab.tsx': 1, 'admin/TalkShowcaseAdminSection.tsx': 1,
   'admin/InnovationsAdminTab.tsx': 1, 'admin/AdminAccountsTab.tsx': 1, 'admin/SportechTalksAdminTab.tsx': 1,
-  'education/CertificateVerificationPage.tsx': 2, 'education/InAppMediaViewerModal.tsx': 3, 'modals/BrandEditorModal.tsx': 1,
+  'education/CertificateVerificationPage.tsx': 1, 'education/InAppMediaViewerModal.tsx': 3, 'modals/BrandEditorModal.tsx': 1,
 };
 
 test('titles on dark backgrounds are white, and none is left without a color', () => {

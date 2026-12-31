@@ -130,19 +130,11 @@ function wrapDoc(collectionSegments: string[], item: Record<string, unknown>): S
 
 /**
  * Firestore allowed public reads of single documents in a few collections
- * (certificate verification, educator username lookup) without allowing the
+ * (educator username lookup) without allowing the
  * collection to be listed. In Postgres these are served by functions.
  */
 async function publicDocumentFallback(ref: SbDocRef): Promise<Record<string, unknown> | null> {
   const top = ref.collectionSegments.length === 1 ? ref.collectionSegments[0] : null;
-  if (top === 'certificates' || top === 'transcripts') {
-    const fn = top === 'certificates' ? 'get_public_certificate' : 'get_public_transcript';
-    const rows = await repo.callFunction<Record<string, unknown>[] | null>(fn, { p_id: ref.id }).catch(() => null);
-    const row = Array.isArray(rows) ? rows[0] : rows;
-    if (!row || (row as Record<string, unknown>).id !== ref.id) return null;
-    const { fromRow } = await import('../supabase/mapper');
-    return fromRow(resolveCollection([top]).spec, row as Record<string, unknown>);
-  }
   if (top === 'educator_usernames') {
     const rows = await repo
       .callFunction<Record<string, unknown>[] | Record<string, unknown> | null>('resolve_educator_username', {

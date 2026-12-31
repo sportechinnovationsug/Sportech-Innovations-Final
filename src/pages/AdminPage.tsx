@@ -6367,7 +6367,6 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       {/* CERTIFICATE REGISTRY & QR VERIFICATION TAB */}
       {isAdmin && effectiveAdminPlatform === 'sportech-education' && activeTab === 'certificates' && (
         <CertificateRegistryAdminTab
-          courses={courses}
           selectedService={selectedAdminService}
           adminInfo={{
             uid: user?.uid || 'admin',

@@ -589,7 +589,7 @@ export function createExpressApp(options: ExpressAppOptions = {}) {
   });
 
   // Online payments (task 8.2): the same code as the Cloudflare Worker.
-  app.all(['/api/payments/*', '/api/parent/*', '/api/auth/username-sign-in'], async (req: Request, res: Response) => {
+  app.all(['/api/payments/*', '/api/parent/*', '/api/badges/*', '/api/auth/username-sign-in'], async (req: Request, res: Response) => {
     const origin = `${req.protocol}://${req.get('host')}`;
     const headers = new Headers();
     for (const [key, value] of Object.entries(req.headers)) {
@@ -610,6 +610,7 @@ export function createExpressApp(options: ExpressAppOptions = {}) {
       PESAPAL_CONSUMER_KEY: process.env.PESAPAL_CONSUMER_KEY,
       PESAPAL_CONSUMER_SECRET: process.env.PESAPAL_CONSUMER_SECRET,
       PESAPAL_MODE: process.env.PESAPAL_MODE,
+      BADGE_SIGNING_KEY: process.env.BADGE_SIGNING_KEY,
       TRUSTED_API_ORIGINS: process.env.TRUSTED_API_ORIGINS,
     });
     response.headers.forEach((value, key) => res.setHeader(key, value));

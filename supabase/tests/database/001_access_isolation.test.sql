@@ -157,7 +157,7 @@ $$, '42501', null, 'learner cannot record progress without enrolment');
 
 select is((select count(*)::int from public.certificates), 0,
   'learner cannot list other people''s certificates');
-select is((select count(*)::int from public.get_public_certificate('CERT-1')), 1,
+select is(public.check_document('CERT-1') ->> 'name', 'LEGACY',
   'anyone can verify a certificate by id (QR code)');
 
 -- Educator scope

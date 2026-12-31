@@ -1,7 +1,7 @@
--- A certificate for one finished module, on request; a transcript only with the certificate of the whole course.
+-- A certificate for one finished module, on request. (Courses and transcripts: 037.)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(23);
 insert into public.courses (id, title, slug, service_id, publication_status, is_free, price_ugx, modules) values
  ('c-mc', 'ICT', 'ict-mc', 'code-academy', 'published', true, 0, '[
   {"id":"one","title":"Computer Literacy","code":"NC 111","year":"Year 1","semester":"Semester 1"},
@@ -65,7 +65,7 @@ select is((select count(*)::int from public.certificates where course_id = 'c-mc
 select pg_temp.boss();
 create temp table cert as select id from public.certificates where course_id = 'c-mc'; grant select on cert to public;
 select pg_temp.me(null);
-select is((select module_title from public.get_public_certificate((select id from cert))), 'Computer Literacy', 'but can check one by its number');
+select is(public.check_document((select id from cert)) ->> 'module', 'Computer Literacy', 'but can check one by its number');
 
 -- A result that is approved later shows when the learner opens it again.
 select pg_temp.boss();
@@ -97,28 +97,6 @@ delete from public.certificates where course_id = 'c-mc';
 select pg_temp.me('1');
 select throws_like($$ select pg_temp.ask() $$, '%pay for it%', 'a request that is not confirmed gives nothing');
 
--- Transcripts.
-select pg_temp.boss();
-update public.courses set is_free = true where id = 'c-mc';
-update public.enrolments set status = 'active' where course_id = 'c-mc';
-create function pg_temp.tr(p_type text, p_done int, p_scope text) returns void language sql as $$
- insert into public.transcripts (id, verification_id, user_id, student_name, transcript_type, scope_course_id, scope_label, courses, total_courses_count, completed_units_total,
-  total_units_across_scope, graded_units_count, overall_grade_letter, gpa_scale, academic_standing, status, issued_at, issued_by, issued_by_uid, security_fingerprint, overall_average_percent, cgpa)
- values ('SPT-TRN-T36', 'SPT-TRN-T36', '00000000-0000-4000-8000-0000000003a1', 'Nakato Sarah', p_type, p_scope, 'ICT',
-  jsonb_build_array(jsonb_build_object('courseId', 'c-mc', 'completedUnits', p_done, 'totalUnits', 3, 'completionPercent', round(p_done / 3.0 * 100), 'units', '[]'::jsonb,
-   'courseGradeLetter', 'B', 'courseGpa', 3, 'courseAveragePercent', 78, 'gradedUnitsCount', 1, 'courseStanding', private.standing_for(3))),
-  1, p_done, 3, 1, 'B', '4.00', private.standing_for(3), 'active', now()::text, 'system_transcript', '00000000-0000-4000-8000-0000000003a1', 'x', 78, 3) $$;
-select pg_temp.me('1');
-select throws_like($$ select pg_temp.tr('partial', 2, 'c-mc') $$, '%end of the course%', 'no transcript half way');
-select throws_like($$ select pg_temp.tr('partial', 2, null) $$, '%for one course%', 'and none for several courses together');
-select pg_temp.done('c');
-select throws_like($$ select pg_temp.tr('full', 3, 'c-mc') $$, '%together with the certificate%', 'finished, but the certificate comes first');
-select throws_like($$ insert into public.certificates (id, verification_id, user_id, recipient_name, course_id, course_title, service_id, status, issued_at, issued_by, issued_by_uid, security_fingerprint)
- values ('SPT-COD-COURSE36-AAAA', 'SPT-COD-COURSE36-AAAA', '00000000-0000-4000-8000-0000000003a1', 'Wrong Name', 'c-mc', 'ICT', 'code-academy', 'active', now()::text, 'system_completion', '00000000-0000-4000-8000-0000000003a1', 'x') $$, '%name on a certificate%', 'the check of a course certificate still works');
-select lives_ok($$ insert into public.certificates (id, verification_id, user_id, recipient_name, course_id, course_title, service_id, status, issued_at, issued_by, issued_by_uid, security_fingerprint)
- values ('SPT-COD-COURSE36-AAAA', 'SPT-COD-COURSE36-AAAA', '00000000-0000-4000-8000-0000000003a1', 'Nakato Sarah', 'c-mc', 'ICT', 'code-academy', 'active', now()::text, 'system_completion', '00000000-0000-4000-8000-0000000003a1', 'x') $$, 'the certificate of the course');
-select lives_ok($$ select pg_temp.tr('full', 3, 'c-mc') $$, 'and then its transcript');
-select isnt(pg_temp.ask('two'), 'SPT-COD-COURSE36-AAAA', 'the certificate of a module is another one than that of the course');
 reset role;
 select * from finish();
 rollback;
