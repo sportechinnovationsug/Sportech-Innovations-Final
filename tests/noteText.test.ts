@@ -1,0 +1,78 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { noteRuns, noteWords, readNote, runsText, studyMinutes } from '../src/utils/noteText';
+import { NOTE_PAPERS, notePages, type NoteLook } from '../src/documents/notesLayout';
+import { PT, type Measure, type PaperPage } from '../src/documents/shapes';
+
+const measure: Measure = (text, size) => text.length * size * PT * 0.58;
+const NOTE = `A **ball**, a *net* and \`2 * 3\`.
+
+### What you need
+
+| Item | Number | Why it is there | Who brings it |
+|---|---|---|---|
+| Ball | 1 | To play with | The coach |
+| Uncharacteristically-long-name | 22 | | The team |
+
+1. Warm up.
+2. Play.
+   Then rest.
+
+⚠️ **Warning.** Stop when it hurts.
+
+**Example.** Two teams play.
+
+> Dear coach,
+>
+> Thank you.`;
+const LOOKS: NoteLook[] = (['normal', 'large'] as const).flatMap((size) => (['white', 'cream', 'black'] as const).map((paper) => ({ size, paper })));
+const words = (pages: PaperPage[]) => pages.flatMap((p) => p.shapes.flatMap((s) => (s.kind === 'text' ? [s.text] : []))).join(' ');
+
+test('a note is read in headings, lists, tables and boxes', () => {
+  assert.deepEqual(readNote(NOTE).map((b) => b.kind), ['text', 'heading', 'table', 'list', 'box', 'box', 'quote']);
+  const list = readNote(NOTE)[3];
+  assert.ok(list.kind === 'list' && list.ordered && runsText(list.items[1]) === 'Play. Then rest.');
+  assert.deepEqual(noteRuns('A **ball**, 2 * 3 * 4'), [{ text: 'A ' }, { text: 'ball', strong: true }, { text: ', 2 * 3 * 4' }]);
+  assert.equal(noteRuns('`*.docx` and `?`').filter((r) => r.strong).length, 2);
+});
+
+test('a text without marks stays as it was typed', () => {
+  assert.deepEqual(readNote('First line\nsecond line\n\nNext'), [{ kind: 'text', runs: [{ text: 'First line\nsecond line' }] }, { kind: 'text', runs: [{ text: 'Next' }] }]);
+});
+
+test('the time counts words, not marks, and is never nothing', () => {
+  assert.equal(noteWords('### One two\n\n| three | four |\n|---|---|\n- **five**'), 5);
+  assert.equal(studyMinutes('One'), 1);
+  assert.equal(studyMinutes('word '.repeat(301)), 3);
+});
+
+test('every word of a note is in its PDF, inside the page, in every size and colour', () => {
+  const long = `${NOTE}\n\n${'A sentence that goes on for a while. '.repeat(120)}\n\n${NOTE}`;
+  for (const look of LOOKS) {
+    const pages = notePages({ course: 'C', module: 'M', subModule: '1.1 Sub', topic: 'T', cover: { number: '1.1.1', title: 'A long name of a topic that needs more lines' }, parts: [{ number: '1.1.1.1', title: 'First', text: long }, { number: '1.1.1.2', title: 'Second', text: 'Short.' }] }, look, { measure });
+    const all = words(pages);
+    for (const w of ['ball', 'coach', 'hurts.', 'rest.', 'Short.', 'Number:', `${pages.length} of ${pages.length}`.slice(0, 3)]) assert.ok(all.includes(w), `${w} ${look.size}`);
+    assert.equal((all.match(/while\./g) || []).length, 120);
+    for (const p of pages) for (const s of p.shapes) {
+      if (s.kind !== 'text') continue;
+      const w = measure(s.text, s.size, s.weight);
+      const left = s.align === 'center' ? s.x - w / 2 : s.align === 'right' ? s.x - w : s.x;
+      assert.ok(left > 8 && left + w < p.width - 8, `"${s.text}" ${left} ${left + w} ${look.size}`);
+      assert.ok(s.y > 8 && s.y < 202, `"${s.text}" at ${s.y}`);
+      assert.ok(s.size >= 8, s.text);
+    }
+  }
+});
+
+test('the letters stand out well from every page colour', () => {
+  const light = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((n, v, i) => n + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a: string, b: string) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+  for (const [name, c] of Object.entries(NOTE_PAPERS)) {
+    for (const back of [c.paper, c.box]) {
+      assert.ok(contrast(c.ink, back) >= 12, name);
+      assert.ok(contrast(c.soft, back) >= 7, name);
+      assert.ok(contrast(c.accent, back) >= 5.5, `${name} ${contrast(c.accent, back)}`);
+    }
+    assert.ok(contrast(c.headInk, c.head) >= 12, name);
+  }
+});

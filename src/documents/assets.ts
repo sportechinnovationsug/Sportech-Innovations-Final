@@ -107,8 +107,9 @@ const texture = (name: string): Promise<string | null> => {
 };
 
 /** Only the pictures that the document needs. */
-export async function loadTextures(kind: 'course' | 'module' | 'transcript'): Promise<Textures> {
+export async function loadTextures(kind: 'course' | 'module' | 'transcript' | 'note'): Promise<Textures> {
   if (kind === 'course') return { field: await texture('texture-field') };
+  if (kind === 'note') return { head: await texture('texture-note') };
   if (kind === 'module') return { page: await texture('texture-page') };
   return { head: await texture('texture-head') };
 }

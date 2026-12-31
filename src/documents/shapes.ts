@@ -18,6 +18,8 @@ export interface PaperPage {
   width: number;
   height: number;
   shapes: Shape[];
+  /** The name of the part that this page belongs to. It becomes a bookmark in the PDF. */
+  name?: string;
 }
 
 /** The width of a text in millimetres. */
