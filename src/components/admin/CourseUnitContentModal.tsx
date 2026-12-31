@@ -2143,7 +2143,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                 <div>
                   <h4 className="font-bold text-indigo-900 text-xs flex items-center gap-1.5 mb-1">
                     <Download className="w-4 h-4 text-indigo-600" />
-                    <span>Downloadable Resources, Slides, Documents & Data ({resources.length})</span>
+                    <span>Files, Slides, Documents & Data ({resources.length})</span>
                   </h4>
                   <p className="text-[11px] text-slate-600">
                     Upload documents directly from your computer, link cloud drives (Google Drive, Dropbox, OneDrive), or attach research papers.
@@ -2214,7 +2214,7 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
               {/* Add Resource Form with Local File Upload Dropzone */}
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
                 <span className="font-bold text-slate-900 block text-xs uppercase tracking-wider">
-                  + Add Downloadable Resource
+                  + Add File
                 </span>
 
                 {/* LOCAL FILE UPLOAD DROPZONE */}

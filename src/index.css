@@ -288,6 +288,8 @@
   /* Only the pages of the document, each on its own sheet (src/documents). */
   @page lying { size: A4 landscape; margin: 0; }
   @page standing { size: A4 portrait; margin: 0; }
+  body.content-not-printed:not(.printing-document) > * { display: none !important; }
+  body.content-not-printed:not(.printing-document)::before { content: 'This course content can only be read in the Sportech app.'; font: 600 16pt sans-serif; }
   body.printing-document > * { display: none !important; }
   body.printing-document > .document-print { display: block !important; }
   .document-print .document-sheet > * { margin: 0 !important; }

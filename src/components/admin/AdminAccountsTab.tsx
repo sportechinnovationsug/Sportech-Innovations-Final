@@ -101,6 +101,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
   const [editScopePlatforms, setEditScopePlatforms] = useState<string[]>([]);
   const [editScopeServices, setEditScopeServices] = useState<ServiceId[]>([]);
   const [savingScope, setSavingScope] = useState(false);
+  const [downloadsBusyId, setDownloadsBusyId] = useState<string | null>(null);
 
   // Directory State
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -261,6 +262,21 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
       setFormError(getReadableErrorMessage(err, 'Could not update Admin platform assignment.'));
     } finally {
       setSavingScope(false);
+    }
+  };
+
+  const handleToggleDownloads = async (admin: AdminAccount) => {
+    const allowed = !admin.canDownloadContent;
+    setDownloadsBusyId(admin.id);
+    setFormError(null);
+    try {
+      await educationService.updateAdminDownloads(admin.id, allowed);
+      setTabFeedback(allowed ? `${admin.displayName} may now download course content.` : `${admin.displayName} can no longer download course content.`);
+      await onRefresh();
+    } catch (err) {
+      setFormError(getReadableErrorMessage(err, 'This could not be saved. Please try again.'));
+    } finally {
+      setDownloadsBusyId(null);
     }
   };
 
@@ -923,6 +939,22 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
                       </div>
                     )}
                   </div>
+
+                  {!isRoot && hasEduAccess && (
+                    <label className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-[14px]">
+                      <input
+                        type="checkbox"
+                        checked={admin.canDownloadContent === true}
+                        disabled={downloadsBusyId === admin.id}
+                        onChange={() => void handleToggleDownloads(admin)}
+                        className="mt-0.5 h-5 w-5 shrink-0 accent-[#245BFF]"
+                      />
+                      <span className="min-w-0 text-slate-900">
+                        <span className="block font-semibold">May download course content</span>
+                        <span className="block text-[13px] text-slate-600">PDF notes and other lesson files. Learners, educators and other admins can only read and watch them in the app.</span>
+                      </span>
+                    </label>
+                  )}
 
                   {/* Inline Platform Scope Editor */}
                   {!isRoot && isEditingScope && (

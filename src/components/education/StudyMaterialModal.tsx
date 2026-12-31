@@ -43,6 +43,7 @@ import {
   InteractionTargetContext,
   StudentInstructorFeedbackModal,
 } from './StudentInstructorFeedbackPanel';
+import { playerGuard, useContentDownloads, usePrintGuard } from '../../hooks/useContentDownloads';
 
 interface StudyMaterialModalProps {
   material: LearningMaterial | null;
@@ -76,6 +77,8 @@ export const StudyMaterialModal: React.FC<StudyMaterialModalProps> = ({
   isAlreadyCompleted = false,
 }) => {
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
+  const canDownload = useContentDownloads();
+  usePrintGuard(isOpen && !canDownload);
   const [resumedBanner, setResumedBanner] = useState<string | null>(null);
   const [scrollPercent, setScrollPercent] = useState<number>(0);
   const [hasScrolledToEnd, setHasScrolledToEnd] = useState<boolean>(false);
@@ -1065,6 +1068,7 @@ export const StudyMaterialModal: React.FC<StudyMaterialModalProps> = ({
                     ref={videoRef}
                     src={parsedMedia.embedUrl}
                     controls
+                    {...playerGuard(canDownload)}
                     className="w-full max-h-80"
                     onPlay={() => {
                       lastVideoTickRef.current = Date.now();
@@ -1162,6 +1166,7 @@ export const StudyMaterialModal: React.FC<StudyMaterialModalProps> = ({
                       ref={audioRef}
                       src={parsedMedia.embedUrl || material.mediaUrl}
                       controls
+                      {...playerGuard(canDownload)}
                       className="w-full"
                       onPlay={() => {
                         lastAudioTickRef.current = Date.now();
