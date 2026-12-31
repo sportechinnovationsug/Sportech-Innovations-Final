@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { CircleHelp, TriangleAlert } from 'lucide-react';
 import { NOTE_PAPERS, type NoteLook } from '../../documents/notesLayout';
-import { readNote, type NoteBlock, type Run } from '../../utils/noteText';
+import { readNote, runsText, type NoteBlock, type Run } from '../../utils/noteText';
 
 const Runs: React.FC<{ runs: Run[] }> = ({ runs }) => (
   <>
@@ -42,20 +42,23 @@ export const NoteText: React.FC<{ text: string; look: NoteLook }> = ({ text, loo
       }
       case 'table': {
         // On a narrow screen each row becomes a small list, so nobody has to push a table sideways.
-        const wide = isLarge ? 'hidden lg:table' : b.head.length > 2 ? 'hidden md:table' : 'hidden sm:table';
-        const small = isLarge ? 'lg:hidden' : b.head.length > 2 ? 'md:hidden' : 'sm:hidden';
+        // A table of numbers and short words stays a table: its columns are the point of it.
+        const isShort = !isLarge && b.head.length <= 4 && [b.head, ...b.rows].every((row) => row.every((cell) => runsText(cell).length <= 18));
+        const pad = isShort ? 'px-1.5 sm:px-3' : 'px-3';
+        const wide = isShort ? 'hidden min-[430px]:table text-[0.86em] sm:text-[1em]' : isLarge ? 'hidden lg:table' : b.head.length > 2 ? 'hidden md:table' : 'hidden sm:table';
+        const small = isShort ? 'min-[430px]:hidden' : isLarge ? 'lg:hidden' : b.head.length > 2 ? 'md:hidden' : 'sm:hidden';
         return (
           <React.Fragment key={i}>
             <table className={`${wide} w-full border-collapse text-left`}>
               <thead>
                 <tr style={{ background: c.head, color: c.headInk }}>
-                  {b.head.map((h, n) => <th key={n} scope="col" className="px-3 py-2 align-top font-semibold"><Runs runs={h} /></th>)}
+                  {b.head.map((h, n) => <th key={n} scope="col" className={`${pad} py-2 align-top font-semibold`}><Runs runs={h} /></th>)}
                 </tr>
               </thead>
               <tbody>
                 {b.rows.map((row, r) => (
                   <tr key={r} className="border-b" style={{ borderColor: c.line }}>
-                    {row.map((cell, n) => (n ? <td key={n} className="px-3 py-2 align-top wrap-break-word"><Runs runs={cell} /></td> : <th key={n} scope="row" className="px-3 py-2 align-top font-semibold wrap-break-word"><Runs runs={cell} /></th>))}
+                    {row.map((cell, n) => (n ? <td key={n} className={`${pad} py-2 align-top wrap-break-word`}><Runs runs={cell} /></td> : <th key={n} scope="row" className={`${pad} py-2 align-top font-semibold wrap-break-word`}><Runs runs={cell} /></th>))}
                   </tr>
                 ))}
               </tbody>
