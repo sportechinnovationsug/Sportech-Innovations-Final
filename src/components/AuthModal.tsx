@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { auth } from '../backend/compat/instances';
-import { getActionableErrorDetails } from '../firebase/errors';
+import { getReadableErrorMessage, getActionableErrorDetails } from '../firebase/errors';
 import { InnovationsServiceItem, ServiceId } from '../types';
 import { educationService } from '../services/educationService';
 import { BrandMedallion, MilkTexture, medallionZoom } from './common/BrandSurfaces';
@@ -679,6 +679,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           break;
         case 'auth/email-already-in-use':
           customMsg = 'An account with this email already exists. Click "Sign In" to continue or use "Forgot password?" if needed.';
+          break;
+        case 'auth/leaked-password':
+          customMsg = getReadableErrorMessage(err);
           break;
         case 'auth/weak-password':
           customMsg = `Password is too weak. Use at least ${PASSWORD_MIN_LENGTH} characters including uppercase, lowercase, a number, and a symbol.`;

@@ -570,7 +570,19 @@ async function sbSignInWithEmailAndPassword(authArg: unknown, email: string, pas
   const sbAuth = asSbAuth(authArg);
   const { data, error } = await sbAuth.client.auth.signInWithPassword({ email, password });
   if (error) throw toAppError(error);
-  return finishPasswordSignIn(sbAuth, data.user);
+  const signedIn = await finishPasswordSignIn(sbAuth, data.user);
+  // Leaked-password protection lets the person in, and says that the password is on a list of stolen ones.
+  if (!sbAuth.isolated && data.weakPassword?.reasons?.includes('pwned')) {
+    noticeOnceAppIsReady({
+      severity: 'warning',
+      title: 'Change Your Password',
+      message: 'Your password is in a list of passwords that were stolen from other websites. Someone could use it to enter your account.',
+      userTaskPrompt: 'Open Profile and settings, then Security & 2FA, and choose a new password.',
+      source: 'supabase.auth',
+      dedupeKey: 'auth-leaked-password-in-use',
+    });
+  }
+  return signedIn;
 }
 
 async function sbCreateUserWithEmailAndPassword(authArg: unknown, email: string, password: string) {
@@ -653,9 +665,17 @@ async function sbUpdateProfile(user: CompatUser, profile: { displayName?: string
   if (updated.user) user.apply(updated.user);
 }
 
-async function sbUpdatePassword(user: CompatUser, newPassword: string) {
-  const { error } = await getSupabaseAuth().client.auth.updateUser({ password: newPassword });
+/** Works with and without the setting "Require current password when changing password". */
+export async function savePassword(client: Pick<SupabaseClient, 'auth'>, newPassword: string, currentPassword?: string): Promise<void> {
+  let { error } = await client.auth.updateUser({ password: newPassword });
+  if (error && currentPassword && /current[_ ]password/i.test(`${error.code || ''} ${error.message}`)) {
+    ({ error } = await client.auth.updateUser({ password: newPassword, current_password: currentPassword }));
+  }
   if (error) throw toAppError(error);
+}
+
+async function sbUpdatePassword(user: CompatUser, newPassword: string, currentPassword?: string) {
+  await savePassword(getSupabaseAuth().client, newPassword, currentPassword);
   safeSession()?.removeItem(RECOVERY_PENDING_KEY);
   void user;
 }
@@ -866,7 +886,8 @@ export const signOut = sbSignOut as unknown as typeof fa.signOut;
 export const sendPasswordResetEmail = sbSendPasswordResetEmail as unknown as typeof fa.sendPasswordResetEmail;
 export const sendEmailVerification = sbSendEmailVerification as unknown as typeof fa.sendEmailVerification;
 export const updateProfile = sbUpdateProfile as unknown as typeof fa.updateProfile;
-export const updatePassword = sbUpdatePassword as unknown as typeof fa.updatePassword;
+/** The third value is the current password, for when the server asks for it. */
+export const updatePassword = sbUpdatePassword as unknown as (user: Parameters<typeof fa.updatePassword>[0], newPassword: string, currentPassword?: string) => Promise<void>;
 export const reauthenticateWithCredential = sbReauthenticateWithCredential as unknown as typeof fa.reauthenticateWithCredential;
 export const reauthenticateWithPopup = sbReauthenticateWithPopup as unknown as typeof fa.reauthenticateWithPopup;
 export const deleteUser = sbDeleteUser as unknown as typeof fa.deleteUser;

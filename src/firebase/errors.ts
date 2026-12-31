@@ -598,6 +598,30 @@ export function getActionableErrorDetails(
     };
   }
 
+  if (combined.includes('auth/leaked-password')) {
+    return {
+      title: 'Choose Another Password',
+      locationLabel: 'Account Security · Password Field',
+      message: 'This password is in a list of passwords that were stolen from other websites, so it is not safe. Please choose another one.',
+      technicalDetails: 'Refused by leaked-password protection.',
+      userTaskPrompt: 'Choose a password that you use nowhere else.',
+      severity: 'warning',
+      dedupeKey: 'auth-leaked-password',
+    };
+  }
+
+  if (combined.includes('auth/same-password')) {
+    return {
+      title: 'Choose A New Password',
+      locationLabel: 'Account Security · Password Field',
+      message: 'This is the password you already have. Please choose a different one.',
+      technicalDetails: 'The new password is the same as the old one.',
+      userTaskPrompt: 'Choose a password that is different from your current one.',
+      severity: 'warning',
+      dedupeKey: 'auth-same-password',
+    };
+  }
+
   if (combined.includes('auth/weak-password')) {
     return {
       title: 'Stronger Password Required',

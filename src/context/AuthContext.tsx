@@ -1997,7 +1997,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Preserve browser transient user activation if reauthentication launches a Google popup
     void notifyServerSecurityCheck('password_change', current.email, 'attempt').catch(() => {});
     await reauthenticateUser(currentPassword);
-    await updatePassword(current, newPassword);
+    await updatePassword(current, newPassword, currentPassword);
 
     const nowIso = new Date().toISOString();
     sessionPasswordChangedAtRef.current = nowIso;
