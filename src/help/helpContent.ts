@@ -93,7 +93,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
         'Sign in.',
       ] },
       { h: 'Rules for the password' },
-      { list: ['At least 12 characters', 'A capital letter, a small letter, a number and a sign such as ! or #', 'Not your own name or a common word'] },
+      { list: ['At least 12 characters', 'A capital letter, a small letter, a number and a sign such as ! or #', 'Not your own name or a common word', 'Not a password that was stolen from another website. We check this for you, and ask you to choose another one'] },
       { note: 'Are you under 18? A parent or guardian must agree first. See “I am under 18. How do I join?”.' },
     ],
     actions: [{ label: 'Create an account', do: 'sign-up' }], related: ['no-email', 'under-18-join', 'sign-in-problem'],

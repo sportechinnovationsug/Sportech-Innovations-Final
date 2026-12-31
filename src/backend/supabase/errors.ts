@@ -58,7 +58,7 @@ const AUTH_CODE_MAP: Readonly<Record<string, string>> = {
   provider_disabled: 'auth/operation-not-allowed',
   signup_disabled: 'auth/operation-not-allowed',
   email_provider_disabled: 'auth/operation-not-allowed',
-  same_password: 'auth/weak-password',
+  same_password: 'auth/same-password',
   not_admin: 'permission-denied',
 };
 
@@ -70,6 +70,8 @@ type RawError = {
   status?: unknown;
   name?: unknown;
   __isAuthError?: boolean;
+  /** Why Supabase refuses a password: length, characters or pwned (in a list of stolen passwords). */
+  reasons?: unknown;
 };
 
 function isNetworkFailure(message: string): boolean {
@@ -93,6 +95,10 @@ export function toAppError(error: unknown, fallbackMessage = 'Request failed.'):
   let code = 'unknown';
   if (isAuthError) {
     code = AUTH_CODE_MAP[rawCode] || (status === 429 ? 'auth/too-many-requests' : 'auth/internal-error');
+    // Leaked-password protection (Auth settings): the rules of the app are met, but the password was stolen somewhere.
+    if (code === 'auth/weak-password' && Array.isArray(raw.reasons) && raw.reasons.length === 1 && raw.reasons[0] === 'pwned') code = 'auth/leaked-password';
+    // "Current password required": not about the email address.
+    if (code === 'auth/invalid-email' && /current[_ ]password/i.test(message)) code = 'auth/requires-recent-login';
     if (code === 'auth/internal-error' && /invalid login credentials/i.test(message)) {
       code = 'auth/invalid-credential';
     }
