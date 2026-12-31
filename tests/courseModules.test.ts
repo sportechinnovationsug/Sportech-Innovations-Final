@@ -110,6 +110,6 @@ test('drop-down lists put sub-modules under the name of their module', () => {
   assert.match(out, /<optgroup label="Module 1: lit"><option value="lit-1">1\.1 lit-1<\/option><option value="lit-2">1\.2 lit-2<\/option><\/optgroup>/);
   assert.equal(out.match(/<option /g)?.length, units.length);
   assert.doesNotMatch(html({}, [unit('a')]), /optgroup/);
-  for (const f of ['educator/LearningMaterialModal', 'educator/CourseSuggestionsTab', 'live/LiveLectureClassroomModal', 'admin/LiveLecturesTab', 'admin/CourseInteractionsTab'])
+  for (const f of ['educator/MaterialPlacePicker', 'educator/CourseSuggestionsTab', 'live/LiveLectureClassroomModal', 'admin/LiveLecturesTab', 'admin/CourseInteractionsTab'])
     assert.match(fs.readFileSync(`src/components/${f}.tsx`, 'utf8'), /<ModuleUnitOptions /, f);
 });

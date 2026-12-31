@@ -1361,14 +1361,14 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
 
               <div>
                 <label className="block font-bold text-slate-900 mb-1">
-                  In-Depth Module Reading Text & Instructional Content *
+                  Introduction (optional)
                 </label>
-                <p className="text-[11px] text-slate-500 mb-1">
-                  Detailed pedagogical lecture notes, conceptual breakdowns, historical context, and methodological steps.
+                <p className="text-[13px] text-slate-600 mb-1">
+                  A short welcome to this part. Write the lesson notes in the <strong>Topics</strong> tab: in the sub-topics, or in the topic when it has none.
                 </p>
                 <textarea
                   rows={8}
-                  placeholder="Write comprehensive pedagogical study material..."
+                  placeholder="What the learner will be able to do after this part"
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 resize-y focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600 font-sans leading-relaxed"
@@ -1505,10 +1505,12 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
 
                 <div>
                   <label className="block font-bold text-slate-900 text-xs mb-1">
-                    In-Depth Topic Study Content & Pedagogical Notes *
+                    {topicSubtopics.length > 0 ? 'Introduction to the topic (optional)' : 'Notes of this topic'}
                   </label>
-                  <p className="text-[11px] text-slate-500 mb-1.5">
-                    Write detailed instructional content for this particular topic: conceptual explanations, tactical board breakdowns, code blocks, protocols, or step-by-step instructions.
+                  <p className="text-[13px] text-slate-600 mb-1.5">
+                    {topicSubtopics.length > 0
+                      ? 'This topic has sub-topics, so write the notes in each sub-topic below.'
+                      : 'Learners read these notes to the end before they can complete this part. A big topic? Add sub-topics below and write the notes there.'}
                   </p>
                   <textarea
                     rows={6}
@@ -1607,14 +1609,14 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
 
                   <div>
                     <label className="block text-[10px] font-semibold text-slate-700 mb-0.5">
-                      Subtopic Study Notes
+                      Notes of this sub-topic
                     </label>
                     <textarea
-                      rows={2}
+                      rows={8}
                       placeholder="Key concepts, instructions, or tactical cues for this subtopic..."
                       value={newSubtopic.content || ''}
                       onChange={(e) => setNewSubtopic((prev) => ({ ...prev, content: e.target.value }))}
-                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 resize-none"
+                      className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-[14px] leading-relaxed text-slate-900 resize-y"
                     />
                   </div>
 
@@ -1776,11 +1778,15 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                                     <span>{top.duration}</span>
                                   </span>
                                 )}
-                                {top.content && (
-                                  <span className="px-1.5 py-0.2 rounded text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
-                                    Full Content Authored
-                                  </span>
-                                )}
+                                {(() => {
+                                  const places = top.subtopics?.length ? top.subtopics.map((x) => x.content) : [top.content];
+                                  const written = places.filter((x) => x?.trim()).length;
+                                  return (
+                                    <span className={`px-2 py-0.5 rounded text-[12px] border font-semibold ${written === places.length ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-900 border-amber-200'}`}>
+                                      {top.subtopics?.length ? `Notes in ${written} of ${places.length} sub-topics` : written ? 'Notes written' : 'No notes yet'}
+                                    </span>
+                                  );
+                                })()}
                               </div>
                               {top.description && (
                                 <p className="text-[11px] text-slate-600 leading-relaxed">

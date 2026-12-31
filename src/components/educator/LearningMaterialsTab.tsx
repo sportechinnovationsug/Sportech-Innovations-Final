@@ -427,7 +427,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
                       <span>Course: {mat.courseTitle || matchedCourse?.title || mat.courseId}</span>
                       {mat.lessonTitle && (
                         <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#245BFF]/10 text-[#245BFF] border border-[#245BFF]/30 font-semibold">
-                          Module: {mat.lessonTitle}
+                          {mat.moduleId ? mat.lessonTitle : `In: ${mat.lessonTitle}`}
                         </span>
                       )}
                       {(mat.year || mat.semester) && (
@@ -438,7 +438,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
                       {mat.topicTitle && (
                         <span className="px-1.5 py-0.5 rounded text-[10px] bg-black/5 text-black/70 border border-black/10 font-semibold flex items-center gap-1">
                           <Layers className="w-3 h-3 text-black/70" />
-                          <span>Topic: {mat.topicTitle}</span>
+                          <span>Topic: {[mat.topicTitle, mat.subtopicTitle].filter(Boolean).join(', ')}</span>
                         </span>
                       )}
                       {mat.mediaUrl && (

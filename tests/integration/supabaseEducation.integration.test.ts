@@ -235,6 +235,7 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     await S.saveLearningMaterial({
       id: materialId,
       courseId,
+      lessonId: lessons[0].id,
       courseTitle: course.title,
       serviceId: 'code-academy',
       title: 'Assignment 1',
