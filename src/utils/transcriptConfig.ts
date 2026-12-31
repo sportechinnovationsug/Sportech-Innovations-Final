@@ -1,10 +1,4 @@
 import { getSiteOrigin } from './siteOrigin';
-import { GRADES, PASS_MARK } from './gradeScale';
-
-export const TRANSCRIPT_GRADING_LEGEND = [
-  ...GRADES.map((g) => ({ grade: g.grade as string, range: g.grade === 'F' ? `below ${PASS_MARK}%` : `${g.from}–${g.to}%`, points: g.points.toFixed(1), label: g.meaning })),
-  { grade: 'P', range: 'Ungraded', points: '—', label: 'Module Completed (Credit)' },
-];
 
 export function normalizeTranscriptId(rawInput: string): string {
   const trimmed = (rawInput || '').trim();

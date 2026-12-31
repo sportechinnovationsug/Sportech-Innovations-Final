@@ -270,7 +270,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'transcript', topic: 'learning', title: 'Get a transcript of my results',
     summary: 'At the end of the course, with your certificate', words: 'record results gpa partial full document',
     body: [
-      { p: 'A transcript lists every module of the course with its parts and your marks. In the result of the course, longer modules count more. You get it at the end of the course, together with the certificate of that course.' },
+      { p: 'A transcript is one page. It lists every module of the course with its hours, mark, grade and points, the GPA of each semester, your CGPA and the class of the award. In the result of the course, longer modules count more. You get it at the end of the course, together with the certificate of that course.' },
       { steps: ['Finish every module of the course and hand in every module assessment.', 'Open **My courses**.', 'On the finished course, press **Full transcript (GPA)**.'] },
       { p: '**Who sees your marks:** someone who checks your document sees your name, the course and the date. They see the marks only when you tick **Show my marks when someone checks this document**. The marks of a child always stay private.' },
       { p: 'Do you need proof before that? Ask for the certificate of a module that you finished.' },

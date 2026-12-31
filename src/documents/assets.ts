@@ -171,5 +171,5 @@ export async function loadTextures(kind: 'course' | 'module' | 'transcript' | 'n
   if (kind === 'course') return { field: await texture('texture-field') };
   if (kind === 'note') return { head: await texture('texture-note') };
   if (kind === 'module') return { page: await texture('texture-page') };
-  return { head: await texture('texture-head') };
+  return { head: await texture('texture-transcript') };
 }

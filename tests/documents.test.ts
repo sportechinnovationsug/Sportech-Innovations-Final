@@ -73,23 +73,28 @@ test('a cancelled document and a sample say so', () => {
   assert.match(words([certificatePage(cert, { ...extras, isSample: true })]).join(' '), /Sample, not valid/);
 });
 
-test('a transcript of a long course has every module and part once, with page numbers', () => {
-  const modules = Array.from({ length: 30 }, (_, i) => ({
-    number: String(i + 1), title: `Module title ${i + 1}`, code: `TD ${i + 1}`, term: `Year ${1 + Math.floor(i / 15)}, Semester ${1 + (Math.floor(i / 8) % 2)}`,
-    percent: i % 3 ? 70 : undefined, letter: i % 3 ? 'B' : 'P', gradePoint: i % 3 ? 3 : undefined, parts: Array.from({ length: 5 }, (_x, n) => ({ number: `${i + 1}.${n + 1}`, title: `Part ${n + 1} of the module` })),
-  }));
-  const tr = {
-    id: 'T', verificationId: 'SPT-TRN-FUL-0A1B2C3-0123456789AB', studentName: 'Nakato', scopeLabel: 'ICT', status: 'active', issuedAt: '2026-12-31T08:00:00Z', overallAveragePercent: 70, overallGradeLetter: 'B', cgpa: 3,
-    academicStanding: 'Second Class Upper Standing', completedUnitsTotal: 150, courses: [{ courseId: 'c', courseTitle: 'ICT Diploma', serviceId: 'code-academy', modules }],
-  } as unknown as IssuedTranscript;
-  const pages = transcriptPages(tr, extras);
-  assert.ok(pages.length > 1);
-  pages.forEach(inside);
-  const all = words(pages);
-  for (const m of modules) assert.equal(all.filter((t) => t === m.title).length, 1, m.title);
-  assert.equal(all.join(' ').match(/Part \d of the module/g)!.length, 150);
-  pages.forEach((p, i) => assert.ok(words([p]).includes(`Page ${i + 1} of ${pages.length}`)));
-  assert.match(all.join(' '), /70%, grade B/);
+test('a transcript is always one page: every module once, the GPA of each semester and the class', () => {
+  const long = 'Advanced Scientific Tactical Periodisation, Youth Player Development and Performance Analysis for Regional Academy Coaches';
+  for (const count of [1, 6, 19, 26, 40]) {
+    const modules = Array.from({ length: count }, (_, i) => ({
+      number: String(i + 1), title: i === 4 ? long : `Module title ${i + 1}`, code: `NCITM${111 + i}, NCITM${211 + i}`, term: `Year ${1 + Math.floor((i * 2) / count)}, Semester ${1 + (Math.floor((i * 4) / count) % 2)}`,
+      hours: 60, percent: i % 3 ? 70 : undefined, letter: i % 3 ? 'B' : 'P', gradePoint: i % 3 ? 4 : undefined, parts: [{ number: '1.1', title: 'A part' }],
+    }));
+    const tr = {
+      id: 'T', verificationId: 'SPT-TRN-FUL-0A1B2C3-0123456789AB', studentName: 'Nabukeera Nantongo Kyomuhendo Elizabeth Margaret Namubiru', scopeLabel: 'ICT', status: 'active', issuedAt: '2026-12-31T08:00:00Z', overallAveragePercent: 70, overallGradeLetter: 'B', cgpa: 4,
+      academicStanding: 'Second Class, Upper Division (Credit)', completedUnitsTotal: 150, courses: [{ courseId: 'c', courseTitle: 'ICT Diploma', serviceId: 'code-academy', modules, terms: [{ term: 'Year 1, Semester 1', gpa: 4 }] }],
+    } as unknown as IssuedTranscript;
+    const pages = transcriptPages(tr, extras);
+    assert.equal(pages.length, 1, `${count} modules`);
+    inside(pages[0]);
+    const all = words(pages);
+    for (const m of modules) if (m.title !== long) assert.equal(all.filter((t) => t === m.title).length, 1, m.title);
+    if (count > 4) assert.ok(all.join(' ').includes('Regional Academy Coaches'));
+    const rows = pages[0].shapes.flatMap((s) => (s.kind === 'text' && /^Module title/.test(s.text) ? [s] : []));
+    rows.slice(1).forEach((r, i) => assert.ok(r.y - rows[i].y >= r.size * PT, 'the lines do not touch'));
+    assert.ok(rows.at(-1)!.y < 211 && rows.every((r) => r.size >= 5.4), `${count}: ${rows[0].size}`);
+    assert.match(all.join(' '), /Semester GPA 4\.00.*70%, grade B.*4\.00 of 5\.00.*Second Class, Upper Division \(Credit\)/);
+  }
 });
 
 test('a long word is broken, not lost', () => {

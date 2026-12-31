@@ -275,7 +275,7 @@ begin
 end;
 $$;
 
--- As before. The grade points are out of 5.
+-- As before, with the GPA of each semester. The grade points are out of 5.
 create or replace function public.issue_transcript(p_course_id text)
 returns public.transcripts
 language plpgsql volatile security definer set search_path = ''
@@ -300,7 +300,7 @@ begin
   entry := jsonb_build_array(jsonb_strip_nulls(jsonb_build_object('courseId', p_course_id, 'courseTitle', cert.course_title, 'serviceId', cert.service_id,
     'category', cert.category, 'completedUnits', cert.completed_units_count, 'totalUnits', cert.total_units_count, 'completionPercent', 100,
     'gradedUnitsCount', (r ->> 'marked')::int, 'courseAveragePercent', pct, 'courseGradeLetter', coalesce(private.grade_letter_for(pct), 'P'), 'courseGpa', gpa,
-    'courseStanding', private.standing_for(gpa), 'units', '[]'::jsonb, 'modules', r -> 'modules')));
+    'courseStanding', private.standing_for(gpa), 'units', '[]'::jsonb, 'modules', r -> 'modules', 'terms', r -> 'terms')));
 
   select * into tr from public.transcripts x where x.user_id = me and x.scope_course_id = p_course_id;
   if found then
