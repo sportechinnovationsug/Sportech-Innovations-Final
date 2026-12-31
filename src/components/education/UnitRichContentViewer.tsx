@@ -54,6 +54,8 @@ import { learningSessionTracker, calculateEducationalPacing } from '../../utils/
 import { resolveTargetInstructor, collectAvailableUnitInstructors } from '../../utils/instructorResolver';
 import { isGradeApprovedForLearner, isGradeRevisionApproved } from '../../utils/approvalHelpers';
 import { extractNormalizedQualitySpec, resolveTopicSubtopics } from '../../utils/curriculumQuality';
+import { exercisePartId, noteParts, quizPartId, textPartId, topicPartId } from '../../utils/studyParts';
+import { NoteReader, ReadMark, SubTopicNote } from './NoteReader';
 
 interface UnitRichContentViewerProps {
   lesson: Lesson;
@@ -100,13 +102,50 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
   onAutoOpenHandled,
   isStaffView = false,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<'materials' | 'text' | 'topics' | 'videos' | 'audios' | 'resources' | 'books' | 'links' | 'exercises' | 'quiz' | 'qa'>('materials');
+  const [activeSubTab, setActiveSubTab] = useState<'materials' | 'text' | 'topics' | 'videos' | 'audios' | 'resources' | 'books' | 'links' | 'exercises' | 'quiz' | 'qa'>(lesson.topics?.length ? 'topics' : 'materials');
   const [materialGroupFilter, setMaterialGroupFilter] = useState<'all' | 'documents' | 'videos' | 'audios' | 'assignments' | 'tests'>('all');
   
   // MCQ state: record user selected option index and whether checked
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
   const [showResults, setShowResults] = useState<Record<string, boolean>>({});
   const [expandedTopicId, setExpandedTopicId] = useState<string | null>(null);
+  const [openNoteId, setOpenNoteId] = useState<string | null>(null);
+
+  // The notes of the sub-module, one after another. Reading each one to its end is what completes the sub-module.
+  const notes = noteParts(lesson, number);
+  const isNoteRead = (id: string) => Boolean(readMaterialIds?.has(id));
+  const notesRead = notes.filter((n) => isNoteRead(n.id)).length;
+  const openNote = (id: string) => {
+    const part = notes.find((n) => n.id === id);
+    if (!part) return;
+    setActiveSubTab(part.topicId ? 'topics' : 'text');
+    setExpandedTopicId(part.topicId || null);
+    setOpenNoteId(part.id);
+    window.setTimeout(() => document.getElementById(`note-${part.id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+  };
+  const reader = (id: string) => {
+    const i = notes.findIndex((n) => n.id === id);
+    const next = notes[i + 1];
+    return i < 0 ? null : (
+      <NoteReader
+        key={id}
+        part={notes[i]}
+        isRead={isNoteRead(id)}
+        onRead={isStaffView ? undefined : onMarkRead}
+        next={next}
+        onNext={next ? () => openNote(next.id) : undefined}
+      />
+    );
+  };
+
+  // Another sub-module starts at its own notes.
+  useEffect(() => {
+    setActiveSubTab(lesson.topics?.length ? 'topics' : 'materials');
+    setExpandedTopicId(null);
+    setOpenNoteId(null);
+    setSelectedAnswers({});
+    setShowResults({});
+  }, [lesson.courseId, lesson.id]);
 
   // In-App Media Reader & Player State
   const [activeMediaToView, setActiveMediaToView] = useState<InAppMediaItem | null>(null);
@@ -186,13 +225,22 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
     return !isAssessment && m.courseId === lesson.courseId;
   });
 
+  const unitSpecOfText = extractNormalizedQualitySpec(lesson);
+  // Tasks that are about the whole sub-module. A task about one topic stands in that topic.
+  const taskCount =
+    unitMaterials.filter((m) => !m.topicId && !m.topicTitle && (m.isGradable || ['assignment', 'quiz', 'test', 'project', 'question'].includes(m.type))).length +
+    (lesson.exercises?.length || 0) + (lesson.quizQuestions?.length ? 1 : 0);
+  const hasText =
+    Boolean(lesson.content?.trim()) || !(lesson.topics || []).length || Boolean(lesson.keyTakeaways?.length) ||
+    unitSpecOfText.learningOutcomes.length + unitSpecOfText.competences.length + unitSpecOfText.learningTools.length > 0;
+
   const documentMaterials = unitMaterials.filter(
     (m) => m.type === 'document' || m.type === 'tactical_diagram'
   );
   const videoMaterials = unitMaterials.filter((m) => m.type === 'video');
   const audioMaterials = unitMaterials.filter((m) => m.type === 'audio');
   const assignmentMaterials = unitMaterials.filter(
-    (m) => m.type === 'assignment' || m.type === 'project'
+    (m) => m.type === 'assignment' || m.type === 'project' || m.type === 'question'
   );
   const testMaterials = unitMaterials.filter(
     (m) => m.type === 'test' || m.type === 'quiz'
@@ -300,10 +348,11 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
   };
 
   const handleCheckAnswer = (questionId: string) => {
-    setShowResults((prev) => ({
-      ...prev,
-      [questionId]: true,
-    }));
+    const checked = { ...showResults, [questionId]: true };
+    setShowResults(checked);
+    // The quiz of the sub-module is done when every question was answered and checked.
+    const own = lesson.quizQuestions || [];
+    if (!isStaffView && own.length > 0 && own.every((q) => checked[q.id])) onMarkRead?.(quizPartId(lesson));
   };
 
   const calculateQuizScore = () => {
@@ -317,6 +366,27 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
   };
 
   const score = calculateQuizScore();
+
+  // An exercise that is written in the sub-module has nothing to hand in: the learner does it and says so.
+  const doneButton = (ex: UnitExercise) => {
+    if (isStaffView || !onMarkRead || !(lesson.exercises || []).some((e) => e.id === ex.id)) return null;
+    const id = exercisePartId(lesson, ex.id);
+    return isNoteRead(id) ? (
+      <p className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-emerald-800">
+        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+        You have done this exercise
+      </p>
+    ) : (
+      <button
+        type="button"
+        onClick={() => onMarkRead(id)}
+        className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[12px] border border-[#245BFF] bg-white px-4 text-[14px] font-semibold text-[#245BFF] hover:bg-[#EEF2FF]"
+      >
+        <Check className="h-4 w-4" aria-hidden="true" />
+        I have done this exercise
+      </button>
+    );
+  };
 
   // Auto-open specific material when learner clicks "Resume From Where You Left Off"
   useEffect(() => {
@@ -523,26 +593,6 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
 
       {/* Unit Sub-tabs bar */}
       <div className="flex items-center gap-1 border-b border-[#E2E2DC] flex-wrap text-[14px]" role="group" aria-label="Study sections">
-        <button
-          type="button"
-          onClick={() => setActiveSubTab('materials')}
-          aria-pressed={activeSubTab === 'materials'}
-          className={subTabClass(activeSubTab === 'materials')}
-        >
-          <BookOpen className="w-4 h-4" aria-hidden="true" />
-          <span>All materials ({unitMaterials.length + videos.length + resources.length + books.length + links.length + exercises.length + quizQuestions.length})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveSubTab('text')}
-          aria-pressed={activeSubTab === 'text'}
-          className={subTabClass(activeSubTab === 'text')}
-        >
-          <FileText className="w-4 h-4" aria-hidden="true" />
-          <span>Text</span>
-        </button>
-
         {topics.length > 0 && (
           <button
             type="button"
@@ -554,6 +604,28 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
             <span>Topics ({topics.length})</span>
           </button>
         )}
+
+        {hasText && (
+        <button
+          type="button"
+          onClick={() => setActiveSubTab('text')}
+          aria-pressed={activeSubTab === 'text'}
+          className={subTabClass(activeSubTab === 'text')}
+        >
+          <FileText className="w-4 h-4" aria-hidden="true" />
+          <span>Text</span>
+        </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setActiveSubTab('materials')}
+          aria-pressed={activeSubTab === 'materials'}
+          className={subTabClass(activeSubTab === 'materials')}
+        >
+          <BookOpen className="w-4 h-4" aria-hidden="true" />
+          <span>All materials ({unitMaterials.length + videos.length + resources.length + books.length + links.length + exercises.length + quizQuestions.length})</span>
+        </button>
 
         {videos.length > 0 && (
           <button
@@ -1699,6 +1771,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                           <strong>Coach Hint:</strong> {ex.hints[0]}
                         </div>
                       )}
+                      {doneButton(ex)}
                     </div>
                   ))}
                 </div>
@@ -1844,9 +1917,9 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
               <FileText className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
               <span>Text</span>
             </h4>
-            <p className="leading-relaxed text-slate-700 whitespace-pre-line text-xs sm:text-sm">
-              {lesson.content || 'The text is being written.'}
-            </p>
+            <div id={`note-${textPartId(lesson)}`} className="scroll-mt-3">
+              {reader(textPartId(lesson)) || <p className="text-[14px] text-[#5E6168]">The text is coming soon.</p>}
+            </div>
           </div>
 
           {lesson.keyTakeaways && lesson.keyTakeaways.length > 0 && (
@@ -1919,6 +1992,22 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
       {/* SUB-TAB 2: TOPICS (SUB-UNITS) */}
       {activeSubTab === 'topics' && (
         <div className="space-y-3">
+          {!isStaffView && notes.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[14px]">
+              <span className="font-semibold text-black">
+                {notesRead} of {notes.length} notes read
+              </span>
+              {notesRead < notes.length && (
+                <button
+                  type="button"
+                  onClick={() => openNote((notes.find((n) => !isNoteRead(n.id)) || notes[0]).id)}
+                  className="min-h-[40px] cursor-pointer font-semibold text-[#245BFF] hover:underline"
+                >
+                  {notesRead ? 'Continue reading' : 'Start reading'}
+                </button>
+              )}
+            </div>
+          )}
           {topics.length === 0 ? (
             <div className="py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
               No topics currently assigned to this {wordFor(number)}.
@@ -1926,6 +2015,8 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           ) : (
             topics.map((topic, idx) => {
               const isExpanded = expandedTopicId === topic.id;
+              const topicNotes = notes.filter((n) => n.topicId === topic.id);
+              const topicState = !topicNotes.length ? 'soon' : topicNotes.every((n) => isNoteRead(n.id)) ? 'read' : 'todo';
               const matchesTopic = (m: LearningMaterial) =>
                 Boolean(
                   (m.topicId && m.topicId === topic.id) ||
@@ -1954,7 +2045,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                         {partNumber(number, idx)}
                       </span>
                       <div className="min-w-0">
-                        <h5 className="font-bold text-slate-900 text-xs min-w-0 wrap-break-word">{topic.title}</h5>
+                        <h5 className="font-bold text-black text-[15px] leading-snug min-w-0 wrap-break-word">{topic.title}</h5>
                         {topic.duration && (
                           <div className="text-[10px] text-slate-500 flex items-center gap-1 mt-0.5">
                             <Clock className="w-3 h-3 text-slate-400" />
@@ -1964,6 +2055,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+                      {(!isStaffView || topicState === 'soon') && <ReadMark state={topicState} />}
                       {topicVideos.length > 0 && (
                         <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-50 text-purple-800 border border-purple-200 flex items-center gap-1">
                           <Video className="w-3 h-3 text-purple-600" />
@@ -1989,11 +2081,13 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                       {topic.description && (
                         <p className="font-medium text-slate-800">{topic.description}</p>
                       )}
-                      {topic.content && (
-                        <p className="leading-relaxed whitespace-pre-line text-slate-700">
-                          {topic.content}
-                        </p>
-                      )}
+                      {topic.content?.trim() ? (
+                        <div id={`note-${topicPartId(lesson, topic.id)}`} className="scroll-mt-3 rounded-[14px] border border-[#E2E2DC] bg-white p-3.5">
+                          {reader(topicPartId(lesson, topic.id))}
+                        </div>
+                      ) : resolveTopicSubtopics(topic).length === 0 ? (
+                        <p className="text-[14px] text-[#5E6168]">The notes of this topic are coming soon.</p>
+                      ) : null}
                       {topic.keyPoints && topic.keyPoints.length > 0 && (
                         <div className="pt-1">
                           <span className="font-semibold text-blue-700 text-[11px] block mb-1">
@@ -2049,34 +2143,26 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                               </div>
                             )}
 
-                            {topicSubs.length > 0 && (
-                              <div className="rounded-lg border border-indigo-200/80 bg-white p-3 space-y-2">
-                                <span className="font-bold text-indigo-900 text-[11px] capitalize block">
-                                  Subtopics ({topicSubs.length})
-                                </span>
-                                <div className="space-y-2">
-                                  {topicSubs.map((sub, sIdx) => (
-                                    <div
-                                      key={sub.id}
-                                      className="rounded-md border border-slate-200 bg-slate-50/70 p-2.5 text-[11px]"
-                                    >
-                                      <div className="font-bold text-slate-900">
-                                        {partNumber(partNumber(number, idx), sIdx)} {sub.title}
-                                        {sub.duration ? (
-                                          <span className="font-normal text-slate-500"> · {sub.duration}</span>
-                                        ) : null}
-                                      </div>
-                                      {sub.description && (
-                                        <p className="text-slate-600 mt-0.5">{sub.description}</p>
-                                      )}
-                                      {sub.content && (
-                                        <p className="text-slate-700 whitespace-pre-line mt-1">{sub.content}</p>
-                                      )}
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                            )}
+                            {topicSubs.map((sub, sIdx) => {
+                              const partId = topicPartId(lesson, sub.id);
+                              return (
+                                <SubTopicNote
+                                  key={sub.id}
+                                  id={partId}
+                                  number={partNumber(partNumber(number, idx), sIdx)}
+                                  title={sub.title}
+                                  about={sub.description}
+                                  duration={sub.duration}
+                                  isOpen={openNoteId === partId}
+                                  onToggle={() => setOpenNoteId(openNoteId === partId ? null : partId)}
+                                  isRead={isNoteRead(partId)}
+                                  isStaff={isStaffView}
+                                  hasText={Boolean(sub.content?.trim())}
+                                >
+                                  {reader(partId)}
+                                </SubTopicNote>
+                              );
+                            })}
                           </div>
                         );
                       })()}
@@ -2241,7 +2327,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                       )}
 
                       {/* Topic-Bound Assessments Section */}
-                      <div className="pt-2 border-t border-slate-200/80 space-y-2">
+                      {topicAssessments.length > 0 && <div className="pt-2 border-t border-slate-200/80 space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-[11px] font-bold text-slate-800 capitalize flex items-center gap-1.5">
                             <Award className="w-3.5 h-3.5 text-amber-600" />
@@ -2254,11 +2340,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                           )}
                         </div>
 
-                        {topicAssessments.length === 0 ? (
-                          <div className="p-3 rounded-xl bg-white border border-dashed border-slate-200 text-slate-400 text-center text-[11px]">
-                            No graded assessments uploaded for this topic yet.
-                          </div>
-                        ) : (
+                        {(
                           <div className="space-y-2">
                             {topicAssessments.map((asm) => {
                               const existingSub = submissions.find(
@@ -2395,12 +2477,30 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                             })}
                           </div>
                         )}
-                      </div>
+                      </div>}
                     </div>
                   )}
                 </div>
               );
             })
+          )}
+          {taskCount > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#C9D6FF] bg-[#F5F8FF] p-4">
+              <p className="min-w-0 text-[14px] text-black">
+                <span className="font-semibold">After the notes:</span> {taskCount} {taskCount === 1 ? 'task' : 'tasks'} about the whole {wordFor(number)}.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveSubTab('materials');
+                  setMaterialGroupFilter('all');
+                }}
+                className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[12px] border border-[#245BFF] bg-white px-4 text-[14px] font-semibold text-[#245BFF] hover:bg-[#EEF2FF]"
+              >
+                <Award className="h-4 w-4" aria-hidden="true" />
+                {taskCount === 1 ? 'Open the task' : 'Open the tasks'}
+              </button>
+            </div>
           )}
         </div>
       )}
@@ -3093,6 +3193,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                       </ul>
                     </div>
                   )}
+                  {doneButton(ex)}
                 </div>
               ))}
             </div>

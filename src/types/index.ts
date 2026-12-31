@@ -451,6 +451,8 @@ export interface LearningMaterial {
   semester?: string;
   lessonId?: string;
   lessonTitle?: string;
+  /** Only for an assessment of a whole module. It then has no lessonId and stands beside the sub-modules. */
+  moduleId?: string;
   topicId?: string; // Topic/sub-unit inside the course unit
   topicTitle?: string; // Human-readable topic title inside the unit
   subtopicId?: string; // Specific subtopic inside the topic

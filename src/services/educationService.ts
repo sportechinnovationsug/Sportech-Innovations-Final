@@ -2376,10 +2376,14 @@ export const educationService = {
       updatedAt: new Date().toISOString(),
       createdAt: material.createdAt || new Date().toISOString(),
     });
+    // A field that is left out keeps its old value. When the place changes, the old place must go.
+    const place = Object.fromEntries(
+      (['lessonId', 'lessonTitle', 'moduleId', 'topicId', 'topicTitle', 'subtopicId', 'subtopicTitle'] as const).map((k) => [k, material[k] || null])
+    );
 
     try {
       const docRef = doc(db, 'learning_materials', materialId);
-      await setDoc(docRef, data, { merge: true });
+      await setDoc(docRef, { ...data, ...place }, { merge: true });
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, `learning_materials/${materialId}`);
     }

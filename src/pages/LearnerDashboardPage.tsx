@@ -1,3 +1,5 @@
+import { courseModuleTasks, moduleTask, unitChecklist, type ModuleTask } from '../utils/studyParts';
+import { ModuleAssessmentPanel } from '../components/education/ModuleAssessmentPanel';
 import { lockedModules, moduleFee, partIds, payableModuleOf, payableModules, shownModules } from '../utils/modulePayment';
 import { ReadMore } from '../components/common/ReadMore';
 import { placementSummary } from '../utils/educationLevels';
@@ -79,7 +81,7 @@ import {
   learningSessionTracker,
   LearnerJourneyPosition,
 } from '../utils/learningSessionTracker';
-import { groupUnitsByYearAndSemester, moduleHeadings, modulesLabel, onlyShown, partsLabel, partWord, unitNumber, wordFor } from '../utils/academicStructure';
+import { groupUnitsByYearAndSemester, moduleGroups, moduleHeadings, modulesLabel, onlyShown, partsLabel, partWord, unitNumber, wordFor } from '../utils/academicStructure';
 import { ModuleHeading } from '../components/courses/ModuleHeading';
 import {
   isMaterialVisibleToLearner,
@@ -171,6 +173,11 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   // Active study session modal
   const [activeCourseId, setActiveCourseId] = useState<string | null>(null);
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
+  // The assessment of a whole module that is open in the study room, instead of a sub-module.
+  const [openModuleTask, setOpenModuleTask] = useState<{ courseId: string; moduleId: string } | null>(null);
+  useEffect(() => {
+    if (!activeCourseId) setOpenModuleTask(null);
+  }, [activeCourseId]);
   const [updatingProgress, setUpdatingProgress] = useState(false);
 
   // Certificate Modal & Canonical Registry state
@@ -248,44 +255,35 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     }
   }, [user, profile?.lastLearningSession, activeCourseId, activeLessonId, activeMediaModal, activeStudyMaterial]);
 
-  const handleMarkRead = (id: string) => {
-    setReadMaterialIds((prev) => {
-      const next = new Set(prev);
-      next.add(id);
-      if (user) {
-        safeStorageSet(`sportech_read_materials_${user.uid}`, JSON.stringify(Array.from(next)));
-        if (activeCourseId && activeLessonId) {
-          educationService.syncUnitMaterialCompletion(
-            user.uid,
-            activeCourseId,
-            activeLessonId,
-            Array.from(next),
-            Array.from(watchedVideoIds)
-          );
-        }
-      }
-      return next;
-    });
+  type Place = { courseId?: string; lessonId?: string };
+  const unitMaterialsOf = (lesson: Lesson, first: boolean) =>
+    materials.filter((m) => (m.lessonId ? m.lessonId === lesson.id : first && !m.moduleId && m.courseId === lesson.courseId));
+
+  /** Saves what is finished in one sub-module, so that it is there on another phone too. */
+  const syncFinished = (reads: Set<string>, watched: Set<string>, id: string, place?: Place) => {
+    const courseId = place?.courseId || activeCourseId;
+    const lessons = courseId ? lessonsMap[courseId] || [] : [];
+    const lesson = lessons.find((l) => l.id === (place?.lessonId || (place ? '' : currentLesson?.id)));
+    if (!user || !courseId || !lesson) return;
+    const list = unitChecklist(lesson, unitMaterialsOf(lesson, lessons[0]?.id === lesson.id));
+    const own = new Set([...list.readings, ...list.audios, ...list.practice, ...list.videos, id]);
+    educationService.syncUnitMaterialCompletion(user.uid, courseId, lesson.id, [...reads].filter((x) => own.has(x)), [...watched].filter((x) => own.has(x)));
   };
 
-  const handleMarkVideoWatched = (id: string) => {
-    setWatchedVideoIds((prev) => {
-      const next = new Set(prev);
-      next.add(id);
-      if (user) {
-        safeStorageSet(`sportech_watched_videos_${user.uid}`, JSON.stringify(Array.from(next)));
-        if (activeCourseId && activeLessonId) {
-          educationService.syncUnitMaterialCompletion(
-            user.uid,
-            activeCourseId,
-            activeLessonId,
-            Array.from(readMaterialIds),
-            Array.from(next)
-          );
-        }
-      }
-      return next;
-    });
+  const handleMarkRead = (id: string, place?: Place) => {
+    const next = new Set(readMaterialIds).add(id);
+    setReadMaterialIds((prev) => new Set(prev).add(id));
+    if (!user) return;
+    safeStorageSet(`sportech_read_materials_${user.uid}`, JSON.stringify(Array.from(next)));
+    syncFinished(next, watchedVideoIds, id, place);
+  };
+
+  const handleMarkVideoWatched = (id: string, place?: Place) => {
+    const next = new Set(watchedVideoIds).add(id);
+    setWatchedVideoIds((prev) => new Set(prev).add(id));
+    if (!user) return;
+    safeStorageSet(`sportech_watched_videos_${user.uid}`, JSON.stringify(Array.from(next)));
+    syncFinished(readMaterialIds, next, id, place);
   };
 
   const handleAssessmentSubmitted = (saved: Submission) => {
@@ -537,6 +535,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         [courseId]: updated,
       }));
     } catch (err) {
+      setLockedUnitNotification(getReadableErrorMessage(err, 'This could not be saved. Please try again.'));
       console.info('Error updating lesson progress:', err);
     } finally {
       setUpdatingProgress(false);
@@ -548,7 +547,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     if (lessons.length === 0) return 0;
     const progressList = progressMap[courseId] || [];
     const completedCount = progressList.filter((p) => p.completionStatus === 'completed').length;
-    return safePercentage(completedCount, lessons.length);
+    // The assessments of whole modules are the last step, so they count too.
+    const tasks = courseModuleTasks(coursesMap[courseId], { courseId, lessons, materials, submissions, userId: user?.uid });
+    return safePercentage(completedCount + tasks.done, lessons.length + tasks.total);
   };
 
   // Sequential + Ownership Unit Progression helper
@@ -639,77 +640,44 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     if (!currentLesson) return [];
     return materials.filter((m) => {
       if (m.lessonId) return m.lessonId === currentLesson.id;
-      return m.courseId === currentLesson.courseId && activeLessons[0]?.id === currentLesson.id;
+      return !m.moduleId && m.courseId === currentLesson.courseId && activeLessons[0]?.id === currentLesson.id;
     });
   }, [currentLesson, materials, activeLessons]);
 
-  const unitReadingItems = useMemo(() => {
-    if (!currentLesson) return [];
-    const matReadings = currentUnitMaterials.filter(
-      (m) =>
-        m.type === 'document' ||
-        m.type === 'tactical_diagram' ||
-        (!m.isGradable && m.type !== 'video' && m.type !== 'audio' && m.type !== 'assignment' && m.type !== 'quiz' && m.type !== 'test' && m.type !== 'project')
-    );
-    const lessonRes = (currentLesson.resources || []).map((r) => ({
-      id: r.id,
-      title: r.title,
-    }));
-    return [
-      ...matReadings.map((m) => ({ id: m.id, title: m.title })),
-      ...lessonRes,
-    ];
-  }, [currentLesson, currentUnitMaterials]);
+  const checklist = useMemo(() => (currentLesson ? unitChecklist(currentLesson, currentUnitMaterials) : null), [currentLesson, currentUnitMaterials]);
+  const isEmptyUnit = !checklist || checklist.isEmpty;
+  const countIn = (ids: string[], done: Set<string>) => ids.filter((id) => done.has(id)).length;
 
-  const unitVideoItems = useMemo(() => {
-    if (!currentLesson) return [];
-    const matVideos = currentUnitMaterials.filter((m) => m.type === 'video').map((m) => ({
-      id: m.id,
-      title: m.title,
-    }));
-    const lessonVids = (currentLesson.videos || []).map((v) => ({
-      id: v.id || v.url,
-      title: v.title,
-    }));
-    return [...matVideos, ...lessonVids];
-  }, [currentLesson, currentUnitMaterials]);
+  const readingsCount = checklist?.readings.length || 0;
+  const completedReadingsCount = countIn(checklist?.readings || [], readMaterialIds);
+  const readingsCompleted = completedReadingsCount >= readingsCount;
 
-  const unitAudioItems = useMemo(() => {
-    if (!currentLesson) return [];
-    return currentUnitMaterials
-      .filter((m) => m.type === 'audio')
-      .map((m) => ({ id: m.id, title: m.title }));
-  }, [currentLesson, currentUnitMaterials]);
+  const videosCount = checklist?.videos.length || 0;
+  const watchedVideosCount = countIn(checklist?.videos || [], watchedVideoIds);
+  const videosCompleted = watchedVideosCount >= videosCount;
 
-  const unitAssessmentItems = useMemo(() => {
-    if (!currentLesson) return [];
-    return currentUnitMaterials.filter(
-      (m) =>
-        m.isGradable === true ||
-        ['assignment', 'quiz', 'test', 'project', 'question'].includes(m.type)
-    );
-  }, [currentLesson, currentUnitMaterials]);
+  const audioCount = checklist?.audios.length || 0;
+  const completedAudioCount = countIn(checklist?.audios || [], readMaterialIds);
+  const audiosCompleted = completedAudioCount >= audioCount;
 
-  const readingsCount = unitReadingItems.length;
-  const completedReadingsCount = unitReadingItems.filter((r) => readMaterialIds.has(r.id)).length;
-  const readingsCompleted = readingsCount === 0 || completedReadingsCount >= readingsCount;
-
-  const videosCount = unitVideoItems.length;
-  const watchedVideosCount = unitVideoItems.filter((v) => watchedVideoIds.has(v.id)).length;
-  const videosCompleted = videosCount === 0 || watchedVideosCount >= videosCount;
-
-  const audioCount = unitAudioItems.length;
-  const completedAudioCount = unitAudioItems.filter((a) => readMaterialIds.has(a.id)).length;
-  const audiosCompleted = audioCount === 0 || completedAudioCount >= audioCount;
-
-  const assessmentsCount = unitAssessmentItems.length;
-  const submittedAssessmentsCount = unitAssessmentItems.filter((a) =>
-    submissions.some((s) => s.materialId === a.id && (!user || s.userId === user.uid))
-  ).length;
-  const assessmentsCompleted = assessmentsCount === 0 || submittedAssessmentsCount >= assessmentsCount;
+  // Assessments are handed in. The exercises and the quiz that are written in the sub-module are done in the study room.
+  const assessmentsCount = (checklist?.assessments.length || 0) + (checklist?.practice.length || 0);
+  const submittedAssessmentsCount =
+    (checklist?.assessments || []).filter((a) => submissions.some((s) => s.materialId === a.id && (!user || s.userId === user.uid))).length +
+    countIn(checklist?.practice || [], readMaterialIds);
+  const assessmentsCompleted = submittedAssessmentsCount >= assessmentsCount;
 
   // Prerequisite gate: learner can not click the green button before completing all unit material
-  const isUnitPrerequisitesMet = readingsCompleted && videosCompleted && audiosCompleted && assessmentsCompleted;
+  const isUnitPrerequisitesMet = !isEmptyUnit && readingsCompleted && videosCompleted && audiosCompleted && assessmentsCompleted;
+
+  const moduleTaskOf = (courseId: string, moduleId: string): ModuleTask | null =>
+    moduleTask(moduleId, { courseId, lessons: lessonsMap[courseId] || [], progress: progressMap[courseId] || [], materials, submissions, userId: user?.uid });
+  const activeModuleTask = (() => {
+    if (!openModuleTask || !activeCourse || openModuleTask.courseId !== activeCourse.id) return null;
+    const task = moduleTaskOf(activeCourse.id, openModuleTask.moduleId);
+    const group = moduleGroups(activeLessons, activeCourse).find((g) => g.module?.id === openModuleTask.moduleId);
+    return task && group?.module ? { id: group.module.id, heading: `Module ${group.number}: ${group.module.title}`, parts: group.units.length, task } : null;
+  })();
 
   const isEnrolledInActiveCourse = activeCourseId
     ? enrolments.some((e) => e.courseId === activeCourseId && e.status === 'active') || isEducator || isAdmin
@@ -1810,9 +1778,12 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       {courseUnits.map((unit, uIdx) => {
                         if (!shownIds.has(unit.id)) return null;
                         const unitMaterials = courseMaterials.filter(
-                          (m) => m.lessonId === unit.id || (!m.lessonId && uIdx === 0)
+                          (m) => m.lessonId === unit.id || (!m.lessonId && !m.moduleId && uIdx === 0)
                         );
 
+                        // After the last sub-module of a module: the assessment of the whole module.
+                        const isLastOfModule = Boolean(unit.moduleId) && !courseUnits.slice(uIdx + 1).some((u) => u.moduleId === unit.moduleId);
+                        const wholeModule = isLastOfModule ? moduleTaskOf(enrolment.courseId, unit.moduleId!) : null;
                         const isOwned = accessInfo.ownedUnitIds.has(unit.id);
                         const isUnitUnlocked = isLessonUnlocked(uIdx, courseUnits, courseProgress, enrolment);
                         // A module that the learner does not have shows once, with the price of the whole module.
@@ -2101,6 +2072,30 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               </div>
                             )}
                           </div>
+                          {wholeModule && isOwned && (
+                            <div className="p-4 rounded-2xl border border-[#C9D6FF] bg-[#F5F8FF] flex flex-wrap items-center justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="text-[15px] font-bold text-black">Module assessment</p>
+                                <p className="text-[13px] text-[#5E6168]">
+                                  {wholeModule.isDone
+                                    ? 'Handed in'
+                                    : wholeModule.isOpen
+                                    ? `About the whole module. ${wholeModule.handedIn} of ${wholeModule.tasks.length} handed in.`
+                                    : 'About the whole module. It opens after the last sub-module.'}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveCourseId(enrolment.courseId);
+                                  setOpenModuleTask({ courseId: enrolment.courseId, moduleId: unit.moduleId! });
+                                }}
+                                className="min-h-[44px] px-4 rounded-[12px] border border-[#245BFF] bg-white text-[14px] font-semibold text-[#245BFF] hover:bg-[#EEF2FF] cursor-pointer"
+                              >
+                                Open
+                              </button>
+                            </div>
+                          )}
                           </React.Fragment>
                         );
                       })}
@@ -2460,39 +2455,6 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         </div>
       )}
 
-      {/* Interactive Assignment / Quiz Submission Modal */}
-      {activeMaterialToSubmit && (
-        <AssessmentHandInModal
-          material={activeMaterialToSubmit}
-          existingSubmission={submissions.find(
-            (s) => s.materialId === activeMaterialToSubmit.id && s.userId === (user?.uid || '')
-          )}
-          currentUser={
-            user
-              ? {
-                  uid: user.uid,
-                  displayName: profile?.displayName || user.email || 'Learner',
-                  email: user.email || '',
-                }
-              : null
-          }
-          courseTitle={activeMaterialToSubmit.courseTitle}
-          onClose={() => setActiveMaterialToSubmit(null)}
-          onSubmitted={(saved) => {
-            setSubmissions((prev) => {
-              const idx = prev.findIndex((s) => s.id === saved.id || s.materialId === saved.materialId);
-              if (idx >= 0) {
-                const updated = [...prev];
-                updated[idx] = saved;
-                return updated;
-              }
-              return [saved, ...prev];
-            });
-            setActiveMaterialToSubmit(null);
-          }}
-        />
-      )}
-
       {/* Interactive Study Room Modal */}
       {activeCourse && isEnrolledInActiveCourse && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/50 backdrop-blur-xs animate-in fade-in">
@@ -2515,7 +2477,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                 <div className="min-w-0">
                   <p className="text-[13px] text-[#5E6168] min-w-0 wrap-break-word">{activeCourse.title}</p>
                   <h2 id="study-room-title" className="font-bold text-[16px] sm:text-[18px] text-black leading-tight min-w-0 wrap-break-word">
-                    {currentLesson ? currentLesson.title : 'Study room'}
+                    {activeModuleTask ? 'Module assessment' : currentLesson ? currentLesson.title : 'Study room'}
                   </h2>
                 </div>
               </div>
@@ -2585,7 +2547,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               );
                               const isOwned = activeAccessInfo.ownedUnitIds.has(lesson.id);
                               const isUnlocked = isLessonUnlocked(idx, activeLessons, activeProgress, activeEnrolment);
-                              const isSelected = (currentLesson?.id || '') === lesson.id;
+                              const isSelected = !activeModuleTask && (currentLesson?.id || '') === lesson.id;
                               const inModule = Boolean(group.module) && !group.direct;
 
                               return (
@@ -2608,6 +2570,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                       setTimeout(() => setLockedUnitNotification(null), 4000);
                                       return;
                                     }
+                                    setOpenModuleTask(null);
                                     setActiveLessonId(lesson.id);
                                   }}
                                   disabled={isOwned && !isUnlocked}
@@ -2666,6 +2629,32 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                 </button>
                               );
                             })}
+                                {(() => {
+                                  // The assessment of the whole module: after its sub-modules, not inside one of them.
+                                  const task = group.module && group.units.every(({ unit }) => activeAccessInfo.ownedUnitIds.has(unit.id)) && moduleTaskOf(activeCourse.id, group.module.id);
+                                  if (!task) return null;
+                                  const isSelected = activeModuleTask?.id === group.module!.id;
+                                  return (
+                                    <button
+                                      type="button"
+                                      aria-current={isSelected ? 'true' : undefined}
+                                      onClick={() => setOpenModuleTask({ courseId: activeCourse.id, moduleId: group.module!.id })}
+                                      className={`w-full p-3 rounded-[14px] text-left flex items-start gap-3 border transition-colors cursor-pointer ${
+                                        isSelected ? 'bg-white border-[#245BFF] ring-1 ring-[#245BFF]' : 'bg-[#F5F8FF] border-[#C9D6FF] hover:border-[#245BFF]'
+                                      }`}
+                                    >
+                                      <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${task.isDone ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-[#EEF2FF] text-[#245BFF]'}`}>
+                                        {task.isDone ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : task.isOpen ? <FileCheck className="w-3.5 h-3.5" aria-hidden="true" /> : <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
+                                      </span>
+                                      <span className="min-w-0 flex-1">
+                                        <span className="block text-[14px] font-semibold leading-snug text-black">Module assessment</span>
+                                        <span className="block text-[12px] mt-0.5 text-[#5E6168]">
+                                          {task.isDone ? 'Handed in' : task.isOpen ? `${task.handedIn} of ${task.tasks.length} handed in` : 'Opens after the last sub-module'}
+                                        </span>
+                                      </span>
+                                    </button>
+                                  );
+                                })()}
                               </React.Fragment>
                             ))}
                           </div>
@@ -2713,7 +2702,16 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                   </div>
                 )}
 
-                {currentLesson ? (
+                {activeModuleTask ? (
+                  <ModuleAssessmentPanel
+                    heading={activeModuleTask.heading}
+                    parts={activeModuleTask.parts}
+                    task={activeModuleTask.task}
+                    submissions={submissions}
+                    userId={user?.uid}
+                    onOpen={(m) => setActiveMaterialToSubmit(m)}
+                  />
+                ) : currentLesson ? (
                   <>
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 flex-wrap text-[13px] text-[#5E6168]">
@@ -2776,11 +2774,11 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                             ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                             : 'bg-white text-[#5E6168] border border-[#E2E2DC]'
                         }`}>
-                          {isUnitPrerequisitesMet ? 'All done' : 'Still to do'}
+                          {isEmptyUnit ? 'Coming soon' : isUnitPrerequisitesMet ? 'All done' : 'Still to do'}
                         </span>
                       </div>
 
-                      <div className={`grid grid-cols-1 ${audioCount > 0 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'} gap-2.5 text-[14px]`}>
+                      <div className={`${isEmptyUnit ? 'hidden' : 'grid'} grid-cols-1 ${audioCount > 0 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3'} gap-2.5 text-[14px]`}>
                         {/* Readings */}
                         <div className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
                           readingsCompleted ? 'bg-white border-emerald-200 text-black' : 'bg-white border-[#E2E2DC] text-black'
@@ -2791,7 +2789,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               <span className="min-w-0 wrap-break-word">Readings</span>
                             </div>
                             <div className="text-[12px] text-[#5E6168] mt-0.5">
-                              {readingsCount === 0 ? 'No reading items' : `${completedReadingsCount} of ${readingsCount} studied`}
+                              {readingsCount === 0 ? 'Nothing to read' : `${completedReadingsCount} of ${readingsCount} read`}
                             </div>
                           </div>
                           {readingsCompleted ? (
@@ -2859,7 +2857,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               <span className="min-w-0 wrap-break-word">Tasks</span>
                             </div>
                             <div className="text-[12px] text-[#5E6168] mt-0.5">
-                              {assessmentsCount === 0 ? 'No assessments' : `${submittedAssessmentsCount} of ${assessmentsCount} submitted`}
+                              {assessmentsCount === 0 ? 'No tasks' : `${submittedAssessmentsCount} of ${assessmentsCount} done`}
                             </div>
                           </div>
                           {assessmentsCompleted ? (
@@ -2875,7 +2873,11 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       {!isUnitPrerequisitesMet && !isCurrentLessonCompleted && (
                         <p className="text-[13px] text-[#5E6168] flex items-center gap-1.5">
                           <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>Read each reading to the end, watch or listen to each lecture, and hand in each task to finish this {wordFor(unitNumber(currentLesson?.id || '', activeLessons, activeCourse))}.</span>
+                          <span>
+                            {isEmptyUnit
+                              ? <>The content of this {wordFor(unitNumber(currentLesson?.id || '', activeLessons, activeCourse))} is coming soon. You can complete it when it is here.</>
+                              : <>Read every note to its end, watch or listen to each lecture, and do each task to finish this {wordFor(unitNumber(currentLesson?.id || '', activeLessons, activeCourse))}.</>}
+                          </span>
                         </p>
                       )}
                     </div>
@@ -2891,7 +2893,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         ) : !isUnitPrerequisitesMet ? (
                           <span className="font-medium flex items-center gap-1.5">
                             <Lock className="w-3.5 h-3.5" aria-hidden="true" />
-                            Finish the checklist above to complete this {wordFor(unitNumber(currentLesson?.id || '', activeLessons, activeCourse))}.
+                            {isEmptyUnit ? 'Nothing to complete yet.' : <>Finish the checklist above to complete this {wordFor(unitNumber(currentLesson?.id || '', activeLessons, activeCourse))}.</>}
                           </span>
                         ) : (
                           <span className="text-emerald-700 font-semibold flex items-center gap-1.5">
@@ -2915,7 +2917,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         }`}
                         title={
                           !isCurrentLessonCompleted && !isUnitPrerequisitesMet
-                            ? 'Finish the checklist first.'
+                            ? isEmptyUnit ? 'Content is coming soon.' : 'Finish the checklist first.'
                             : undefined
                         }
                       >
@@ -2929,7 +2931,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         ) : !isUnitPrerequisitesMet ? (
                           <>
                             <Lock className="w-4 h-4" />
-                            <span>Finish the checklist first</span>
+                            <span>{isEmptyUnit ? 'Content is coming soon' : 'Finish the checklist first'}</span>
                           </>
                         ) : (
                           <>
@@ -3123,6 +3125,39 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         }}
       />
 
+      {/* Interactive Assignment / Quiz Submission Modal */}
+      {activeMaterialToSubmit && (
+        <AssessmentHandInModal
+          material={activeMaterialToSubmit}
+          existingSubmission={submissions.find(
+            (s) => s.materialId === activeMaterialToSubmit.id && s.userId === (user?.uid || '')
+          )}
+          currentUser={
+            user
+              ? {
+                  uid: user.uid,
+                  displayName: profile?.displayName || user.email || 'Learner',
+                  email: user.email || '',
+                }
+              : null
+          }
+          courseTitle={activeMaterialToSubmit.courseTitle}
+          onClose={() => setActiveMaterialToSubmit(null)}
+          onSubmitted={(saved) => {
+            setSubmissions((prev) => {
+              const idx = prev.findIndex((s) => s.id === saved.id || s.materialId === saved.materialId);
+              if (idx >= 0) {
+                const updated = [...prev];
+                updated[idx] = saved;
+                return updated;
+              }
+              return [saved, ...prev];
+            });
+            setActiveMaterialToSubmit(null);
+          }}
+        />
+      )}
+
       {/* DEDICATED STUDY MATERIAL & READING NOTES MODAL */}
       <StudyMaterialModal
         isOpen={!!activeStudyMaterial}
@@ -3154,9 +3189,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         })()}
         onMarkCompleted={(completedId) => {
           if (activeStudyMaterial?.type === 'video') {
-            handleMarkVideoWatched(completedId);
+            handleMarkVideoWatched(completedId, activeStudyMaterial);
           } else {
-            handleMarkRead(completedId);
+            handleMarkRead(completedId, activeStudyMaterial || undefined);
           }
         }}
         onEnterStudyRoom={(courseId, lessonId) => {

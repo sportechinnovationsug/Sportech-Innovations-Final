@@ -161,26 +161,28 @@ select is((select count(*)::int from public.get_public_certificate('CERT-1')), 1
   'anyone can verify a certificate by id (QR code)');
 
 -- Educator scope
+reset role;
+insert into public.lessons (course_id, id, title, publication_status) values ('free-course', 'mat-place', 'Place', 'draft'), ('coach-course', 'mat-place', 'Place', 'draft');
 select pg_temp.login('00000000-0000-0000-0000-000000000006', 'educator@example.com');
 select lives_ok($$
   insert into public.learning_materials (id, course_id, service_id, title, type, publication_status,
-    approval_status, submitted_by_id)
+    approval_status, submitted_by_id, lesson_id)
   values ('mat-ok', 'free-course', 'code-academy', 'Notes', 'document', 'draft', 'pending_approval',
-          '00000000-0000-0000-0000-000000000006')
+          '00000000-0000-0000-0000-000000000006', 'mat-place')
 $$, 'educator can submit material for own academy (pending approval)');
 
 select throws_ok($$
   insert into public.learning_materials (id, course_id, service_id, title, type, publication_status,
-    approval_status, submitted_by_id)
+    approval_status, submitted_by_id, lesson_id)
   values ('mat-bad', 'coach-course', 'coach-education', 'Notes', 'document', 'draft', 'pending_approval',
-          '00000000-0000-0000-0000-000000000006')
+          '00000000-0000-0000-0000-000000000006', 'mat-place')
 $$, '42501', null, 'educator cannot submit material outside assigned academy');
 
 select throws_ok($$
   insert into public.learning_materials (id, course_id, service_id, title, type, publication_status,
-    approval_status, submitted_by_id)
+    approval_status, submitted_by_id, lesson_id)
   values ('mat-pub', 'free-course', 'code-academy', 'Notes', 'document', 'published', 'approved',
-          '00000000-0000-0000-0000-000000000006')
+          '00000000-0000-0000-0000-000000000006', 'mat-place')
 $$, '42501', null, 'educator cannot self-publish material');
 
 -- Education admin scoped to code-academy

@@ -215,7 +215,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'study-unit', topic: 'learning', title: 'Study a module and mark it as finished',
     summary: 'Readings, videos, audio and tasks', words: 'lesson progress complete checklist learn material notes unit sub-module topic',
     body: [
-      { steps: ['Open **My courses** and choose the course.', 'Go through the readings, videos, audio and tasks of the module or sub-module.', 'When the checklist is done, press **Complete module** or **Complete sub-module**. The next sub-module of that module opens. You can go to another module at any time.'] },
+      { steps: ['Open **My courses** and choose the course.', 'Open the **Topics** and read the notes of every sub-topic to the end. A note gets the mark **Read** by itself.', 'Watch or listen to the lectures and do the tasks of that sub-module.', 'When the checklist is done, press **Complete module** or **Complete sub-module**. The next sub-module of that module opens. You can go to another module at any time.'] },
+      { p: '**Module assessment:** some modules have an assessment about everything in the module. It stands after the last sub-module and opens when you have completed all of them. You need it for your certificate.' },
+      { p: 'Do you see **Content is coming soon**? Then the lesson is still being written, and you can complete it when it is there.' },
       { p: '**Study Material** is only for reading or watching; you hand in nothing. A task has the button **Submit Task**, a quiz has **Take Quiz**.' },
       { p: 'A question about the content? Use **Ask Instructor** beside the material.' },
     ],
@@ -247,7 +249,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     summary: 'When you get it and where to find it', words: 'diploma completion award finish download pdf name',
     body: [
       { p: 'You get a certificate when both are true:' },
-      { list: ['You finished every module of the course.', 'The course is free, or it is paid (not only on the free 7 days).'] },
+      { list: ['You finished every module of the course and handed in every module assessment.', 'The course is free, or it is paid (not only on the free 7 days).'] },
       { steps: ['Check the name in **Profile and settings**. The certificate uses it.', 'Open **My courses**.', 'Press **View completion certificate** on the finished course and download it.'] },
       { note: 'After a certificate has been issued, we can no longer refund the course.' },
     ],

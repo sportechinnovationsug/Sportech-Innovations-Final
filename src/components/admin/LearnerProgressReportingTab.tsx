@@ -195,7 +195,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
     return {
       totalLearners: filteredReports.length,
       totalEnrolments: courseRows.length,
-      completedCoursesCount: courseRows.filter((c) => c.completionPercent >= 100).length,
+      completedCoursesCount: courseRows.filter((c) => c.isComplete).length,
       avgCompletionPercent:
         courseRows.length > 0
           ? Math.round(
@@ -246,7 +246,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
         }
         byCourse[c.courseId].learnersCount += 1;
         byCourse[c.courseId].totalCompletion += c.completionPercent;
-        if (c.completionPercent >= 100) {
+        if (c.isComplete) {
           byCourse[c.courseId].completedCount += 1;
         }
       });

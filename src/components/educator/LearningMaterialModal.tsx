@@ -1,4 +1,5 @@
-import { ModuleUnitOptions } from '../courses/ModuleUnitOptions';
+import { orderedModules } from '../../utils/academicStructure';
+import { MaterialPlacePicker, placeProblem, type MaterialPlace } from './MaterialPlacePicker';
 import { courseCategories, courseInCategory, courseInSubcategory, courseSubcategories, placementSummary } from '../../utils/educationLevels';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
@@ -49,6 +50,8 @@ interface LearningMaterialModalProps {
 export const isAssessmentType = (t: MaterialType): boolean =>
   t === 'assignment' || t === 'test' || t === 'project' || t === 'quiz';
 
+const NO_PLACE: MaterialPlace = { covers: 'part', moduleId: '', lessonId: '', topicId: '', topicTitle: '', subtopicId: '', subtopicTitle: '' };
+
 export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
   isOpen,
   onClose,
@@ -63,13 +66,8 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
   isAdmin = false,
 }) => {
   const [courseId, setCourseId] = useState('');
-  const [lessonId, setLessonId] = useState('');
-  const [topicId, setTopicId] = useState('');
-  const [topicTitle, setTopicTitle] = useState('');
-  const [customTopicTitle, setCustomTopicTitle] = useState('');
-  const [subtopicId, setSubtopicId] = useState('');
-  const [subtopicTitle, setSubtopicTitle] = useState('');
-  const [customSubtopicTitle, setCustomSubtopicTitle] = useState('');
+  const [place, setPlace] = useState<MaterialPlace>(NO_PLACE);
+  const { lessonId, topicId, topicTitle, subtopicId, subtopicTitle } = place;
   const [qaCheckedItemIds, setQaCheckedItemIds] = useState<string[]>([]);
   const [qaHighlightError, setQaHighlightError] = useState(false);
   const [courseLessons, setCourseLessons] = useState<Lesson[]>([]);
@@ -137,13 +135,15 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
       setSelectedCategoryFilter('all');
       setSelectedSubcategoryFilter('all');
       setCourseId(material.courseId);
-      setLessonId(material.lessonId || '');
-      setTopicId(material.topicId || (material.topicTitle ? '__custom__' : ''));
-      setTopicTitle(material.topicTitle || '');
-      setCustomTopicTitle(material.topicTitle || '');
-      setSubtopicId(material.subtopicId || (material.subtopicTitle ? '__custom__' : ''));
-      setSubtopicTitle(material.subtopicTitle || '');
-      setCustomSubtopicTitle(material.subtopicTitle || '');
+      setPlace({
+        covers: material.moduleId && !material.lessonId ? 'module' : 'part',
+        moduleId: material.moduleId || '',
+        lessonId: material.lessonId || '',
+        topicId: material.topicId || (material.topicTitle ? '__custom__' : ''),
+        topicTitle: material.topicTitle || '',
+        subtopicId: material.subtopicId || (material.topicId && !isAssessmentType(material.type) ? '__custom__' : ''),
+        subtopicTitle: material.subtopicTitle || '',
+      });
       setQaCheckedItemIds(material.qaDeliveryAck?.checkedItems || []);
       setQaHighlightError(false);
       setMediaUrl(material.mediaUrl || '');
@@ -168,13 +168,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
           ? defaultCourseId
           : serviceScopedCourses[0]?.id || '';
       setCourseId(preferredCourseId);
-      setLessonId('');
-      setTopicId('');
-      setTopicTitle('');
-      setCustomTopicTitle('');
-      setSubtopicId('');
-      setSubtopicTitle('');
-      setCustomSubtopicTitle('');
+      setPlace(NO_PLACE);
       setQaCheckedItemIds([]);
       setQaHighlightError(false);
       setMediaUrl('');
@@ -229,7 +223,6 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
   // Robust topic resolution:
   // 1. Explicit topics on the lesson (handles objects or string arrays)
   // 2. Topics used in other materials for this unit
-  // 3. Fallback to key takeaways or structured syllabus topics so the dropdown is NEVER empty!
   const resolvedUnitTopics = useMemo<UnitTopic[]>(() => {
     if (!selectedLesson) return [];
 
@@ -283,58 +276,8 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
       });
     }
 
-    // 3. If unit has no topics yet, synthesize structured syllabus topics from unit takeaways or title
-    if (topicMap.size === 0) {
-      const cleanUnitTitle = selectedLesson.title.replace(/^Unit\s*\d+\s*:\s*/i, '').trim() || 'Core Subject';
-
-      if (selectedLesson.keyTakeaways && selectedLesson.keyTakeaways.length > 0) {
-        selectedLesson.keyTakeaways.forEach((takeaway, idx) => {
-          const id = `top_takeaway_${idx + 1}`;
-          const title = takeaway.startsWith('Topic') ? takeaway : `Topic ${idx + 1}: ${takeaway}`;
-          topicMap.set(id, {
-            id,
-            title,
-            description: `Core pedagogical topic for ${takeaway}`,
-            duration: '20 mins',
-          });
-        });
-      } else {
-        const defaultTemplates = [
-          `Topic 1: Foundations & Core Principles of ${cleanUnitTitle}`,
-          `Topic 2: Technical Drills & Practical Formations`,
-          `Topic 3: Tactical Analysis & Performance Diagnostics`,
-          `Topic 4: Advanced Mastery & Assessment Drills`,
-        ];
-
-        defaultTemplates.forEach((tTitle, idx) => {
-          const id = `top_gen_${idx + 1}_${selectedLesson.id}`;
-          topicMap.set(id, {
-            id,
-            title: tTitle,
-            description: `Structured syllabus topic for ${cleanUnitTitle}`,
-            duration: '20 mins',
-          });
-        });
-      }
-    }
-
     return Array.from(topicMap.values());
   }, [selectedLesson, existingMaterials]);
-
-  // When lessonId or resolvedUnitTopics change, auto-select the first topic if none is selected
-  useEffect(() => {
-    if (lessonId && resolvedUnitTopics.length > 0) {
-      const isCurrentValid = topicId && resolvedUnitTopics.some((t) => t.id === topicId);
-      if (!isCurrentValid && topicId !== '__custom__') {
-        setTopicId(resolvedUnitTopics[0].id);
-        setTopicTitle(resolvedUnitTopics[0].title);
-        setCustomTopicTitle(resolvedUnitTopics[0].title);
-        setSubtopicId('');
-        setSubtopicTitle('');
-        setCustomSubtopicTitle('');
-      }
-    }
-  }, [lessonId, resolvedUnitTopics]);
 
   const selectedCourseObj = useMemo(
     () => courses.find((c) => c.id === courseId) || null,
@@ -343,12 +286,12 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
 
   const selectedTopicObj = useMemo(() => {
     if (!topicId || topicId === '__custom__') {
-      return customTopicTitle.trim()
-        ? ({ id: '__custom__', title: customTopicTitle.trim() } as UnitTopic)
+      return topicTitle.trim()
+        ? ({ id: '__custom__', title: topicTitle.trim() } as UnitTopic)
         : null;
     }
     return resolvedUnitTopics.find((t) => t.id === topicId) || null;
-  }, [resolvedUnitTopics, topicId, customTopicTitle]);
+  }, [resolvedUnitTopics, topicId, topicTitle]);
 
   const availableSubtopics = useMemo<UnitSubtopic[]>(
     () => resolveTopicSubtopics(selectedTopicObj),
@@ -359,11 +302,8 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
     if (subtopicId && subtopicId !== '__custom__') {
       return availableSubtopics.find((s) => s.id === subtopicId) || null;
     }
-    if (customSubtopicTitle.trim()) {
-      return { id: '__custom__', title: customSubtopicTitle.trim() };
-    }
     return null;
-  }, [availableSubtopics, subtopicId, customSubtopicTitle]);
+  }, [availableSubtopics, subtopicId]);
 
   const curriculumBrief = useMemo(
     () =>
@@ -481,42 +421,17 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
     const matchedLesson = courseLessons.find(l => l.id === lessonId);
     const isAssessment = isGradable || isAssessmentType(type);
 
-    if (isAssessment && !lessonId) {
-      setError('Assessments (assignments, tests, quizzes, projects) must be assigned to a specific Module.');
+    const problem = placeProblem(place, isAssessment, resolvedUnitTopics.length, availableSubtopics.length);
+    if (problem) {
+      setError(problem);
       return;
     }
-
-    let finalTopicId = topicId;
-    let finalTopicTitle = topicTitle;
-
-    if (topicId === '__custom__' || (!topicId && customTopicTitle.trim())) {
-      finalTopicTitle = customTopicTitle.trim();
-      finalTopicId = 'top_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 6);
-    } else if (topicId && topicId !== '__custom__') {
-      const matchedTopic = resolvedUnitTopics.find(t => t.id === topicId);
-      finalTopicTitle = matchedTopic?.title || customTopicTitle.trim() || 'Module Core Topic';
-    } else if (resolvedUnitTopics.length > 0) {
-      finalTopicId = resolvedUnitTopics[0].id;
-      finalTopicTitle = resolvedUnitTopics[0].title;
-    }
-
-    if (isAssessment && !finalTopicTitle) {
-      setError('Assessments must be assigned to a specific Topic within the Module.');
-      return;
-    }
-
-    let finalSubtopicId = '';
-    let finalSubtopicTitle = '';
-    if (subtopicId === '__custom__' || (!subtopicId && customSubtopicTitle.trim())) {
-      finalSubtopicTitle = customSubtopicTitle.trim();
-      finalSubtopicId = finalSubtopicTitle
-        ? `sub_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 6)}`
-        : '';
-    } else if (subtopicId && subtopicId !== '__custom__') {
-      const matchedSub = availableSubtopics.find((s) => s.id === subtopicId);
-      finalSubtopicId = matchedSub?.id || subtopicId;
-      finalSubtopicTitle = matchedSub?.title || customSubtopicTitle.trim() || '';
-    }
+    const wholeModule = isAssessment && place.covers === 'module' ? orderedModules(matchedCourse).find((m) => m.id === place.moduleId) : undefined;
+    const isNewTopic = topicId === '__custom__';
+    const finalTopicId = isNewTopic ? 'top_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 6) : topicId;
+    const finalTopicTitle = topicTitle.trim();
+    const finalSubtopicId = subtopicId === '__custom__' ? '' : subtopicId;
+    const finalSubtopicTitle = finalSubtopicId ? subtopicTitle.trim() : '';
 
     // Quality Assurance gate for video lectures
     const requiredQaIds = buildPreLectureQAChecklist({
@@ -603,10 +518,11 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
       category: matchedCourse?.category || matchedLesson?.category || undefined,
       subcategoryId: matchedLesson?.subcategoryId || matchedCourse?.subcategoryId || undefined,
       subcategory: matchedLesson?.subcategory || matchedCourse?.subcategory || undefined,
-      year: matchedLesson?.year || matchedCourse?.year || undefined,
-      semester: matchedLesson?.semester || matchedCourse?.semester || undefined,
-      lessonId: lessonId || undefined,
-      lessonTitle: matchedLesson?.title || undefined,
+      year: wholeModule?.year || matchedLesson?.year || matchedCourse?.year || undefined,
+      semester: wholeModule?.semester || matchedLesson?.semester || matchedCourse?.semester || undefined,
+      lessonId: wholeModule ? undefined : lessonId || undefined,
+      lessonTitle: wholeModule ? `Whole module: ${wholeModule.title}` : matchedLesson?.title || undefined,
+      moduleId: wholeModule?.id,
       topicId: finalTopicId || undefined,
       topicTitle: finalTopicTitle || undefined,
       subtopicId: finalSubtopicId || undefined,
@@ -742,7 +658,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                     );
                     if (firstMatching && firstMatching.id !== courseId) {
                       setCourseId(firstMatching.id);
-                      setLessonId('');
+                      setPlace(NO_PLACE);
                     }
                   }}
                   className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 font-medium"
@@ -767,7 +683,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                     );
                     if (firstMatching && firstMatching.id !== courseId) {
                       setCourseId(firstMatching.id);
-                      setLessonId('');
+                      setPlace(NO_PLACE);
                     }
                   }}
                   className="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-800 font-medium"
@@ -784,20 +700,17 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
           )}
 
           {/* 1. Course, Course Unit & Material Type Selectors */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Target Course Curricula *
+                Course *
               </label>
               <select
                 required
                 value={courseId}
                 onChange={(e) => {
                   setCourseId(e.target.value);
-                  setLessonId('');
-                  setTopicId('');
-                  setTopicTitle('');
-                  setCustomTopicTitle('');
+                  setPlace((p) => ({ ...NO_PLACE, covers: p.covers }));
                 }}
                 className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
               >
@@ -807,30 +720,6 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                   </option>
                 ))}
               </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
-                <span>Module or sub-module *</span>
-                {loadingLessons && <span className="text-[10px] text-[#245BFF]">Loading modules...</span>}
-              </label>
-              <select
-                value={lessonId}
-                onChange={(e) => {
-                  const newLessonId = e.target.value;
-                  setLessonId(newLessonId);
-                  setTopicId('');
-                  setTopicTitle('');
-                  setCustomTopicTitle('');
-                }}
-                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF] font-medium"
-              >
-                <option value="">Choose where it belongs</option>
-                <ModuleUnitOptions units={courseLessons} course={courses.find((c) => c.id === courseId)} note={(l) => (l.instructorName ? `(${l.instructorName})` : '')} />
-              </select>
-              <p className="text-[10px] text-slate-500 mt-1">
-                {lessonId ? 'It will appear in the study room of this part of the course.' : (isGradable || isAssessmentType(type)) ? '⚠️ Course assessments must be assigned to a module.' : 'Study material will appear in module study rooms.'}
-              </p>
             </div>
 
             <div>
@@ -859,157 +748,22 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
             </div>
           </div>
 
-          {/* Unit Topic Selector (Mandatory for Assessments) */}
-          {(() => {
-            const isAssessment = isGradable || isAssessmentType(type);
-
-            return (
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                  <label className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5 text-[#245BFF]" />
-                    <span>Topic {isAssessment && <span className="text-red-500">*</span>}</span>
-                    {isAssessment && (
-                      <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-black/5 text-black/70 border border-black/10">
-                        Required for Assessments
-                      </span>
-                    )}
-                  </label>
-                  <span className="text-[10px] text-slate-500">
-                    Assessments are placed directly inside this topic in the study room.
-                  </span>
-                </div>
-
-                {!lessonId ? (
-                  <div className="p-2.5 rounded-lg bg-black/5 border border-black/10 text-black/70 text-[11px] flex items-center gap-2">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0 text-black/70" />
-                    <span>Choose the <strong>module or sub-module</strong> above to see its topics.</span>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1 flex items-center justify-between">
-                        <span>Choose a topic ({resolvedUnitTopics.length} available):</span>
-                        {loadingLessons && <span className="text-[10px] text-[#245BFF] font-normal">Loading topics...</span>}
-                      </label>
-                      <select
-                        value={topicId}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setTopicId(val);
-                          if (val && val !== '__custom__') {
-                            const found = resolvedUnitTopics.find(t => t.id === val);
-                            if (found) {
-                              setTopicTitle(found.title);
-                              setCustomTopicTitle(found.title);
-                            }
-                          } else if (val === '__custom__') {
-                            setTopicTitle('');
-                            setCustomTopicTitle('');
-                          } else {
-                            setTopicTitle('');
-                          }
-                        }}
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF] font-medium"
-                      >
-                        <option value="">Choose a topic ({resolvedUnitTopics.length} available)</option>
-                        {resolvedUnitTopics.map((top, idx) => (
-                          <option key={top.id || idx} value={top.id || `topic_${idx}`}>
-                            {top.title.startsWith('Topic') ? top.title : `Topic #${idx + 1}: ${top.title}`}
-                          </option>
-                        ))}
-                        <option value="__custom__">Type a new topic name</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
-                        {topicId === '__custom__'
-                          ? 'Enter Custom Topic Title *'
-                          : 'Selected Topic Title:'}
-                      </label>
-                      <input
-                        type="text"
-                        value={customTopicTitle}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setCustomTopicTitle(val);
-                          setTopicTitle(val);
-                          if (topicId !== '__custom__') {
-                            setTopicId('__custom__');
-                          }
-                        }}
-                        placeholder="Enter topic title (e.g. Topic 1: Tactical Defensive Strategy & Drills)"
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF] font-medium"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* Subtopic selector (automatically pulls subtopics authored by Admin inside this topic) */}
-                {lessonId && (
-                  <div className="pt-2 border-t border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
-                        Target Subtopic ({availableSubtopics.length} authored)
-                      </label>
-                      <select
-                        value={subtopicId}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setSubtopicId(val);
-                          if (val && val !== '__custom__') {
-                            const foundSub = availableSubtopics.find((s) => s.id === val);
-                            setSubtopicTitle(foundSub?.title || '');
-                            setCustomSubtopicTitle(foundSub?.title || '');
-                          } else if (val === '__custom__') {
-                            setSubtopicTitle('');
-                            setCustomSubtopicTitle('');
-                          } else {
-                            setSubtopicTitle('');
-                            setCustomSubtopicTitle('');
-                          }
-                          setQaHighlightError(false);
-                        }}
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF] font-medium"
-                      >
-                        <option value="">Whole topic (all subtopics)</option>
-                        {availableSubtopics.map((sub, sIdx) => (
-                          <option key={sub.id} value={sub.id}>
-                            Subtopic {sIdx + 1}: {sub.title}
-                          </option>
-                        ))}
-                        <option value="__custom__">Type a new subtopic</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-medium text-slate-700 mb-1">
-                        Subtopic Focus Label (Optional)
-                      </label>
-                      <input
-                        type="text"
-                        value={customSubtopicTitle}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          setCustomSubtopicTitle(val);
-                          setSubtopicTitle(val);
-                          if (subtopicId !== '__custom__') {
-                            setSubtopicId(val.trim() ? '__custom__' : '');
-                          }
-                        }}
-                        placeholder="e.g. Subtopic 1.2: Trigger Press Angles"
-                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          })()}
+          <MaterialPlacePicker
+            value={place}
+            onChange={(change) => {
+              setPlace((p) => ({ ...p, ...change }));
+              setQaHighlightError(false);
+            }}
+            isAssessment={isGradable || isAssessmentType(type)}
+            course={selectedCourseObj}
+            lessons={courseLessons}
+            loading={loadingLessons}
+            topics={resolvedUnitTopics}
+            subtopics={availableSubtopics}
+          />
 
           {/* PEDAGOGICAL & QUALITY ASSURANCE NOTIFICATION FOR EDUCATORS & ADMINS */}
-          {courseId && (type === 'video' || curriculumBrief.completeness.hasAnySpec) && (
+          {courseId && type === 'video' && (
             <EducatorLectureQualityNotice
               mode="video_upload"
               brief={curriculumBrief}
@@ -1044,7 +798,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
             <div className="relative">
               <input
                 type="text"
-                placeholder="https://drive.google.com/file/d/... or https://docs.google.com/document/d/... or https://youtu.be/..."
+                placeholder="Paste a link"
                 value={mediaUrl}
                 onChange={(e) => setMediaUrl(e.target.value)}
                 className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
@@ -1119,7 +873,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Tactical Periodisation Microcycle Plan or WADA Compliance Quiz"
+                placeholder="A short, clear title"
                 className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
               />
             </div>
@@ -1245,7 +999,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Brief overview explaining the core learning objective and expected outcome."
+              placeholder="What it is about"
               className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 focus:border-[#245BFF]"
             />
           </div>
@@ -1552,14 +1306,14 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
             <div className="flex flex-col sm:flex-row items-center gap-2">
               <input
                 type="text"
-                placeholder="Resource Title (e.g. Tactical Drill Guide, Match Analysis Doc)"
+                placeholder="Name of the resource"
                 value={resourceLinkTitle}
                 onChange={(e) => setResourceLinkTitle(e.target.value)}
                 className="w-full sm:w-1/2 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-[#245BFF]"
               />
               <input
                 type="url"
-                placeholder="Direct Link URL: https://drive.google.com/... or https://..."
+                placeholder="Paste its link"
                 value={resourceLinkUrl}
                 onChange={(e) => setResourceLinkUrl(e.target.value)}
                 className="w-full sm:w-1/2 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-[#245BFF]"

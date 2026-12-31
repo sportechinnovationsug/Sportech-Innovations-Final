@@ -1,3 +1,4 @@
+import { courseModuleTasks } from './studyParts';
 import { moduleGroups, moduleTitle, unitNumber } from './academicStructure';
 import {
   Course,
@@ -58,6 +59,8 @@ export interface LearnerCourseReport {
   ownedUnits: number;
   completedUnits: number;
   completionPercent: number;
+  /** Every part is complete, and the assessments of the whole modules are handed in. */
+  isComplete: boolean;
   totalStudyMaterials: number;
   completedStudyMaterials: number;
   totalAssessments: number;
@@ -325,6 +328,9 @@ export function buildLearnerProgressReport(
     const completionPercent =
       totalUnits > 0 ? Math.min(100, Math.round((completedUnits / totalUnits) * 100)) : 0;
 
+    const moduleTasks = courseModuleTasks(course, { courseId: enrolment.courseId, lessons: courseLessons, materials: courseAssessments, submissions: courseSubmissions, userId });
+    const isComplete = completionPercent >= 100 && moduleTasks.done >= moduleTasks.total;
+
     const completedStudyMaterials = courseStudyMaterials.filter((m) =>
       m.type === 'video' ? mergedWatchedIds.has(m.id) : mergedReadIds.has(m.id)
     ).length;
@@ -367,7 +373,7 @@ export function buildLearnerProgressReport(
     let status: CourseProgressStatus = 'Just Started';
     if (enrolment.status === 'cancelled') {
       status = 'Unenrolled';
-    } else if (completionPercent >= 100) {
+    } else if (isComplete) {
       status = 'Completed';
     } else if (
       (averageGradePercent !== null && averageGradePercent < 50) ||
@@ -397,6 +403,7 @@ export function buildLearnerProgressReport(
       ownedUnits: accessInfo.ownedUnitIds.size,
       completedUnits,
       completionPercent,
+      isComplete,
       totalStudyMaterials: courseStudyMaterials.length,
       completedStudyMaterials,
       totalAssessments: courseAssessments.length,
@@ -414,7 +421,7 @@ export function buildLearnerProgressReport(
   });
 
   const activeCourses = courseReports.filter((c) => c.enrolmentStatus !== 'cancelled');
-  const completedCoursesCount = activeCourses.filter((c) => c.completionPercent >= 100).length;
+  const completedCoursesCount = activeCourses.filter((c) => c.isComplete).length;
   const totalUnitsAcrossCourses = activeCourses.reduce((sum, c) => sum + c.totalUnits, 0);
   const completedUnitsTotal = activeCourses.reduce((sum, c) => sum + c.completedUnits, 0);
 
@@ -584,7 +591,7 @@ export function buildCohortProgressReports(
   const summary: CohortSummaryMetrics = {
     totalLearners: learnerReports.length,
     totalEnrolments: allCourseRows.length,
-    completedCoursesCount: allCourseRows.filter((c) => c.completionPercent >= 100).length,
+    completedCoursesCount: allCourseRows.filter((c) => c.isComplete).length,
     avgCompletionPercent:
       allCourseRows.length > 0
         ? Math.round(

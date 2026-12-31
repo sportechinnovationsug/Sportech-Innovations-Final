@@ -1,3 +1,4 @@
+import { moduleAssessments } from '../../utils/studyParts';
 import { courseCategories, courseInCategory, placementLines, placementSummary } from '../../utils/educationLevels';
 import { NO_SPORT_ID } from '../../utils/catalogueView';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -840,6 +841,13 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                                   </div>
                                 );
                               })}
+                                  {moduleAssessments(activeCourseStats.materials, activeCourse.id, group.module?.id).map((m) => (
+                                    <div key={m.id} className="rounded-xl border border-[#C9D6FF] bg-[#F5F8FF] p-3.5">
+                                      <p className="text-[13px] font-semibold text-[#245BFF]">Module assessment</p>
+                                      <p className="text-[14px] font-bold text-black wrap-break-word">{m.title}</p>
+                                      <p className="text-[13px] text-[#5E6168]">Covers the whole module. {m.totalPoints || 100} marks.</p>
+                                    </div>
+                                  ))}
                                 </React.Fragment>
                               ))}
                             </div>
