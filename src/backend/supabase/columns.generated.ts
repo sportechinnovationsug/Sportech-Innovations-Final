@@ -78,7 +78,11 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "revoked_reason",
     "reinstated_at",
     "updated_at",
-    "extra"
+    "extra",
+    "module_id",
+    "module_title",
+    "module_code",
+    "module_term"
   ],
   "company_categories": [
     "id",

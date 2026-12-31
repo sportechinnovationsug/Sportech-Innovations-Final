@@ -1,6 +1,6 @@
 import { certificateSubcategory } from './educationLevels';
 import { jsPDF } from 'jspdf';
-import { Course } from '../types';
+import { Course, IssuedCertificate } from '../types';
 import {
   BrandingConfig,
   ServiceBranding,
@@ -10,6 +10,7 @@ import {
 import {
   buildCertificateVerificationId,
   buildCertificateVerifyUrl,
+  certificateWords,
   formatSportDisciplineLabel,
   resolveCertificateBranding,
 } from './certificateConfig';
@@ -17,6 +18,7 @@ import { generateCertificateQrDataUrl } from './qrCodeHelper';
 import { safeFormatDate } from './safeHelpers';
 
 export interface CertificateAwardPdfInput {
+  module?: Pick<IssuedCertificate, 'moduleTitle' | 'moduleCode' | 'moduleTerm'> | null;
   course: Course;
   recipientName: string;
   recipientEmail?: string;
@@ -237,6 +239,8 @@ export async function downloadCertificateAwardPdf(
   const slateRgb: [number, number, number] = [71, 85, 105];
   const mutedRgb: [number, number, number] = [100, 116, 139];
 
+  const words = certificateWords(theme, course.title, input.module);
+
   // 1. Archival Cream Parchment Canvas
   doc.setFillColor(252, 251, 247);
   doc.rect(0, 0, W, H, 'F');
@@ -366,7 +370,7 @@ export async function downloadCertificateAwardPdf(
   doc.setFont('times', 'bold');
   doc.setFontSize(26.5);
   doc.setTextColor(navyRgb[0], navyRgb[1], navyRgb[2]);
-  doc.text(sanitizePdfText(theme.awardHeading).toUpperCase(), W / 2, 66.5, { align: 'center' });
+  doc.text(sanitizePdfText(words.heading).toUpperCase(), W / 2, 66.5, { align: 'center' });
 
   // Decorative Gold Hairline Flanking Diamond
   doc.setDrawColor(theme.goldRgb[0], theme.goldRgb[1], theme.goldRgb[2]);
@@ -399,13 +403,13 @@ export async function downloadCertificateAwardPdf(
   doc.setFontSize(9.2);
   doc.setTextColor(slateRgb[0], slateRgb[1], slateRgb[2]);
   doc.text(
-    'has satisfactorily fulfilled all curriculum modules, practical assessments, and academic requirements for',
+    words.statement,
     W / 2,
     104.5,
     { align: 'center', maxWidth: 225 }
   );
 
-  const courseTitleText = sanitizePdfText(course.title);
+  const courseTitleText = sanitizePdfText(words.title);
   const titleLines = doc.splitTextToSize(courseTitleText, 215);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(titleLines.length > 1 ? 14 : 15.5);
@@ -414,7 +418,15 @@ export async function downloadCertificateAwardPdf(
     doc.text(ln, W / 2, 114 + idx * 6.5, { align: 'center' });
   });
 
-  const metaStartY = titleLines.length > 1 ? 126.5 : 122.5;
+  let metaStartY = titleLines.length > 1 ? 126.5 : 122.5;
+  if (words.partOf) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(slateRgb[0], slateRgb[1], slateRgb[2]);
+    const partLines: string[] = words.partOf.split('\n').flatMap((line) => doc.splitTextToSize(sanitizePdfText(line), 225) as string[]).slice(0, 3);
+    partLines.forEach((ln, i) => doc.text(ln, W / 2, metaStartY - 1.5 + i * 4.4, { align: 'center' }));
+    metaStartY += 4.5 + (partLines.length - 1) * 4.4;
+  }
   const sportLabel = formatSportDisciplineLabel(course.sportId);
   const categoryLine = certificateSubcategory(course)
     ? `${course.category} > ${course.subcategory}`
@@ -425,7 +437,7 @@ export async function downloadCertificateAwardPdf(
     categoryLine,
     sportLabel ? `Sport: ${sportLabel}` : '',
     course.level ? `Level: ${course.level}` : '',
-    course.duration ? `Duration: ${course.duration}` : '',
+    course.duration && !words.partOf ? `Duration: ${course.duration}` : '',
   ].filter(Boolean);
 
   doc.setFont('helvetica', 'normal');
@@ -439,9 +451,9 @@ export async function downloadCertificateAwardPdf(
   // Academic Performance / Units Completed Subline
   const recordParts: string[] = [];
   if (typeof completedUnitsCount === 'number' && typeof totalUnitsCount === 'number' && totalUnitsCount > 0) {
-    recordParts.push(`Syllabus Modules Completed: ${completedUnitsCount}/${totalUnitsCount}`);
+    recordParts.push(`Parts completed: ${completedUnitsCount} of ${totalUnitsCount}`);
   }
-  if (course.year || course.semester) {
+  if (!words.partOf && (course.year || course.semester)) {
     recordParts.push([course.year, course.semester].filter(Boolean).join(' '));
   }
   if (typeof approvedScorePercent === 'number' && Number.isFinite(approvedScorePercent)) {
@@ -609,9 +621,9 @@ export async function downloadCertificateAwardPdf(
     doc.text('CREDENTIAL REVOKED IN REGISTRY', W / 2, 54.8, { align: 'center' });
   }
 
-  const safeFileCourse = (course.title || 'course')
+  const safeFileCourse = (words.title || 'course')
     .replace(/[^a-zA-Z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '')
     .slice(0, 38);
-  doc.save(`Sportech_Certificate_${theme.shortCode}_${safeFileCourse}.pdf`);
+  doc.save(`Sportech_${words.partOf ? 'Module_' : ''}Certificate_${theme.shortCode}_${safeFileCourse}.pdf`);
 }

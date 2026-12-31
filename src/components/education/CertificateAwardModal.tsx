@@ -111,12 +111,16 @@ export const CertificateAwardModal: React.FC<CertificateAwardModalProps> = ({
     ? 'syncing'
     : undefined;
 
+  const module = issuedCertificate?.moduleTitle ? issuedCertificate : null;
+  const awardTitle = module?.moduleTitle || course.title;
+
   const handleDownloadPdf = async () => {
     setDownloading(true);
     try {
       // The PDF tool is downloaded only when needed (task 9.6b).
       const { downloadCertificateAwardPdf } = await import('../../utils/certificatePdf');
       await downloadCertificateAwardPdf({
+        module,
         course,
         recipientName: issuedCertificate?.recipientName || recipientName,
         recipientEmail,
@@ -185,12 +189,14 @@ export const CertificateAwardModal: React.FC<CertificateAwardModalProps> = ({
                 <h3 className="text-sm sm:text-base font-extrabold text-slate-950 min-w-0 wrap-break-word">
                   {isAdminPreview
                     ? 'Certificate Award Brand Preview'
-                    : 'Verified Certificate of Completion'}
+                    : module
+                    ? 'Module certificate'
+                    : 'Certificate of completion'}
                 </h3>
                 {!isAdminPreview && issuedCertificate?.status === 'active' && (
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
                     <ShieldCheck className="w-3 h-3" />
-                    <span>DB Tracked</span>
+                    <span>Registered</span>
                   </span>
                 )}
                 {!isAdminPreview && issuedCertificate?.status === 'revoked' && (
@@ -201,7 +207,7 @@ export const CertificateAwardModal: React.FC<CertificateAwardModalProps> = ({
                 )}
               </div>
               <p className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
-                {course.title}
+                {awardTitle}
               </p>
             </div>
           </div>
@@ -245,7 +251,7 @@ export const CertificateAwardModal: React.FC<CertificateAwardModalProps> = ({
               <ShareButton
                 payload={buildCertificateSharePayload({
                   verificationId,
-                  courseTitle: course.title,
+                  courseTitle: awardTitle,
                   recipientName: issuedCertificate?.recipientName || recipientName,
                   academyName: resolveCertificateBranding(course.serviceId, brandingOverride).academyDisplayName,
                   serviceId: course.serviceId,
@@ -327,6 +333,7 @@ export const CertificateAwardModal: React.FC<CertificateAwardModalProps> = ({
         <div className="flex-1 overflow-y-auto p-3 sm:p-6 md:p-8">
           <div className="max-w-4xl mx-auto">
             <CertificateAwardView
+              module={module}
               course={course}
               recipientName={issuedCertificate?.recipientName || recipientName}
               userId={issuedCertificate?.userId || userId}

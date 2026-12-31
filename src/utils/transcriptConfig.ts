@@ -198,7 +198,7 @@ export function buildAcademicTranscriptDraft(params: {
     .slice(0, 50)
     .map((report) => {
       const courseMeta = coursesMap[report.courseId];
-      const units: TranscriptUnitGradeEntry[] = report.units.slice(0, 60).map((u) => {
+      const units: TranscriptUnitGradeEntry[] = report.units.slice(0, 400).map((u) => {
         const hasScore = u.averageGradePercent !== null && Number.isFinite(u.averageGradePercent);
         const letter = hasScore
           ? percentageToGradeLetter(u.averageGradePercent)
@@ -219,6 +219,8 @@ export function buildAcademicTranscriptDraft(params: {
         return {
           lessonId: u.lessonId,
           unitNumber: u.unitNumber,
+          ...(u.numberLabel ? { numberLabel: u.numberLabel } : {}),
+          ...(u.moduleLabel ? { moduleLabel: u.moduleLabel } : {}),
           unitTitle: u.unitTitle,
           ...(termLabel ? { termLabel } : {}),
           isCompleted: u.isCompleted,

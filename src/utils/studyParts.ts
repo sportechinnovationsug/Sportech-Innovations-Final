@@ -119,3 +119,10 @@ export function unitChecklist(lesson: Lesson, materials: LearningMaterial[]): Un
   };
   return { ...list, isEmpty: Object.values(list).every((x) => x.length === 0) };
 }
+
+/** Everything in the module is finished: all its parts, and its own assessment if it has one. Then the learner may ask for its certificate. */
+export function isModuleFinished(moduleId: string | undefined, input: Parameters<typeof moduleTask>[1]): boolean {
+  const parts = input.lessons.filter((l) => moduleId && l.moduleId === moduleId);
+  const task = moduleTask(moduleId, input);
+  return parts.length > 0 && parts.every((l) => input.progress.some((p) => p.lessonId === l.id && p.completionStatus === 'completed')) && (!task || task.isDone);
+}
