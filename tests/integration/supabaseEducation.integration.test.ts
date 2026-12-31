@@ -479,7 +479,7 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     await A.signOut(auth);
     const checked = await S.checkDocument(certificateId, 'manual_id');
     assert.equal(checked?.status, 'active');
-    assert.equal(checked?.percent, undefined, 'the public check shows no marks');
+    assert.equal(checked?.gpa, undefined, 'the public check shows no grades');
   });
 
   await t.test('Education admin can revoke and reinstate; public check follows', async () => {
@@ -507,7 +507,7 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     await A.signOut(auth);
     const checked = await S.checkDocument(transcript.id, 'manual_id');
     assert.equal(checked?.kind, 'transcript');
-    assert.equal(checked?.percent, transcript.overallAveragePercent, 'the learner allowed the marks');
+    assert.equal(checked?.gpa, transcript.cgpa, 'the learner allowed the grades');
   });
 
   await t.test('paid course: learner request needs an admin-confirmed payment (S1-12)', async () => {
