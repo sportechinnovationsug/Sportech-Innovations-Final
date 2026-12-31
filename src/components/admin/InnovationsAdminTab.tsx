@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   Building2,
   CheckCircle2,
@@ -1039,7 +1040,7 @@ export const InnovationsAdminTab: React.FC<InnovationsAdminTabProps> = ({
                 )}
                 <input
                   type="url"
-                  placeholder="Paste hero image URL or upload"
+                  placeholder="Image address"
                   value={(navForm.heroImageUrl || '').startsWith('__DEFAULT_') ? '' : navForm.heroImageUrl || ''}
                   onChange={(e) => setNavForm((p) => ({ ...p, heroImageUrl: e.target.value }))}
                   className={inputClass}
@@ -1458,7 +1459,7 @@ export const InnovationsAdminTab: React.FC<InnovationsAdminTabProps> = ({
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-500 line-clamp-1">{item.summary}</p>
+                        <ReadMore lines={1} className="text-xs text-slate-500">{item.summary}</ReadMore>
                       </div>
                     </div>
 
@@ -1739,10 +1740,10 @@ export const InnovationsAdminTab: React.FC<InnovationsAdminTabProps> = ({
                     )}
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-slate-900 truncate">{svc.title}</span>
+                        <span className="text-sm font-bold text-slate-900 min-w-0 wrap-break-word">{svc.title}</span>
                         <span className="text-[10px] font-bold text-rose-700">· {svc.badgeText}</span>
                       </div>
-                      <p className="text-xs text-slate-500 truncate">{svc.tagline}</p>
+                      <p className="text-xs text-slate-500 min-w-0 wrap-break-word">{svc.tagline}</p>
                     </div>
                   </div>
 

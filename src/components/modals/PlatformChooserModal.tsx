@@ -268,7 +268,7 @@ export const PlatformChooserModal: React.FC<PlatformChooserModalProps> = ({
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-extrabold text-slate-950 truncate">
+                      <span className="text-sm font-extrabold text-slate-950 min-w-0 wrap-break-word">
                         {svc.title}
                       </span>
                       <span
@@ -277,7 +277,7 @@ export const PlatformChooserModal: React.FC<PlatformChooserModalProps> = ({
                         {statusLabel}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 truncate mt-0.5">{svc.tagline}</p>
+                    <p className="text-xs text-slate-600 min-w-0 wrap-break-word mt-0.5">{svc.tagline}</p>
                   </div>
                 </div>
 

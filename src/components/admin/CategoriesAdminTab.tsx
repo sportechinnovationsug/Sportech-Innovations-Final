@@ -417,7 +417,7 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search categories, descriptions, or subcategories..."
+            placeholder="Search categories"
             className="w-full pl-9 pr-8 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600"
           />
           {searchQuery && (

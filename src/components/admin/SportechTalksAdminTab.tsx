@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   Mic,
   Send,
@@ -1285,7 +1286,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
       </div>
 
       {/* Studio Workspace Tabs: Video Podcasts / Audio Podcasts / Shorts, Reels & Highlights / Upcoming Posters */}
-      <div className="p-2 rounded-2xl bg-white border border-slate-200 flex items-center gap-2 overflow-x-auto">
+      <div className="p-2 rounded-2xl bg-white border border-slate-200 flex items-center gap-2 flex-wrap">
         <button
           type="button"
           onClick={() => {
@@ -1680,9 +1681,9 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                     )}
                   </div>
 
-                  <p className="text-xs text-slate-500 line-clamp-2">
+                  <ReadMore lines={2} className="text-xs text-slate-500">
                     {talk.description || talk.topicTheme}
-                  </p>
+                  </ReadMore>
 
                   <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
                     <span>Apps: {(talk.targetApps || ['all']).map(getTalkTargetAppLabel).join(', ')}</span>
@@ -1953,7 +1954,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                           }`}
                         >
                           <div className="font-bold">{fmt.label}</div>
-                          <div className="text-[10px] opacity-80 mt-0.5 line-clamp-2">
+                          <div className="text-[10px] opacity-80 mt-0.5 wrap-break-word">
                             {fmt.description}
                           </div>
                         </button>
@@ -2886,7 +2887,7 @@ export const SportechTalksAdminTab: React.FC<SportechTalksAdminTabProps> = ({
                   ) : (
                     <Film className="w-4 h-4 text-blue-600 shrink-0" />
                   )}
-                  <span className="truncate">
+                  <span className="min-w-0 wrap-break-word">
                     {attachIsAudio ? 'Attach Audio:' : 'Attach Video:'} {attachModalTalk.title}
                   </span>
                 </h3>

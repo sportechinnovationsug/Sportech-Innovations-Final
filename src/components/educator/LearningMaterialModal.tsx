@@ -1089,9 +1089,9 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                   </div>
                 ) : (
                   <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between">
-                    <div className="flex items-center gap-2 truncate">
+                    <div className="flex items-center gap-2 min-w-0 wrap-anywhere">
                       <FileText className="w-4 h-4 text-[#245BFF] shrink-0" />
-                      <span className="text-xs text-slate-700 font-mono truncate">{liveMediaInfo.embedUrl}</span>
+                      <span className="text-xs text-slate-700 font-mono min-w-0 wrap-anywhere">{liveMediaInfo.embedUrl}</span>
                     </div>
                     <a
                       href={liveMediaInfo.embedUrl}
@@ -1522,18 +1522,18 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                     key={idx}
                     className="flex items-center justify-between p-2 rounded-lg bg-white border border-slate-200 text-xs"
                   >
-                    <div className="flex items-center gap-2 truncate">
+                    <div className="flex items-center gap-2 min-w-0 wrap-break-word">
                       <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
                         {link.fileType}
                       </span>
-                      <span className="font-semibold text-slate-900 truncate">{link.title}</span>
+                      <span className="font-semibold text-slate-900 min-w-0 wrap-break-word">{link.title}</span>
                       <a
                         href={sanitizeSafeHref(link.url)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[#245BFF] hover:underline font-mono text-[10px] truncate max-w-xs flex items-center gap-0.5"
+                        className="text-[#245BFF] hover:underline font-mono text-[10px] min-w-0 wrap-anywhere max-w-xs flex items-center gap-0.5"
                       >
-                        <span className="truncate">{link.url}</span>
+                        <span className="min-w-0 wrap-anywhere">{link.url}</span>
                         <ExternalLink className="w-3 h-3 shrink-0" />
                       </a>
                     </div>

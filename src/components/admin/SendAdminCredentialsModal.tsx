@@ -281,21 +281,21 @@ export const SendAdminCredentialsModal: React.FC<SendAdminCredentialsModalProps>
                 <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
                 <span>Admin Account Summary</span>
               </span>
-              <span className="text-[10px] font-bold text-slate-700 truncate">{platformScopeLabel}</span>
+              <span className="text-[10px] font-bold text-slate-700 min-w-0 wrap-break-word">{platformScopeLabel}</span>
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500">Assigned Platform(s):</span>
-              <span className="font-bold text-slate-900 truncate">{platformScopeLabel}</span>
+              <span className="font-bold text-slate-900 min-w-0 wrap-break-word">{platformScopeLabel}</span>
             </div>
             {includesEducation && (
               <div className="flex items-center justify-between gap-2">
                 <span className="text-slate-500">Assigned Academies:</span>
-                <span className="font-semibold text-slate-700 truncate">{academyScopeLabel}</span>
+                <span className="font-semibold text-slate-700 min-w-0 wrap-break-word">{academyScopeLabel}</span>
               </div>
             )}
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500">Sign-In Email:</span>
-              <span className="font-mono font-bold text-blue-700 truncate">{admin.email}</span>
+              <span className="font-mono font-bold text-blue-700 min-w-0 wrap-anywhere">{admin.email}</span>
             </div>
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500">Password Setup:</span>

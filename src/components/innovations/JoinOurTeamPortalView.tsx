@@ -301,7 +301,7 @@ export const JoinOurTeamPortalView: React.FC<JoinOurTeamPortalViewProps> = ({
                 </span>
               </div>
 
-              <h2 className=" text-xl sm:text-3xl lg:text-4xl font-bold text-slate-950 leading-[1.14] tracking-[0.02em] line-clamp-2 text-balance">
+              <h2 className=" text-xl sm:text-3xl lg:text-4xl font-bold text-slate-950 leading-[1.14] tracking-[0.02em] wrap-break-word text-balance">
                 Join Our Team
               </h2>
 
@@ -353,7 +353,7 @@ export const JoinOurTeamPortalView: React.FC<JoinOurTeamPortalViewProps> = ({
                   type="search"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search jobs, internships, volunteering..."
+                  placeholder="Search jobs"
                   aria-label="Search open positions"
                   className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />

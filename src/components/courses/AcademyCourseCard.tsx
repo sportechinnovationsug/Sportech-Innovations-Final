@@ -1,4 +1,5 @@
 import React from 'react';
+import { ReadMore } from '../common/ReadMore';
 import { ArrowRight, BookOpen, Clock } from 'lucide-react';
 import { Course } from '../../types';
 import { resolveCoursePricing } from '../../utils/forex';
@@ -74,7 +75,7 @@ export const AcademyCourseCard: React.FC<AcademyCourseCardProps> = ({
             <div className="absolute top-3 left-3 right-3">
               <span className={cardChip}>
                 {categoryIcon}
-                <span className="truncate">{category}</span>
+                <span className="min-w-0 wrap-break-word">{category}</span>
               </span>
             </div>
           )}
@@ -97,7 +98,7 @@ export const AcademyCourseCard: React.FC<AcademyCourseCardProps> = ({
               {course.title}
             </button>
           </h3>
-          {description && <p className={`mt-2 line-clamp-2 ${cardText}`}>{description}</p>}
+          {description && <ReadMore lines={2} className={`mt-2 ${cardText}`}>{description}</ReadMore>}
         </div>
       </div>
 
@@ -113,7 +114,7 @@ export const AcademyCourseCard: React.FC<AcademyCourseCardProps> = ({
           </div>
         )}
         <div className="flex items-center justify-between gap-2">
-          <span className={`truncate ${cardMeta}`}>{showInstructor ? course.instructorName || instructorFallback : ''}</span>
+          <span className={`min-w-0 wrap-break-word ${cardMeta}`}>{showInstructor ? course.instructorName || instructorFallback : ''}</span>
           <span className={`${cardAction} shrink-0`}>
             <span>{actionLabel}</span>
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

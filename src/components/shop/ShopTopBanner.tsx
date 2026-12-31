@@ -72,7 +72,7 @@ export const ShopTopBanner: React.FC<ShopTopBannerProps> = ({
 
   return (
     <div className="w-full bg-[#0F172A] text-white border-b border-white/10 shrink-0 z-20">
-      <div className="max-w-7xl mx-auto px-3 sm:px-5 h-9 flex items-center justify-between gap-2 overflow-hidden text-xs">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 min-h-9 py-1 flex items-center justify-between gap-2 text-xs">
         <button
           type="button"
           onClick={onNavigateToCatalog}
@@ -87,11 +87,11 @@ export const ShopTopBanner: React.FC<ShopTopBannerProps> = ({
         <button
           type="button"
           onClick={onNavigateToCatalog}
-          className="flex-1 min-w-0 px-1 sm:px-2 cursor-pointer group flex items-center justify-center overflow-hidden"
+          className="flex-1 min-w-0 px-1 sm:px-2 cursor-pointer group flex items-center justify-center"
           title="View equipment offers"
         >
           <div
-            className={`flex items-center justify-center gap-2 whitespace-nowrap overflow-hidden text-ellipsis transition-opacity duration-200 ${
+            className={`flex items-center justify-center gap-x-2 gap-y-0.5 flex-wrap transition-opacity duration-200 ${
               fadeAnim ? 'opacity-100' : 'opacity-0'
             }`}
           >
@@ -100,7 +100,7 @@ export const ShopTopBanner: React.FC<ShopTopBannerProps> = ({
                 {activeDeal.kicker}
               </span>
             )}
-            <span className="text-[11px] font-medium text-slate-200 group-hover:text-white truncate max-w-[260px] sm:max-w-md md:max-w-lg">
+            <span className="text-[11px] font-medium text-slate-200 group-hover:text-white min-w-0 wrap-break-word max-w-[260px] sm:max-w-md md:max-w-lg">
               {activeDeal.headline}
             </span>
             {activeDeal.percentageCut && (

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   CheckCircle2,
   ExternalLink,
@@ -148,10 +149,10 @@ export const PlatformServiceAdminTab: React.FC<PlatformServiceAdminTabProps> = (
                 {status === 'live' ? 'Live Platform' : status === 'beta' ? 'Beta Preview' : 'Upcoming'}
               </span>
             </div>
-            <h2 className="text-lg sm:text-xl font-bold mt-1 truncate text-white">
+            <h2 className="text-lg sm:text-xl font-bold mt-1 min-w-0 wrap-break-word text-white">
               {serviceItem.title} — Admin Console
             </h2>
-            <p className="text-xs text-blue-100/85 mt-0.5 truncate">{serviceItem.tagline}</p>
+            <p className="text-xs text-blue-100/85 mt-0.5 min-w-0 wrap-break-word">{serviceItem.tagline}</p>
           </div>
         </div>
 
@@ -331,7 +332,7 @@ export const PlatformServiceAdminTab: React.FC<PlatformServiceAdminTabProps> = (
                   className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-slate-900 truncate">{enq.subject}</span>
+                    <span className="font-bold text-slate-900 min-w-0 wrap-break-word">{enq.subject}</span>
                     <span className="text-[10px] text-slate-500 shrink-0">
                       {safeFormatDate(enq.createdAt)}
                     </span>
@@ -339,7 +340,7 @@ export const PlatformServiceAdminTab: React.FC<PlatformServiceAdminTabProps> = (
                   <div className="text-[11px] text-blue-700 font-mono">
                     {enq.name} • {enq.email}
                   </div>
-                  <p className="text-[11px] text-slate-600 line-clamp-2">{enq.message}</p>
+                  <ReadMore lines={2} className="text-[11px] text-slate-600">{enq.message}</ReadMore>
                 </div>
               ))}
             </div>

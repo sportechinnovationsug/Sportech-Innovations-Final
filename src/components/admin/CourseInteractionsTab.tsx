@@ -527,7 +527,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
                                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                                     {unitNumber(us.unit.id, cs.unitStats.map((x) => x.unit), cs.course) || uIdx + 1} • Instructor: {us.unit.instructorName || cs.course.instructorName || 'Faculty'}
                                   </span>
-                                  <h4 className="font-bold text-xs sm:text-sm text-slate-900 truncate">
+                                  <h4 className="font-bold text-xs sm:text-sm text-slate-900 min-w-0 wrap-break-word">
                                     {us.unit.title}
                                   </h4>
                                 </div>
@@ -582,7 +582,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
                                       key={hl.label}
                                       className="flex items-center justify-between text-[11px] bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100"
                                     >
-                                      <span className="font-medium text-slate-700 truncate mr-2">
+                                      <span className="font-medium text-slate-700 min-w-0 wrap-break-word mr-2">
                                         {hl.label}
                                       </span>
                                       <span className="text-[10px] font-bold shrink-0 text-slate-600">

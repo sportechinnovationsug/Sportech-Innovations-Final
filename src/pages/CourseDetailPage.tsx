@@ -656,7 +656,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         className="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <FileText className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">Materials &amp; Videos</span>
+                        <span className="min-w-0 wrap-break-word">Materials &amp; Videos</span>
                       </button>
                       <button
                         type="button"
@@ -668,7 +668,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         className="px-3 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Radio className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">Live Lectures</span>
+                        <span className="min-w-0 wrap-break-word">Live Lectures</span>
                       </button>
                       <button
                         type="button"
@@ -680,7 +680,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         className="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Award className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span className="truncate">Grade Learners</span>
+                        <span className="min-w-0 wrap-break-word">Grade Learners</span>
                       </button>
                       <button
                         type="button"
@@ -692,7 +692,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         className="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <MessageSquare className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                        <span className="truncate">Student Q&amp;A</span>
+                        <span className="min-w-0 wrap-break-word">Student Q&amp;A</span>
                       </button>
                       <button
                         type="button"
@@ -704,7 +704,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         className="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <BarChart3 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                        <span className="truncate">Progress Reports</span>
+                        <span className="min-w-0 wrap-break-word">Progress Reports</span>
                       </button>
                       <button
                         type="button"
@@ -716,7 +716,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                         className="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Lightbulb className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                        <span className="truncate">Suggest Update</span>
+                        <span className="min-w-0 wrap-break-word">Suggest Update</span>
                       </button>
                     </div>
                   </div>

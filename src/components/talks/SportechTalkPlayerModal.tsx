@@ -244,7 +244,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
             ) : (
               <Film className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             )}
-            <span className="truncate">
+            <span className="min-w-0 wrap-break-word">
               {talk.status === 'live'
                 ? 'Live now'
                 : talk.status === 'scheduled'
@@ -579,7 +579,7 @@ export const SportechTalkPlayerModal: React.FC<SportechTalkPlayerModalProps> = (
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="font-bold text-slate-900 truncate">{msg.senderName}</span>
+                        <span className="font-bold text-slate-900 min-w-0 wrap-break-word">{msg.senderName}</span>
                         {msg.senderRole !== 'learner' && (
                           <span className="text-[12px] font-semibold text-blue-700">
                             {msg.senderRole === 'educator' ? 'Host' : msg.senderRole}

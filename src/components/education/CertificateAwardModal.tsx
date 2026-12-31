@@ -182,7 +182,7 @@ export const CertificateAwardModal: React.FC<CertificateAwardModalProps> = ({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm sm:text-base font-extrabold text-slate-950 truncate">
+                <h3 className="text-sm sm:text-base font-extrabold text-slate-950 min-w-0 wrap-break-word">
                   {isAdminPreview
                     ? 'Certificate Award Brand Preview'
                     : 'Verified Certificate of Completion'}
@@ -200,7 +200,7 @@ export const CertificateAwardModal: React.FC<CertificateAwardModalProps> = ({
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-slate-500 truncate">
+              <p className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                 {course.title}
               </p>
             </div>

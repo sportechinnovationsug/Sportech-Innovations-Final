@@ -168,7 +168,7 @@ export const HelpCentre: React.FC<Props> = ({ page, service, showFitness, onGo, 
           )}
           <button type="button" onClick={() => onGo('home')} className={`flex min-h-[44px] min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-[10px] px-1.5 text-left ${focus}`}>
             <LifeBuoy className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="font-scoreboard truncate text-[17px]">Help Centre</span>
+            <span className="font-scoreboard min-w-0 wrap-break-word text-[17px]">Help Centre</span>
           </button>
           <button type="button" onClick={onClose} className={`inline-flex min-h-[44px] shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[14px] font-semibold shadow-[inset_0_0_0_1.5px_#3A3B40] hover:bg-[#1C1C1F] ${focus}`}><X className="h-[18px] w-[18px]" aria-hidden="true" />Close</button>
         </div>

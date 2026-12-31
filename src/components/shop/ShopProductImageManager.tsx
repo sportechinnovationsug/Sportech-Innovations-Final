@@ -132,7 +132,7 @@ export const ShopProductImageManager: React.FC<ShopProductImageManagerProps> = (
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 p-1 bg-stone-100 rounded-xl overflow-x-auto">
+      <div className="flex items-center gap-1.5 p-1 bg-stone-100 rounded-xl flex-wrap">
         <button
           type="button"
           onClick={() => setActiveTab('upload')}
@@ -344,7 +344,7 @@ export const ShopProductImageManager: React.FC<ShopProductImageManagerProps> = (
                   </div>
 
                   <div className="mt-1.5 flex items-center justify-between text-[10px]">
-                    <span className="text-slate-500 truncate font-mono">Photo {idx + 1}</span>
+                    <span className="text-slate-500 min-w-0 wrap-break-word font-mono">Photo {idx + 1}</span>
                     {isCover ? (
                       <span className="text-[#245BFF] font-bold">Main</span>
                     ) : (

@@ -410,7 +410,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
                 className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-slate-800 truncate">{cs.courseTitle}</span>
+                  <span className="font-bold text-slate-800 min-w-0 wrap-break-word">{cs.courseTitle}</span>
                   <span className="font-bold text-blue-700 shrink-0">{cs.avgCompletion}% avg</span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
@@ -443,7 +443,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by learner name, email, UID, or course title..."
+            placeholder="Search name, email or course"
             className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600"
           />
         </div>
@@ -538,7 +538,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
                         </span>
                       )}
                     </div>
-                    <div className="text-[10px] text-slate-500 max-w-[200px] truncate">
+                    <div className="text-[10px] text-slate-500 max-w-[200px] min-w-0 wrap-break-word">
                       {rep.courses.map((c) => c.courseTitle).join(', ')}
                     </div>
                   </td>

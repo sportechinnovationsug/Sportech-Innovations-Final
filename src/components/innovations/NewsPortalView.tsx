@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   ArrowLeft,
   ArrowRight,
@@ -247,7 +248,7 @@ export const NewsPortalView: React.FC<NewsPortalViewProps> = ({
                 </span>
               </div>
 
-              <h1 className=" text-xl sm:text-3xl lg:text-4xl font-bold text-slate-950 leading-[1.14] tracking-[0.02em] line-clamp-2 text-balance">
+              <h1 className=" text-xl sm:text-3xl lg:text-4xl font-bold text-slate-950 leading-[1.14] tracking-[0.02em] wrap-break-word text-balance">
                 {activeDeskHeading}
               </h1>
 
@@ -263,7 +264,7 @@ export const NewsPortalView: React.FC<NewsPortalViewProps> = ({
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search stories, tracks..."
+                  placeholder="Search news"
                   aria-label="Search news stories"
                   className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#245BFF]"
                 />
@@ -371,9 +372,9 @@ export const NewsPortalView: React.FC<NewsPortalViewProps> = ({
               )}
               {leadStory.imageCaption && (
                 <div className="hidden sm:block absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent px-5 py-3">
-                  <p className="text-[11px] text-slate-200 leading-snug line-clamp-1">
+                  <ReadMore lines={1} onDark className="text-[11px] text-slate-200 leading-snug">
                     {leadStory.imageCaption}
-                  </p>
+                  </ReadMore>
                 </div>
               )}
             </div>
@@ -390,7 +391,7 @@ export const NewsPortalView: React.FC<NewsPortalViewProps> = ({
 
                 <h2
                   onClick={() => openArticleReader(leadStory)}
-                  className="font-extrabold text-slate-950 text-xl sm:text-2xl leading-[1.18] tracking-tight line-clamp-2 text-balance cursor-pointer hover:text-[#245BFF] transition-colors"
+                  className="font-extrabold text-slate-950 text-xl sm:text-2xl leading-[1.18] tracking-tight wrap-break-word text-balance cursor-pointer hover:text-[#245BFF] transition-colors"
                 >
                   {leadStory.title}
                 </h2>
@@ -520,19 +521,19 @@ export const NewsPortalView: React.FC<NewsPortalViewProps> = ({
 
                       <h3
                         onClick={() => openArticleReader(art)}
-                        className="text-base sm:text-lg font-extrabold text-slate-950 leading-snug tracking-tight line-clamp-2 cursor-pointer group-hover:text-[#245BFF] transition-colors"
+                        className="text-base sm:text-lg font-extrabold text-slate-950 leading-snug tracking-tight wrap-break-word cursor-pointer group-hover:text-[#245BFF] transition-colors"
                       >
                         {art.title}
                       </h3>
 
-                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
+                      <ReadMore className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                         {art.summary}
-                      </p>
+                      </ReadMore>
                     </div>
                   </div>
 
                   <div className="px-5 sm:px-6 py-4 border-t border-stone-100 flex items-center justify-between gap-3">
-                    <div className="min-w-0 text-[11px] text-slate-500 truncate">
+                    <div className="min-w-0 text-[11px] text-slate-500 wrap-break-word">
                       <span className="font-semibold text-slate-800">{art.authorName}</span>
                       {' · '}
                       <span>{getNewsTemplateMeta(art.templateType).label.split('&')[0].trim()}</span>
@@ -586,12 +587,12 @@ export const NewsPortalView: React.FC<NewsPortalViewProps> = ({
                   </div>
 
                   <div className="md:col-span-7 space-y-1">
-                    <h3 className="text-sm sm:text-base font-extrabold text-slate-950 leading-snug line-clamp-2 group-hover:text-[#245BFF] transition-colors">
+                    <h3 className="text-sm sm:text-base font-extrabold text-slate-950 leading-snug wrap-break-word group-hover:text-[#245BFF] transition-colors">
                       {art.title}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
+                    <ReadMore lines={2} className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                       {art.summary}
-                    </p>
+                    </ReadMore>
                   </div>
 
                   <div className="md:col-span-2 flex md:justify-end items-center gap-2">
@@ -685,7 +686,7 @@ export const NewsPortalView: React.FC<NewsPortalViewProps> = ({
                   </span>
                 </div>
 
-                <h1 className="text-xl sm:text-3xl font-extrabold text-slate-950 leading-[1.16] tracking-tight line-clamp-2 text-balance">
+                <h1 className="text-xl sm:text-3xl font-extrabold text-slate-950 leading-[1.16] tracking-tight wrap-break-word text-balance">
                   {activeArticle.title}
                 </h1>
 
@@ -819,7 +820,7 @@ export const NewsPortalView: React.FC<NewsPortalViewProps> = ({
                         <div className="text-[11px] font-bold text-[#245BFF]">
                           {rel.categoryName} · {rel.readTimeMinutes} min
                         </div>
-                        <div className="text-sm font-bold text-slate-950 leading-snug line-clamp-2">
+                        <div className="text-sm font-bold text-slate-950 leading-snug wrap-break-word">
                           {rel.title}
                         </div>
                         <div className="text-[11px] text-slate-500 tabular-nums">

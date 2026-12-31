@@ -1099,7 +1099,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
                   </span>
                 )}
               </div>
-              <h3 className="font-bold text-sm sm:text-base text-slate-900 truncate mt-0.5">
+              <h3 className="font-bold text-sm sm:text-base text-slate-900 min-w-0 wrap-break-word mt-0.5">
                 {media.title || 'Course Material'}
               </h3>
             </div>
@@ -1167,9 +1167,9 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
         {/* Resumed Journey Notification Toast */}
         {resumedBanner && (
           <div className="px-5 py-2 bg-indigo-50 border-b border-indigo-200 text-indigo-900 text-xs flex items-center justify-between gap-3 animate-in slide-in-from-top-1 shrink-0">
-            <div className="flex items-center gap-2 truncate">
+            <div className="flex items-center gap-2 min-w-0 wrap-break-word">
               <RotateCcw className="w-4 h-4 text-indigo-600 shrink-0" />
-              <span className="truncate font-semibold">{resumedBanner}</span>
+              <span className="min-w-0 wrap-break-word font-semibold">{resumedBanner}</span>
             </div>
             <button
               type="button"

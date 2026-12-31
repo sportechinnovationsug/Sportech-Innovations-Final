@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   ArrowUpRight,
   BookOpen,
@@ -530,9 +531,9 @@ export const NewsAdminTab: React.FC<NewsAdminTabProps> = ({
                         }`}
                       />
                     </div>
-                    <p className="text-[11px] text-slate-600 mt-1 line-clamp-2 leading-relaxed">
+                    <ReadMore lines={2} insideButton className="text-[11px] text-slate-600 mt-1 leading-relaxed">
                       {tpl.shortDesc}
-                    </p>
+                    </ReadMore>
                   </button>
                 );
               })}
@@ -735,7 +736,7 @@ export const NewsAdminTab: React.FC<NewsAdminTabProps> = ({
                 <input
                   type="text"
                   maxLength={400}
-                  placeholder="Optional highlighted quote rendered inside the article reader..."
+                  placeholder="A quote from the story"
                   value={articleForm.pullQuote || ''}
                   onChange={(e) => setArticleForm((p) => ({ ...p, pullQuote: e.target.value }))}
                   className={inputClass}
@@ -844,7 +845,7 @@ export const NewsAdminTab: React.FC<NewsAdminTabProps> = ({
                 <input
                   type="text"
                   maxLength={240}
-                  placeholder="Archival photo caption (e.g. Sportech field clinic in Kampala)..."
+                  placeholder="Words under the picture"
                   value={articleForm.imageCaption || ''}
                   onChange={(e) => setArticleForm((p) => ({ ...p, imageCaption: e.target.value }))}
                   className={inputClass}
@@ -1088,7 +1089,7 @@ export const NewsAdminTab: React.FC<NewsAdminTabProps> = ({
                             </>
                           )}
                         </div>
-                        <div className="text-xs font-extrabold text-slate-950 leading-snug line-clamp-2">
+                        <div className="text-xs font-extrabold text-slate-950 leading-snug wrap-break-word">
                           {art.title}
                         </div>
                         <div className="text-[11px] text-slate-500">
@@ -1325,7 +1326,7 @@ export const NewsAdminTab: React.FC<NewsAdminTabProps> = ({
                       </span>
                     </div>
                     {cat.description && (
-                      <p className="text-xs text-slate-600 line-clamp-2">{cat.description}</p>
+                      <ReadMore lines={2} className="text-xs text-slate-600">{cat.description}</ReadMore>
                     )}
                   </div>
 

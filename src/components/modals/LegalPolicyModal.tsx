@@ -112,7 +112,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
         </div>
 
         {/* Tab Bar */}
-        <div className="px-4 sm:px-6 py-2.5 border-b border-stone-200 bg-white flex items-center gap-1.5 overflow-x-auto shrink-0">
+        <div className="px-4 sm:px-6 py-2.5 border-b border-stone-200 bg-white flex items-center gap-1.5 flex-wrap shrink-0">
           {POLICY_TABS.map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;

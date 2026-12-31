@@ -111,7 +111,7 @@ export const ShopOrderConfirmationModal: React.FC<ShopOrderConfirmationModalProp
                           className="w-9 h-9 object-cover rounded-lg border border-stone-200 shrink-0"
                         />
                         <div className="min-w-0">
-                          <p className="font-bold text-[#111111] line-clamp-1">{item.productName}</p>
+                          <p className="font-bold text-[#111111] wrap-break-word">{item.productName}</p>
                           <p className="text-[11px] text-slate-500">
                             Qty: {item.quantity}
                             {item.selectedSize ? ` · Size ${item.selectedSize}` : ''}

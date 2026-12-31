@@ -344,7 +344,7 @@ export const SportLogosAdminTab: React.FC<SportLogosAdminTabProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               maxLength={120}
-              placeholder="e.g. Football, Athletics, Volleyball, Basketball, Netball"
+              placeholder="e.g. Football"
               className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs text-slate-900 bg-white"
               required
             />
@@ -664,7 +664,7 @@ export const SportLogosAdminTab: React.FC<SportLogosAdminTabProps> = ({
                         />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-bold text-slate-900 truncate" title={logo.name}>
+                        <div className="text-xs font-bold text-slate-900 min-w-0 wrap-break-word" title={logo.name}>
                           {logo.name}
                         </div>
                         <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2">

@@ -1335,13 +1335,13 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                     ENDED &bull; REPLAY
                   </span>
                 )}
-                <span className="text-[11px] font-semibold text-slate-400 truncate">
+                <span className="text-[11px] font-semibold text-slate-400 min-w-0 wrap-break-word">
                   {session.courseTitle}
                   {session.lessonTitle ? ` • ${session.lessonTitle}` : ''}
                   {session.topicTitle ? ` • ${session.topicTitle}` : ''}
                 </span>
               </div>
-              <h2 className="text-sm sm:text-base font-bold text-white truncate mt-0.5">
+              <h2 className="text-sm sm:text-base font-bold text-white min-w-0 wrap-break-word mt-0.5">
                 {session.title}
               </h2>
             </div>
@@ -2065,7 +2065,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                   <div className="flex items-center gap-2 min-w-0 text-xs">
                     <Megaphone className="w-4 h-4 text-amber-300 shrink-0" />
                     <span className="font-bold text-amber-200 shrink-0">Pinned:</span>
-                    <span className="text-white truncate">{pinnedAnnouncement.text}</span>
+                    <span className="text-white min-w-0 wrap-break-word">{pinnedAnnouncement.text}</span>
                   </div>
                   {isHost && (
                     <button
@@ -2326,7 +2326,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5 min-w-0">
-                              <span className="font-bold text-white truncate">{m.senderName}</span>
+                              <span className="font-bold text-white min-w-0 wrap-break-word">{m.senderName}</span>
                               {isStaffSender && (
                                 <span className="px-1.5 py-0.2 rounded text-[9px] font-bold uppercase bg-blue-500/20 text-blue-300 border border-blue-400/30">
                                   {m.senderRole === 'admin' ? 'Admin' : 'Instructor'}
@@ -2492,7 +2492,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                       <div className="flex items-center gap-2.5 min-w-0">
                         <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
                         <div className="min-w-0">
-                          <div className="font-semibold text-white truncate">
+                          <div className="font-semibold text-white min-w-0 wrap-break-word">
                             {p.displayName}
                             {p.userId === currentUser?.uid ? ' (You)' : ''}
                           </div>

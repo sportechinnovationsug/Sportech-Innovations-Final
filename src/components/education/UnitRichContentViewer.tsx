@@ -1,4 +1,5 @@
 import { partNumber, wordFor } from '../../utils/academicStructure';
+import { ReadMore } from '../common/ReadMore';
 import React, { useState, useEffect } from 'react';
 import {
   Layers,
@@ -489,11 +490,11 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
             <div className="text-[12px] text-[#5E6168]">
               {isStaffView ? 'Instructor (faculty preview)' : 'Your instructor'}
             </div>
-            <div className="font-bold text-black text-[15px] truncate">
+            <div className="font-bold text-black text-[15px] min-w-0 wrap-break-word">
               {unitInstructor.instructorName}
             </div>
             {unitInstructor.instructorRole && (
-              <div className="text-[12px] text-[#5E6168] truncate">{unitInstructor.instructorRole}</div>
+              <div className="text-[12px] text-[#5E6168] min-w-0 wrap-break-word">{unitInstructor.instructorRole}</div>
             )}
           </div>
         </div>
@@ -521,7 +522,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
       </div>
 
       {/* Unit Sub-tabs bar */}
-      <div className="flex items-center gap-1 border-b border-[#E2E2DC] overflow-x-auto text-[14px]" role="group" aria-label="Study sections">
+      <div className="flex items-center gap-1 border-b border-[#E2E2DC] flex-wrap text-[14px]" role="group" aria-label="Study sections">
         <button
           type="button"
           onClick={() => setActiveSubTab('materials')}
@@ -661,7 +662,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
             </p>
 
             {/* Quick Category Filter Pills */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="Filter materials">
+            <div className="flex items-center gap-1.5 flex-wrap pb-0.5" role="group" aria-label="Filter materials">
               <button
                 type="button"
                 onClick={() => setMaterialGroupFilter('all')}
@@ -771,12 +772,12 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                               </span>
                             )}
                           </div>
-                          <h5 className="font-bold text-slate-900 text-xs leading-snug line-clamp-2">
+                          <h5 className="font-bold text-slate-900 text-xs leading-snug wrap-break-word">
                             {dm.title}
                           </h5>
-                          <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
+                          <ReadMore lines={2} className="text-[11px] text-slate-600 leading-relaxed">
                             {dm.description || dm.content}
-                          </p>
+                          </ReadMore>
                           {!isRead && (savedDocProgress.timeSpentSeconds > 0 || savedDocProgress.scrollPercent > 0) && (
                             <div className="text-[10px] font-semibold text-blue-700 bg-blue-50/70 px-2 py-1 rounded-lg border border-blue-100">
                               Paused at {savedDocProgress.scrollPercent}% scrolled • {learningSessionTracker.formatTime(savedDocProgress.timeSpentSeconds)} studied
@@ -847,7 +848,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                           </div>
 
                           <div className="flex items-center justify-between gap-2 text-[10px] text-slate-500">
-                            <span className="truncate">
+                            <span className="min-w-0 wrap-break-word">
                               Instructor: <strong className="text-slate-700">{resolveTargetInstructor({ material: dm, lesson, course }).instructorName}</strong>
                             </span>
                             {!isStaffView && (
@@ -903,12 +904,12 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                               {resPacing.pageCount}p • Min {resPacing.minimumRequiredMinutes}m Read
                             </span>
                           </div>
-                          <h5 className="font-bold text-slate-900 text-xs leading-snug line-clamp-2">
+                          <h5 className="font-bold text-slate-900 text-xs leading-snug wrap-break-word">
                             {res.title}
                           </h5>
-                          <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
+                          <ReadMore lines={2} className="text-[11px] text-slate-600 leading-relaxed">
                             {res.description || 'Supplementary course study document.'}
-                          </p>
+                          </ReadMore>
                           {!isRead && (savedResProgress.timeSpentSeconds > 0 || savedResProgress.scrollPercent > 0) && (
                             <div className="text-[10px] font-semibold text-blue-700 bg-blue-50/70 px-2 py-1 rounded-lg border border-blue-100">
                               Paused at {savedResProgress.scrollPercent}% scrolled • {learningSessionTracker.formatTime(savedResProgress.timeSpentSeconds)} studied
@@ -975,7 +976,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                           </div>
 
                           <div className="flex items-center justify-between gap-2 text-[10px] text-slate-500">
-                            <span className="truncate">Instructor: <strong className="text-slate-700">{unitInstructor.instructorName}</strong></span>
+                            <span className="min-w-0 wrap-break-word">Instructor: <strong className="text-slate-700">{unitInstructor.instructorName}</strong></span>
                             {!isStaffView && (
                               <div className="flex items-center gap-1 shrink-0">
                                 <button
@@ -1236,12 +1237,12 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                               </>
                             );
                           })()}
-                          <h5 className="font-bold text-slate-900 text-xs leading-snug line-clamp-2">
+                          <h5 className="font-bold text-slate-900 text-xs leading-snug wrap-break-word">
                             {vid.title}
                           </h5>
-                          <p className="text-[11px] text-slate-500 line-clamp-2">
+                          <ReadMore lines={2} className="text-[11px] text-slate-500">
                             {vid.description}
-                          </p>
+                          </ReadMore>
 
                           <div className="pt-2 border-t border-slate-100 space-y-2">
                             <div className="flex items-center justify-between gap-2">
@@ -1281,7 +1282,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                             </div>
 
                             <div className="flex items-center justify-between gap-2 text-[10px] text-slate-500">
-                              <span className="truncate">Instructor: <strong className="text-slate-700">{unitInstructor.instructorName}</strong></span>
+                              <span className="min-w-0 wrap-break-word">Instructor: <strong className="text-slate-700">{unitInstructor.instructorName}</strong></span>
                               {!isStaffView && (
                                 <div className="flex items-center gap-1 shrink-0">
                                   <button
@@ -1399,9 +1400,9 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
 
                         <div>
                           <h5 className="font-bold text-slate-900 text-xs">{aud.title}</h5>
-                          <p className="text-[11px] text-slate-600 line-clamp-2 mt-0.5">
+                          <ReadMore lines={2} className="text-[11px] text-slate-600 mt-0.5">
                             {aud.description || 'Listen to this coach audio lecture commentary.'}
-                          </p>
+                          </ReadMore>
                         </div>
 
                         {audioSrc ? (
@@ -1953,7 +1954,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                         {partNumber(number, idx)}
                       </span>
                       <div className="min-w-0">
-                        <h5 className="font-bold text-slate-900 text-xs truncate">{topic.title}</h5>
+                        <h5 className="font-bold text-slate-900 text-xs min-w-0 wrap-break-word">{topic.title}</h5>
                         {topic.duration && (
                           <div className="text-[10px] text-slate-500 flex items-center gap-1 mt-0.5">
                             <Clock className="w-3 h-3 text-slate-400" />
@@ -2166,7 +2167,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                                     </div>
                                     <div className="text-xs font-bold text-slate-900">{vm.title}</div>
                                     {vm.description && (
-                                      <p className="text-[11px] text-slate-600 line-clamp-2">{vm.description}</p>
+                                      <ReadMore lines={2} className="text-[11px] text-slate-600">{vm.description}</ReadMore>
                                     )}
                                   </div>
                                   <button
@@ -2200,7 +2201,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                                       <span className="text-xs font-bold text-slate-900">{dm.title}</span>
                                     </div>
                                     {dm.description && (
-                                      <p className="text-[11px] text-slate-600 line-clamp-2">{dm.description}</p>
+                                      <ReadMore lines={2} className="text-[11px] text-slate-600">{dm.description}</ReadMore>
                                     )}
                                   </div>
                                   <button
@@ -2493,9 +2494,9 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                     })()}
                     <h5 className="font-bold text-slate-900 text-xs">{vid.title}</h5>
                     {vid.description && (
-                      <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
+                      <ReadMore lines={2} className="text-[11px] text-slate-600 leading-relaxed">
                         {vid.description}
-                      </p>
+                      </ReadMore>
                     )}
                   </div>
 
@@ -2846,9 +2847,9 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                     </div>
                     <h5 className="font-bold text-slate-900 text-xs">{res.title}</h5>
                     {res.description && (
-                      <p className="text-[11px] text-slate-500 leading-relaxed line-clamp-2">
+                      <ReadMore lines={2} className="text-[11px] text-slate-500 leading-relaxed">
                         {res.description}
-                      </p>
+                      </ReadMore>
                     )}
                   </div>
 
@@ -3000,14 +3001,14 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                       <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold capitalize bg-blue-50 text-blue-700 border border-blue-200">
                         In-App Resource
                       </span>
-                      <h5 className="font-bold text-slate-900 text-xs group-hover:text-blue-600 transition-colors truncate">
+                      <h5 className="font-bold text-slate-900 text-xs group-hover:text-blue-600 transition-colors min-w-0 wrap-break-word">
                         {link.title}
                       </h5>
                     </div>
                     {link.description && (
-                      <p className="text-[11px] text-slate-500 line-clamp-1">{link.description}</p>
+                      <ReadMore lines={1} insideButton className="text-[11px] text-slate-500">{link.description}</ReadMore>
                     )}
-                    <span className="text-[10px] text-blue-600 truncate block">{link.url}</span>
+                    <span className="text-[10px] text-blue-600 min-w-0 wrap-anywhere block">{link.url}</span>
                   </div>
                   <div className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0 transition-colors flex items-center gap-1 ${
                     isRead
@@ -3171,7 +3172,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                               <span className="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center text-[10px] font-bold shrink-0">
                                 {String.fromCharCode(65 + oIdx)}
                               </span>
-                              <span className="truncate">{opt}</span>
+                              <span className="min-w-0 wrap-break-word">{opt}</span>
                             </div>
 
                             {isChecked && oIdx === q.correctOptionIndex && (

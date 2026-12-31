@@ -1,4 +1,5 @@
 import { ModulePricesDialog } from '../components/admin/ModulePricesDialog';
+import { ReadMore } from '../components/common/ReadMore';
 import { ConfirmPaymentDialog } from '../components/admin/ConfirmPaymentDialog';
 import { checkRequest, moduleFee, payableModuleOf, payableModules, waitingRequest } from '../utils/modulePayment';
 import { ModuleHeading } from '../components/courses/ModuleHeading';
@@ -2725,7 +2726,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           </div>
 
           {allowedAdminPlatforms.length > 1 ? (
-            <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-0.5 md:pb-0">
+            <div className="flex items-center gap-1.5 flex-wrap w-full md:w-auto pb-0.5 md:pb-0">
               {adminPlatformOptions
                 .filter((p) => allowedAdminPlatforms.includes(p.id))
                 .map((p) => {
@@ -2784,7 +2785,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
+            <div className="flex items-center gap-1.5 flex-wrap w-full sm:w-auto">
               {[
                 { id: 'code-academy', label: 'Code Academy', activeClass: 'bg-blue-600 text-white font-semibold' },
                 { id: 'athlete-education', label: 'Athlete Academy', activeClass: 'bg-indigo-600 text-white font-semibold' },
@@ -2839,7 +2840,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
+          <div className="flex items-center gap-1.5 flex-wrap w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setSelectedAdminService('all')}
@@ -3000,7 +3001,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         {!isAdmin ? (
           <EducatorSectionNav activeTab={activeTab} onSelect={(tab) => setActiveTab(tab as AdminTab)} />
         ) : effectiveAdminPlatform === 'sportech-innovations' ? (
-          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full text-xs">
+          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 flex-wrap max-w-full text-xs">
             {canManageAdmins && (
               <button
                 type="button"
@@ -3103,7 +3104,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             </button>
           </div>
         ) : effectiveAdminPlatform === 'sportech-podcast' ? (
-          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full text-xs">
+          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 flex-wrap max-w-full text-xs">
             {canManageAdmins && (
               <button
                 type="button"
@@ -3156,7 +3157,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             </button>
           </div>
         ) : effectiveAdminPlatform === 'sportech-shop' ? (
-          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full text-xs">
+          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 flex-wrap max-w-full text-xs">
             {canManageAdmins && (
               <button
                 type="button"
@@ -3197,7 +3198,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             </button>
           </div>
         ) : effectiveAdminPlatform === 'sportech-fitness' ? (
-          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full text-xs">
+          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 flex-wrap max-w-full text-xs">
             {canManageAdmins && (
               <button
                 type="button"
@@ -3238,7 +3239,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             </button>
           </div>
         ) : effectiveAdminPlatform !== 'sportech-education' ? (
-          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full text-xs">
+          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 flex-wrap max-w-full text-xs">
             {canManageAdmins && (
               <button
                 type="button"
@@ -3279,7 +3280,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 overflow-x-auto max-w-full text-xs">
+          <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200 flex-wrap max-w-full text-xs">
             {canManageAdmins && (
               <button
                 type="button"
@@ -4425,7 +4426,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                               }}
                             />
                             <div>
-                              <h4 className="font-bold text-sm text-slate-900 leading-snug line-clamp-1">
+                              <h4 className="font-bold text-sm text-slate-900 leading-snug wrap-break-word">
                                 {course.title}
                               </h4>
                                 <div className="flex items-center gap-1.5 mt-1 text-[11px] text-slate-500 flex-wrap">
@@ -4480,9 +4481,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                             );
                           })()}
 
-                          <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                          <ReadMore lines={2} className="text-xs text-slate-600 leading-relaxed">
                             {course.description}
-                          </p>
+                          </ReadMore>
 
                           {/* Course Lead Instructor Status & Quick Reassignment */}
                           <div className="flex items-center justify-between gap-2 flex-wrap pt-1 text-[11px]">
@@ -4660,11 +4661,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                                   className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs hover:border-slate-300 transition-colors"
                                                 >
                                                   <div className="min-w-0 pr-2 space-y-1">
-                                                    <div className="font-semibold text-slate-900 truncate flex items-center gap-2 flex-wrap">
+                                                    <div className="font-semibold text-slate-900 min-w-0 wrap-break-word flex items-center gap-2 flex-wrap">
                                                       <span className="min-w-5 h-5 px-1 rounded-md bg-blue-100 text-blue-800 font-bold text-[10px] flex items-center justify-center shrink-0">
                                                         {number}
                                                       </span>
-                                                      <span className="truncate">{unit.title}</span>
+                                                      <span className="min-w-0 wrap-break-word">{unit.title}</span>
                                                       {unitAlloc && !course.modules?.length && (
                                                         <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-bold shrink-0">
                                                           {unitAlloc.percentage}% Fee
@@ -5279,8 +5280,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       <span>Edit</span>
                     </button>
                   </div>
-                  <p className="text-xs text-slate-600 line-clamp-2">{sport.description}</p>
-                  <div className="text-[11px] text-teal-800 line-clamp-1 font-medium">
+                  <ReadMore lines={2} className="text-xs text-slate-600">{sport.description}</ReadMore>
+                  <div className="text-[11px] text-teal-800 wrap-break-word font-medium">
                     {sport.coachingTopics?.length ? `Topics: ${sport.coachingTopics.join(', ')}` : 'No coaching topics yet'}
                   </div>
                 </div>
@@ -5653,9 +5654,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                       required
                       value={educatorForm.password}
                       onChange={(e) => setEducatorForm({ ...educatorForm, password: e.target.value })}
-                      placeholder={`Min ${PASSWORD_MIN_LENGTH} chars (upper, lower, number, symbol)`}
+                      placeholder={`At least ${PASSWORD_MIN_LENGTH} characters`}
+                      aria-describedby="educator-password-rule"
                       className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600 font-mono"
                     />
+                    <p id="educator-password-rule" className="mt-1 text-[11px] text-slate-500">
+                      Use capital and small letters, a number and a symbol.
+                    </p>
                   </div>
 
                   <div>
@@ -6648,7 +6653,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 </div>
 
                 {/* Cover Mode Navigation Tabs */}
-                <div className="flex items-center gap-1.5 p-1 bg-slate-200/70 rounded-xl text-[11px] font-bold overflow-x-auto">
+                <div className="flex items-center gap-1.5 p-1 bg-slate-200/70 rounded-xl text-[11px] font-bold flex-wrap">
                   <button
                     type="button"
                     onClick={() => setCourseCoverUploadTab('upload')}
@@ -6722,7 +6727,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                           }}
                         />
                         <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-transparent" />
-                        <div className="absolute bottom-1.5 left-2 right-2 text-[10px] text-white font-semibold truncate drop-shadow-xs">
+                        <div className="absolute bottom-1.5 left-2 right-2 text-[10px] text-white font-semibold min-w-0 wrap-break-word drop-shadow-xs">
                           Live Cover Preview
                         </div>
                       </div>
@@ -6814,7 +6819,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
                                 }`}
                               >
-                                <span className="truncate">{preset.title}</span>
+                                <span className="min-w-0 wrap-break-word">{preset.title}</span>
                                 {isSelected && <Check className="w-3 h-3 shrink-0" />}
                               </button>
                             );
@@ -7358,7 +7363,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                   key={unit.id}
                                   className="flex items-center justify-between gap-2 p-2 rounded-lg bg-white border border-slate-200 text-xs"
                                 >
-                                  <span className="truncate font-medium text-slate-800">
+                                  <span className="min-w-0 wrap-break-word font-medium text-slate-800">
                                     {number}. {unit.title}
                                   </span>
                                   <button

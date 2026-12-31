@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import {
   Film,
   Send,
@@ -942,7 +943,7 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                     )}
 
                     <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 text-[11px] text-white font-medium">
-                      <span className="truncate">
+                      <span className="min-w-0 wrap-break-word">
                         {inferTalkLanguage(item)} · {getPodcastCategoryLabel(inferTalkCategory(item), true)}
                         {item.sportTopic ? ` · ${item.sportTopic}` : ''}
                         {item.featured ? ' · Featured' : ''}
@@ -957,20 +958,20 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                   </div>
 
                   <div className="p-4 space-y-2">
-                    <h4 className="text-sm sm:text-base font-bold text-slate-900 line-clamp-2">
+                    <h4 className="text-sm sm:text-base font-bold text-slate-900 wrap-break-word">
                       {item.title}
                     </h4>
                     {item.speakerName && (
-                      <div className="text-xs text-slate-600 flex items-center gap-1.5 truncate">
+                      <div className="text-xs text-slate-600 flex items-center gap-1.5 min-w-0 wrap-break-word">
                         <UserCheck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                        <span className="font-semibold text-slate-800 truncate">{item.speakerName}</span>
-                        {item.speakerRole && <span className="text-slate-500 truncate">· {item.speakerRole}</span>}
+                        <span className="font-semibold text-slate-800 min-w-0 wrap-break-word">{item.speakerName}</span>
+                        {item.speakerRole && <span className="text-slate-500 min-w-0 wrap-break-word">· {item.speakerRole}</span>}
                       </div>
                     )}
                     {item.caption && (
-                      <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">{item.caption}</p>
+                      <ReadMore lines={2} className="text-xs text-slate-600 leading-relaxed">{item.caption}</ReadMore>
                     )}
-                    <div className="text-[11px] text-slate-500 truncate">
+                    <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                       {(item.targetApps || ['all']).map(getTalkTargetAppLabel).join(' · ')}
                       {linked ? ` · Linked: ${linked.title}` : ''}
                     </div>
@@ -1149,8 +1150,8 @@ export const TalkShowcaseAdminSection: React.FC<TalkShowcaseAdminSectionProps> =
                               : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
                           }`}
                         >
-                          <div className="truncate">{opt.shortLabel}</div>
-                          <div className="text-[10px] opacity-80 truncate">
+                          <div className="min-w-0 wrap-break-word">{opt.shortLabel}</div>
+                          <div className="text-[10px] opacity-80 min-w-0 wrap-break-word">
                             {opt.defaultOrientation === 'portrait'
                               ? '9:16 Vertical'
                               : opt.mediaKind === 'audio'

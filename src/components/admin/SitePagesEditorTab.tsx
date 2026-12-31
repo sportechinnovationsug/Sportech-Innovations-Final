@@ -420,7 +420,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
                 <div className="flex items-center gap-2">
                   <input
                     type="url"
-                    placeholder="Paste hero image URL or upload"
+                    placeholder="Image address"
                     value={(content.home.heroBackdropUrl || '').startsWith('__DEFAULT_') ? '' : content.home.heroBackdropUrl || ''}
                     onChange={(e) => updateHome((p) => ({ ...p, heroBackdropUrl: e.target.value }))}
                     className={inputClass}
@@ -541,7 +541,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
                         )}
                         <input
                           type="url"
-                          placeholder="Paste hero image URL or upload"
+                          placeholder="Image address"
                           value={activeImg.startsWith('__DEFAULT_') ? '' : activeImg}
                           onChange={(e) => patchHero({ imageUrl: e.target.value })}
                           className={inputClass}
@@ -1245,7 +1245,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
               <div className="flex-1 flex flex-wrap items-center gap-2">
                 <input
                   type="url"
-                  placeholder="Paste hero image URL or upload"
+                  placeholder="Image address"
                   value={(content.about.heroImageUrl || '').startsWith('__DEFAULT_') ? '' : content.about.heroImageUrl || ''}
                   onChange={(e) => updateAbout((p) => ({ ...p, heroImageUrl: e.target.value }))}
                   className="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-900"
@@ -1631,7 +1631,7 @@ export const SitePagesEditorTab: React.FC<SitePagesEditorTabProps> = ({
               <div className="flex-1 flex flex-wrap items-center gap-2">
                 <input
                   type="url"
-                  placeholder="Paste hero image URL or upload"
+                  placeholder="Image address"
                   value={(content.contact.heroImageUrl || '').startsWith('__DEFAULT_') ? '' : content.contact.heroImageUrl || ''}
                   onChange={(e) => updateContact((p) => ({ ...p, heroImageUrl: e.target.value }))}
                   className="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-900"

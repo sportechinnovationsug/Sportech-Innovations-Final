@@ -390,10 +390,10 @@ export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
               />
             </svg>
             <div className="mx-auto w-44 border-t border-slate-400 pt-1.5">
-              <div className="text-xs font-bold text-slate-900 truncate">
+              <div className="text-xs font-bold text-slate-900 min-w-0 wrap-break-word">
                 {course.instructorName || 'Sportech Academic Faculty'}
               </div>
-              <div className="text-[11px] text-slate-500 truncate">
+              <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                 {course.instructorRole || `Lead Instructor · ${theme.academyDefaultName}`}
               </div>
             </div>
@@ -475,10 +475,10 @@ export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
               />
             </svg>
             <div className="mx-auto w-44 border-t border-slate-400 pt-1.5">
-              <div className="text-xs font-bold text-slate-900 truncate">
+              <div className="text-xs font-bold text-slate-900 min-w-0 wrap-break-word">
                 Office of the Academic Registrar
               </div>
-              <div className="text-[11px] text-slate-500 truncate">
+              <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                 {globalDisplayName} · Kampala, Uganda
               </div>
             </div>

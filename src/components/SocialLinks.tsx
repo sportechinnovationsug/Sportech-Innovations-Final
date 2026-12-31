@@ -120,10 +120,10 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
                 <Icon className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-bold text-slate-800 group-hover:text-blue-600 transition-colors truncate">
+                <div className="text-xs font-bold text-slate-800 group-hover:text-blue-600 transition-colors min-w-0 wrap-break-word">
                   {platform.name}
                 </div>
-                <div className="text-[10px] text-slate-400 truncate font-mono">
+                <div className="text-[10px] text-slate-400 min-w-0 wrap-break-word font-mono">
                   {platform.handle}
                 </div>
               </div>

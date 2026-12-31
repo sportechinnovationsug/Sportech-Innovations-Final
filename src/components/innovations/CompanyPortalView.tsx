@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { CardRow, cardRowSmallCard } from '../common/cardRow';
+import { ReadMore } from '../common/ReadMore';
 import {
   ArrowLeft,
   ArrowRight,
@@ -219,8 +221,6 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
     LeadershipGroupType,
     {
       gridClass: string;
-      carouselCardWidthClass: string;
-      carouselGapClass: string;
       cardClass: string;
       bodyClass: string;
       titleClass: string;
@@ -229,8 +229,6 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
   > = {
     'sportech-brains': {
       gridClass: 'max-w-[960px] grid grid-cols-1 sm:grid-cols-2 gap-6',
-      carouselCardWidthClass: '',
-      carouselGapClass: 'gap-6 pr-6',
       cardClass: 'rounded-2xl',
       bodyClass: 'p-5 gap-3.5',
       titleClass: 'text-sm sm:text-base font-extrabold',
@@ -238,8 +236,6 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
     },
     'executive-directors': {
       gridClass: 'max-w-[1160px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5',
-      carouselCardWidthClass: 'w-[270px] sm:w-[330px] lg:w-[365px] shrink-0',
-      carouselGapClass: 'gap-5 pr-5',
       cardClass: 'rounded-2xl',
       bodyClass: 'p-4 gap-3',
       titleClass: 'text-xs sm:text-sm font-extrabold',
@@ -247,8 +243,6 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
     },
     directors: {
       gridClass: 'grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4',
-      carouselCardWidthClass: 'w-[240px] sm:w-[285px] lg:w-[315px] shrink-0',
-      carouselGapClass: 'gap-4 pr-4',
       cardClass: 'rounded-xl',
       bodyClass: 'p-3.5 gap-2.5',
       titleClass: 'text-xs sm:text-[13px] font-bold',
@@ -257,8 +251,6 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
     'institutions-managers': {
       gridClass:
         'grid grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4',
-      carouselCardWidthClass: 'w-[215px] sm:w-[245px] lg:w-[260px] shrink-0',
-      carouselGapClass: 'gap-4 pr-4',
       cardClass: 'rounded-xl',
       bodyClass: 'p-3 gap-2.5',
       titleClass: 'text-xs font-bold',
@@ -267,8 +259,6 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
     'technical-team': {
       gridClass:
         'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5',
-      carouselCardWidthClass: 'w-[185px] sm:w-[205px] lg:w-[215px] shrink-0',
-      carouselGapClass: 'gap-3.5 pr-3.5',
       cardClass: 'rounded-xl',
       bodyClass: 'p-2.5 gap-2',
       titleClass: 'text-[11px] sm:text-xs font-bold',
@@ -289,7 +279,7 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
       <article
         key={options?.keyOverride || entry.id}
         className={`${tier.cardClass} ${
-          options?.isCarousel ? tier.carouselCardWidthClass : ''
+          options?.isCarousel ? cardRowSmallCard : ''
         } bg-white border border-stone-200 overflow-hidden flex flex-col justify-between transition-shadow hover:shadow-sm`}
       >
         <div
@@ -310,7 +300,7 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
           <h4
             title={roleLabel}
             onClick={() => setActiveEntry(entry)}
-            className={`${tier.titleClass} text-slate-950 tracking-tight leading-tight truncate whitespace-nowrap cursor-pointer hover:text-[#245BFF] transition-colors`}
+            className={`${tier.titleClass} text-slate-950 tracking-tight leading-tight min-w-0 wrap-break-word cursor-pointer hover:text-[#245BFF] transition-colors`}
           >
             {roleLabel}
           </h4>
@@ -334,51 +324,24 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
     groupId: LeadershipGroupType,
     groupLabel: string
   ) => {
-    const tier = leadershipTierStyles[groupId];
     const minSlots = 8;
     const repeats = Math.max(1, Math.ceil(minSlots / Math.max(1, items.length)));
     const unitSequence: CompanyEntry[] = [];
     for (let r = 0; r < repeats; r++) {
       unitSequence.push(...items);
     }
-    const durationSeconds = Math.max(24, unitSequence.length * 4.2);
-
     return (
-      <div
-        aria-roledescription="carousel"
-        aria-label={`${groupLabel} sliding profiles`}
-        className="relative partner-marquee-viewport overflow-hidden py-1"
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-8 sm:w-14 bg-linear-to-r from-[#faf8f5] to-transparent z-20"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-8 sm:w-14 bg-linear-to-l from-[#faf8f5] to-transparent z-20"
-        />
-
-        <div
-          className="partner-marquee-track-ltr items-stretch"
-          style={{ ['--marquee-duration' as string]: `${durationSeconds}s` }}
-        >
-          {[0, 1].map((copyIndex) => (
-            <div
-              key={copyIndex}
-              aria-hidden={copyIndex === 1}
-              className={`flex items-stretch shrink-0 ${tier.carouselGapClass}`}
-            >
-              {unitSequence.map((entry, idx) =>
-                renderLeadershipCard(entry, groupId, {
-                  keyOverride: `${groupId}-${copyIndex}-${entry.id}-${idx}`,
-                  isCarousel: true,
-                  isDuplicate: copyIndex === 1,
-                })
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
+      <CardRow count={unitSequence.length} name={`${groupLabel} profiles`}>
+        {(copyIndex) =>
+          unitSequence.map((entry, idx) =>
+            renderLeadershipCard(entry, groupId, {
+              keyOverride: `${groupId}-${copyIndex}-${entry.id}-${idx}`,
+              isCarousel: true,
+              isDuplicate: copyIndex === 1,
+            })
+          )
+        }
+      </CardRow>
     );
   };
 
@@ -436,9 +399,9 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
               <p className="text-xs font-semibold text-slate-500">{entry.subtitle}</p>
             )}
 
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
+            <ReadMore className="text-xs sm:text-sm text-slate-600 leading-relaxed">
               {entry.summary}
-            </p>
+            </ReadMore>
 
             {Array.isArray(entry.highlights) && entry.highlights.length > 0 && (
               <ul className="pt-1 space-y-1 text-xs text-slate-600 border-t border-stone-100">
@@ -462,7 +425,7 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
                 {entry.contactEmail && (
                   <div className="flex items-center gap-2">
                     <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span className="truncate">{entry.contactEmail}</span>
+                    <span className="min-w-0 wrap-anywhere">{entry.contactEmail}</span>
                   </div>
                 )}
                 {entry.contactPhone && (
@@ -530,7 +493,7 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
                 </span>
               </div>
 
-              <h2 className=" text-xl sm:text-3xl lg:text-4xl font-bold text-slate-950 leading-[1.14] tracking-[0.02em] line-clamp-2 text-balance">
+              <h2 className=" text-xl sm:text-3xl lg:text-4xl font-bold text-slate-950 leading-[1.14] tracking-[0.02em] wrap-break-word text-balance">
                 {selectedCategory?.headline || selectedCategory?.name || 'Company'}
               </h2>
 
@@ -548,7 +511,7 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
                   type="search"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder={`Search ${selectedCategory?.name || 'company entries'}...`}
+                  placeholder="Search"
                   aria-label={`Search ${selectedCategory?.name || 'company entries'}`}
                   className="w-full pl-9 pr-3 py-2 rounded-lg border border-stone-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF]"
                 />

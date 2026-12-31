@@ -376,7 +376,7 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
             {existingSubmission.feedback &&
               (isGradeApprovedForLearner(existingSubmission) ||
                 isGradeRevisionApproved(existingSubmission)) && (
-                <div className="text-[11px] text-black/80 font-medium bg-white px-2.5 py-1 rounded-lg border border-black/10 max-w-xs truncate">
+                <div className="text-[11px] text-black/80 font-medium bg-white px-2.5 py-1 rounded-lg border border-black/10 max-w-xs min-w-0 wrap-break-word">
                   Feedback: {existingSubmission.feedback}
                 </div>
               )}
@@ -623,7 +623,7 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
                           <FileText className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-bold text-xs text-slate-900 truncate">
+                          <div className="font-bold text-xs text-slate-900 min-w-0 wrap-break-word">
                             {uploadedFile.fileName}
                           </div>
                           <div className="text-[11px] text-slate-500 flex items-center gap-2">

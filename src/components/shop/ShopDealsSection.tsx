@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
+import { CardRowSteps, cardRowCard, cardRowViewport, useCardRow } from '../common/cardRow';
 import { ArrowRight, Plus, Check, ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react';
 import { ShopProduct, SportCategory } from '../../types';
 import { useCart } from '../../context/CartContext';
@@ -27,7 +28,6 @@ export const ShopDealsSection: React.FC<ShopDealsSectionProps> = ({
   onNavigateToCatalog,
 }) => {
   const { addToCart } = useCart();
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [addedItemIds, setAddedItemIds] = useState<Set<string>>(new Set());
 
   const displayDeals = React.useMemo(() => {
@@ -36,6 +36,8 @@ export const ShopDealsSection: React.FC<ShopDealsSectionProps> = ({
     const ordered = [...featured, ...active.filter((p) => !p.featured)];
     return ordered.slice(0, 10);
   }, [products]);
+
+  const { viewportRef, firstCopyRef, go, place } = useCardRow({ count: displayDeals.length, loop: false });
 
   if (displayDeals.length === 0) {
     return null;
@@ -71,7 +73,7 @@ export const ShopDealsSection: React.FC<ShopDealsSectionProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => scrollContainerRef.current?.scrollBy({ left: -320, behavior: 'smooth' })}
+              onClick={() => go('prev')}
               className="hidden md:flex w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white items-center justify-center transition-colors cursor-pointer"
               aria-label="Scroll products left"
             >
@@ -79,7 +81,7 @@ export const ShopDealsSection: React.FC<ShopDealsSectionProps> = ({
             </button>
             <button
               type="button"
-              onClick={() => scrollContainerRef.current?.scrollBy({ left: 320, behavior: 'smooth' })}
+              onClick={() => go('next')}
               className="hidden md:flex w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white items-center justify-center transition-colors cursor-pointer"
               aria-label="Scroll products right"
             >
@@ -98,10 +100,10 @@ export const ShopDealsSection: React.FC<ShopDealsSectionProps> = ({
         </div>
 
         <div
-          ref={scrollContainerRef}
-          className="relative z-10 flex items-stretch gap-3 sm:gap-4 overflow-x-auto pb-2 scroll-smooth snap-x snap-mandatory"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+          ref={viewportRef}
+          className={`relative z-10 ${cardRowViewport}`}
         >
+          <div ref={firstCopyRef} className="flex w-max items-stretch gap-4">
           {displayDeals.map((product) => {
             const isAdded = addedItemIds.has(product.id);
             const isOutOfStock = product.stockQuantity <= 0;
@@ -109,7 +111,7 @@ export const ShopDealsSection: React.FC<ShopDealsSectionProps> = ({
             return (
               <div
                 key={product.id}
-                className={`w-[196px] sm:w-[224px] shrink-0 snap-start p-3 flex flex-col justify-between ${cardSurface} ${cardInteractiveWithin(true)}`}
+                className={`${cardRowCard} p-3 flex flex-col justify-between ${cardSurface} ${cardInteractiveWithin(true)}`}
               >
                 <div className="relative w-full aspect-square bg-white rounded-[12px] overflow-hidden flex items-center justify-center">
                   {product.imageUrl ? (
@@ -165,7 +167,9 @@ export const ShopDealsSection: React.FC<ShopDealsSectionProps> = ({
               </div>
             );
           })}
+          </div>
         </div>
+        <CardRowSteps onDark place={place} count={displayDeals.length} name="products" onGo={go} />
       </div>
     </section>
   );

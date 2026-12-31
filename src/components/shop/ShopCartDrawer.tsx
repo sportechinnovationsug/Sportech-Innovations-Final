@@ -108,7 +108,7 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({ onProceedToCheck
                   <div className="flex-1 flex flex-col justify-between min-w-0">
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h4 className="text-xs font-bold text-[#111111] line-clamp-1">{product.name}</h4>
+                        <h4 className="text-xs font-bold text-[#111111] wrap-break-word">{product.name}</h4>
                         <button
                           type="button"
                           onClick={() => removeFromCart(product.id)}
@@ -119,7 +119,7 @@ export const ShopCartDrawer: React.FC<ShopCartDrawerProps> = ({ onProceedToCheck
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                      <p className="text-[11px] text-slate-500 mt-0.5 truncate">
+                      <p className="text-[11px] text-slate-500 mt-0.5 min-w-0 wrap-break-word">
                         {product.brand} · {product.segmentName}
                         {selectedSize ? ` · Size ${selectedSize}` : ''}
                       </p>

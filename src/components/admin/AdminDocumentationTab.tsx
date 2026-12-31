@@ -265,7 +265,7 @@ export const AdminDocumentationTab: React.FC<AdminDocumentationTabProps> = ({ sn
 
       {/* Filter & View Switcher Toolbar */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl overflow-x-auto">
+        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl flex-wrap">
           <button
             type="button"
             onClick={() => setViewMode('guide')}

@@ -1,4 +1,6 @@
 import { useShopSports } from '../../hooks/useShopSports';
+import { CardRow, cardRowCard } from '../common/cardRow';
+import { ReadMore } from '../common/ReadMore';
 import React, { useState, useEffect } from 'react';
 import {
   ArrowRight,
@@ -149,7 +151,8 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
   const [activeRangeIndex, setActiveRangeIndex] = useState(1);
 
   const totalDisciplines = activeDisciplines.length;
-  const disciplineCarouselDurationSeconds = Math.max(26, totalDisciplines * 4.5);
+  // The row goes round, so it needs enough cards to fill a wide screen.
+  const rowDisciplines = totalDisciplines > 1 ? Array.from({ length: Math.ceil(6 / totalDisciplines) }, () => activeDisciplines).flat() : activeDisciplines;
 
   const supportKicker =
     (homeContent?.supportCallout?.kicker || '').trim() ||
@@ -377,7 +380,7 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
                             />
 
                             <div className="relative z-10 p-6 lg:p-7">
-                              <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/85 truncate drop-shadow-xs">
+                              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-white/85 min-w-0 wrap-break-word drop-shadow-xs">
                                 <span>{segment.badge}</span>
                                 <span aria-hidden="true" className="text-white/50">
                                   ·
@@ -387,7 +390,7 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
                                 </span>
                               </div>
 
-                              <h3 className="font-['Plus_Jakarta_Sans'] font-extrabold text-white tracking-tight leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] mt-1 text-xl lg:text-2xl line-clamp-2">
+                              <h3 className="font-['Plus_Jakarta_Sans'] font-extrabold text-white tracking-tight leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] mt-1 text-xl lg:text-2xl wrap-break-word">
                                 <button
                                   type="button"
                                   data-card-target
@@ -416,9 +419,9 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
                                 }`}
                               >
                                 <div className="overflow-hidden">
-                                  <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed line-clamp-3 drop-shadow-xs">
+                                  <ReadMore onDark className="text-xs sm:text-[13px] text-white/85 leading-relaxed drop-shadow-xs">
                                     {segment.description}
-                                  </p>
+                                  </ReadMore>
                                   <div className="mt-4 inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-white">
                                     <span>Explore range</span>
                                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
@@ -474,9 +477,9 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
                                 <h3 className="font-['Plus_Jakarta_Sans'] text-xl font-extrabold text-white tracking-tight leading-snug mt-1">
                                   {segment.name}
                                 </h3>
-                                <p className="text-xs text-white/85 leading-relaxed line-clamp-3 mt-2">
+                                <ReadMore onDark className="text-xs text-white/85 leading-relaxed mt-2">
                                   {segment.description}
-                                </p>
+                                </ReadMore>
                                 <div className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-white">
                                   <span>Explore range</span>
                                   <ArrowRight className="w-4 h-4 shrink-0" />
@@ -572,33 +575,9 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
                 </button>
               </div>
 
-              <div
-                aria-roledescription="carousel"
-                aria-label="Shop by Sport Discipline Catalog Carousel"
-                className="relative partner-marquee-viewport overflow-hidden py-1"
-              >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-6 sm:w-12 bg-linear-to-r from-[#FAF8F5] to-transparent z-20"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-0 w-6 sm:w-12 bg-linear-to-l from-[#FAF8F5] to-transparent z-20"
-                />
-
-                <div
-                  className="partner-marquee-track-ltr items-stretch"
-                  style={{
-                    ['--marquee-duration' as string]: `${disciplineCarouselDurationSeconds}s`,
-                  }}
-                >
-                  {[0, 1].map((copyIndex) => (
-                    <div
-                      key={copyIndex}
-                      aria-hidden={copyIndex === 1}
-                      className="flex items-stretch shrink-0 gap-5 pr-5"
-                    >
-                      {activeDisciplines.map((sport, idx) => {
+              <CardRow count={rowDisciplines.length} name="Sports">
+                {(copyIndex) =>
+                      rowDisciplines.map((sport, idx) => {
                         const sportProducts = products.filter(
                           (p) => p.isActive && p.sport === sport.id
                         );
@@ -608,10 +587,10 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
                         return (
                           <article
                             key={`${copyIndex}-${sport.id}-${idx}`}
-                            className="group relative w-[290px] sm:w-[340px] lg:w-[370px] shrink-0 bg-white rounded-2xl border border-stone-200 hover:border-[#245BFF] p-5 sm:p-6 shadow-xs hover:shadow-md transition-all duration-200 text-left flex flex-col justify-between gap-4 overflow-hidden"
+                            className={`group relative ${cardRowCard} bg-white rounded-2xl border border-stone-200 hover:border-[#245BFF] p-5 sm:p-6 shadow-xs hover:shadow-md transition-all duration-200 text-left flex flex-col justify-between gap-4 overflow-hidden`}
                           >
                             <div className="space-y-3.5">
-                              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#245BFF] truncate">
+                              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#245BFF] min-w-0 wrap-break-word">
                                 <span>{sport.badge || 'Discipline'}</span>
                                 <span aria-hidden="true" className="text-slate-300">
                                   ·
@@ -633,13 +612,13 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
                                   <ShopSportIcon sportId={sport.id} size="lg" />
                                 </div>
                                 <div className="space-y-1 min-w-0">
-                                  <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#245BFF] transition-colors line-clamp-1">
+                                  <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#245BFF] transition-colors wrap-break-word">
                                     {sport.name}
                                   </h3>
                                   {sport.description && (
-                                    <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                                    <ReadMore lines={2} className="text-xs text-slate-600 leading-relaxed">
                                       {sport.description}
-                                    </p>
+                                    </ReadMore>
                                   )}
                                 </div>
                               </div>
@@ -667,7 +646,7 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
                                             <ShoppingBag className="w-3.5 h-3.5 text-[#245BFF]" />
                                           </span>
                                         )}
-                                        <span className="text-xs font-semibold text-slate-800 truncate">
+                                        <span className="text-xs font-semibold text-slate-800 min-w-0 wrap-break-word">
                                           {prod.name}
                                         </span>
                                       </span>
@@ -686,18 +665,16 @@ export const ShopHomeLandingView: React.FC<ShopHomeLandingViewProps> = ({
                               onClick={() => onNavigateToCatalog(sport.id as SportCategory)}
                               className="w-full px-4 py-2.5 rounded-xl bg-[#FAF8F5] hover:bg-[#245BFF] text-slate-700 hover:text-white border border-stone-200 hover:border-transparent text-xs font-bold uppercase tracking-wider flex items-center justify-between transition-colors cursor-pointer"
                             >
-                              <span className="truncate">
+                              <span className="min-w-0 wrap-break-word">
                                 Explore {sport.shortName || sport.name} Catalog
                               </span>
                               <ArrowRight className="w-4 h-4 shrink-0" />
                             </button>
                           </article>
                         );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              </div>
+                      })
+                }
+              </CardRow>
             </section>
           )}
 

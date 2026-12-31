@@ -193,9 +193,9 @@ export const GradingModal: React.FC<GradingModalProps> = ({
               <div className="w-8 h-8 rounded-lg bg-[#245BFF]/10 text-[#245BFF] flex items-center justify-center font-bold">
                 {submission.learnerName.charAt(0).toUpperCase()}
               </div>
-              <div className="truncate">
-                <div className="font-bold text-slate-900 truncate">{submission.learnerName}</div>
-                <div className="text-[11px] text-slate-500 truncate">{submission.learnerEmail}</div>
+              <div className="min-w-0 wrap-break-word">
+                <div className="font-bold text-slate-900 min-w-0 wrap-break-word">{submission.learnerName}</div>
+                <div className="text-[11px] text-slate-500 min-w-0 wrap-anywhere">{submission.learnerEmail}</div>
               </div>
             </div>
 
@@ -265,7 +265,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                           ? 'Attachment Quarantined (Blocked)'
                           : `Uploaded Solution File (${submission.attachmentType || 'document'})`}
                       </span>
-                      <div className="font-bold text-xs text-slate-900 truncate">
+                      <div className="font-bold text-xs text-slate-900 min-w-0 wrap-break-word">
                         {safeDisplayName}
                       </div>
                       {submission.attachmentSize && (
@@ -347,7 +347,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                         href={sanitizeSafeHref(submission.externalLink)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-semibold text-[#245BFF] hover:text-black underline truncate block mt-0.5"
+                        className="text-xs font-semibold text-[#245BFF] hover:text-black underline min-w-0 wrap-break-word block mt-0.5"
                       >
                         {submission.externalLink}
                       </a>

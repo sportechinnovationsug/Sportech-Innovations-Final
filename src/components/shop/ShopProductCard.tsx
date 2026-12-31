@@ -1,4 +1,5 @@
 import React from 'react';
+import { ReadMore } from '../common/ReadMore';
 import { ShoppingBag, Check } from 'lucide-react';
 import { ShopProduct } from '../../types';
 import { formatUGX } from '../../services/shop/shopFormat';
@@ -77,7 +78,7 @@ export const ShopProductCard: React.FC<ShopProductCardProps> = ({ product, onSel
           </h3>
 
           {product.specs && product.specs.length > 0 && (
-            <p className={`mt-1 line-clamp-1 ${cardMeta}`}>{product.specs.join(' · ')}</p>
+            <ReadMore lines={1} className={`mt-1 ${cardMeta}`}>{product.specs.join(' · ')}</ReadMore>
           )}
         </div>
 

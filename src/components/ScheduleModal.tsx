@@ -121,13 +121,13 @@ export const ScheduleModal: React.FC<ScheduleModalProps> = ({
                             Ended
                           </span>
                         )}
-                        <span className="text-[11px] font-semibold text-blue-700 truncate">
+                        <span className="text-[11px] font-semibold text-blue-700 min-w-0 wrap-break-word">
                           {session.courseTitle}
                           {session.lessonTitle ? ` • ${session.lessonTitle}` : ''}
                           {session.topicTitle ? ` • ${session.topicTitle}` : ''}
                         </span>
                       </div>
-                      <div className="text-sm font-bold text-slate-900 truncate">
+                      <div className="text-sm font-bold text-slate-900 min-w-0 wrap-break-word">
                         {session.title}
                       </div>
                       <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500">

@@ -419,7 +419,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <h4
-                          className={`text-xs font-bold leading-snug line-clamp-2 ${
+                          className={`text-xs font-bold leading-snug wrap-break-word ${
                             isSelected ? 'text-[#245BFF]' : 'text-slate-900'
                           }`}
                         >
@@ -797,7 +797,7 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
                                           {number}
                                         </span>
                                         <div className="min-w-0">
-                                          <div className="text-xs font-bold text-slate-900 truncate">
+                                          <div className="text-xs font-bold text-slate-900 min-w-0 wrap-break-word">
                                             {unit.title}
                                           </div>
                                           <div className="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">

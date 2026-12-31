@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { ReadMore } from '../common/ReadMore';
 import { ClipboardCheck, ClipboardList, Plus } from 'lucide-react';
 import { fitnessCheckersService } from '../../services/fitness/fitnessCheckersService';
 import { fitnessAccessService } from '../../services/fitness/fitnessAccessService';
@@ -113,7 +114,7 @@ export const FitnessProgrammesSection: React.FC = () => {
               >
                 <p className="text-xs text-slate-600 leading-relaxed">{count(size.weeks, 'week')}, {count(size.training, 'training day')} · {EXERCISE_LEVELS[p.level]} · {PROGRAMME_GOALS[p.goal]} · {PROGRAMME_AUDIENCES[p.audience]} · {SESSION_LANGUAGES[p.language]}</p>
                 {Boolean(owners.get(p.id)) && !p.isShown && <p className="text-xs text-slate-900">{p.closedAt ? `${count(owners.get(p.id)!, 'buyer')} cannot open it now. The next approval opens it again.` : `${count(owners.get(p.id)!, 'buyer')} still ${owners.get(p.id) === 1 ? 'trains' : 'train'} with the version approved on ${new Date(p.keptAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.`}</p>}
-                {p.note && p.status !== 'approved' && <p className="line-clamp-3 whitespace-pre-line text-xs text-red-700">{p.note}</p>}
+                {p.note && p.status !== 'approved' && <ReadMore className="whitespace-pre-line text-xs text-red-700">{p.note}</ReadMore>}
               </AdminRow>
             );
           })}

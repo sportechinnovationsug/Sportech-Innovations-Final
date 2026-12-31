@@ -212,14 +212,14 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
           <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
           <input
             type="text"
-            placeholder="Search learner submissions by learner name, email, or course..."
+            placeholder="Search name, email or course"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
           />
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto">
+        <div className="flex items-center gap-2 flex-wrap">
           {/* Status Filter */}
           <div className="flex items-center p-0.5 bg-white border border-slate-300 rounded-xl">
             {(['all', 'pending', 'graded'] as const).map((st) => (
@@ -291,16 +291,16 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
                         <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 font-bold flex items-center justify-center shrink-0">
                           {(sub.learnerName || sub.learnerEmail || 'L').charAt(0).toUpperCase()}
                         </div>
-                        <div className="truncate max-w-[150px]">
-                          <div className="font-bold text-slate-900 truncate">{sub.learnerName || 'Learner'}</div>
-                          <div className="text-[11px] text-slate-400 truncate">{sub.learnerEmail || ''}</div>
+                        <div className="min-w-0 wrap-break-word max-w-[150px]">
+                          <div className="font-bold text-slate-900 min-w-0 wrap-break-word">{sub.learnerName || 'Learner'}</div>
+                          <div className="text-[11px] text-slate-400 min-w-0 wrap-anywhere">{sub.learnerEmail || ''}</div>
                         </div>
                       </div>
                     </td>
 
                     {/* Material Title & Attachments */}
                     <td className="py-3.5 px-4">
-                      <div className="font-semibold text-slate-900 line-clamp-1 max-w-xs">
+                      <div className="font-semibold text-slate-900 wrap-break-word max-w-xs">
                         {sub.materialTitle}
                       </div>
                       <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
@@ -326,7 +326,7 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
                     </td>
 
                     {/* Course */}
-                    <td className="py-3.5 px-4 text-slate-600 line-clamp-1 max-w-xs">
+                    <td className="py-3.5 px-4 text-slate-600 wrap-break-word max-w-xs">
                       {sub.courseTitle}
                     </td>
 

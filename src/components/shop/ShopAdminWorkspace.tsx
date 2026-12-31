@@ -734,7 +734,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                     className="p-3 bg-white border border-stone-200 rounded-xl flex items-center justify-between text-xs"
                   >
                     <div>
-                      <p className="font-bold text-[#111111] line-clamp-1">{lp.name}</p>
+                      <p className="font-bold text-[#111111] wrap-break-word">{lp.name}</p>
                       <p className="text-[11px] text-slate-500 font-mono">
                         {lp.sportName.split('/')[0]} · {lp.brand}
                       </p>
@@ -1103,7 +1103,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                                 </div>
                               )}
                               <div>
-                                <p className="font-bold text-[#111111] line-clamp-1">{p.name}</p>
+                                <p className="font-bold text-[#111111] wrap-break-word">{p.name}</p>
                                 <p className="text-[10px] text-slate-400 font-mono">
                                   {p.brand} · {p.sku}
                                 </p>
@@ -1335,7 +1335,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                             <span className="font-bold text-[#111111] block text-xs mt-0.5">
                               {ord.pickupLocationName || 'Sportech Collection Hub'}
                             </span>
-                            <span className="text-[10px] text-slate-500 line-clamp-1">
+                            <span className="text-[10px] text-slate-500 wrap-break-word">
                               {ord.pickupLocationAddress || 'Customer Self-Collection'}
                             </span>
                           </div>
@@ -1344,7 +1344,7 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                             <span className="font-semibold text-slate-700 block">
                               {ord.district}
                             </span>
-                            <span className="text-[11px] text-slate-500 line-clamp-1">
+                            <span className="text-[11px] text-slate-500 wrap-break-word">
                               {ord.deliveryAddress}
                             </span>
                           </div>
@@ -2073,10 +2073,10 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
                 <Menu className="w-4 h-4" />
               </button>
               <div className="min-w-0">
-                <h2 className="font-bold text-base text-[#111111] truncate">
+                <h2 className="font-bold text-base text-[#111111] min-w-0 wrap-break-word">
                   {SHOP_ADMIN_TABS.find((t) => t.id === activeTab)?.label || 'Shop Management'}
                 </h2>
-                <p className="text-[11px] text-slate-500 truncate">
+                <p className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                   Shop admin
                 </p>
               </div>

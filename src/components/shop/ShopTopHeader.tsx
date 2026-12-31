@@ -389,7 +389,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   />
                   <div className="min-w-0">
                     <div className="text-xs font-bold leading-snug">{item.label}</div>
-                    <div className="text-[11px] text-slate-500 truncate">{item.desc}</div>
+                    <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">{item.desc}</div>
                   </div>
                 </button>
               );
@@ -432,7 +432,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     }`}
                   >
                     <ShopSportIcon sportId={sp.id} size="xs" />
-                    <span className="truncate">{displayName}</span>
+                    <span className="min-w-0 wrap-break-word">{displayName}</span>
                   </button>
                 );
               })}
@@ -472,7 +472,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   >
                     <div className="text-xs font-bold">{sg.name}</div>
                     <div
-                      className={`text-[11px] mt-0.5 truncate ${
+                      className={`text-[11px] mt-0.5 min-w-0 wrap-break-word ${
                         isSelected ? 'text-blue-100' : 'text-slate-500'
                       }`}
                     >
@@ -504,7 +504,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   <Building2 className="w-4 h-4 text-slate-600 shrink-0" />
                   <div className="min-w-0">
                     <div className="font-bold text-slate-900">Sportech Innovations</div>
-                    <div className="text-[11px] text-slate-500 truncate">
+                    <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                       Parent portal, company &amp; newsroom
                     </div>
                   </div>
@@ -520,7 +520,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   <GraduationCap className="w-4 h-4 text-[#245BFF] shrink-0" />
                   <div className="min-w-0">
                     <div className="font-bold text-slate-900">Sportech Education</div>
-                    <div className="text-[11px] text-slate-500 truncate">
+                    <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                       4 academies, courses &amp; QR certificates
                     </div>
                   </div>
@@ -536,7 +536,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   <Mic className="w-4 h-4 text-indigo-600 shrink-0" />
                   <div className="min-w-0">
                     <div className="font-bold text-slate-900">Sportech Podcast</div>
-                    <div className="text-[11px] text-slate-500 truncate">
+                    <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                       Live studio broadcasts, reels &amp; audio
                     </div>
                   </div>
@@ -553,7 +553,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     <Dumbbell className="w-4 h-4 text-[#245BFF] shrink-0" />
                     <div className="min-w-0">
                       <div className="font-bold text-slate-900">Sportech Fitness</div>
-                      <div className="text-[11px] text-slate-500 truncate">
+                      <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word">
                         Training programmes &amp; fitness tests
                       </div>
                     </div>
@@ -656,7 +656,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     Home
                   </button>
                   <ChevronRight className="w-3.5 h-3.5 text-[#5E6168] shrink-0" />
-                  <span className="text-white font-bold truncate max-w-[130px]">
+                  <span className="text-white font-bold min-w-0 wrap-break-word max-w-[130px]">
                     {SCREEN_LABELS[activeScreen] || 'Catalog'}
                   </span>
                 </div>
@@ -680,7 +680,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     }
                   }}
                   onKeyDown={handleSearchKeyDown}
-                  placeholder="Search cleats, kits, gear, sports..."
+                  placeholder="Search"
                   aria-label="Search gear"
                   className={topBarSearchInput}
                 />
@@ -834,7 +834,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                         initials
                       )}
                     </div>
-                    <span className="text-sm font-semibold text-white max-w-[130px] truncate hidden xl:inline">
+                    <span className="text-sm font-semibold text-white max-w-[130px] min-w-0 wrap-break-word hidden xl:inline">
                       {firstName}
                     </span>
                     <ChevronDown
@@ -927,7 +927,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   }
                 }}
                 onKeyDown={handleSearchKeyDown}
-                placeholder="Search cleats, kits, gear, sports..."
+                placeholder="Search"
                 aria-label="Search gear"
                 className={topBarDrawerInput}
               />
@@ -967,11 +967,11 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   className="px-4 py-2 bg-[#faf8f5] border-b border-stone-200 rounded-t-2xl flex items-center justify-between gap-2"
                 >
                   <div className="min-w-0 flex items-center gap-1.5 text-xs">
-                    <span className="font-extrabold text-slate-950 truncate">Explore</span>
+                    <span className="font-extrabold text-slate-950 min-w-0 wrap-break-word">Explore</span>
                     <span className="text-stone-300" aria-hidden="true">
                       ·
                     </span>
-                    <span className="font-semibold text-[#245BFF] truncate">Sportech Shop</span>
+                    <span className="font-semibold text-[#245BFF] min-w-0 wrap-break-word">Sportech Shop</span>
                   </div>
                   <button
                     type="button"
@@ -1022,10 +1022,10 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                             }`}
                           />
                           <span className="min-w-0">
-                            <span className="block text-xs font-bold truncate">
+                            <span className="block text-xs font-bold min-w-0 wrap-break-word">
                               {heading.label}
                             </span>
-                            <span className="block text-[11px] text-slate-500 truncate">
+                            <span className="block text-[11px] text-slate-500 min-w-0 wrap-break-word">
                               {heading.countLabel}
                             </span>
                           </span>
@@ -1076,10 +1076,10 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                                 }`}
                               />
                               <span className="min-w-0">
-                                <span className="block text-xs font-bold truncate">
+                                <span className="block text-xs font-bold min-w-0 wrap-break-word">
                                   {heading.label}
                                 </span>
-                                <span className="block text-[11px] text-slate-500 truncate">
+                                <span className="block text-[11px] text-slate-500 min-w-0 wrap-break-word">
                                   {heading.countLabel}
                                 </span>
                               </span>
@@ -1104,10 +1104,10 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     <div className="relative md:w-[390px] lg:w-[460px] bg-white border border-stone-200 rounded-2xl shadow-[0_24px_60px_-14px_rgba(15,23,42,0.22)] p-4 space-y-3">
                       <div className="px-1.5 pb-2 border-b border-stone-100 flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <h3 className="text-sm font-extrabold text-slate-950 truncate">
+                          <h3 className="text-sm font-extrabold text-slate-950 min-w-0 wrap-break-word">
                             {activeHeadingObj.label}
                           </h3>
-                          <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                          <p className="text-[11px] text-slate-500 min-w-0 wrap-break-word mt-0.5">
                             {activeHeadingObj.subtitle}
                           </p>
                         </div>
@@ -1131,7 +1131,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                 <div className={topBarPhoneMenuHeader}>
                   <div className={topBarPhoneMenuTitle}>
                     <span className="font-scoreboard text-base tracking-[0.03em]">Explore</span>
-                    <span className="text-xs font-semibold text-[#9A9DA4] truncate">Sportech Shop</span>
+                    <span className="text-xs font-semibold text-[#9A9DA4] min-w-0 wrap-break-word">Sportech Shop</span>
                   </div>
                   <button
                     type="button"
@@ -1163,7 +1163,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
                           <Icon className="w-4 h-4 shrink-0" />
-                          <span className="text-sm font-bold truncate">{heading.label}</span>
+                          <span className="text-sm font-bold min-w-0 wrap-break-word">{heading.label}</span>
                         </span>
                         <ChevronDown
                           className={`w-4 h-4 shrink-0 transition-transform ${
