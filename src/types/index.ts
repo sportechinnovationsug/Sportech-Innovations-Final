@@ -1315,6 +1315,9 @@ export interface IssuedCertificate {
   totalUnitsCount?: number;
   approvedScorePercent?: number;
   approvedGradeLetter?: string;
+  /** Only for a whole course: the grade points out of 5, and the class of the award. */
+  cgpa?: number;
+  awardClass?: string;
   status: CertificateRecordStatus;
   issuedAt: string;
   issuedBy: 'system_completion' | 'admin';
@@ -1353,7 +1356,7 @@ export interface CheckedDocument {
   serviceId: ServiceId;
   issuedAt: string;
   revokedAt?: string;
-  percent?: number;
+  /** The grade of a module. A course and a transcript have a CGPA and a class instead. */
   letter?: string;
   gpa?: number;
   standing?: string;

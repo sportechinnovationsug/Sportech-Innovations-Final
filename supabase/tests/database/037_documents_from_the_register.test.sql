@@ -1,7 +1,7 @@
 -- Certificates of courses and transcripts are made by the database only; the public check tells little; who signs.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(45);
+select plan(50);
 insert into public.courses (id, title, slug, service_id, publication_status, is_free, price_ugx, modules) values
  ('c-dr', 'ICT Diploma', 'ict-dr', 'code-academy', 'published', true, 0, '[
   {"id":"two","title":"Networks","code":"NC 121","year":"Year 1","semester":"Semester 2"},
@@ -67,6 +67,7 @@ select is(pg_temp.cert(), (select id from public.certificates where course_id = 
 select is(pg_temp.tr(), (select id from public.transcripts where scope_course_id = 'c-dr'), 'and the same transcript');
 select results_eq($$ select recipient_name, course_title, status, total_units_count::int, approved_score_percent::int, approved_grade_letter from public.certificates where course_id = 'c-dr' $$,
  $$ values ('Nakato Sarah', 'ICT Diploma', 'active', 4, 80, 'A') $$, 'the words and the result come from the records');
+select results_eq($$ select cgpa, award_class from public.certificates where course_id = 'c-dr' $$, $$ values (4.50::numeric, 'First Class (Distinction)') $$, 'the certificate has the CGPA and the class');
 select ok((select issued_at::timestamptz between now() - interval '1 minute' and now() + interval '1 minute' from public.certificates where course_id = 'c-dr'), 'the date is that of today');
 select results_eq($$ select cgpa, overall_average_percent, overall_grade_letter, graded_units_count::int, academic_standing from public.transcripts where scope_course_id = 'c-dr' $$,
  $$ values (4.50::numeric, 80::numeric, 'A', 2, 'First Class (Distinction)') $$, 'a module assessment counts: 90 and 70 give 80');
@@ -118,7 +119,13 @@ select pg_temp.me('1');
 select ok(public.set_document_marks_visible((select tr from n), true), 'the learner can');
 select pg_temp.me(null);
 select results_eq($$ select x ->> 'gpa', jsonb_array_length(x -> 'modules'), x -> 'modules' -> 0 ? 'parts' from public.check_document((select tr from n)) x $$, $$ values ('4.50', 3, false) $$, 'then the check shows the results of the modules');
-select is(public.check_document((select cert from n)) ->> 'percent', null, 'each document has its own choice');
+select is(public.check_document((select cert from n)) ->> 'gpa', null, 'each document has its own choice');
+select ok(public.check_document((select tr from n))::text not like '%percent%', 'but no percentages');
+select ok(public.check_document((select tr from n)) -> 'modules' -> 0 ? 'letter', 'the grade of each module');
+select pg_temp.me('1');
+select ok(public.set_document_marks_visible((select cert from n), true), 'the same choice for the certificate');
+select pg_temp.me(null);
+select results_eq($$ select x ->> 'gpa', x ->> 'standing', x ? 'letter' or x ? 'percent' from public.check_document((select cert from n)) x $$, $$ values ('4.50', 'First Class (Distinction)', false) $$, 'then the check shows the class and the CGPA');
 select pg_temp.boss();
 select is((select count(*)::int from public.transcript_verifications where transcript_id = (select tr from n)), 1, 'many checks in one minute make one line');
 

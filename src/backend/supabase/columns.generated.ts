@@ -85,7 +85,9 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "module_code",
     "module_term",
     "signer_ids",
-    "show_marks"
+    "show_marks",
+    "cgpa",
+    "award_class"
   ],
   "company_categories": [
     "id",

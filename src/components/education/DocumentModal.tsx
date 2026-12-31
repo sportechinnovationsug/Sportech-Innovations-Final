@@ -144,7 +144,9 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
     [certificate?.moduleTitle ? 'Module' : 'Course', what],
     ...(certificate?.moduleTitle ? ([['Part of the course', certificate.courseTitle]] as [string, string][]) : []),
     ['Issued', documentDate(doc.issuedAt)],
-    ...(certificate && typeof certificate.approvedScorePercent === 'number' ? ([['Result', `${certificate.approvedScorePercent}%, grade ${certificate.approvedGradeLetter}`]] as [string, string][]) : []),
+    ...(certificate?.moduleTitle && certificate.approvedGradeLetter ? ([['Grade', certificate.approvedGradeLetter]] as [string, string][]) : []),
+    ...(certificate?.awardClass ? ([['Class of the award', certificate.awardClass]] as [string, string][]) : []),
+    ...(typeof certificate?.cgpa === 'number' ? ([['CGPA', gpaLabel(certificate.cgpa)]] as [string, string][]) : []),
     ...(transcript && typeof transcript.cgpa === 'number' ? ([['Grade point average', gpaLabel(transcript.cgpa)]] as [string, string][]) : []),
     ['Number', number],
   ];
@@ -208,12 +210,12 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
             {isOwner && isActive && (
               <div className="rounded-[20px] bg-white border border-[#DEDED6] p-4 space-y-3">
                 {isChild ? (
-                  <p className="text-sm text-[#5E6168]">Someone who checks this document sees your name, the course and the date. Your marks stay private.</p>
+                  <p className="text-sm text-[#5E6168]">Someone who checks this document sees your name, the course and the date. Your grades stay private.</p>
                 ) : (
                   <label className="flex items-start gap-3 cursor-pointer">
                     <input type="checkbox" checked={marks} disabled={busy === 'marks'} onChange={(e) => void changeMarks(e.target.checked)} className="mt-0.5 w-5 h-5 accent-[#245BFF] shrink-0" />
                     <span className="text-sm text-black">
-                      <strong className="font-semibold">Show my marks when someone checks this document</strong>
+                      <strong className="font-semibold">Show my grades when someone checks this document</strong>
                       <span className="block text-[#5E6168]">Without this, they see your name, the course and the date only.</span>
                     </span>
                   </label>

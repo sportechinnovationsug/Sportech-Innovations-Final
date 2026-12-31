@@ -1,7 +1,7 @@
 -- A certificate for one finished module, on request. (Courses and transcripts: 037.)
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(23);
+select plan(24);
 insert into public.courses (id, title, slug, service_id, publication_status, is_free, price_ugx, modules) values
  ('c-mc', 'ICT', 'ict-mc', 'code-academy', 'published', true, 0, '[
   {"id":"one","title":"Computer Literacy","code":"NC 111","year":"Year 1","semester":"Semester 1"},
@@ -72,6 +72,7 @@ select pg_temp.boss();
 update public.submissions set status = 'graded', score = 78, max_score = 100, grade_approval_status = 'approved' where id = 's-36';
 select pg_temp.me('1');
 select is((select approved_score_percent || approved_grade_letter from public.issue_module_certificate('c-mc', 'one')), '78B+', 'the newest result');
+select ok((select cgpa is null and award_class is null from public.issue_module_certificate('c-mc', 'one')), 'a module has a grade, not a class');
 
 -- Revoked stays revoked.
 select pg_temp.boss();

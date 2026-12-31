@@ -150,9 +150,9 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                 <Fact label="Academy">{ACADEMY_CERTIFICATE_THEMES[d.serviceId]?.academyDefaultName || 'Sportech Education'}</Fact>
                 <Fact label="Issued">{documentDate(d.issuedAt)}</Fact>
                 <Fact label="Number"><span className="text-[15px] break-all">{d.number}</span></Fact>
-                {typeof d.percent === 'number' && <Fact label="Result">{d.percent}%, grade {d.letter}</Fact>}
-                {typeof d.gpa === 'number' && <Fact label="Grade point average">{gpaLabel(d.gpa)}</Fact>}
-                {typeof d.gpa === 'number' && d.standing && <Fact label="Class">{d.standing}</Fact>}
+                {d.letter && <Fact label="Grade">{d.letter}</Fact>}
+                {typeof d.gpa === 'number' && <Fact label="CGPA">{gpaLabel(d.gpa)}</Fact>}
+                {d.standing && <Fact label="Class of the award">{d.standing}</Fact>}
               </dl>
               {d.modules && (
                 <div className="border-t border-[#DEDED6] px-6 py-5">
@@ -162,14 +162,14 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                       <li key={m.number} className="py-2.5 flex items-baseline gap-3 text-[15px] text-black">
                         <span className="w-7 shrink-0 text-[#5E6168]">{m.number}</span>
                         <span className="min-w-0 flex-1 wrap-break-word">{m.title}</span>
-                        <strong className="shrink-0">{typeof m.percent === 'number' ? `${m.percent}% ${m.letter}` : 'Completed'}</strong>
+                        <strong className="shrink-0">{m.letter === 'P' ? 'Completed' : m.letter}</strong>
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
               <p className="border-t border-[#DEDED6] px-6 py-4 text-sm text-[#5E6168]">
-                {typeof d.percent === 'number' ? 'The learner allows you to see these marks.' : 'This page does not show marks unless the learner allows it. Ask the learner when you need them.'}
+                {d.letter || typeof d.gpa === 'number' ? 'The learner allows you to see these grades.' : 'This page does not show grades unless the learner allows it. Ask the learner when you need them.'}
               </p>
             </section>
           )}

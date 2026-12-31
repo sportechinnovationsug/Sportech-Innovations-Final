@@ -13,9 +13,9 @@ const measure: Measure = (text, size) => text.length * size * PT * 0.58;
 const extras: DocumentExtras = { measure, site: 'example.com', signers: [], logo: null, qr: 'data:image/png;base64,AAAA' };
 const cert: IssuedCertificate = {
   id: 'SPT-COD-C0A1B2C-0123456789AB', verificationId: 'SPT-COD-C0A1B2C-0123456789AB', userId: 'u', recipientName: 'Nakató Ŋgũgĩ Elizabeth', courseId: 'c', courseTitle: 'ICT Diploma', serviceId: 'code-academy',
-  category: 'Technology', completedUnitsCount: 114, totalUnitsCount: 114, approvedScorePercent: 82, approvedGradeLetter: 'B', status: 'active', issuedAt: '2026-12-31T22:30:00Z', issuedBy: 'system_completion', securityFingerprint: 'x',
+  category: 'Technology', completedUnitsCount: 114, totalUnitsCount: 114, approvedScorePercent: 82, approvedGradeLetter: 'A', cgpa: 3.91, awardClass: 'Second Class, Upper Division (Credit)', status: 'active', issuedAt: '2026-12-31T22:30:00Z', issuedBy: 'system_completion', securityFingerprint: 'x',
 };
-const moduleCert = { ...cert, moduleId: 'm', moduleTitle: 'Communication Skills', moduleCode: 'TDCH 111', moduleTerm: 'Year 1, Semester 1' };
+const moduleCert = { ...cert, cgpa: undefined, awardClass: undefined, moduleId: 'm', moduleTitle: 'Communication Skills', moduleCode: 'TDCH 111', moduleTerm: 'Year 1, Semester 1' };
 const words = (pages: PaperPage[]) => pages.flatMap((p) => p.shapes.flatMap((s) => (s.kind === 'text' ? [s.text] : [])));
 const inside = (page: PaperPage) => {
   for (const s of page.shapes) {
@@ -32,7 +32,8 @@ test('a certificate has the name with its own letters, the date in Uganda and th
   const all = words([page]).join(' | ');
   assert.match(all, /Nakató Ŋgũgĩ Elizabeth/);
   assert.match(all, /1 January 2027/);
-  assert.match(all, /82%, grade B/);
+  assert.match(all, /Class of the award \| Second Class, Upper Division \(Credit\) \| CGPA \| 3\.91 of 5\.00/);
+  assert.doesNotMatch(all, /82|%|Grade/, 'no marks on a certificate');
   assert.match(all, /Check it at example\.com with the number SPT-COD-C0A1B2C-0123456789AB/);
   assert.match(all, /not an award or licence of a national/);
   inside(page);
@@ -41,6 +42,9 @@ test('a certificate has the name with its own letters, the date in Uganda and th
 test('the certificate of a module says that it is not the whole course, and has another colour', () => {
   const page = certificatePage(moduleCert, extras);
   assert.match(words([page]).join(' '), /Certificate of module completion.*One module of the course ICT Diploma, not the whole course/s);
+  assert.match(words([page]).join(' | '), /Grade \| A(?: \||$)/);
+  assert.doesNotMatch(words([page]).join(' '), /82|%|CGPA/);
+  assert.match(words([certificatePage({ ...cert, cgpa: undefined, awardClass: undefined }, extras)]).join(' | '), /Parts completed \| 114 of 114/, 'without marks it shows the parts');
   const has = (p: PaperPage, color: string) => p.shapes.some((s) => s.kind === 'rect' && s.h === 194 && s.fill === color);
   assert.ok(has(page, '#245BFF'));
   assert.ok(!has(certificatePage(cert, extras), '#245BFF'));

@@ -552,6 +552,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
                             {cert.approvedGradeLetter ? ` (${cert.approvedGradeLetter})` : ''}
                           </span>
                         )}
+                        {cert.awardClass && <span>· {cert.awardClass}, CGPA {Number(cert.cgpa ?? 0).toFixed(2)}</span>}
                       </div>
 
                       {isRevoked && cert.revokedReason && (
