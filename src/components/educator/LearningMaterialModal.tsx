@@ -79,6 +79,8 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
   const [description, setDescription] = useState('');
   const [content, setContent] = useState('');
   const [totalPoints, setTotalPoints] = useState(0);
+  const [guide, setGuide] = useState('');
+  const [isGuideTyped, setIsGuideTyped] = useState(false);
   const [duration, setDuration] = useState('');
   const [pageCount, setPageCount] = useState<number | ''>('');
   const [dueDate, setDueDate] = useState('');
@@ -315,6 +317,19 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
       }),
     [selectedCourseObj, selectedLesson, selectedTopicObj, selectedSubtopicObj]
   );
+
+  // The marking guide has its own place in the database, which learners cannot read.
+  const materialId = material?.id;
+  useEffect(() => {
+    if (!isOpen) return;
+    let isOn = true;
+    setGuide('');
+    setIsGuideTyped(false);
+    if (materialId) educationService.getMarkingGuides([materialId]).then((g) => isOn && setGuide(g[materialId] || '')).catch(() => {});
+    return () => {
+      isOn = false;
+    };
+  }, [isOpen, materialId]);
 
   if (!isOpen) return null;
 
@@ -582,6 +597,7 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
     setError(null);
     try {
       await onSave(data);
+      if (isGuideTyped) await educationService.saveMarkingGuide(data.id, isGradable && type !== 'quiz' ? guide : '');
       onClose();
     } catch (err: any) {
       console.info('Learning material save notice:', err);
@@ -914,6 +930,14 @@ export const LearningMaterialModal: React.FC<LearningMaterialModalProps> = ({
                   <span className="text-xs font-semibold text-slate-700">Assign Grades / Marks</span>
                 </label>
               </div>
+
+              {isGradable && type !== 'quiz' && (
+                <div className="rounded-xl border border-[#C9D6FF] bg-[#F5F8FF] p-3.5">
+                  <label htmlFor="material-marking-guide" className="block text-[14px] font-semibold text-slate-900">Marking guide <span className="font-normal text-slate-600">(if you want one)</span></label>
+                  <p id="material-marking-guide-hint" className="text-[13px] text-slate-600">What a good answer has, and what to look for. Only staff can read it; learners never see it.</p>
+                  <textarea id="material-marking-guide" aria-describedby="material-marking-guide-hint" rows={4} maxLength={20000} value={guide} onChange={(e) => { setGuide(e.target.value); setIsGuideTyped(true); }} className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[15px] text-slate-900 focus:border-[#245BFF] focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20" />
+                </div>
+              )}
 
               {isGradable ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-200">

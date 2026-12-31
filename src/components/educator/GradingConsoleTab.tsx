@@ -5,7 +5,7 @@ import {
   RefreshCw,
   BookOpen,
 } from 'lucide-react';
-import { Course, LearningMaterial, ServiceId, Submission } from '../../types';
+import { Course, LearningMaterial, ServiceId, Submission, ProjectMarkingSheet } from '../../types';
 import { GradingModal } from './GradingModal';
 import { educationService } from '../../services/educationService';
 import { getReadableErrorMessage } from '../../firebase/errors';
@@ -116,11 +116,13 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
       gradedByName: string;
       gradeLetter?: GradeLetter;
       status?: 'graded' | 'revision_requested';
+      marking?: ProjectMarkingSheet;
     }
   ) => {
     setGradingError(null);
+    // When it fails, the window stays open and says why, so nothing that was typed is lost.
+    await educationService.gradeSubmission(submissionId, { ...gradeData, isAdmin });
     try {
-      await educationService.gradeSubmission(submissionId, { ...gradeData, isAdmin });
       setGradingSuccess(
         isAdmin
           ? 'Grade and feedback saved and released to the learner!'
@@ -130,7 +132,7 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
       await onRefresh();
     } catch (err) {
       console.info('Grading save notice:', err);
-      setGradingError(getReadableErrorMessage(err, 'Failed to save evaluation grade. Please try again.'));
+      setGradingError(getReadableErrorMessage(err, 'The grade is saved, but the list could not be loaded again. Press Refresh Queue.'));
     }
   };
 

@@ -4,7 +4,8 @@ import type { LearningMaterial } from '../../types';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { useReadingLook } from '../../hooks/useReadingLook';
 import { isGradeApprovedForLearner, isGradeRevisionApproved } from '../../utils/approvalHelpers';
-import { PROJECT_MARKING, PROJECT_MARKS, PROJECTS_PER_MODULE, readProject, type ModuleProject } from '../../utils/moduleProjects';
+import { PROJECT_MARKS, PROJECTS_PER_MODULE, markingLines, readProject, type ModuleProject } from '../../utils/moduleProjects';
+import { MarkingResult } from './MarkingResult';
 import { NoteText } from './NoteText';
 
 /** The text of a project, in the size of letters that the reader chose for the notes. */
@@ -13,11 +14,11 @@ export const ProjectTextView: React.FC<{ text: string }> = ({ text }) => {
   return <div className={`max-w-[70ch] space-y-3 text-black ${look.size === 'large' ? 'text-[21px] leading-[1.7]' : 'text-[16px] leading-relaxed'}`}><NoteText text={text} look={{ ...look, paper: 'white' }} /></div>;
 };
 
-const Marking = () => (
+const Marking: React.FC<{ max: number }> = ({ max }) => (
   <details className="rounded-[18px] border border-[#E2E2DC] bg-[#F7F7F3] p-4 sm:p-5">
-    <summary className="flex min-h-[28px] cursor-pointer items-center text-[16px] font-bold text-black">How the {PROJECT_MARKS} marks are given</summary>
+    <summary className="flex min-h-[28px] cursor-pointer items-center text-[16px] font-bold text-black">How the {max} marks are given</summary>
     <ul className="mt-3 divide-y divide-[#E2E2DC]">
-      {PROJECT_MARKING.map((m) => (
+      {markingLines(max).map((m) => (
         <li key={m.label} className="flex items-baseline justify-between gap-4 py-2 text-[15px] text-black">
           <span className="min-w-0">{m.label}</span>
           <strong className="shrink-0">{m.marks}</strong>
@@ -39,6 +40,8 @@ export const ModuleProjectPanel: React.FC<{
   onOpen: (material: LearningMaterial) => void;
 }> = ({ heading, project, onChoose, onOpen }) => {
   const { projects, chosen, submission } = project;
+  // The project is the whole module in ICT Project, training and the final project.
+  const max = (chosen || projects[0])?.totalPoints || PROJECT_MARKS;
   const [isChanging, setIsChanging] = useState(false);
   const [openId, setOpenId] = useState('');
   const [busy, setBusy] = useState('');
@@ -75,7 +78,7 @@ export const ModuleProjectPanel: React.FC<{
       <div className="space-y-2">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2FF] px-2.5 py-1 text-[13px] font-semibold text-[#245BFF]">
           <Hammer className="h-3.5 w-3.5" aria-hidden="true" />
-          {PROJECT_MARKS} of the 100 marks
+          {max >= 100 ? 'All 100 marks of this module' : `${max} of the 100 marks`}
         </span>
         <h3 ref={top} tabIndex={-1} className="scroll-mt-24 text-[24px] font-extrabold leading-tight tracking-tight text-black outline-none sm:text-[30px]">Module project</h3>
         <p className="max-w-[70ch] text-[15px] leading-relaxed text-[#5E6168]">
@@ -122,6 +125,13 @@ export const ModuleProjectPanel: React.FC<{
               {isGradeApprovedForLearner(submission) ? `Marked: ${submission.score} of ${submission.maxScore}` : isGradeRevisionApproved(submission) ? 'Your educator asked for changes' : 'Handed in. Your educator marks it.'}
             </p>
           )}
+          {submission && (isGradeApprovedForLearner(submission) || isGradeRevisionApproved(submission)) && (
+            <div className="space-y-2 rounded-[14px] border border-[#E2E2DC] bg-[#F7F7F3] px-4 py-3">
+              <h5 className="text-[16px] font-bold text-black">Your marks, line by line</h5>
+              <MarkingResult submission={submission} />
+              {submission.feedback && <p className="whitespace-pre-line wrap-break-word border-t border-[#E2E2DC] pt-3 text-[15px] leading-relaxed text-black"><strong>From your educator:</strong> {submission.feedback}</p>}
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => onOpen(chosen!)} className={submission ? plain : strong}>
               <FileCheck className="h-4 w-4" aria-hidden="true" />
@@ -131,7 +141,7 @@ export const ModuleProjectPanel: React.FC<{
           </div>
         </div>
       )}
-      <Marking />
+      <Marking max={max} />
     </div>
   );
 };

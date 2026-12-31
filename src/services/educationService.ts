@@ -42,6 +42,7 @@ import {
   AdminCredentialVaultRecord,
   EducatorAccount,
   LearningMaterial,
+  ProjectMarkingSheet,
   Submission,
   CourseInteraction,
   CourseSuggestion,
@@ -2543,6 +2544,7 @@ export const educationService = {
       gradedByName: string;
       gradeLetter?: GradeLetter;
       status?: 'graded' | 'revision_requested';
+      marking?: ProjectMarkingSheet;
       isAdmin?: boolean;
     }
   ): Promise<void> {
@@ -2560,6 +2562,7 @@ export const educationService = {
       percentage,
       gradeLetter: calculatedLetter,
       feedback: gradeData.feedback,
+      marking: gradeData.marking,
       gradedBy: verifiedUid,
       gradedByName: gradeData.gradedByName,
       gradedAt: nowIso,
@@ -5339,6 +5342,16 @@ export const educationService = {
    * The certificate of one finished module. The database makes it from its own records, and refuses when something in the
    * module is still to do. Asking again gives the same certificate.
    */
+  /** How to mark these tasks. Only staff get them; for everyone else it is empty. */
+  async getMarkingGuides(materialIds: string[]): Promise<Record<string, string>> {
+    return materialIds.length ? (await callFunction<Record<string, string> | null>('get_marking_guides', { p_material_ids: materialIds })) || {} : {};
+  },
+
+  async saveMarkingGuide(materialId: string, guide: string): Promise<void> {
+    requireAuthUid('save a marking guide');
+    await callFunction('save_marking_guide', { p_material_id: materialId, p_guide: guide });
+  },
+
   /** The learner chooses one of the five projects of a module. */
   async chooseProject(materialId: string): Promise<void> {
     requireAuthUid('choose a project');
