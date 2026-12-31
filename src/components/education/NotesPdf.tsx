@@ -151,6 +151,9 @@ export const NotesPdfModal: React.FC<{ parts: NotePart[]; isWholeTopic: boolean;
   }, []);
   const pages = useMemo(() => (tools ? notePages(doc, look, tools) : null), [doc, look, tools]);
 
+  // On paper always white: a black page costs a lot of ink.
+  const sheets = useMemo(() => (tools && printing ? notePages(doc, { ...look, paper: 'white' }, tools) : null), [doc, look, tools, printing]);
+
   // Reading the PDF of one note counts the same as reading its text.
   const single = isWholeTopic ? null : parts[0];
   const { end } = useNoteReading(single, single ? isRead(single.id) : true, onRead);
@@ -248,7 +251,7 @@ export const NotesPdfModal: React.FC<{ parts: NotePart[]; isWholeTopic: boolean;
           </div>
         </div>
       </div>
-      {printing && pages && <div className="document-print is-notes"><PaperView pages={pages} label={title} /></div>}
+      {sheets && <div className="document-print is-notes"><PaperView pages={sheets} label={title} /></div>}
     </>,
     document.body
   );
