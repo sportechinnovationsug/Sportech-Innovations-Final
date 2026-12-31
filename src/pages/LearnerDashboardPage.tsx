@@ -1,4 +1,4 @@
-import { courseModuleTasks, moduleTask, unitChecklist, type ModuleTask } from '../utils/studyParts';
+import { courseModuleTasks, isModuleFinished, moduleTask, unitChecklist, type ModuleTask } from '../utils/studyParts';
 import { ModuleAssessmentPanel } from '../components/education/ModuleAssessmentPanel';
 import { lockedModules, moduleFee, partIds, payableModuleOf, payableModules, shownModules } from '../utils/modulePayment';
 import { ReadMore } from '../components/common/ReadMore';
@@ -185,6 +185,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   const [issuedCertMap, setIssuedCertMap] = useState<Record<string, IssuedCertificate>>({});
   const [certRegistrySyncing, setCertRegistrySyncing] = useState(false);
   const [certRegistryError, setCertRegistryError] = useState<string | null>(null);
+  // Certificates of single modules. The learner asks for them.
+  const [moduleCertificate, setModuleCertificate] = useState<{ course: Course; certificate: IssuedCertificate } | null>(null);
+  const [askingModuleId, setAskingModuleId] = useState<string | null>(null);
 
   // Verifiable Partial & Full Academic Transcript state
   const [activeTranscript, setActiveTranscript] = useState<IssuedTranscript | null>(null);
@@ -327,7 +330,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
       setInteractions(userInteractions);
       const certMap: Record<string, IssuedCertificate> = {};
       userCertificates.forEach((cert) => {
-        if (cert.courseId) {
+        if (cert.courseId && !cert.moduleId) {
           certMap[cert.courseId] = cert;
         }
       });
@@ -408,13 +411,51 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     return () => unsub();
   }, [user]);
 
-  const handleOpenCompletionCertificate = async (course: Course) => {
-    setCertificateCourse(course);
+  const canAskModuleCertificate = (enrolment: Enrolment | null | undefined, courseId: string, moduleId: string | undefined): boolean =>
+    Boolean(user && enrolment && enrolment.status === 'active' && !isTrialEnrolment(enrolment)) &&
+    isModuleFinished(moduleId, { courseId, lessons: lessonsMap[courseId] || [], progress: progressMap[courseId] || [], materials, submissions, userId: user?.uid });
+
+  const handleAskModuleCertificate = async (course: Course, moduleId: string) => {
+    if (requiresEmailVerification) {
+      dispatchRuntimeNotice({ severity: 'warning', title: 'Confirm your email first', message: 'Then you can get your certificate.', userTaskPrompt: 'Open the email we sent you and press the link in it.', source: 'learner-dashboard' });
+      return;
+    }
+    setAskingModuleId(moduleId);
+    try {
+      const certificate = await educationService.requestModuleCertificate(course.id, moduleId);
+      setModuleCertificate({ course, certificate });
+    } catch (err) {
+      dispatchRuntimeNotice({
+        severity: 'warning',
+        title: 'No certificate yet',
+        message: getReadableErrorMessage(err, 'The certificate could not be made. Please try again.'),
+        userTaskPrompt: 'Finish what is missing and ask again.',
+        source: 'learner-dashboard',
+      });
+    } finally {
+      setAskingModuleId(null);
+    }
+  };
+
+  /** The button for the certificate of a finished module. */
+  const moduleCertificateButton = (course: Course, moduleId: string, label = 'Get module certificate') => (
+    <button
+      type="button"
+      disabled={askingModuleId === moduleId}
+      onClick={() => void handleAskModuleCertificate(course, moduleId)}
+      className="w-full min-h-[44px] px-3.5 py-2 rounded-[14px] border border-emerald-300 bg-emerald-50 text-left text-[14px] font-semibold text-emerald-900 hover:bg-emerald-100 inline-flex items-center gap-2 cursor-pointer disabled:opacity-70"
+    >
+      <Award className="w-4 h-4 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 wrap-break-word">{askingModuleId === moduleId ? 'One moment…' : label}</span>
+    </button>
+  );
+
+  const issueCourseCertificate = async (course: Course): Promise<boolean> => {
     setCertRegistryError(null);
-    if (!user) return;
+    if (!user) return false;
 
     const existing = issuedCertMap[course.id];
-    if (existing) return;
+    if (existing) return existing.status === 'active';
 
     setCertRegistrySyncing(true);
     try {
@@ -466,6 +507,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         ...prev,
         [course.id]: certificate,
       }));
+      return certificate.status === 'active';
     } catch (err) {
       setCertRegistryError(
         getReadableErrorMessage(
@@ -473,12 +515,19 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
           'Could not confirm registry sync right now. Preview shown; please retry in a moment.'
         )
       );
+      return false;
     } finally {
       setCertRegistrySyncing(false);
     }
   };
 
-  const handleOpenTranscript = async (scopeCourseId?: string) => {
+  const handleOpenCompletionCertificate = (course: Course) => {
+    setCertificateCourse(course);
+    void issueCourseCertificate(course);
+  };
+
+  /** A transcript is for one finished course and comes together with its certificate. */
+  const handleOpenTranscript = async (scopeCourseId: string) => {
     if (!user || requiresEmailVerification) {
       setDashboardNotice('Please sign in and verify your account to access official academic transcripts.');
       return;
@@ -498,9 +547,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
       scopeCourseId,
     });
 
-    if (!draft) {
+    if (!draft || draft.transcriptType !== 'full') {
       setDashboardNotice(
-        'Complete at least one module to unlock your verifiable Partial Academic Transcript.'
+        'You get the transcript at the end of the course, together with its certificate.'
       );
       return;
     }
@@ -509,6 +558,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     setTranscriptError(null);
     setTranscriptSyncing(true);
     try {
+      if (coursesMap[scopeCourseId]) await issueCourseCertificate(coursesMap[scopeCourseId]);
       const { transcript } = await educationService.issueOrGetCanonicalTranscript(draft);
       setActiveTranscript(transcript);
     } catch (err) {
@@ -1113,27 +1163,6 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
           </button>
       </div>
 
-      {dashboardView === 'progress-reports' && !requiresEmailVerification && learnerProgressReport.completedUnitsTotal >= 1 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-white border border-[#E6E6E0]">
-          <p className="text-sm text-[#3A3A36]">
-            Get an official, verifiable transcript of your completed modules and grades.
-          </p>
-          <button
-            type="button"
-            onClick={() => void handleOpenTranscript()}
-            className="btn-secondary min-h-[44px] px-4 gap-2 text-sm"
-          >
-            <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>
-              {learnerProgressReport.completedUnitsTotal >= learnerProgressReport.totalUnitsAcrossCourses &&
-              learnerProgressReport.totalUnitsAcrossCourses > 0
-                ? 'Full transcript & CGPA'
-                : 'Partial transcript & CGPA'}
-            </span>
-          </button>
-        </div>
-      )}
-
       {dashboardView === 'progress-reports' ? (
         <LearnerProgressReportSection
           report={learnerProgressReport}
@@ -1612,18 +1641,24 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                       </p>
                     )}
 
-                    {!isTrialEnrolment(enrolment) && completedCount >= 1 && course && (
-                      <button
-                        type="button"
-                        onClick={() => void handleOpenTranscript(course.id)}
-                        className="btn-secondary w-full min-h-[44px] gap-2 text-sm"
-                      >
+                    {(() => {
+                      const ready = course ? moduleGroups(lessons, course).filter((g) => canAskModuleCertificate(enrolment, enrolment.courseId, g.module?.id)) : [];
+                      return course && ready.length > 0 ? (
+                        <details className="rounded-[14px] border border-[#E6E6E0] bg-white">
+                          <summary className="min-h-[44px] px-3.5 py-2.5 cursor-pointer text-[14px] font-semibold text-black">Module certificates ({ready.length} ready)</summary>
+                          <div className="space-y-2 px-3 pb-3 max-h-64 overflow-y-auto">
+                            {ready.map((g) => (
+                              <React.Fragment key={g.module!.id}>{moduleCertificateButton(course, g.module!.id, `Module ${g.number}: ${g.module!.title}`)}</React.Fragment>
+                            ))}
+                          </div>
+                        </details>
+                      ) : null;
+                    })()}
+
+                    {!isTrialEnrolment(enrolment) && isFinished && course && (
+                      <button type="button" onClick={() => void handleOpenTranscript(course.id)} className="btn-secondary w-full min-h-[44px] gap-2 text-sm">
                         <FileText className="w-4 h-4 text-[#245BFF]" aria-hidden="true" />
-                        <span>
-                          {isFinished
-                            ? 'Full transcript (GPA)'
-                            : `Partial transcript (${completedCount} of ${partsLabel(lessons.length, course)})`}
-                        </span>
+                        <span>Full transcript (GPA)</span>
                       </button>
                     )}
 
@@ -2096,6 +2131,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               </button>
                             </div>
                           )}
+                          {course && isLastOfModule && canAskModuleCertificate(enrolment, enrolment.courseId, unit.moduleId) && moduleCertificateButton(course, unit.moduleId!)}
                           </React.Fragment>
                         );
                       })}
@@ -2655,6 +2691,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                     </button>
                                   );
                                 })()}
+                                {group.module && canAskModuleCertificate(activeEnrolment, activeCourse.id, group.module.id) && moduleCertificateButton(activeCourse, group.module.id)}
                               </React.Fragment>
                             ))}
                           </div>
@@ -3077,7 +3114,22 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
         );
       })()}
 
-      {/* VERIFIABLE PARTIAL & FULL ACADEMIC TRANSCRIPT MODAL */}
+      {/* The certificate of one module */}
+      {moduleCertificate && (
+        <CertificateAwardModal
+          isOpen
+          onClose={() => setModuleCertificate(null)}
+          course={moduleCertificate.course}
+          recipientName={moduleCertificate.certificate.recipientName}
+          recipientEmail={user.email || ''}
+          userId={user.uid}
+          brandingOverride={brandingConfig}
+          issuedCertificate={moduleCertificate.certificate}
+          onVerifyCertificate={onVerifyCertificate}
+        />
+      )}
+
+      {/* THE TRANSCRIPT OF A FINISHED COURSE */}
       <TranscriptModal
         isOpen={Boolean(activeTranscript)}
         transcript={activeTranscript}

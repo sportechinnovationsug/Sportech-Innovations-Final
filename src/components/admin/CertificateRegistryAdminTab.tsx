@@ -154,7 +154,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
     const activeCount = serviceFilteredCerts.filter((c) => c.status === 'active').length;
     const revokedCount = serviceFilteredCerts.filter((c) => c.status === 'revoked').length;
     const uniquePairs = new Set(
-      serviceFilteredCerts.map((c) => `${c.serviceId}::${c.userId}::${c.courseId}`)
+      serviceFilteredCerts.map((c) => `${c.serviceId}::${c.userId}::${c.courseId}::${c.moduleId || ''}`)
     ).size;
     return {
       total: serviceFilteredCerts.length,
@@ -174,6 +174,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
         c.verificationId.toLowerCase().includes(q) ||
         c.recipientName.toLowerCase().includes(q) ||
         c.courseTitle.toLowerCase().includes(q) ||
+        (c.moduleTitle || '').toLowerCase().includes(q) ||
         c.securityFingerprint.toLowerCase().includes(q)
       );
     });
@@ -567,7 +568,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
 
                       <div className="text-sm font-extrabold text-slate-950">
                         {cert.recipientName}{' '}
-                        <span className="font-normal text-slate-500">· {cert.courseTitle}</span>
+                        <span className="font-normal text-slate-500">· {cert.moduleTitle ? `Module: ${cert.moduleTitle} (${cert.courseTitle})` : cert.courseTitle}</span>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
@@ -577,7 +578,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
                           typeof cert.totalUnitsCount === 'number' &&
                           cert.totalUnitsCount > 0 && (
                             <span>
-                              · Modules {cert.completedUnitsCount}/{cert.totalUnitsCount}
+                              · Parts {cert.completedUnitsCount}/{cert.totalUnitsCount}
                             </span>
                           )}
                         {typeof cert.approvedScorePercent === 'number' && (

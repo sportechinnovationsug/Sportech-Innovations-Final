@@ -149,14 +149,14 @@ export async function downloadAcademicTranscriptPdf(
       doc.setTextColor(navy[0], navy[1], navy[2]);
       doc.text(
         sanitizePdfText(
-          `${globalDisplayName.toUpperCase()} — OFFICIAL ACADEMIC TRANSCRIPT (${transcript.verificationId})`
+          `${globalDisplayName.toUpperCase()} — TRANSCRIPT ${transcript.verificationId}`
         ),
         M,
         16
       );
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(muted[0], muted[1], muted[2]);
-      doc.text(`Student: ${sanitizePdfText(transcript.studentName)} | Page ${pageNum}`, W - M, 16, {
+      doc.text(`${sanitizePdfText(transcript.studentName).slice(0, 48)} | Page ${pageNum}`, W - M, 16, {
         align: 'right',
       });
       doc.setDrawColor(226, 232, 240);
@@ -247,8 +247,8 @@ export async function downloadAcademicTranscriptPdf(
   doc.setFontSize(7);
   doc.setTextColor(muted[0], muted[1], muted[2]);
   doc.text('STUDENT NAME', M + 4, y + 5.2);
-  doc.text('ACADEMIC STANDING', M + 80, y + 5.2);
-  doc.text('MODULES COMPLETED', M + 130, y + 5.2);
+  doc.text('ACADEMIC STANDING', M + 76, y + 5.2);
+  doc.text('PARTS COMPLETED', M + 122, y + 5.2);
   doc.text('CUMULATIVE CGPA', W - M - 4, y + 5.2, { align: 'right' });
 
   doc.setFont('helvetica', 'bold');
@@ -258,13 +258,13 @@ export async function downloadAcademicTranscriptPdf(
 
   doc.setFontSize(9);
   doc.setTextColor(blue[0], blue[1], blue[2]);
-  doc.text(sanitizePdfText(transcript.academicStanding), M + 80, y + 10.8, { maxWidth: 46 });
+  doc.text(sanitizePdfText(transcript.academicStanding), M + 76, y + 10.8, { maxWidth: 46 });
 
   doc.setFontSize(10);
   doc.setTextColor(navy[0], navy[1], navy[2]);
   doc.text(
     `${transcript.completedUnitsTotal} / ${transcript.totalUnitsAcrossScope}`,
-    M + 130,
+    M + 122,
     y + 10.8
   );
 
@@ -288,7 +288,7 @@ export async function downloadAcademicTranscriptPdf(
     transcript.overallAveragePercent !== undefined
       ? `Weighted Score: ${transcript.overallAveragePercent}% (${transcript.overallGradeLetter})`
       : `Overall Grade: ${transcript.overallGradeLetter}`,
-    `Graded Modules: ${transcript.gradedUnitsCount}`,
+    `Parts with a mark: ${transcript.gradedUnitsCount}`,
   ].join('  |  ');
   doc.text(sanitizePdfText(summaryFooter), M + 4, y + 19.6, { maxWidth: contentW - 8 });
 
@@ -345,7 +345,7 @@ export async function downloadAcademicTranscriptPdf(
     doc.setFontSize(7.2);
     doc.setTextColor(slate[0], slate[1], slate[2]);
     doc.text(
-      `Modules: ${course.completedUnits}/${course.totalUnits} (${course.completionPercent}%) | Grade: ${course.courseGradeLetter}`,
+      `Completed: ${course.completedUnits}/${course.totalUnits} (${course.completionPercent}%) | Grade: ${course.courseGradeLetter}`,
       W - M - 3.5,
       y + 10.2,
       { align: 'right' }
@@ -361,7 +361,7 @@ export async function downloadAcademicTranscriptPdf(
       doc.setFontSize(6.8);
       doc.setTextColor(255, 255, 255);
       doc.text('#', M + 2.5, y + 4.3);
-      doc.text('COURSE MODULE TITLE', M + 10, y + 4.3);
+      doc.text('PART OF THE COURSE', M + 13, y + 4.3);
       doc.text('TERM', M + 95, y + 4.3);
       doc.text('STATUS', M + 123, y + 4.3);
       doc.text('SCORE', M + 154, y + 4.3, { align: 'right' });
@@ -373,35 +373,49 @@ export async function downloadAcademicTranscriptPdf(
     drawUnitTableHeader();
 
     course.units.forEach((unit, idx) => {
-      if (y + 7 > H - 46) {
+      const heading = unit.moduleLabel && unit.moduleLabel !== course.units[idx - 1]?.moduleLabel ? unit.moduleLabel : '';
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.2);
+      const titleLines: string[] = doc.splitTextToSize(sanitizePdfText(unit.unitTitle), 79);
+      const rowH = 6.8 + (titleLines.length - 1) * 3.2;
+      if (y + rowH + (heading ? 7 : 0) > H - 46) {
         doc.addPage();
         pageNumber += 1;
         drawPageFrame(pageNumber);
         y = 24;
         drawUnitTableHeader();
       }
+      if (heading) {
+        doc.setFillColor(238, 242, 255);
+        doc.rect(M, y, contentW, 6.6, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.6);
+        doc.setTextColor(navy[0], navy[1], navy[2]);
+        doc.text(sanitizePdfText(heading), M + 2.5, y + 4.4, { maxWidth: contentW - 5 });
+        y += 6.6;
+      }
 
       if (idx % 2 === 1) {
         doc.setFillColor(248, 250, 252);
-        doc.rect(M, y, contentW, 6.8, 'F');
+        doc.rect(M, y, contentW, rowH, 'F');
       }
       doc.setDrawColor(226, 232, 240);
       doc.setLineWidth(0.2);
-      doc.line(M, y + 6.8, W - M, y + 6.8);
+      doc.line(M, y + rowH, W - M, y + rowH);
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(7.2);
       doc.setTextColor(slate[0], slate[1], slate[2]);
-      doc.text(String(unit.unitNumber).padStart(2, '0'), M + 2.5, y + 4.5);
+      doc.text(unit.numberLabel || String(unit.unitNumber).padStart(2, '0'), M + 2.5, y + 4.5);
 
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(navy[0], navy[1], navy[2]);
-      doc.text(sanitizePdfText(unit.unitTitle).slice(0, 48), M + 10, y + 4.5, { maxWidth: 82 });
+      titleLines.forEach((line, n) => doc.text(line, M + 13, y + 4.5 + n * 3.2));
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(6.7);
       doc.setTextColor(muted[0], muted[1], muted[2]);
-      doc.text(sanitizePdfText(unit.termLabel || 'Core Term').slice(0, 18), M + 95, y + 4.5);
+      doc.text(sanitizePdfText(unit.termLabel || 'Core Term').slice(0, 26), M + 95, y + 4.5);
 
       doc.setTextColor(unit.isCompleted ? 5 : 100, unit.isCompleted ? 150 : 116, unit.isCompleted ? 105 : 139);
       doc.text(sanitizePdfText(unit.completionLabel), M + 123, y + 4.5, { maxWidth: 25 });
@@ -424,7 +438,7 @@ export async function downloadAcademicTranscriptPdf(
         { align: 'right' }
       );
 
-      y += 6.8;
+      y += rowH;
     });
 
     y += 5;
@@ -483,7 +497,7 @@ export async function downloadAcademicTranscriptPdf(
   doc.setFontSize(6.4);
   doc.setTextColor(muted[0], muted[1], muted[2]);
   doc.text(
-    'This official academic transcript is tamper-evident and cryptographically linked to the Sportech Registry.',
+    'Check this transcript in the Sportech register: scan the code or type its number. Only the register shows whether it is genuine and still valid.',
     M,
     footerTop + 27,
     { maxWidth: ledgerRightEdge - M - 4 }

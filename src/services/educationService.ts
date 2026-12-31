@@ -5410,6 +5410,17 @@ export const educationService = {
     }
   },
 
+  /**
+   * The certificate of one finished module. The database makes it from its own records, and refuses when something in the
+   * module is still to do. Asking again gives the same certificate.
+   */
+  async requestModuleCertificate(courseId: string, moduleId: string): Promise<IssuedCertificate> {
+    requireAuthUid('ask for a module certificate');
+    const row = await callFunction<Record<string, unknown> | Record<string, unknown>[]>('issue_module_certificate', { p_course_id: courseId, p_module_id: moduleId });
+    const one = Array.isArray(row) ? row[0] : row;
+    return fromRow<IssuedCertificate>(resolveCollection(['certificates']).spec, one);
+  },
+
   async verifyCertificateById(
     rawInput: string,
     verifierType: CertificateVerificationLog['verifierType'] = 'manual_id'
@@ -5465,11 +5476,11 @@ export const educationService = {
       issuedAt: cert.issuedAt,
     });
 
+    // A module certificate can only be made by the database itself, so finding it under its random number is the proof.
     const integrityValid =
       cert.id === cleanId &&
       cert.verificationId === cleanId &&
-      expectedCanonicalId === cleanId &&
-      cert.securityFingerprint === expectedFingerprint;
+      (Boolean(cert.moduleId) || (expectedCanonicalId === cleanId && cert.securityFingerprint === expectedFingerprint));
 
     if (!integrityValid) {
       return {

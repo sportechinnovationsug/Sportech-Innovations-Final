@@ -156,13 +156,13 @@ export const TranscriptDocumentView: React.FC<TranscriptDocumentViewProps> = ({
 
           <div>
             <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-              Modules Progress
+              Parts completed
             </div>
             <div className="text-lg sm:text-xl font-extrabold text-slate-900 tabular-nums mt-0.5">
               {transcript.completedUnitsTotal} / {transcript.totalUnitsAcrossScope}
             </div>
             <div className="text-[11px] text-slate-500 tabular-nums">
-              {transcript.gradedUnitsCount} Graded Assessment Modules
+              {transcript.gradedUnitsCount} with a mark
             </div>
           </div>
 
@@ -215,7 +215,7 @@ export const TranscriptDocumentView: React.FC<TranscriptDocumentViewProps> = ({
                   <div className="flex items-center gap-3 shrink-0 tabular-nums">
                     <div className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-right">
                       <div className="text-[10px] font-semibold uppercase text-slate-500">
-                        Modules
+                        Parts completed
                       </div>
                       <div className="text-xs font-extrabold text-slate-900">
                         {course.completedUnits}/{course.totalUnits} ({course.completionPercent}%)
@@ -239,7 +239,7 @@ export const TranscriptDocumentView: React.FC<TranscriptDocumentViewProps> = ({
                     <thead>
                       <tr className="bg-slate-900 text-white text-[10px] uppercase tracking-wider">
                         <th className="py-2 px-3 w-12">#</th>
-                        <th className="py-2 px-3">Module</th>
+                        <th className="py-2 px-3">Part of the course</th>
                         <th className="py-2 px-3">Term</th>
                         <th className="py-2 px-3">Status</th>
                         <th className="py-2 px-3 text-right">Score</th>
@@ -248,10 +248,18 @@ export const TranscriptDocumentView: React.FC<TranscriptDocumentViewProps> = ({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 tabular-nums">
-                      {course.units.map((unit) => (
-                        <tr key={unit.lessonId} className="hover:bg-slate-50/70">
+                      {course.units.map((unit, i) => (
+                        <React.Fragment key={unit.lessonId}>
+                        {unit.moduleLabel && unit.moduleLabel !== course.units[i - 1]?.moduleLabel && (
+                          <tr className="bg-[#F5F8FF]">
+                            <th scope="colgroup" colSpan={7} className="px-3 py-2 text-left text-[12px] font-bold text-black">
+                              {unit.moduleLabel}
+                            </th>
+                          </tr>
+                        )}
+                        <tr className="hover:bg-slate-50/70">
                           <td className="py-2 px-3 font-mono text-slate-500">
-                            {String(unit.unitNumber).padStart(2, '0')}
+                            {unit.numberLabel || String(unit.unitNumber).padStart(2, '0')}
                           </td>
                           <td className="py-2 px-3 font-semibold text-slate-900">
                             {unit.unitTitle}
@@ -293,6 +301,7 @@ export const TranscriptDocumentView: React.FC<TranscriptDocumentViewProps> = ({
                             {unit.gradePoint !== undefined ? unit.gradePoint.toFixed(2) : '—'}
                           </td>
                         </tr>
+                        </React.Fragment>
                       ))}
                     </tbody>
                   </table>

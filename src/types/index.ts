@@ -1282,6 +1282,12 @@ export interface IssuedCertificate {
   recipientName: string;
   courseId: string;
   courseTitle: string;
+  /** Only on the certificate of one module. The certificate of a course has none of these. */
+  moduleId?: string;
+  moduleTitle?: string;
+  moduleCode?: string;
+  /** "Year 1, Semester 1" */
+  moduleTerm?: string;
   serviceId: ServiceId;
   category?: string;
   subcategory?: string;
@@ -1328,6 +1334,10 @@ export type TranscriptType = 'partial' | 'full';
 export interface TranscriptUnitGradeEntry {
   lessonId: string;
   unitNumber: number;
+  /** "2.1", as in the course. */
+  numberLabel?: string;
+  /** "Module 2: Introduction to ICT", for the heading above its sub-modules. */
+  moduleLabel?: string;
   unitTitle: string;
   termLabel?: string;
   isCompleted: boolean;

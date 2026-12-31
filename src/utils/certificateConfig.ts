@@ -1,4 +1,4 @@
-import { Course, ServiceId } from '../types';
+import { Course, IssuedCertificate, ServiceId } from '../types';
 import {
   BrandingConfig,
   DEFAULT_BRANDING,
@@ -155,6 +155,22 @@ export function resolveCertificateBranding(
     globalDisplayName,
     academyDisplayName,
   };
+}
+
+/** The words on a certificate. That of one module says so clearly, so that nobody takes it for the whole course. */
+export function certificateWords(
+  theme: AcademyCertificateTheme,
+  courseTitle: string,
+  module?: Pick<IssuedCertificate, 'moduleTitle' | 'moduleCode' | 'moduleTerm'> | null
+): { heading: string; statement: string; title: string; partOf: string } {
+  return module?.moduleTitle
+    ? {
+        heading: 'Certificate of Module Completion',
+        statement: 'has completed all the notes, practical work and assessments of the module',
+        title: module.moduleTitle,
+        partOf: [[module.moduleCode, module.moduleTerm].filter(Boolean).join(', '), `One module of the course: ${courseTitle}`].filter(Boolean).join('\n'),
+      }
+    : { heading: theme.awardHeading, statement: 'has completed all the modules, practical work and assessments of the course', title: courseTitle, partOf: '' };
 }
 
 function fnv1a32(input: string, seedOffset = 0x811c9dc5): number {

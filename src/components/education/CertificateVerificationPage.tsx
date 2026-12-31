@@ -193,9 +193,8 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
               Certificate &amp; Academic Transcript Verification
             </h1>
             <p className="text-xs sm:text-sm text-blue-100 mt-1.5 max-w-2xl leading-relaxed">
-              Verify completion certificates and Partial or Full Academic Transcripts (including
-              module gradings, GPA &amp; CGPA) issued across Sportech Education directly
-              against our tamper-evident registry.
+              Check a course certificate, a module certificate or a transcript of Sportech Education
+              against our own register. Only this page shows whether a document is genuine and still valid.
             </p>
           </div>
 
@@ -238,11 +237,9 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
               </button>
             </div>
             <p className="text-[11px] text-slate-500">
-              Certificates carry <span className="font-mono text-slate-700">SPT-XXX-...</span> and
-              official transcripts carry{' '}
-              <span className="font-mono text-slate-700">SPT-TRN-PRT-...</span> or{' '}
-              <span className="font-mono text-slate-700">SPT-TRN-FUL-...</span> with embedded QR
-              links.
+              The number stands at the bottom of the document. A certificate starts with{' '}
+              <span className="font-mono text-slate-700">SPT-</span> and a transcript with{' '}
+              <span className="font-mono text-slate-700">SPT-TRN-</span>.
             </p>
           </form>
         </section>
@@ -255,7 +252,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
               Checking official Sportech Education registry...
             </p>
             <p className="text-xs text-slate-500">
-              Validating cryptographic security fingerprint &amp; current record standing
+              Looking up the record and whether it is still valid
             </p>
           </div>
         )}
@@ -449,11 +446,18 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                   <div className="space-y-1">
                     <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                       <GraduationCap className="w-3.5 h-3.5 text-[#245BFF]" />
-                      <span>Completed Course</span>
+                      <span>{cert.moduleTitle ? 'Completed module' : 'Completed Course'}</span>
                     </div>
                     <div className="text-base font-extrabold text-slate-950">
-                      {cert.courseTitle}
+                      {cert.moduleTitle || cert.courseTitle}
                     </div>
+                    {cert.moduleTitle && (
+                      <p className="text-[13px] text-slate-700">
+                        {[cert.moduleCode, cert.moduleTerm].filter(Boolean).join(', ')}
+                        {cert.moduleCode || cert.moduleTerm ? '. ' : ''}
+                        One module of the course <strong>{cert.courseTitle}</strong>, not the whole course.
+                      </p>
+                    )}
                     <div className="text-xs text-slate-600">
                       {[
                         cert.category,
@@ -486,7 +490,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                       {typeof cert.completedUnitsCount === 'number' &&
                       typeof cert.totalUnitsCount === 'number' &&
                       cert.totalUnitsCount > 0
-                        ? `${cert.completedUnitsCount}/${cert.totalUnitsCount} Syllabus Modules Completed`
+                        ? `${cert.completedUnitsCount} of ${cert.totalUnitsCount} parts completed`
                         : 'All Curriculum Modules Completed'}
                       {typeof cert.approvedScorePercent === 'number'
                         ? ` · ${cert.approvedScorePercent}%${

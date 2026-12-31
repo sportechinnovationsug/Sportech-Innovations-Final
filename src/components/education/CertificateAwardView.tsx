@@ -2,7 +2,7 @@ import { courseTerms } from '../../utils/academicStructure';
 import { certificateSubcategory } from '../../utils/educationLevels';
 import React, { useEffect, useState } from 'react';
 import { ExternalLink, Loader2, QrCode, ShieldAlert, ShieldCheck } from 'lucide-react';
-import { Course } from '../../types';
+import { Course, IssuedCertificate } from '../../types';
 import {
   BrandingConfig,
   ServiceBranding,
@@ -12,6 +12,7 @@ import {
 } from '../../utils/branding';
 import {
   buildCertificateVerificationId,
+  certificateWords,
   formatSportDisciplineLabel,
   resolveCertificateBranding,
 } from '../../utils/certificateConfig';
@@ -19,7 +20,11 @@ import { generateCertificateQrDataUrl } from '../../utils/qrCodeHelper';
 import { safeFormatDate } from '../../utils/safeHelpers';
 import { SingleLineSlogan } from '../SportechLogo';
 
+export type CertificateModule = Pick<IssuedCertificate, 'moduleTitle' | 'moduleCode' | 'moduleTerm'>;
+
 export interface CertificateAwardViewProps {
+  /** For the certificate of one module. */
+  module?: CertificateModule | null;
   course: Course;
   recipientName: string;
   userId: string;
@@ -118,6 +123,7 @@ const CornerFiligree: React.FC<{
 };
 
 export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
+  module,
   course,
   recipientName,
   userId,
@@ -165,6 +171,7 @@ export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
     };
   }, [verificationId]);
 
+  const words = certificateWords(theme, course.title, module);
   const issuedDate = safeFormatDate(
     issuedAtIso || new Date(),
     'en-GB',
@@ -177,7 +184,7 @@ export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
     certificateSubcategory(course) ? `${course.category} · ${course.subcategory}` : course.category,
     sportDiscipline ? `Sport: ${sportDiscipline}` : '',
     course.level ? `Level: ${course.level}` : '',
-    course.duration ? `Duration: ${course.duration}` : '',
+    course.duration && !module?.moduleTitle ? `Duration: ${course.duration}` : '',
   ].filter(Boolean);
 
   const performanceItems: string[] = [];
@@ -186,9 +193,9 @@ export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
     typeof totalUnitsCount === 'number' &&
     totalUnitsCount > 0
   ) {
-    performanceItems.push(`Modules Completed: ${completedUnitsCount}/${totalUnitsCount}`);
+    performanceItems.push(`Parts completed: ${completedUnitsCount} of ${totalUnitsCount}`);
   }
-  if (courseTerms(course)) {
+  if (!module?.moduleTitle && courseTerms(course)) {
     performanceItems.push(courseTerms(course));
   }
   if (typeof approvedScorePercent === 'number' && Number.isFinite(approvedScorePercent)) {
@@ -201,7 +208,7 @@ export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
 
   return (
     <article
-      aria-label={`Certificate of Completion for ${course.title}`}
+      aria-label={`${words.heading} for ${words.title}`}
       className={`certificate-printable-sheet relative bg-[#FCFBF7] text-slate-900 rounded-xl border-2 border-slate-900 shadow-2xl p-2 sm:p-3 ${className}`}
     >
       {/* Inner Gold + Academy Hairline Architectural Frame */}
@@ -297,7 +304,7 @@ export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
               className="text-3xl sm:text-4xl md:text-[42px] font-bold tracking-tight text-slate-950 leading-none"
               style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
             >
-              {theme.awardHeading}
+              {words.heading}
             </h2>
             <div className="flex items-center justify-center gap-3 pt-1" aria-hidden="true">
               <span className="h-px w-16 sm:w-28" style={{ backgroundColor: theme.goldHex }} />
@@ -326,7 +333,7 @@ export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
               />
             </div>
             <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
-              has satisfactorily fulfilled all syllabus modules, practical evaluations, and academic requirements for
+              {words.statement}
             </p>
           </div>
 
@@ -336,8 +343,9 @@ export const CertificateAwardView: React.FC<CertificateAwardViewProps> = ({
               className="text-lg sm:text-2xl font-extrabold tracking-tight leading-snug wrap-break-word"
               style={{ color: theme.accentDarkHex }}
             >
-              {course.title}
+              {words.title}
             </h4>
+            {words.partOf && <p className="text-[13px] sm:text-sm font-semibold text-slate-700 whitespace-pre-line wrap-break-word">{words.partOf}</p>}
 
             <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-slate-600 font-medium">
               {metadataItems.map((item, idx) => (
