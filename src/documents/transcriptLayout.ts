@@ -3,6 +3,7 @@ import { ACADEMY_CERTIFICATE_THEMES } from '../utils/certificateConfig';
 import { TRANSCRIPT_GRADING_LEGEND } from '../utils/transcriptConfig';
 import { OWN_DOCUMENT_NOTE, band, documentDate, logoDisc, signatures, wordmark, type DocumentExtras } from './certificateLayout';
 import { INK, fitText, tinyLine, wrapText, type PaperPage, type Shape } from './shapes';
+import { gpaLabel } from '../utils/gradeScale';
 
 const LEFT = 12;
 const WIDTH = 186;
@@ -82,8 +83,8 @@ export function transcriptPages(tr: IssuedTranscript, extras: DocumentExtras): P
   const modules: TranscriptModuleEntry[] = course?.modules || [];
   const facts: [string, string][] = [
     ['Result of the course', typeof tr.overallAveragePercent === 'number' ? `${tr.overallAveragePercent}%, grade ${tr.overallGradeLetter}` : 'Completed'],
-    ['Grade point average', typeof tr.cgpa === 'number' ? `${tr.cgpa.toFixed(2)} of 4.00` : 'No marks yet'],
-    ['Standing', typeof tr.cgpa === 'number' ? tr.academicStanding.replace(/ Standing$/, '') : 'Completed'],
+    ['Grade point average', typeof tr.cgpa === 'number' ? gpaLabel(tr.cgpa) : 'No marks yet'],
+    ['Class', typeof tr.cgpa === 'number' ? tr.academicStanding : 'Completed'],
     ['Completed', `${modules.length} ${modules.length === 1 ? 'module' : 'modules'}, ${tr.completedUnitsTotal} parts`],
   ];
   shapes.push({ kind: 'rect', x: LEFT, y, w: WIDTH, h: 17, r: 4.5, fill: INK.milk, stroke: INK.border, line: 0.25 });
@@ -138,12 +139,12 @@ export function transcriptPages(tr: IssuedTranscript, extras: DocumentExtras): P
   });
 
   // The end: the grades, the signatures and the code stay together
-  room(66);
+  room(51);
   y += 5;
   shapes.push({ kind: 'text', x: LEFT, y, text: 'Grades', size: 8.5, weight: 800, color: INK.black });
   y += 4;
   wrapText(
-    `${TRANSCRIPT_GRADING_LEGEND.map((g) => (g.grade === 'P' ? 'P: completed, without a mark' : `${g.grade}: ${g.range}, ${g.points} points`)).join('. ')}. The result of the course is the average of the modules with a mark.`,
+    `${TRANSCRIPT_GRADING_LEGEND.map((g) => (g.grade === 'P' ? 'P: completed, without a mark' : `${g.grade}: ${g.range}, ${g.points} points`)).join('. ')}. In the result and the grade point average, longer modules count more.`,
     WIDTH, 7.4, 400, measure
   ).forEach((text) => {
     shapes.push({ kind: 'text', x: LEFT, y, text, size: 7.4, weight: 400, color: INK.grey });

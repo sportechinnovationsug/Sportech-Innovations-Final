@@ -17,6 +17,7 @@ import { badgeFile, linkedInAddress } from '../../documents/badgeImage';
 import { certificatePage, documentDate, type DocumentExtras } from '../../documents/certificateLayout';
 import { transcriptPages } from '../../documents/transcriptLayout';
 import { PaperView } from '../../documents/PaperView';
+import { gpaLabel } from '../../utils/gradeScale';
 
 export interface DocumentModalProps {
   certificate?: IssuedCertificate | null;
@@ -144,7 +145,7 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
     ...(certificate?.moduleTitle ? ([['Part of the course', certificate.courseTitle]] as [string, string][]) : []),
     ['Issued', documentDate(doc.issuedAt)],
     ...(certificate && typeof certificate.approvedScorePercent === 'number' ? ([['Result', `${certificate.approvedScorePercent}%, grade ${certificate.approvedGradeLetter}`]] as [string, string][]) : []),
-    ...(transcript && typeof transcript.cgpa === 'number' ? ([['Grade point average', `${transcript.cgpa.toFixed(2)} of 4.00`]] as [string, string][]) : []),
+    ...(transcript && typeof transcript.cgpa === 'number' ? ([['Grade point average', gpaLabel(transcript.cgpa)]] as [string, string][]) : []),
     ['Number', number],
   ];
   const button = 'min-h-[44px] px-4 text-sm gap-2';

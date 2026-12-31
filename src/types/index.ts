@@ -530,7 +530,7 @@ export interface Submission {
   score?: number;
   maxScore: number;
   percentage?: number;
-  gradeLetter?: 'A' | 'B' | 'C' | 'D' | 'F';
+  gradeLetter?: import('../utils/gradeScale').GradeLetter;
   feedback?: string;
   gradedBy?: string;
   gradedByName?: string;

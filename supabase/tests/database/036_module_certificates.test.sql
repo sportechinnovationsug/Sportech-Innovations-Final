@@ -71,7 +71,7 @@ select is(public.check_document((select id from cert)) ->> 'module', 'Computer L
 select pg_temp.boss();
 update public.submissions set status = 'graded', score = 78, max_score = 100, grade_approval_status = 'approved' where id = 's-36';
 select pg_temp.me('1');
-select is((select approved_score_percent || approved_grade_letter from public.issue_module_certificate('c-mc', 'one')), '78B', 'the newest result');
+select is((select approved_score_percent || approved_grade_letter from public.issue_module_certificate('c-mc', 'one')), '78B+', 'the newest result');
 
 -- Revoked stays revoked.
 select pg_temp.boss();

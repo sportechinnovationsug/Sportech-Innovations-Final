@@ -103,6 +103,7 @@ import {
 import { LiveLectureClassroomModal } from '../components/live/LiveLectureClassroomModal';
 import { formatCountdownUntil, formatScheduledDateTime } from '../utils/streamEmbed';
 import { DocumentModal } from '../components/education/DocumentModal';
+import { gradeLetter } from '../utils/gradeScale';
 
 interface LearnerDashboardPageProps {
   setCurrentView: (view: string) => void;
@@ -2029,11 +2030,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
               const totalEarned = gradedSubs.reduce((acc, curr) => acc + safeFiniteNumber(curr.score, 0), 0);
               const totalMax = gradedSubs.reduce((acc, curr) => acc + safeFiniteNumber(curr.maxScore, 0), 0);
               const courseAverage = safePercentage(totalEarned, totalMax);
-              const courseGradeLetter =
-                courseAverage >= 90 ? 'A' :
-                courseAverage >= 80 ? 'B' :
-                courseAverage >= 70 ? 'C' :
-                courseAverage >= 60 ? 'D' : 'F';
+              const courseGradeLetter = gradeLetter(courseAverage);
 
               return (
                 <div

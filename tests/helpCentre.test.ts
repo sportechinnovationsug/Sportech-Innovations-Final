@@ -74,10 +74,10 @@ test('the answers match what the app really does', () => {
   assert.match(text('create-account'), new RegExp(`At least ${PASSWORD_MIN_LENGTH} characters`));
   assert.match(text('signed-out'), new RegExp(`${IDLE_TIMEOUT_LEARNER_MS / 60000} minutes.*${IDLE_TIMEOUT_PRIVILEGED_MS / 60000} minutes`));
   assert.match(text('hand-in'), new RegExp(`${UPLOAD_MAX_BYTES.document / 1024} KB`));
-  for (const [grade, low] of [['A', 85], ['B', 70], ['C', 55], ['D', 40]] as const) {
+  for (const [grade, low] of [['A+', 90], ['A', 80], ['B+', 75], ['B', 70], ['C+', 65], ['C', 60], ['D', 50]] as const) {
     assert.equal(percentageToGradeLetter(low), grade);
     assert.notEqual(percentageToGradeLetter(low - 1), grade);
-    assert.match(text('grades'), new RegExp(`"${grade}","${low} to`));
+    assert.match(text('grades'), new RegExp(`"${grade.replace('+', '\\+')}","${low} to`));
   }
   assert.match(text('refund-course'), /within 7 days of paying, as long as no certificate has been issued/);
 

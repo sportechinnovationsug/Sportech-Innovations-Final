@@ -28,6 +28,7 @@ import { resolveCertificateBranding } from '../../utils/certificateConfig';
 import { safeFormatDate } from '../../utils/safeHelpers';
 import { DocumentModal } from '../education/DocumentModal';
 import { CertificateSignersPanel } from './CertificateSignersPanel';
+import { gpaLabel } from '../../utils/gradeScale';
 
 export interface CertificateRegistryAdminTabProps {
   selectedService: ServiceId | 'all';
@@ -687,7 +688,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
                       <span>
                         · CGPA:{' '}
                         <strong className="text-slate-800">
-                          {trn.cgpa !== undefined ? `${trn.cgpa.toFixed(2)} / 4.00` : 'Credit Pass'}
+                          {trn.cgpa !== undefined ? gpaLabel(trn.cgpa) : 'Credit Pass'}
                         </strong>
                       </span>
                       <span>

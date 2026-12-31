@@ -10,6 +10,7 @@ import { GradingModal } from './GradingModal';
 import { educationService } from '../../services/educationService';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { dispatchRuntimeNotice, safeFormatDate } from '../../utils/safeHelpers';
+import type { GradeLetter } from '../../utils/gradeScale';
 
 interface GradingConsoleTabProps {
   submissions: Submission[];
@@ -113,7 +114,7 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
       feedback: string;
       gradedBy: string;
       gradedByName: string;
-      gradeLetter?: 'A' | 'B' | 'C' | 'D' | 'F';
+      gradeLetter?: GradeLetter;
       status?: 'graded' | 'revision_requested';
     }
   ) => {

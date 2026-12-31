@@ -1,11 +1,8 @@
 import { getSiteOrigin } from './siteOrigin';
+import { GRADES, PASS_MARK } from './gradeScale';
 
 export const TRANSCRIPT_GRADING_LEGEND = [
-  { grade: 'A', range: '85–100%', points: '4.00', label: 'Distinction' },
-  { grade: 'B', range: '70–84%', points: '3.00', label: 'Merit / Honours' },
-  { grade: 'C', range: '55–69%', points: '2.00', label: 'Credit' },
-  { grade: 'D', range: '40–54%', points: '1.00', label: 'Pass' },
-  { grade: 'F', range: '0–39%', points: '0.00', label: 'Below Standard' },
+  ...GRADES.map((g) => ({ grade: g.grade as string, range: g.grade === 'F' ? `below ${PASS_MARK}%` : `${g.from}–${g.to}%`, points: g.points.toFixed(1), label: g.meaning })),
   { grade: 'P', range: 'Ungraded', points: '—', label: 'Module Completed (Credit)' },
 ];
 

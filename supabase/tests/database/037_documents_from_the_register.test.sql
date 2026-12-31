@@ -66,12 +66,12 @@ select matches(pg_temp.cert(), '^SPT-COD-C[A-Z0-9]{7}-[A-Z0-9]{12}$', 'its numbe
 select is(pg_temp.cert(), (select id from public.certificates where course_id = 'c-dr'), 'asking again gives the same certificate');
 select is(pg_temp.tr(), (select id from public.transcripts where scope_course_id = 'c-dr'), 'and the same transcript');
 select results_eq($$ select recipient_name, course_title, status, total_units_count::int, approved_score_percent::int, approved_grade_letter from public.certificates where course_id = 'c-dr' $$,
- $$ values ('Nakato Sarah', 'ICT Diploma', 'active', 4, 80, 'B') $$, 'the words and the result come from the records');
+ $$ values ('Nakato Sarah', 'ICT Diploma', 'active', 4, 80, 'A') $$, 'the words and the result come from the records');
 select ok((select issued_at::timestamptz between now() - interval '1 minute' and now() + interval '1 minute' from public.certificates where course_id = 'c-dr'), 'the date is that of today');
 select results_eq($$ select cgpa, overall_average_percent, overall_grade_letter, graded_units_count::int, academic_standing from public.transcripts where scope_course_id = 'c-dr' $$,
- $$ values (3.50::numeric, 80::numeric, 'B', 2, 'Second Class Upper Standing') $$, 'a module assessment counts: 90 and 70 give 80');
+ $$ values (4.50::numeric, 80::numeric, 'A', 2, 'First Class (Distinction)') $$, 'a module assessment counts: 90 and 70 give 80');
 select results_eq($$ select m ->> 'number', m ->> 'title', m ->> 'percent', m ->> 'letter', jsonb_array_length(m -> 'parts') from public.transcripts t, jsonb_array_elements(t.courses -> 0 -> 'modules') m where scope_course_id = 'c-dr' $$,
- $$ values ('1', 'Computer Literacy', '90', 'A', 2), ('2', 'Networks', '70', 'B', 1), ('3', 'Project', null, 'P', 0) $$, 'the modules in the order of the course');
+ $$ values ('1', 'Computer Literacy', '90', 'A+', 2), ('2', 'Networks', '70', 'B', 1), ('3', 'Project', null, 'P', 0) $$, 'the modules in the order of the course');
 select is((select courses -> 0 -> 'modules' -> 0 -> 'parts' -> 1 ->> 'number' from public.transcripts where scope_course_id = 'c-dr'), '1.2', 'with their parts');
 
 -- Nobody writes one.
@@ -117,7 +117,7 @@ select throws_like($$ select public.set_document_marks_visible((select tr from n
 select pg_temp.me('1');
 select ok(public.set_document_marks_visible((select tr from n), true), 'the learner can');
 select pg_temp.me(null);
-select results_eq($$ select x ->> 'gpa', jsonb_array_length(x -> 'modules'), x -> 'modules' -> 0 ? 'parts' from public.check_document((select tr from n)) x $$, $$ values ('3.50', 3, false) $$, 'then the check shows the results of the modules');
+select results_eq($$ select x ->> 'gpa', jsonb_array_length(x -> 'modules'), x -> 'modules' -> 0 ? 'parts' from public.check_document((select tr from n)) x $$, $$ values ('4.50', 3, false) $$, 'then the check shows the results of the modules');
 select is(public.check_document((select cert from n)) ->> 'percent', null, 'each document has its own choice');
 select pg_temp.boss();
 select is((select count(*)::int from public.transcript_verifications where transcript_id = (select tr from n)), 1, 'many checks in one minute make one line');
