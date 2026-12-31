@@ -42,6 +42,7 @@ import {
   AdminCredentialVaultRecord,
   EducatorAccount,
   LearningMaterial,
+  ProjectMarkingSheet,
   Submission,
   CourseInteraction,
   CourseSuggestion,
@@ -138,6 +139,7 @@ import {
   safeStorageSet,
 } from '../utils/safeHelpers';
 import { sanitizeDisplayNameInput, validateEmailAddress } from '../utils/authSecurity';
+import { gradeLetter, type GradeLetter } from '../utils/gradeScale';
 
 function reportSnapshotIssue(source: string, err: unknown): void {
   const raw = err instanceof Error ? err.message : String(err || '');
@@ -1056,7 +1058,7 @@ export const educationService = {
     requireAuthUid('save course structure');
     await callFunction('save_course_structure', {
       p_course_id: courseId,
-      p_modules: modules.map((m) => ({ id: m.id, title: m.title.trim(), code: m.code?.trim() || '', year: m.year, semester: m.semester, ...(m.direct ? { direct: true } : {}), ...(m.priceUgx ? { priceUgx: m.priceUgx } : {}) })),
+      p_modules: modules.map((m) => ({ id: m.id, title: m.title.trim(), code: m.code?.trim() || '', year: m.year, semester: m.semester, ...(m.direct ? { direct: true } : {}), ...(m.marking ? { marking: m.marking } : {}), ...(m.priceUgx ? { priceUgx: m.priceUgx } : {}) })),
       p_units: units.map((u) => ({ id: u.id, moduleId: u.moduleId || null })),
     });
     window.dispatchEvent(new CustomEvent('sportech_courses_changed'));
@@ -2458,8 +2460,11 @@ export const educationService = {
         snapshot = await getDocs(submissionsCol);
       }
       let list: Submission[] = [];
-      if (!snapshot.empty) {
-        list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Submission);
+      // Work whose marks wait for approval comes without the marks, from a function of its own.
+      const waiting = filters?.userId && filters.userId === auth.currentUser?.uid ? await this.getMyWaitingSubmissions() : [];
+      if (!snapshot.empty || waiting.length) {
+        const got = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }) as Submission);
+        list = [...got, ...waiting.filter((w) => !got.some((s) => s.id === w.id))];
         if (!filters?.courseId && !filters?.materialId && !filters?.userId) {
           sessionSubmissionsCache = list;
         }
@@ -2505,6 +2510,11 @@ export const educationService = {
     return result;
   },
 
+  async getMyWaitingSubmissions(): Promise<Submission[]> {
+    const rows = await callFunction<Record<string, unknown>[] | null>('my_waiting_submissions');
+    return (rows || []).map((row) => documentRow<Submission>('submissions', row));
+  },
+
   async saveSubmission(submission: Submission): Promise<void> {
     scrubLegacySensitiveServiceCaches();
     const verifiedUid = assertAuthenticatedUidMatch(auth.currentUser?.uid, submission.userId, 'submit assessment');
@@ -2540,8 +2550,9 @@ export const educationService = {
       feedback: string;
       gradedBy: string;
       gradedByName: string;
-      gradeLetter?: 'A' | 'B' | 'C' | 'D' | 'F';
+      gradeLetter?: GradeLetter;
       status?: 'graded' | 'revision_requested';
+      marking?: ProjectMarkingSheet;
       isAdmin?: boolean;
     }
   ): Promise<void> {
@@ -2550,9 +2561,7 @@ export const educationService = {
     const safeMaxScore = rawMax > 0 ? rawMax : 100;
     const safeScore = Math.max(0, Math.min(safeMaxScore, safeFiniteNumber(gradeData.score, 0)));
     const percentage = safePercentage(safeScore, safeMaxScore);
-    const calculatedLetter: 'A' | 'B' | 'C' | 'D' | 'F' =
-      gradeData.gradeLetter ||
-      (percentage >= 85 ? 'A' : percentage >= 70 ? 'B' : percentage >= 55 ? 'C' : percentage >= 40 ? 'D' : 'F');
+    const calculatedLetter = gradeData.gradeLetter || gradeLetter(percentage);
 
     const nowIso = new Date().toISOString();
     const updatePayload = cleanFirestorePayload({
@@ -2561,6 +2570,7 @@ export const educationService = {
       percentage,
       gradeLetter: calculatedLetter,
       feedback: gradeData.feedback,
+      marking: gradeData.marking,
       gradedBy: verifiedUid,
       gradedByName: gradeData.gradedByName,
       gradedAt: nowIso,
@@ -5340,6 +5350,27 @@ export const educationService = {
    * The certificate of one finished module. The database makes it from its own records, and refuses when something in the
    * module is still to do. Asking again gives the same certificate.
    */
+  /** How to mark these tasks. Only staff get them; for everyone else it is empty. */
+  async getMarkingGuides(materialIds: string[]): Promise<Record<string, string>> {
+    return materialIds.length ? (await callFunction<Record<string, string> | null>('get_marking_guides', { p_material_ids: materialIds })) || {} : {};
+  },
+
+  async saveMarkingGuide(materialId: string, guide: string): Promise<void> {
+    requireAuthUid('save a marking guide');
+    await callFunction('save_marking_guide', { p_material_id: materialId, p_guide: guide });
+  },
+
+  /** The learner chooses one of the five projects of a module. */
+  async chooseProject(materialId: string): Promise<void> {
+    requireAuthUid('choose a project');
+    await callFunction('choose_project', { p_material_id: materialId });
+  },
+
+  /** The ids of the projects that this learner chose. */
+  async getMyProjectChoices(): Promise<string[]> {
+    return (await callFunction<string[] | null>('my_project_choices')) || [];
+  },
+
   async requestModuleCertificate(courseId: string, moduleId: string): Promise<IssuedCertificate> {
     requireAuthUid('ask for a module certificate');
     return documentRow<IssuedCertificate>('certificates', await callFunction('issue_module_certificate', { p_course_id: courseId, p_module_id: moduleId }));
@@ -5525,7 +5556,7 @@ export interface CertificateSigner {
 type SignerRow = { slot: number; full_name: string; job_title: string; signature: string };
 const toSigner = (r: SignerRow): CertificateSigner => ({ slot: r.slot, fullName: r.full_name, jobTitle: r.job_title, signature: r.signature });
 
-function documentRow<T>(collectionName: 'certificates' | 'transcripts', row: Record<string, unknown> | Record<string, unknown>[] | null): T {
+function documentRow<T>(collectionName: 'certificates' | 'transcripts' | 'submissions', row: Record<string, unknown> | Record<string, unknown>[] | null): T {
   const one = Array.isArray(row) ? row[0] : row;
   if (!one) throw new Error('The document could not be made. Please try again.');
   return fromRow<T>(resolveCollection([collectionName]).spec, one);

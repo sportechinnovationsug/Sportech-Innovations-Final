@@ -25,6 +25,10 @@ import {
   triggerSafeFileDownload,
 } from '../../utils/safeHelpers';
 import { PopupMessageNotice } from '../PopupMessageNotice';
+import type { ProjectMarkingSheet } from '../../types';
+import { isModuleProject, markingProblem, markingTotal } from '../../utils/moduleProjects';
+import { MarkingGuide, MarkingSheet } from './MarkingSheet';
+import { gradeLetter as letterOf, type GradeLetter } from '../../utils/gradeScale';
 
 interface GradingModalProps {
   isOpen: boolean;
@@ -39,13 +43,16 @@ interface GradingModalProps {
       feedback: string;
       gradedBy: string;
       gradedByName: string;
-      gradeLetter?: 'A' | 'B' | 'C' | 'D' | 'F';
+      gradeLetter?: GradeLetter;
       status?: 'graded' | 'revision_requested';
+      marking?: ProjectMarkingSheet;
     }
   ) => Promise<void>;
   educatorId: string;
   educatorName: string;
   isAdmin?: boolean;
+  /** Industrial training has a marking sheet of its own. */
+  isTraining?: boolean;
 }
 
 export const GradingModal: React.FC<GradingModalProps> = ({
@@ -57,12 +64,15 @@ export const GradingModal: React.FC<GradingModalProps> = ({
   educatorId,
   educatorName,
   isAdmin = false,
+  isTraining = false,
 }) => {
   const [score, setScore] = useState<number>(0);
   const [maxScore, setMaxScore] = useState<number>(100);
-  const [gradeLetter, setGradeLetter] = useState<'A' | 'B' | 'C' | 'D' | 'F'>('A');
+  const [gradeLetter, setGradeLetter] = useState<GradeLetter>('A');
   const [status, setStatus] = useState<'graded' | 'revision_requested'>('graded');
   const [feedback, setFeedback] = useState<string>('');
+  const [sheet, setSheet] = useState<ProjectMarkingSheet>({ lines: {} });
+  const [sheetProblem, setSheetProblem] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setErrorState] = useState<string | null>(null);
   const setError = (msg: string | null) => {
@@ -89,26 +99,30 @@ export const GradingModal: React.FC<GradingModalProps> = ({
           : Math.round(currentMax * 0.85);
       setScore(currentScore);
       setFeedback(submission.feedback || '');
+      setSheet(submission.marking || { ...(isTraining ? { kind: 'training' as const } : {}), lines: {} });
+      setSheetProblem('');
       setStatus(submission.status === 'revision_requested' ? 'revision_requested' : 'graded');
 
       const pct = safePercentage(currentScore, currentMax);
       setGradeLetter(
         submission.gradeLetter ||
-        (pct >= 85 ? 'A' : pct >= 70 ? 'B' : pct >= 55 ? 'C' : pct >= 40 ? 'D' : 'F')
+        letterOf(pct)
       );
     }
-  }, [submission, material]);
+  }, [submission, material, isTraining]);
 
   if (!isOpen || !submission) return null;
 
   const currentPercentage = safePercentage(score, maxScore);
+  // The project of a module is marked line by line. Everything else gets one mark, as before.
+  const hasSheet = Boolean(submission.marking) || Boolean(material && isModuleProject(material));
 
   const handleScoreChange = (rawVal: string | number) => {
     const parsed = safeFiniteNumber(rawVal, 0);
     const clamped = Math.max(0, Math.min(parsed, maxScore > 0 ? maxScore : 100));
     setScore(clamped);
     const pct = safePercentage(clamped, maxScore);
-    setGradeLetter(pct >= 85 ? 'A' : pct >= 70 ? 'B' : pct >= 55 ? 'C' : pct >= 40 ? 'D' : 'F');
+    setGradeLetter(letterOf(pct));
   };
 
   const handleQuickPreset = (presetPercentage: number) => {
@@ -118,6 +132,11 @@ export const GradingModal: React.FC<GradingModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (hasSheet) {
+      const wrong = markingProblem(sheet, maxScore, status === 'graded');
+      setSheetProblem(wrong);
+      if (wrong) return;
+    }
     if (!Number.isFinite(score) || score < 0 || score > maxScore) {
       setError(`Score must be between 0 and ${maxScore}.`);
       return;
@@ -131,9 +150,10 @@ export const GradingModal: React.FC<GradingModalProps> = ({
     setError(null);
     try {
       await onSaveGrade(submission.id, {
-        score,
+        score: hasSheet ? markingTotal(sheet, maxScore) : score,
         maxScore,
-        gradeLetter,
+        gradeLetter: hasSheet ? letterOf(safePercentage(markingTotal(sheet, maxScore), maxScore)) : gradeLetter,
+        ...(hasSheet ? { marking: sheet } : {}),
         feedback: feedback.trim(),
         gradedBy: educatorId,
         gradedByName: educatorName,
@@ -429,14 +449,17 @@ export const GradingModal: React.FC<GradingModalProps> = ({
               <span>Score and grade</span>
             </h3>
 
+            <MarkingGuide materialId={submission.materialId} />
+            {hasSheet && <MarkingSheet sheet={sheet} maxScore={maxScore} onChange={setSheet} />}
+
             {/* Score Presets */}
-            <div className="flex items-center gap-2 flex-wrap">
+            {!hasSheet && <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[11px] text-slate-500 font-semibold">Quick Presets:</span>
               {[
                 { label: 'Full Marks (100%)', pct: 100 },
-                { label: 'Distinction (90%)', pct: 90 },
-                { label: 'Merit (75%)', pct: 75 },
-                { label: 'Pass (60%)', pct: 60 },
+                { label: 'A+ (90%)', pct: 90 },
+                { label: 'B+ (75%)', pct: 75 },
+                { label: 'Pass (50%)', pct: 50 },
               ].map((preset) => (
                 <button
                   key={preset.pct}
@@ -447,10 +470,10 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                   {preset.label}
                 </button>
               ))}
-            </div>
+            </div>}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
+              {!hasSheet && <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Score Awarded (out of {maxScore}) *
                 </label>
@@ -466,9 +489,9 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                   />
                   <span className="text-xs text-slate-500 font-medium">/ {maxScore} pts</span>
                 </div>
-              </div>
+              </div>}
 
-              <div>
+              {!hasSheet && <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Calculated Percentage & Letter
                 </label>
@@ -478,11 +501,11 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                   </span>
                   <span
                     className={`px-3 py-1.5 rounded-xl font-extrabold text-base border ${
-                      gradeLetter === 'A'
+                      gradeLetter.startsWith('A')
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : gradeLetter === 'B'
+                        : gradeLetter.startsWith('B')
                         ? 'bg-[#245BFF]/10 text-[#245BFF] border-[#245BFF]/30'
-                        : gradeLetter === 'C'
+                        : gradeLetter.startsWith('C')
                         ? 'bg-black/5 text-black border-black/10'
                         : 'bg-slate-100 text-slate-700 border-slate-300'
                     }`}
@@ -490,7 +513,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                     Grade {gradeLetter}
                   </span>
                 </div>
-              </div>
+              </div>}
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -527,6 +550,8 @@ export const GradingModal: React.FC<GradingModalProps> = ({
               </span>
             </div>
           </div>
+
+          {sheetProblem && <p role="alert" className="rounded-[14px] border border-red-200 bg-red-50 px-4 py-3 text-[15px] text-red-800">{sheetProblem}</p>}
 
           {/* Modal Footer Actions */}
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between">

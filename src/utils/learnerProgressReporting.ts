@@ -14,6 +14,7 @@ import { isGradeApprovedForLearner, isMaterialVisibleToLearner } from './approva
 import { learningSessionTracker } from './learningSessionTracker';
 import { getEnrolmentUnitAccess } from './unitPricing';
 import { safeFormatDate, safeParseJson, safeStorageGet, sanitizeDownloadFilename } from './safeHelpers';
+import { gradeLetter, type GradeLetter } from './gradeScale';
 
 export type CourseProgressStatus =
   | 'Completed'
@@ -68,7 +69,7 @@ export interface LearnerCourseReport {
   gradedAssessments: number;
   pendingGradeApprovals: number;
   averageGradePercent: number | null;
-  gradeLetter: 'A' | 'B' | 'C' | 'D' | 'F' | 'N/A';
+  gradeLetter: GradeLetter | 'N/A';
   totalStudyTimeSeconds: number;
   lastStudiedAt?: string;
   lastMaterialTitle?: string;
@@ -95,7 +96,7 @@ export interface LearnerOverallReport {
   gradedAssessments: number;
   pendingGradeApprovals: number;
   overallAverageGradePercent: number | null;
-  overallGradeLetter: 'A' | 'B' | 'C' | 'D' | 'F' | 'N/A';
+  overallGradeLetter: GradeLetter | 'N/A';
   totalStudyTimeSeconds: number;
   lastActivityAt?: string;
   standingStatus: 'Completed' | 'On Track' | 'Needs Attention' | 'Just Started';
@@ -114,15 +115,11 @@ export interface CohortSummaryMetrics {
 
 export function percentageToGradeLetter(
   percentage: number | null | undefined
-): 'A' | 'B' | 'C' | 'D' | 'F' | 'N/A' {
+): GradeLetter | 'N/A' {
   if (percentage === null || percentage === undefined || Number.isNaN(percentage)) {
     return 'N/A';
   }
-  if (percentage >= 85) return 'A';
-  if (percentage >= 70) return 'B';
-  if (percentage >= 55) return 'C';
-  if (percentage >= 40) return 'D';
-  return 'F';
+  return gradeLetter(percentage);
 }
 
 export function formatStudyDurationHuman(totalSeconds: number): string {

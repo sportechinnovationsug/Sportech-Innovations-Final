@@ -1,5 +1,6 @@
 import type { IssuedCertificate } from '../types';
 import { ACADEMY_CERTIFICATE_THEMES } from '../utils/certificateConfig';
+import { gpaLabel } from '../utils/gradeScale';
 import { certificateSubcategory } from '../utils/educationLevels';
 import { INK, PT, fitText, pitchLines, seal, tinyLine, wrapText, type Measure, type PaperPage, type Picture, type Shape, type Textures } from './shapes';
 import { WORDMARK } from './wordmark';
@@ -144,18 +145,24 @@ export function certificatePage(cert: IssuedCertificate, extras: DocumentExtras)
 
   // The facts, on a white card as in the app
   const facts: [string, string][] = [['Issued', documentDate(cert.issuedAt)]];
-  if (cert.totalUnitsCount) facts.push(['Parts completed', `${cert.completedUnitsCount ?? cert.totalUnitsCount} of ${cert.totalUnitsCount}`]);
-  if (typeof cert.approvedScorePercent === 'number') facts.push(['Result', `${cert.approvedScorePercent}%${cert.approvedGradeLetter ? `, grade ${cert.approvedGradeLetter}` : ''}`]);
+  // No percentages: a course has a class and a CGPA, a module has a grade.
+  if (!isModule && cert.awardClass) facts.push(['Class of the award', cert.awardClass]);
+  else if (cert.totalUnitsCount) facts.push(['Parts completed', `${cert.completedUnitsCount ?? cert.totalUnitsCount} of ${cert.totalUnitsCount}`]);
+  if (!isModule && typeof cert.cgpa === 'number') facts.push(['CGPA', gpaLabel(cert.cgpa)]);
+  if (isModule && cert.approvedGradeLetter) facts.push(['Grade', cert.approvedGradeLetter]);
   if (cert.level && cert.level !== 'All Levels') facts.push(['Level', cert.level]);
   const cardY = Math.max(y + 1, 125);
   shapes.push({ kind: 'rect', x, y: cardY, w: width, h: 19, r: 5, fill: isModule ? INK.white : INK.milk, stroke: INK.border, line: 0.25 });
-  const cell = width / facts.length;
+  // The class is a long text, so it gets more room. All facts have the same size.
+  const shares = facts.map(([label]) => (label === 'Class of the award' ? 2.2 : label === 'Issued' && cert.awardClass ? 1.2 : 1));
+  const share = width / shares.reduce((a, b) => a + b, 0);
+  const sizes = [11.5, 10.5, 9.5, 8.5];
+  const factSize = Math.min(...facts.map(([, value], i) => fitText(value, share * shares[i] - 9, 1, sizes, 800, measure).size));
   facts.forEach(([label, value], i) => {
-    const left = x + 6 + i * cell;
+    const left = x + 6 + share * shares.slice(0, i).reduce((a, b) => a + b, 0);
     if (i) shapes.push({ kind: 'line', x1: left - 6, y1: cardY + 4.5, x2: left - 6, y2: cardY + 14.5, stroke: INK.border, line: 0.25 });
     shapes.push({ kind: 'text', x: left, y: cardY + 7.4, text: label, size: 8, weight: 400, color: INK.grey });
-    const v = fitText(value, cell - 9, 1, [11.5, 10.5, 9.5, 8.5], 800, measure);
-    shapes.push({ kind: 'text', x: left, y: cardY + 13.6, text: v.lines.join(' '), size: v.size, weight: 800, color: INK.black });
+    shapes.push({ kind: 'text', x: left, y: cardY + 13.6, text: value, size: factSize, weight: 800, color: INK.black });
   });
 
   shapes.push(...signatures(x, 174, 138, extras));

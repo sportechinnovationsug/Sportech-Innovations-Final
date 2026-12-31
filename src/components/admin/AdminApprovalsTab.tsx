@@ -25,6 +25,7 @@ import { educationService } from '../../services/educationService';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { dispatchRuntimeNotice, safeFiniteNumber } from '../../utils/safeHelpers';
 import { LearningMaterialModal } from '../educator/LearningMaterialModal';
+import { MarkingResult } from '../education/MarkingResult';
 
 interface AdminApprovalsTabProps {
   courses?: Course[];
@@ -463,7 +464,7 @@ export const AdminApprovalsTab: React.FC<AdminApprovalsTabProps> = ({
                   </div>
 
                   <ReadMore lines={4} className="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200/80 whitespace-pre-line">
-                    {mat.content || mat.description}
+                    {(mat.content || mat.description || '').replace(/^### /gm, '')}
                   </ReadMore>
 
                   <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-slate-100">
@@ -660,6 +661,12 @@ export const AdminApprovalsTab: React.FC<AdminApprovalsTabProps> = ({
                     </div>
                   ) : (
                     <>
+                      {sub.marking && (
+                        <div className="rounded-lg border border-slate-200 bg-white px-3 py-1">
+                          <MarkingResult submission={sub} />
+                          <p className="border-t border-slate-200 py-2 text-[13px] text-slate-600">To change these marks, open this work in the grading list.</p>
+                        </div>
+                      )}
                       {sub.feedback && (
                         <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200/80 whitespace-pre-line">
                           <strong className="text-slate-800">Educator Feedback: </strong>
@@ -676,7 +683,7 @@ export const AdminApprovalsTab: React.FC<AdminApprovalsTabProps> = ({
                           className="flex-1 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900"
                         />
                         <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                          <button
+                          {!sub.marking && <button
                             type="button"
                             disabled={processingId === sub.id}
                             onClick={() => {
@@ -692,7 +699,7 @@ export const AdminApprovalsTab: React.FC<AdminApprovalsTabProps> = ({
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                             <span>Edit Grade</span>
-                          </button>
+                          </button>}
                           <button
                             type="button"
                             disabled={processingId === sub.id}

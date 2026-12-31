@@ -94,6 +94,8 @@ export interface CourseModule {
   semester: string;
   /** The module has no sub-modules: its topics belong to it directly. They are kept in its one row of lessons. */
   direct?: boolean;
+  /** Nothing: 20 coursework, 20 project, 60 final assessment. `whole`: one project of 100 marks. `training`: industrial training, 100 marks. */
+  marking?: 'whole' | 'training';
   /** What a learner pays for this module. When every module has a price, the course costs their sum. */
   priceUgx?: number;
 }
@@ -500,6 +502,15 @@ export interface LearningMaterial {
 
 export type ApprovalStatus = 'pending_approval' | 'approved' | 'rejected';
 
+/** How an educator marked a project, line by line (src/utils/moduleProjects.ts). */
+export interface ProjectMarkingSheet {
+  /** A project when it is not said. Industrial training has a sheet of its own. */
+  kind?: 'project' | 'training';
+  lines: Partial<Record<'plan' | 'skills' | 'work' | 'proof' | 'report' | 'talk' | 'supervisor' | 'logbook', { marks?: number; comment?: string }>>;
+  /** Up to one week late: 2 of the 20 marks less. */
+  late?: boolean;
+}
+
 export interface Submission {
   id: string;
   materialId: string;
@@ -532,8 +543,10 @@ export interface Submission {
   score?: number;
   maxScore: number;
   percentage?: number;
-  gradeLetter?: 'A' | 'B' | 'C' | 'D' | 'F';
+  gradeLetter?: import('../utils/gradeScale').GradeLetter;
   feedback?: string;
+  /** Only for a project of a module. */
+  marking?: ProjectMarkingSheet;
   gradedBy?: string;
   gradedByName?: string;
   gradedAt?: string;
@@ -1304,6 +1317,9 @@ export interface IssuedCertificate {
   totalUnitsCount?: number;
   approvedScorePercent?: number;
   approvedGradeLetter?: string;
+  /** Only for a whole course: the grade points out of 5, and the class of the award. */
+  cgpa?: number;
+  awardClass?: string;
   status: CertificateRecordStatus;
   issuedAt: string;
   issuedBy: 'system_completion' | 'admin';
@@ -1342,7 +1358,7 @@ export interface CheckedDocument {
   serviceId: ServiceId;
   issuedAt: string;
   revokedAt?: string;
-  percent?: number;
+  /** The grade of a module. A course and a transcript have a CGPA and a class instead. */
   letter?: string;
   gpa?: number;
   standing?: string;
@@ -1359,6 +1375,9 @@ export interface TranscriptModuleEntry {
   percent?: number;
   letter: string;
   gradePoint?: number;
+  hours?: number;
+  /** The learner took the final assessment more than once. */
+  retaken?: boolean;
   parts?: { number: string; title: string; percent?: number }[];
 }
 
@@ -1399,6 +1418,8 @@ export interface TranscriptCourseEntry {
   courseStanding?: string;
   units: TranscriptUnitGradeEntry[];
   modules?: TranscriptModuleEntry[];
+  /** The GPA of each semester. */
+  terms?: { term: string; gpa: number }[];
 }
 
 export interface IssuedTranscript {

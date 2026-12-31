@@ -74,10 +74,10 @@ test('the answers match what the app really does', () => {
   assert.match(text('create-account'), new RegExp(`At least ${PASSWORD_MIN_LENGTH} characters`));
   assert.match(text('signed-out'), new RegExp(`${IDLE_TIMEOUT_LEARNER_MS / 60000} minutes.*${IDLE_TIMEOUT_PRIVILEGED_MS / 60000} minutes`));
   assert.match(text('hand-in'), new RegExp(`${UPLOAD_MAX_BYTES.document / 1024} KB`));
-  for (const [grade, low] of [['A', 85], ['B', 70], ['C', 55], ['D', 40]] as const) {
+  for (const [grade, low] of [['A+', 90], ['A', 80], ['B+', 75], ['B', 70], ['C+', 65], ['C', 60], ['D', 50]] as const) {
     assert.equal(percentageToGradeLetter(low), grade);
     assert.notEqual(percentageToGradeLetter(low - 1), grade);
-    assert.match(text('grades'), new RegExp(`"${grade}","${low} to`));
+    assert.match(text('grades'), new RegExp(`"${grade.replace('+', '\\+')}","${low} to`));
   }
   assert.match(text('refund-course'), /within 7 days of paying, as long as no certificate has been issued/);
 
@@ -86,6 +86,10 @@ test('the answers match what the app really does', () => {
     'src/pages/CourseDetailPage.tsx': ['Enrol for free', 'Pay per module', 'Pay another way', 'Start free trial', 'Unenrol from course'],
     'src/pages/LearnerDashboardPage.tsx': ['Complete module', 'Complete sub-module', 'Submit Task', 'Take Quiz', 'Study Material', 'View completion certificate', 'Full transcript (GPA)', 'Get module certificate', 'Revision Requested', 'Ask Instructor', 'Live lectures', 'Join Live Lecture Now', 'Unlock the next module'],
     'src/components/education/AssessmentHandInModal.tsx': ['Upload File', 'Share Link'],
+    'src/components/education/MyMarks.tsx': ['My marks'],
+    'src/components/education/FinalPanel.tsx': ['Final assessment', 'Start the final assessment', 'Send the link'],
+    'src/components/education/FinalExam.tsx': ['Hand in the paper'],
+    'src/components/education/ModuleProjectPanel.tsx': ['See the whole project', 'Choose this project', 'Hand in my project', 'Choose another project', 'Module project'],
     'src/components/AccountSettingsModal.tsx': ['Security &amp; 2FA', 'Change Account Password', 'Save Settings', 'Request Deletion', 'Permanently Delete My Account', 'Send Verification Email', 'Two-Factor Authentication (2FA)'],
     'src/components/AuthModal.tsx': ['Forgot password?', 'Create account'],
     'src/components/common/AccountMenuParts.tsx': ['Profile and settings'],

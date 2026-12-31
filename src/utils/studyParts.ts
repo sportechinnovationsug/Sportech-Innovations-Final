@@ -2,6 +2,7 @@ import type { Course, CourseModule, LearningMaterial, Lesson, Progress, Submissi
 import { resolveTopicSubtopics } from './curriculumQuality';
 import { noteWords } from './noteText';
 import { orderedModules, partNumber } from './academicStructure';
+import { isModuleProject, moduleProject } from './moduleProjects';
 
 /**
  * What a learner finishes before a sub-module is complete (owner's wish, 31 Dec 2026).
@@ -51,9 +52,9 @@ export function noteSeconds(text: string): number {
 export const isAssessment = (m: Pick<LearningMaterial, 'type' | 'isGradable'>): boolean =>
   m.isGradable === true || ['assignment', 'quiz', 'test', 'project', 'question'].includes(m.type);
 
-/** The assessments of one whole module. */
+/** The assessments of one whole module. Its project stands on its own (moduleProjects.ts). */
 export const moduleAssessments = (materials: LearningMaterial[], courseId: string, moduleId: string | undefined): LearningMaterial[] =>
-  moduleId ? materials.filter((m) => m.courseId === courseId && m.moduleId === moduleId && !m.lessonId) : [];
+  moduleId ? materials.filter((m) => m.courseId === courseId && m.moduleId === moduleId && !m.lessonId && !isModuleProject(m)) : [];
 
 /** The modules of a course that can have an assessment of their own: those with sub-modules. */
 export const modulesWithParts = (lessons: Lesson[], course: Partial<Pick<Course, 'modules'>> | null | undefined): { module: CourseModule; number: string }[] =>
@@ -86,10 +87,12 @@ export function moduleTask(moduleId: string | undefined, input: { courseId: stri
   };
 }
 
-/** The module assessments of a course, and how many are handed in. They count for the end of the course. */
+/** The module assessments and the project of each module, and how many are handed in. They count for the end of the course. */
 export function courseModuleTasks(course: Course | null | undefined, input: { courseId: string; lessons: Lesson[]; materials: LearningMaterial[]; submissions: Submission[]; userId?: string }): { total: number; done: number } {
-  const tasks = orderedModules(course).flatMap((m) => (input.lessons.some((l) => l.moduleId === m.id) ? moduleAssessments(input.materials, input.courseId, m.id) : []));
-  return { total: tasks.length, done: tasks.filter((t) => handedIn(t, input.submissions, input.userId)).length };
+  const modules = orderedModules(course).filter((m) => input.lessons.some((l) => l.moduleId === m.id));
+  const tasks = modules.flatMap((m) => moduleAssessments(input.materials, input.courseId, m.id));
+  const projects = modules.map((m) => moduleProject(m.id, input)).filter((p) => p !== null);
+  return { total: tasks.length + projects.length, done: tasks.filter((t) => handedIn(t, input.submissions, input.userId)).length + projects.filter((p) => p.isDone).length };
 }
 
 export interface UnitChecklist {
@@ -121,9 +124,10 @@ export function unitChecklist(lesson: Lesson, materials: LearningMaterial[]): Un
   return { ...list, isEmpty: Object.values(list).every((x) => x.length === 0) };
 }
 
-/** Everything in the module is finished: all its parts, and its own assessment if it has one. Then the learner may ask for its certificate. */
+/** Everything in the module is finished: all its parts, its own assessment and its project if it has them. Then the learner may ask for its certificate. */
 export function isModuleFinished(moduleId: string | undefined, input: Parameters<typeof moduleTask>[1]): boolean {
   const parts = input.lessons.filter((l) => moduleId && l.moduleId === moduleId);
   const task = moduleTask(moduleId, input);
-  return parts.length > 0 && parts.every((l) => input.progress.some((p) => p.lessonId === l.id && p.completionStatus === 'completed')) && (!task || task.isDone);
+  const project = moduleProject(moduleId, input);
+  return parts.length > 0 && parts.every((l) => input.progress.some((p) => p.lessonId === l.id && p.completionStatus === 'completed')) && (!task || task.isDone) && (!project || project.isDone);
 }
