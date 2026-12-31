@@ -1,5 +1,6 @@
 import type { Course, CourseModule, LearningMaterial, Lesson, Progress, Submission } from '../types';
 import { resolveTopicSubtopics } from './curriculumQuality';
+import { noteWords } from './noteText';
 import { orderedModules, partNumber } from './academicStructure';
 
 /**
@@ -43,7 +44,7 @@ export function noteParts(lesson: Lesson, number = ''): NotePart[] {
 
 /** The shortest time for a note, in seconds: as fast as a very quick reader (400 words a minute), and at least 10 seconds. */
 export function noteSeconds(text: string): number {
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  const words = noteWords(text);
   return Math.min(600, Math.max(10, Math.round((words / 400) * 60)));
 }
 

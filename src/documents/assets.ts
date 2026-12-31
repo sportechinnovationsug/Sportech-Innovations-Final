@@ -1,4 +1,4 @@
-import { type BrandingConfig, type ServiceBranding, clampLogoOffset, clampLogoScale } from '../utils/branding';
+import { DEFAULT_BRANDING, getCustomBranding, type BrandingConfig, type ServiceBranding, clampLogoOffset, clampLogoScale } from '../utils/branding';
 import { resolveCertificateBranding } from '../utils/certificateConfig';
 import type { ServiceId } from '../types';
 import { PT, type FontWeight, type Measure, type Picture, type Textures } from './shapes';
@@ -85,6 +85,66 @@ export async function loadAcademyLogo(serviceId: ServiceId, override?: BrandingC
   return (await loadLogo(academy)) || loadLogo(global);
 }
 
+/** The logos of the notes: the academy as a watermark, and the two brands for the foot of the page. */
+export interface NoteLogos {
+  watermark: Picture | null;
+  watermarkOnBlack: Picture | null;
+  innovations: Picture | null;
+  education: Picture | null;
+}
+
+/** A logo without the empty room around it, `wide` dots at its longest side. `strength` makes it faint for a watermark. */
+async function trimmedLogo(src: string | undefined, wide: number, strengths: number[]): Promise<(Picture | null)[]> {
+  try {
+    const img = await loadImage(src!.trim());
+    const iw = img.naturalWidth || 1000;
+    const ih = img.naturalHeight || 1000;
+    const k = 1400 / Math.max(iw, ih);
+    const canvas = document.createElement('canvas');
+    const w = (canvas.width = Math.round(iw * k));
+    const h = (canvas.height = Math.round(ih * k));
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(img, 0, 0, w, h);
+    const dots = ctx.getImageData(0, 0, w, h).data;
+    let [x0, y0, x1, y1] = [w, h, -1, -1];
+    for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
+      if (dots[(y * w + x) * 4 + 3] < 12) continue;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+    if (x1 < x0) return strengths.map(() => null);
+    const cw = x1 - x0 + 1;
+    const ch = y1 - y0 + 1;
+    // From the first picture again, so that the lines of a drawing stay sharp.
+    return strengths.map((strength) => {
+      const out = document.createElement('canvas');
+      const f = wide / Math.max(cw, ch);
+      out.width = Math.max(1, Math.round(cw * f));
+      out.height = Math.max(1, Math.round(ch * f));
+      const c = out.getContext('2d')!;
+      c.globalAlpha = strength;
+      c.drawImage(img, -x0 * f, -y0 * f, w * f, h * f);
+      return { href: out.toDataURL('image/png'), width: out.width, height: out.height };
+    });
+  } catch {
+    return strengths.map(() => null);
+  }
+}
+
+export async function loadNoteLogos(serviceId: ServiceId): Promise<NoteLogos> {
+  const { academy, global } = resolveCertificateBranding(serviceId);
+  const all = getCustomBranding();
+  const innovations = all['sportech-innovations'] || DEFAULT_BRANDING['sportech-innovations'];
+  const [marks, [inn], [edu]] = await Promise.all([
+    trimmedLogo(academy.logoUrl, 720, [0.06, 0.2]),
+    trimmedLogo(innovations.logoUrl, 480, [1]),
+    trimmedLogo(global.logoUrl, 260, [1]),
+  ]);
+  return { watermark: marks[0], watermarkOnBlack: marks[1], innovations: inn, education: edu };
+}
+
 const textureCache = new Map<string, Promise<string | null>>();
 const texture = (name: string): Promise<string | null> => {
   const known = textureCache.get(name);
@@ -107,8 +167,9 @@ const texture = (name: string): Promise<string | null> => {
 };
 
 /** Only the pictures that the document needs. */
-export async function loadTextures(kind: 'course' | 'module' | 'transcript'): Promise<Textures> {
+export async function loadTextures(kind: 'course' | 'module' | 'transcript' | 'note'): Promise<Textures> {
   if (kind === 'course') return { field: await texture('texture-field') };
+  if (kind === 'note') return { head: await texture('texture-note') };
   if (kind === 'module') return { page: await texture('texture-page') };
   return { head: await texture('texture-head') };
 }

@@ -1,0 +1,120 @@
+import React, { useMemo } from 'react';
+import { CircleHelp, TriangleAlert } from 'lucide-react';
+import { NOTE_PAPERS, type NoteLook } from '../../documents/notesLayout';
+import { readNote, type NoteBlock, type Run } from '../../utils/noteText';
+
+const Runs: React.FC<{ runs: Run[] }> = ({ runs }) => (
+  <>
+    {runs.map((r, i) => (r.strong ? <strong key={i} className="font-semibold">{r.text}</strong> : <React.Fragment key={i}>{r.text}</React.Fragment>))}
+  </>
+);
+
+/** The text of a note, with its headings, steps, tables and boxes, in the size and colours that the reader chose. */
+export const NoteText: React.FC<{ text: string; look: NoteLook }> = ({ text, look }) => {
+  const blocks = useMemo(() => readNote(text), [text]);
+  const c = NOTE_PAPERS[look.paper];
+  const isLarge = look.size === 'large';
+
+  const block = (b: NoteBlock, i: number): React.ReactElement => {
+    switch (b.kind) {
+      case 'heading':
+        return <h6 key={i} className={`pt-2 font-extrabold leading-snug ${isLarge ? 'text-[25px]' : 'text-[19px]'}`} style={{ color: c.accent }}><Runs runs={b.runs} /></h6>;
+      case 'box': {
+        const Icon = b.box === 'warning' ? TriangleAlert : CircleHelp;
+        return (
+          <div key={i} className="flex gap-3 border-l-4 px-3.5 py-3" style={{ background: c.box, borderColor: b.box === 'warning' ? c.ink : c.accent }}>
+            {b.box !== 'example' && <Icon className="mt-1 h-5 w-5 shrink-0" aria-hidden="true" />}
+            <p className="min-w-0 whitespace-pre-line wrap-break-word"><Runs runs={b.runs} /></p>
+          </div>
+        );
+      }
+      case 'quote':
+        return (
+          <blockquote key={i} className="space-y-3 border-l-4 px-3.5 py-3" style={{ background: c.box, borderColor: c.line }}>
+            {b.paragraphs.map((p, n) => <p key={n} className="whitespace-pre-line wrap-break-word"><Runs runs={p} /></p>)}
+          </blockquote>
+        );
+      case 'list': {
+        const items = b.items.map((item, n) => <li key={n} className="pl-1 wrap-break-word"><Runs runs={item} /></li>);
+        return b.ordered
+          ? <ol key={i} start={b.start} className="list-decimal space-y-2 pl-7 marker:font-bold">{items}</ol>
+          : <ul key={i} className="list-disc space-y-2 pl-6">{items}</ul>;
+      }
+      case 'table': {
+        // On a narrow screen each row becomes a small list, so nobody has to push a table sideways.
+        const wide = isLarge ? 'hidden lg:table' : b.head.length > 2 ? 'hidden md:table' : 'hidden sm:table';
+        const small = isLarge ? 'lg:hidden' : b.head.length > 2 ? 'md:hidden' : 'sm:hidden';
+        return (
+          <React.Fragment key={i}>
+            <table className={`${wide} w-full border-collapse text-left`}>
+              <thead>
+                <tr style={{ background: c.head, color: c.headInk }}>
+                  {b.head.map((h, n) => <th key={n} scope="col" className="px-3 py-2 align-top font-semibold"><Runs runs={h} /></th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {b.rows.map((row, r) => (
+                  <tr key={r} className="border-b" style={{ borderColor: c.line }}>
+                    {row.map((cell, n) => (n ? <td key={n} className="px-3 py-2 align-top wrap-break-word"><Runs runs={cell} /></td> : <th key={n} scope="row" className="px-3 py-2 align-top font-semibold wrap-break-word"><Runs runs={cell} /></th>))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <ul className={`${small} border-t`} style={{ borderColor: c.line }}>
+              {b.rows.map((row, r) => (
+                <li key={r} className="border-b py-2.5" style={{ borderColor: c.line }}>
+                  <p className="font-semibold wrap-break-word"><Runs runs={row[0]} /></p>
+                  {row.slice(1).map((cell, n) => cell.length > 0 && (
+                    <p key={n} className="wrap-break-word"><strong className="font-semibold"><Runs runs={b.head[n + 1]} />:</strong> <Runs runs={cell} /></p>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </React.Fragment>
+        );
+      }
+      default:
+        return <p key={i} className="whitespace-pre-line wrap-break-word"><Runs runs={b.runs} /></p>;
+    }
+  };
+
+  return (
+    <div
+      className={`max-w-[72ch] space-y-4 ${isLarge ? 'text-[22px] leading-[1.6]' : 'text-[17px] leading-[1.65]'} ${look.paper === 'white' ? '' : 'rounded-[12px] p-4'}`}
+      style={{ color: c.ink, background: look.paper === 'white' ? undefined : c.paper }}
+    >
+      {blocks.map(block)}
+    </div>
+  );
+};
+
+const PAPERS: [NoteLook['paper'], string][] = [['white', 'White'], ['cream', 'Cream'], ['black', 'Black']];
+
+/** The two choices for easier reading: the size of the letters and the colour of the page. */
+export const ReadingLookBar: React.FC<{ look: NoteLook; onChange: (change: Partial<NoteLook>) => void }> = ({ look, onChange }) => (
+  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] text-black">
+    <div className="flex items-center gap-2" role="group" aria-label="Letters">
+      <span className="font-semibold">Letters</span>
+      {([['normal', 'Normal'], ['large', 'Large']] as const).map(([id, name]) => (
+        <button key={id} type="button" aria-pressed={look.size === id} onClick={() => onChange({ size: id })} className={`min-h-[44px] cursor-pointer rounded-[12px] border px-3 font-semibold ${look.size === id ? 'border-black bg-black text-white' : 'border-[#C9CAC2] bg-white text-black hover:border-black'} ${id === 'large' ? 'text-[18px]' : ''}`}>
+          {name}
+        </button>
+      ))}
+    </div>
+    <div className="flex items-center gap-2" role="group" aria-label="Page colour">
+      <span className="font-semibold">Page</span>
+      {PAPERS.map(([id, name]) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={look.paper === id}
+          onClick={() => onChange({ paper: id })}
+          className={`min-h-[44px] cursor-pointer rounded-[12px] border px-3 font-semibold ${look.paper === id ? 'border-black underline decoration-2 underline-offset-4 outline-2 outline-offset-2 outline-[#245BFF]' : 'border-[#C9CAC2] hover:border-black'}`}
+          style={{ background: NOTE_PAPERS[id].paper, color: NOTE_PAPERS[id].ink }}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  </div>
+);

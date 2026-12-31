@@ -1,6 +1,6 @@
-import { partNumber, wordFor } from '../../utils/academicStructure';
+import { orderedModules, partNumber, wordFor } from '../../utils/academicStructure';
 import { ReadMore } from '../common/ReadMore';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Layers,
   Video,
@@ -54,8 +54,9 @@ import { learningSessionTracker, calculateEducationalPacing } from '../../utils/
 import { resolveTargetInstructor, collectAvailableUnitInstructors } from '../../utils/instructorResolver';
 import { isGradeApprovedForLearner, isGradeRevisionApproved } from '../../utils/approvalHelpers';
 import { extractNormalizedQualitySpec, resolveTopicSubtopics } from '../../utils/curriculumQuality';
-import { exercisePartId, noteParts, quizPartId, textPartId, topicPartId } from '../../utils/studyParts';
+import { exercisePartId, noteParts, quizPartId, textPartId, topicPartId, type NotePart } from '../../utils/studyParts';
 import { NoteReader, ReadMark, SubTopicNote } from './NoteReader';
+import { NotePdfButton, NotesPdfList, NotesPdfModal, type NotePlace } from './NotesPdf';
 
 interface UnitRichContentViewerProps {
   lesson: Lesson;
@@ -123,6 +124,14 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
     setOpenNoteId(part.id);
     window.setTimeout(() => document.getElementById(`note-${part.id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
   };
+  const [openPdf, setOpenPdf] = useState<{ parts: NotePart[]; isWholeTopic: boolean } | null>(null);
+  const module = orderedModules(course).find((m) => m.id === lesson.moduleId);
+  const moduleTitle = module?.title || '';
+  const topicNames = JSON.stringify((lesson.topics || []).map((t, i) => ({ id: t.id, number: partNumber(number, i), title: t.title })));
+  const place = useMemo<NotePlace>(
+    () => ({ serviceId: course?.serviceId || 'coach-education', course: courseTitle || course?.title || '', module: moduleTitle, subModule: [number, lesson.title].filter(Boolean).join(' '), topics: JSON.parse(topicNames) }),
+    [course?.serviceId, courseTitle, course?.title, moduleTitle, number, lesson.title, topicNames]
+  );
   const reader = (id: string) => {
     const i = notes.findIndex((n) => n.id === id);
     const next = notes[i + 1];
@@ -134,6 +143,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
         onRead={isStaffView ? undefined : onMarkRead}
         next={next}
         onNext={next ? () => openNote(next.id) : undefined}
+        pdf={<NotePdfButton part={notes[i]} place={place} onOpen={() => setOpenPdf({ parts: [notes[i]], isWholeTopic: false })} />}
       />
     );
   };
@@ -651,7 +661,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           </button>
         )}
 
-        {resources.length > 0 && (
+        {resources.length + notes.length > 0 && (
           <button
             type="button"
             onClick={() => setActiveSubTab('resources')}
@@ -659,7 +669,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
           className={subTabClass(activeSubTab === 'resources')}
           >
             <Download className="w-4 h-4" aria-hidden="true" />
-            <span>Documents ({resources.length})</span>
+            <span>{notes.length ? 'PDF notes' : 'Documents'} ({resources.length + notes.length})</span>
           </button>
         )}
 
@@ -2921,7 +2931,14 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
       )}
 
       {/* SUB-TAB 4: RESOURCES & DOWNLOADS */}
-      {activeSubTab === 'resources' && (
+      {activeSubTab === 'resources' && notes.length > 0 && (
+        <NotesPdfList notes={notes} place={place} isRead={isNoteRead} isStaff={isStaffView} onOpen={(parts, isWholeTopic) => setOpenPdf({ parts, isWholeTopic })} />
+      )}
+      {openPdf && (
+        <NotesPdfModal {...openPdf} place={place} isRead={isNoteRead} onRead={isStaffView ? undefined : onMarkRead} onClose={() => setOpenPdf(null)} />
+      )}
+      {activeSubTab === 'resources' && resources.length > 0 && notes.length > 0 && <h4 className="text-[16px] font-bold text-black">Other documents</h4>}
+      {activeSubTab === 'resources' && (resources.length > 0 || notes.length === 0) && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {resources.length === 0 ? (
             <div className="col-span-full py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">

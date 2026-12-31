@@ -297,4 +297,6 @@
   html:has(body.printing-document), body.printing-document { min-height: 0 !important; height: auto !important; background: none !important; }
   .document-print .is-lying { page: lying; height: 209.5mm !important; }
   .document-print .is-standing { page: standing; height: 296.5mm !important; }
+  /* Notes are A5 pages, and are printed as large as the sheet. */
+  .document-print.is-notes .is-standing { width: auto !important; margin: 0 auto !important; }
 }

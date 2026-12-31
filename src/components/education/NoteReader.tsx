@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronDown, Clock } from 'lucide-react';
+import { useReadingLook } from '../../hooks/useReadingLook';
+import { minutesLabel, studyMinutes } from '../../utils/noteText';
 import { noteSeconds, type NotePart } from '../../utils/studyParts';
+import { NoteText, ReadingLookBar } from './NoteText';
 
 /** Seconds spent on each note since the page was opened. Closing and opening a note again does not start over. */
 const spent = new Map<string, number>();
@@ -19,28 +22,23 @@ export const ReadMark: React.FC<{ state: 'read' | 'todo' | 'soon' }> = ({ state 
   );
 
 /**
- * One note. It counts as read when its end was on the screen and the learner spent at least the time that a very quick
- * reader needs. Without `onRead` (staff) it only shows the text.
+ * A note counts as read when its end was on the screen and the learner spent at least the time that a very quick reader
+ * needs. The text and the PDF of a note share the same clock.
  */
-export const NoteReader: React.FC<{
-  part: NotePart;
-  isRead: boolean;
-  onRead?: (id: string) => void;
-  next?: NotePart;
-  onNext?: () => void;
-}> = ({ part, isRead, onRead, next, onNext }) => {
+export function useNoteReading(part: NotePart | null, isRead: boolean, onRead?: (id: string) => void) {
   const end = useRef<HTMLDivElement>(null);
-  const need = noteSeconds(part.text);
-  const [seconds, setSeconds] = useState(() => spent.get(part.id) || 0);
+  const need = part ? noteSeconds(part.text) : 0;
+  const [seconds, setSeconds] = useState(() => (part && spent.get(part.id)) || 0);
   const [sawEnd, setSawEnd] = useState(false);
-  const counts = Boolean(onRead) && !isRead;
+  const id = part?.id || '';
+  const counts = Boolean(onRead) && Boolean(id) && !isRead;
 
   useEffect(() => {
     if (!counts) return;
     const clock = window.setInterval(() => {
       if (document.hidden) return;
-      const now = (spent.get(part.id) || 0) + 1;
-      spent.set(part.id, now);
+      const now = (spent.get(id) || 0) + 1;
+      spent.set(id, now);
       setSeconds(now);
     }, 1000);
     const el = end.current;
@@ -53,18 +51,39 @@ export const NoteReader: React.FC<{
       window.clearInterval(clock);
       watcher?.disconnect();
     };
-  }, [counts, part.id]);
+  }, [counts, id]);
 
   const finished = counts && sawEnd && seconds >= need;
   useEffect(() => {
-    if (finished) onRead?.(part.id);
-  }, [finished, onRead, part.id]);
+    if (finished) onRead?.(id);
+  }, [finished, onRead, id]);
+  return { end, left: Math.max(0, need - seconds) };
+}
 
-  const left = Math.max(0, need - seconds);
+/** One note, with its PDF. Without `onRead` (staff) it only shows the text. */
+export const NoteReader: React.FC<{
+  part: NotePart;
+  isRead: boolean;
+  onRead?: (id: string) => void;
+  next?: NotePart;
+  onNext?: () => void;
+  /** The button that opens the PDF. */
+  pdf?: React.ReactNode;
+}> = ({ part, isRead, onRead, next, onNext, pdf }) => {
+  const { end, left } = useNoteReading(part, isRead, onRead);
+  const [look, setLook] = useReadingLook();
   return (
     <div className="space-y-3">
-      <p className="max-w-[72ch] whitespace-pre-line wrap-break-word text-[15px] leading-relaxed text-[#1F2126]">{part.text}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E2DC] pb-3">
+        <p className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-black">
+          <Clock className="h-4 w-4" aria-hidden="true" />
+          {minutesLabel(studyMinutes(part.text)).replace('a', 'A')} to read
+        </p>
+        <ReadingLookBar look={look} onChange={setLook} />
+      </div>
+      <NoteText text={part.text} look={look} />
       <div ref={end} className="h-px" aria-hidden="true" />
+      {pdf}
       {onRead && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E2DC] pt-3">
           <p className="inline-flex items-center gap-1.5 text-[13px] text-[#5E6168]" role="status">

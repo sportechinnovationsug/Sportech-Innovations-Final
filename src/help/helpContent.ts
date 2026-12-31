@@ -213,9 +213,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
   {
     id: 'study-unit', topic: 'learning', title: 'Study a module and mark it as finished',
-    summary: 'Readings, videos, audio and tasks', words: 'lesson progress complete checklist learn material notes unit sub-module topic',
+    summary: 'Readings, PDF notes, videos, audio and tasks', words: 'pdf print download large letters eyes contrast dyslexia blind lesson progress complete checklist learn material notes unit sub-module topic',
     body: [
       { steps: ['Open **My courses** and choose the course.', 'Open the **Topics** and read the notes of every sub-topic to the end. A note gets the mark **Read** by itself.', 'Watch or listen to the lectures and do the tasks of that sub-module.', 'When the checklist is done, press **Complete module** or **Complete sub-module**. The next sub-module of that module opens. You can go to another module at any time.'] },
+      { h: 'Notes as a PDF' },
+      { steps: ['Open the tab **PDF notes**. The notes stand there by topic, each with its number of pages and the time that most learners need to read it.', 'Choose one, or **The whole topic in one PDF**.', 'Press **Download PDF** to keep it on your phone, or **Print** on a computer. The pages are half an A4 sheet.'] },
+      { p: '**Is it hard to read?** Above every note, and in the PDF, choose **Large** letters, or a **Cream** or **Black** page. The app remembers your choice on this device.' },
       { p: '**Module assessment:** some modules have an assessment about everything in the module. It stands after the last sub-module and opens when you have completed all of them. You need it for your certificate.' },
       { p: 'Do you see **Content is coming soon**? Then the lesson is still being written, and you can complete it when it is there.' },
       { p: '**Study Material** is only for reading or watching; you hand in nothing. A task has the button **Submit Task**, a quiz has **Take Quiz**.' },

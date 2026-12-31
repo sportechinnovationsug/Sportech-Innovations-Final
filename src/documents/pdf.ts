@@ -70,6 +70,7 @@ export async function documentPdf(pages: PaperPage[], about: { title: string; su
   pages.forEach((page, i) => {
     if (i) doc.addPage([page.width, page.height], page.width > page.height ? 'landscape' : 'portrait');
     page.shapes.forEach((s) => paint(doc, s));
+    if (page.name && page.name !== pages[i - 1]?.name) doc.outline.add(null, page.name, { pageNumber: i + 1 });
   });
   return doc;
 }

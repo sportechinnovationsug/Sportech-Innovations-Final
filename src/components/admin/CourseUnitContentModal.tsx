@@ -1519,6 +1519,9 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                     onChange={(e) => setNewTopic({ ...newTopic, content: e.target.value })}
                     className="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-900 resize-y focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600 font-sans leading-relaxed text-xs"
                   />
+                  <p className="text-[13px] text-slate-600 mt-1">
+                    Learners also get these notes as a PDF. For a tidy page you can use: <strong>### Heading</strong>, <strong>**bold**</strong>, <strong>- point</strong>, <strong>1. step</strong> and <strong>**Warning.** text</strong>.
+                  </p>
                 </div>
 
                 <div>
@@ -1618,6 +1621,9 @@ export const CourseUnitContentModal: React.FC<CourseUnitContentModalProps> = ({
                       onChange={(e) => setNewSubtopic((prev) => ({ ...prev, content: e.target.value }))}
                       className="w-full px-2.5 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-[14px] leading-relaxed text-slate-900 resize-y"
                     />
+                    <p className="text-[13px] text-slate-600 mt-1">
+                      Learners also get these notes as a PDF. For a tidy page you can use: <strong>### Heading</strong>, <strong>**bold**</strong>, <strong>- point</strong>, <strong>1. step</strong> and <strong>**Warning.** text</strong>.
+                    </p>
                   </div>
 
                   <CurriculumQualitySpecEditor
