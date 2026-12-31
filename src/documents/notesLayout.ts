@@ -146,7 +146,7 @@ export function notePages(doc: NoteDoc, look: NoteLook, extras: { measure: Measu
 }
 
 const best = (doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePages>[2]): PaperPage[] =>
-  [1, 0.8, 0.62].map((air) => layout(doc, look, extras, air)).reduce((a, b) => (b.length < a.length ? b : a));
+  [1, 0.8, 0.62, 0.48].map((air) => layout(doc, look, extras, air)).reduce((a, b) => (b.length < a.length ? b : a));
 
 function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePages>[2], air: number, listed: NoteDocPart[] = doc.parts): PaperPage[] {
   const { measure } = extras;
@@ -222,7 +222,13 @@ function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePage
     const need = longest.reduce((a, b) => a + b, 0);
     const lineOf = (x: number, at: number, w: number): Shape => ({ kind: 'line', x1: x, y1: at, x2: x + w, y2: at, stroke: C.line, line: 0.3 });
 
-    if (need > WIDTH || WIDTH / n < size * PT * 8.5) {
+    const wish = head.map((h, c) => Math.min(WIDTH, Math.max(...[h, ...rows.map((r) => r[c])].map((x) => measure(runsText(x), size, 600))) + pad * 2));
+    const extra = wish.map((w, c) => Math.max(0, w - longest[c]));
+    const total = extra.reduce((a, b) => a + b, 0);
+    const spare = WIDTH - need;
+    const widths = longest.map((w, c) => w + (total ? (spare * extra[c]) / total : spare / n));
+    const isTooNarrow = need > WIDTH || rows.some((row) => row.some((cell, c) => wrapRuns(cell, widths[c] - pad * 2, size, measure).length > (n > 3 ? 3 : 6)));
+    if (isTooNarrow) {
       // Too narrow for columns: every row becomes a small list with the names of the columns.
       return rows.flatMap((row) => {
         const group = ++groups;
@@ -233,11 +239,6 @@ function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePage
         return list.map((p, i): Piece => ({ ...p, group, gap: i ? p.gap : S.body * PT * 0.9, h: p.h + (i === list.length - 1 ? pad : 0), draw: (at) => [...(i ? [] : [lineOf(LEFT, at, WIDTH)]), ...p.draw(at + (i ? 0 : 0.6))] }));
       });
     }
-    const wish = head.map((h, c) => Math.min(WIDTH, Math.max(...[h, ...rows.map((r) => r[c])].map((x) => measure(runsText(x), size, 600))) + pad * 2));
-    const extra = wish.map((w, c) => Math.max(0, w - longest[c]));
-    const total = extra.reduce((a, b) => a + b, 0);
-    const spare = WIDTH - need;
-    const widths = longest.map((w, c) => w + (total ? (spare * extra[c]) / total : spare / n));
     const lefts = widths.map((_, c) => LEFT + widths.slice(0, c).reduce((a, b) => a + b, 0));
     const group = ++groups;
     const rowPiece = (row: Run[][], isHead: boolean): Piece => {

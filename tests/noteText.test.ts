@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { noteRuns, noteWords, readNote, runsText, studyMinutes } from '../src/utils/noteText';
 import { NOTE_PAPERS, notePages, type NoteLook } from '../src/documents/notesLayout';
 import { PT, type Measure, type PaperPage } from '../src/documents/shapes';
@@ -90,5 +91,35 @@ test('every page has the logo of the academy behind the text, and both brands an
       assert.deepEqual(pictures.slice(-2), ['inn', 'edu']);
       assert.match(words([p]), /© 20\d\d Sportech Innovations\. All rights reserved\./);
     }
+  }
+});
+
+test('a table of short words and numbers stays a table, a wordy one becomes a list', () => {
+  const doc = (text: string) => notePages({ course: 'C', module: 'M', subModule: 'S', parts: [{ number: '1', title: 'T', text }] }, { size: 'normal', paper: 'white' }, { measure });
+  const prices = words(doc('| Item | Quantity | Price | Amount |\n|---|---|---|---|\n| Pens | 12 | 1,000 | 12,000 |\n| **Total** |  |  | **37,000** |'));
+  assert.ok(!prices.includes('Quantity:') && prices.includes('37,000'));
+  const long = 'many words that go on and on until the cell of the table is far too high to read';
+  assert.ok(words(doc(`| Item | One | Two | Three |\n|---|---|---|---|\n| Pens | ${long} | ${long} | ${long} |`)).includes('One:'));
+});
+
+test('the letters of the PDF have the signs that lessons use', () => {
+  for (const name of ['regular', 'semibold', 'extrabold']) {
+    const file = readFileSync(new URL(`../public/fonts/document-${name}.ttf`, import.meta.url));
+    const view = new DataView(file.buffer, file.byteOffset, file.byteLength);
+    const table = (tag: string) => {
+      for (let i = 0; i < view.getUint16(4); i += 1) if (file.toString('latin1', 12 + i * 16, 16 + i * 16) === tag) return view.getUint32(20 + i * 16);
+      throw new Error(tag);
+    };
+    const cmap = table('cmap');
+    const has = (code: number) => {
+      for (let t = 0; t < view.getUint16(cmap + 2); t += 1) {
+        const at = cmap + view.getUint32(cmap + 8 + t * 8);
+        if (view.getUint16(at) !== 4) continue;
+        const n = view.getUint16(at + 6) / 2;
+        for (let s = 0; s < n; s += 1) if (code <= view.getUint16(at + 14 + s * 2)) return code >= view.getUint16(at + 16 + n * 2 + s * 2);
+      }
+      return false;
+    };
+    for (const c of '÷×−π✓₂²√≤≥→Ω«»½') assert.ok(has(c.codePointAt(0)!), `${c} in ${name}`);
   }
 });
