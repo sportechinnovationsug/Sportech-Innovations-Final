@@ -221,7 +221,8 @@ function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePage
     const isShort = all.every((row) => row.every((cell) => runsText(cell).length <= 18));
     const fit = (scale: number) => {
       const size = S.body * scale;
-      const pad = size * PT * 0.55;
+      // A wide table with small letters stands somewhat closer together.
+      const pad = size * PT * (isSheet || scale >= 0.8 ? 0.55 : scale > 0.7 ? 0.4 : 0.34);
       const longest = head.map((_, c) => Math.max(...all.flatMap((row, r) => runsText(row[c]).split(/\s+/).map((w) => Math.max(measure(w, size, 600), measure(w, size, r === 0 || c === 0 ? 800 : 400))))) + pad * 2 + 0.2);
       const need = longest.reduce((a, b) => a + b, 0);
       const wish = head.map((_, c) => Math.min(WIDTH, Math.max(...all.map((row) => measure(runsText(row[c]), size, 600))) + pad * 2));
@@ -233,7 +234,7 @@ function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePage
       return { size, pad, widths, isTooNarrow };
     };
     // A table of short cells may have somewhat smaller letters. A piece of a worksheet always stays a table: its columns are the lesson.
-    const scales = isSheet ? [0.92, 0.8, 0.7, 0.6, 0.5] : isShort ? [0.92, 0.8] : [0.92];
+    const scales = isSheet ? [0.92, 0.8, 0.7, 0.6, 0.5] : isShort ? [0.92, 0.8, 0.72, 0.7] : [0.92];
     const tries = scales.filter((k, i) => i === 0 || S.body * k >= 9).map(fit);
     const { size, pad, widths, isTooNarrow } = tries.find((t) => !t.isTooNarrow) || tries[0];
     const lineOf = (x: number, at: number, w: number): Shape => ({ kind: 'line', x1: x, y1: at, x2: x + w, y2: at, stroke: C.line, line: 0.3 });
@@ -287,6 +288,20 @@ function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePage
     if (b.kind === 'quote') {
       const pad = S.body * PT * 0.7;
       return boxed(b.paragraphs.flatMap((p) => textPieces(p, { x: LEFT + 1.4 + pad, width: WIDTH - 1.4 - pad * 2 })), { bar: C.line });
+    }
+    if (b.kind === 'code') {
+      const pad = S.body * PT * 0.7;
+      let empty = 0;
+      return boxed(b.lines.flatMap((line) => {
+        if (!line.trim()) {
+          empty += lead(S.body) * 0.6;
+          return [];
+        }
+        const inset = (line.length - line.trimStart().length) * S.body * PT * 0.35;
+        const pieces = textPieces([{ text: line.trim(), strong: true }], { x: LEFT + 1.4 + pad + inset, width: WIDTH - 1.4 - pad * 2 - inset, gap: empty });
+        empty = 0;
+        return pieces;
+      }), { bar: C.accent });
     }
     if (b.kind === 'table') return tablePieces(b.head, b.rows);
     const numberWidth = b.ordered ? measure(`${b.start + b.items.length - 1}.`, S.body, 800) + S.body * PT * 0.55 : S.body * PT * 1.2;
@@ -411,7 +426,9 @@ function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePage
     const name = `${part.number} ${part.title}`.trim();
     newPage(name);
     noteHead(part);
-    flow(readNote(part.text).flatMap(blockPieces), name);
+    const blocks = readNote(part.text);
+    // The words that introduce a piece of code stay on its page.
+    flow(blocks.flatMap((b, i) => (b.kind === 'text' && blocks[i + 1]?.kind === 'code' ? blockPieces(b).map((p) => ({ ...p, withNext: true })) : blockPieces(b))), name);
   }
 
   return pages.map((p) => ({ width: PAGE.w, height: PAGE.h, shapes: p.shapes, name: p.name }));

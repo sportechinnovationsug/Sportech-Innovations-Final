@@ -116,6 +116,29 @@ test('a piece of a worksheet keeps its columns and its lines, and no number is c
   }
 });
 
+test('a table of records with many short columns stays a table', () => {
+  const narrow: Measure = (text, size) => text.length * size * PT * 0.5;
+  const text = '| StudentID | Name | CourseID | Course | TeacherID | Teacher | Phone |\n|---|---|---|---|---|---|---|\n| S001 | Amina | C1 | Word | T1 | Mr Kato | 0700000011 |';
+  const pages = notePages({ course: 'C', module: 'M', subModule: 'S', parts: [{ number: '1', title: 'T', text }] }, { size: 'normal', paper: 'white' }, { measure: narrow });
+  assert.ok(!words(pages).includes('CourseID:') && words(pages).includes('0700000011'));
+  for (const p of pages) for (const s of p.shapes) if (s.kind === 'text' && s.y < 180) assert.ok(s.size >= 9 && s.x + (s.align ? 0 : narrow(s.text, s.size, s.weight)) < p.width - 8, s.text);
+});
+
+test('code stays as it was typed, line by line, on the screen and in the PDF', () => {
+  const code = 'SELECT *\nFROM Students\n\n  WHERE Name LIKE "*D*" OR a|b = `x`;';
+  const note = `**All:** the students\n\`\`\`\n${code}\n\`\`\`\nAfter.`;
+  const blocks = readNote(note);
+  assert.deepEqual(blocks.map((b) => b.kind), ['text', 'code', 'text']);
+  assert.ok(blocks[1].kind === 'code' && blocks[1].lines.join('\n') === code);
+  assert.deepEqual(readNote('```\nSELECT 1').map((b) => b.kind), ['code'], 'a forgotten end loses nothing');
+  for (const look of LOOKS) {
+    const pages = notePages({ course: 'C', module: 'M', subModule: 'S', parts: [{ number: '1', title: 'T', text: note }] }, look, { measure });
+    const at = (word: string) => pages.flatMap((p) => p.shapes.flatMap((s) => (s.kind === 'text' && s.text.split(' ').includes(word) ? [s] : [])))[0];
+    assert.ok(at('SELECT').y < at('FROM').y && at('FROM').y < at('WHERE').y && at('SELECT').x === at('FROM').x && at('WHERE').x > at('FROM').x);
+    assert.ok(words(pages).includes('"*D*"'));
+  }
+});
+
 test('the letters of the PDF have the signs that lessons use', () => {
   for (const name of ['regular', 'semibold', 'extrabold']) {
     const file = readFileSync(new URL(`../public/fonts/document-${name}.ttf`, import.meta.url));
