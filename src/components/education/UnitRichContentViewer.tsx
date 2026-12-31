@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Layers,
   Video,
-  Download,
   BookMarked,
   Link as LinkIcon,
   HelpCircle,
@@ -55,6 +54,7 @@ import { resolveTargetInstructor, collectAvailableUnitInstructors } from '../../
 import { isGradeApprovedForLearner, isGradeRevisionApproved } from '../../utils/approvalHelpers';
 import { extractNormalizedQualitySpec, resolveTopicSubtopics } from '../../utils/curriculumQuality';
 import { exercisePartId, noteParts, quizPartId, textPartId, topicPartId, type NotePart } from '../../utils/studyParts';
+import { playerGuard, useContentDownloads, usePrintGuard } from '../../hooks/useContentDownloads';
 import { NoteReader, ReadMark, SubTopicNote } from './NoteReader';
 import { NotePdfButton, NotesPdfList, NotesPdfModal, type NotePlace } from './NotesPdf';
 
@@ -124,6 +124,8 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
     setOpenNoteId(part.id);
     window.setTimeout(() => document.getElementById(`note-${part.id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
   };
+  const canDownload = useContentDownloads();
+  usePrintGuard(!canDownload);
   const [openPdf, setOpenPdf] = useState<{ parts: NotePart[]; isWholeTopic: boolean } | null>(null);
   const module = orderedModules(course).find((m) => m.id === lesson.moduleId);
   const moduleTitle = module?.title || '';
@@ -668,7 +670,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
             aria-pressed={activeSubTab === 'resources'}
           className={subTabClass(activeSubTab === 'resources')}
           >
-            <Download className="w-4 h-4" aria-hidden="true" />
+            <FileText className="w-4 h-4" aria-hidden="true" />
             <span>{notes.length ? 'PDF notes' : 'Documents'} ({resources.length + notes.length})</span>
           </button>
         )}
@@ -979,7 +981,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between gap-2 flex-wrap">
                             <span className="px-2 py-0.5 rounded text-[11px] font-semibold capitalize bg-slate-100 text-slate-700 flex items-center gap-1">
-                              <Download className="w-3 h-3 text-slate-600" />
+                              <FileText className="w-3 h-3 text-slate-600" />
                               <span>{res.type.toUpperCase()} • {res.fileSize || '1.8 MB'}</span>
                             </span>
                             <span className="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
@@ -1176,7 +1178,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                             parsed.type === 'video_direct' ? (
                               <video
                                 controls
-                                controlsList="nodownload"
+                                {...playerGuard(canDownload)}
                                 autoPlay
                                 className="w-full h-full object-contain"
                                 src={parsed.embedUrl}
@@ -1491,6 +1493,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                           <div className="p-2 bg-slate-50 rounded-xl border border-slate-200">
                             <audio
                               controls
+                              {...playerGuard(canDownload)}
                               src={audioSrc}
                               className="w-full h-8"
                               onLoadedMetadata={(e) => {
@@ -2617,7 +2620,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
                         <video
                           src={parsed.embedUrl}
                           controls
-                          controlsList="nodownload"
+                          {...playerGuard(canDownload)}
                           autoPlay
                           className="w-full h-full object-contain"
                           onLoadedMetadata={(e) => {
@@ -2850,6 +2853,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
 
                     <audio
                       controls
+                      {...playerGuard(canDownload)}
                       src={audioUrl}
                       className="w-full mt-2"
                       preload="metadata"
@@ -2942,7 +2946,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {resources.length === 0 ? (
             <div className="col-span-full py-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-              No downloadable resources attached.
+              No documents here yet.
             </div>
           ) : (
             resources.map((res, idx) => {

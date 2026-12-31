@@ -40,6 +40,7 @@ import {
   StudentInstructorFeedbackModal,
   InteractionTargetContext,
 } from './StudentInstructorFeedbackPanel';
+import { playerGuard, useContentDownloads, usePrintGuard } from '../../hooks/useContentDownloads';
 
 export interface InAppMediaItem {
   id?: string;
@@ -89,6 +90,8 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
   isAlreadyCompleted = false,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const canDownload = useContentDownloads();
+  usePrintGuard(Boolean(media) && !canDownload);
   const [iframeError, setIframeError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showConsultantPlan, setShowConsultantPlan] = useState(true);
@@ -205,6 +208,11 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
     parsed.type === 'pdf_embed' && parsed.embedUrl.startsWith('data:application/pdf;base64,')
       ? safePdfBlobUrl
       : parsed.embedUrl;
+  // The PDF reader of the browser has buttons to save and print, and a preview of Google Drive has one that opens the file
+  // itself. Without the permission to download these are left out.
+  const isPlainPdf = Boolean(effectiveDocEmbedUrl) && (effectiveDocEmbedUrl.startsWith('blob:') || /\.pdf(?:$|\?)/i.test(effectiveDocEmbedUrl));
+  const docFrameUrl = isPlainPdf && !canDownload && !effectiveDocEmbedUrl.includes('#') ? `${effectiveDocEmbedUrl}#toolbar=0&navpanes=0` : effectiveDocEmbedUrl;
+  const popups = canDownload || parsed.type === 'iframe_web' ? ' allow-popups' : '';
 
   const isAudio = parsed.type === 'audio' || media?.type === 'audio';
   const isVideo = !isAudio && (parsed.type === 'video_embed' || parsed.type === 'video_direct' || media?.type === 'video');
@@ -1353,7 +1361,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
                       ref={videoRef}
                       src={parsed.embedUrl}
                       controls
-                      controlsList="nodownload"
+                      {...playerGuard(canDownload)}
                       className="max-w-full max-h-full"
                       onPlay={() => {
                         lastVideoTickRef.current = Date.now();
@@ -1534,6 +1542,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
                   ref={audioRef}
                   src={parsed.embedUrl || media.url}
                   controls
+                  {...playerGuard(canDownload)}
                   className="w-full max-w-lg"
                   onPlay={() => {
                     lastAudioTickRef.current = Date.now();
@@ -1651,7 +1660,7 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
                       </div>
                     )}
                     <iframe
-                      src={effectiveDocEmbedUrl}
+                      src={docFrameUrl}
                       title={media.title}
                       className="w-full h-full border-0"
                       referrerPolicy="strict-origin-when-cross-origin"
@@ -1659,8 +1668,8 @@ export const InAppMediaViewerModal: React.FC<InAppMediaViewerModalProps> = ({
                         ? {
                             sandbox:
                               parsed.type === 'iframe_web' && parsed.platform !== 'google_forms'
-                                ? 'allow-scripts allow-forms allow-popups'
-                                : 'allow-scripts allow-same-origin allow-forms allow-popups',
+                                ? `allow-scripts allow-forms${popups}`
+                                : `allow-scripts allow-same-origin allow-forms${popups}`,
                           }
                         : {})}
                       onLoad={() => setLoading(false)}

@@ -77,6 +77,7 @@ and `SUPABASE_IT_SECRET_KEY`; they create and delete their own test users. Don't
 - Access is enforced by row-level security in the database, not just the UI. Every new table gets RLS and policies.
 - Certificates and transcripts are made only by the database (`issue_course_certificate`, `issue_module_certificate`, `issue_transcript`) and checked with `check_document`; nobody can insert one. Their design is in `src/documents/` (one drawing for the screen and the PDF). Digital badges are signed by the Worker with the secret `BADGE_SIGNING_KEY`.
 - Notes of a course are plain text with a few marks (`src/utils/noteText.ts`) in the `content` of a sub-topic. The PDF is made from that text in the browser (`src/documents/notesLayout.ts`), so it always matches; never store a second copy. The repository is public: never commit the owner's notes.
+- Course content is not downloadable: use `useContentDownloads`, `usePrintGuard` and `playerGuard` (`src/hooks/useContentDownloads.ts`) in every new viewer or player of course content.
 - Known weaknesses copied from Firebase are marked `PARITY GAP` in the migrations; fix them as roadmap tasks.
 - `.env.production` is committed on purpose and holds only public values. Never add secrets to it.
 - Don't commit regenerated files: `.manual-changelog.json`, `.manual-snapshot.json`,

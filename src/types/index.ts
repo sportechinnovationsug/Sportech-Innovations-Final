@@ -362,6 +362,8 @@ export interface AdminAccount {
   status: 'active' | 'suspended';
   assignedServices: (ServiceId | 'all')[];
   assignedPlatforms?: string[];
+  /** Given by the super admin: may download and print course content. */
+  canDownloadContent?: boolean;
   mfaEnrolled?: boolean;
   passwordResetRequestedAt?: string;
   createdBy: string;

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ChevronDown, Clock, Download, FileText, Loader2, Printer, X } from 'lucide-react';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { useContentDownloads, usePrintGuard } from '../../hooks/useContentDownloads';
 import { useReadingLook } from '../../hooks/useReadingLook';
 import { loadMeasure, loadNoteLogos, loadTextures, type NoteLogos } from '../../documents/assets';
 import { notePages, type NoteDoc, type NoteLook } from '../../documents/notesLayout';
@@ -83,7 +84,7 @@ export const NotesPdfList: React.FC<{ notes: NotePart[]; place: NotePlace; isRea
 
   return (
     <div className="space-y-3">
-      <p className="max-w-[72ch] text-[15px] text-[#3A3D44]">Every note is also a PDF that you can keep on your phone or print. The time is what most learners need to read it with care.</p>
+      <p className="max-w-[72ch] text-[15px] text-[#3A3D44]">Every note is also a PDF that you read here, page by page. The time is what most learners need to read it with care.</p>
       {groups.map((g) => {
         const isOpen = openId === g.id;
         const whole = g.parts.length > 1 ? noteDoc(g.parts, place, true) : null;
@@ -133,9 +134,11 @@ export const NotesPdfList: React.FC<{ notes: NotePart[]; place: NotePlace; isRea
   );
 };
 
-/** The pages of a PDF, with the choices for easier reading, and the buttons to keep or print it. */
+/** The pages of a PDF, with the choices for easier reading, and for those who may, the buttons to keep or print it. */
 export const NotesPdfModal: React.FC<{ parts: NotePart[]; isWholeTopic: boolean; place: NotePlace; isRead: (id: string) => boolean; onRead?: (id: string) => void; onClose: () => void }> = ({ parts, isWholeTopic, place, isRead, onRead, onClose }) => {
   const [look, setLook] = useReadingLook();
+  const canDownload = useContentDownloads();
+  usePrintGuard(!canDownload);
   const [tools, setTools] = useState<{ measure: Measure; textures: Textures; logos: NoteLogos } | null>(null);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
@@ -232,7 +235,7 @@ export const NotesPdfModal: React.FC<{ parts: NotePart[]; isWholeTopic: boolean;
                     </section>
                   ))}
                 </div>
-                <div aria-hidden="true" className="mx-auto max-w-[620px]"><PaperView pages={pages} label={title} /></div>
+                <div aria-hidden="true" onContextMenu={canDownload ? undefined : (e) => e.preventDefault()} className="mx-auto max-w-[620px]"><PaperView pages={pages} label={title} /></div>
               </>
             ) : (
               !problem && (
@@ -244,14 +247,14 @@ export const NotesPdfModal: React.FC<{ parts: NotePart[]; isWholeTopic: boolean;
             )}
             {pages && <div ref={end} className="h-px" aria-hidden="true" />}
           </div>
-          <div className="flex shrink-0 flex-wrap gap-2 border-t border-[#DEDED6] bg-white px-4 py-3 sm:px-6">
+          {canDownload && <div className="flex shrink-0 flex-wrap gap-2 border-t border-[#DEDED6] bg-white px-4 py-3 sm:px-6">
             <button type="button" disabled={!pages || busy} onClick={() => void download()} className="btn-primary min-h-[44px] flex-1 gap-2 px-4 text-sm sm:flex-none">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Download className="h-4 w-4" aria-hidden="true" />} Download PDF
             </button>
             <button type="button" disabled={!pages} onClick={() => setPrinting(true)} className="btn-secondary hidden min-h-[44px] gap-2 px-4 text-sm sm:inline-flex">
               <Printer className="h-4 w-4" aria-hidden="true" /> Print
             </button>
-          </div>
+          </div>}
         </div>
       </div>
       {sheets && <div className="document-print is-notes"><PaperView pages={sheets} label={title} /></div>}

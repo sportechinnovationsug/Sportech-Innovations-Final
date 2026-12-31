@@ -2124,6 +2124,7 @@ export const educationService = {
               : isRoot
               ? ['all']
               : ['sportech-education'],
+          canDownloadContent: isRoot || data.canDownloadContent === true,
           createdBy: data.createdBy || (isRoot ? 'system_root' : 'sportechinnovationsug@gmail.com'),
           createdByUid: data.createdByUid,
           grantedAt: data.grantedAt,
@@ -2236,6 +2237,12 @@ export const educationService = {
     } catch {
       // Ignore if user doc not yet initialized
     }
+  },
+
+  /** Super admin only: whether an admin may download and print course content. */
+  async updateAdminDownloads(adminId: string, allowed: boolean): Promise<void> {
+    requireAuthUid('update admin downloads');
+    await updateDoc(doc(db, 'admins', adminId), { canDownloadContent: allowed, updatedAt: new Date().toISOString() });
   },
 
   async revokeAdminAccount(adminId: string): Promise<void> {

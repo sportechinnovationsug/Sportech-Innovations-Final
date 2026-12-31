@@ -23,7 +23,8 @@ export const TABLE_COLUMNS: Record<string, readonly string[]> = {
     "password_reset_requested_at",
     "created_at",
     "updated_at",
-    "extra"
+    "extra",
+    "can_download_content"
   ],
   "categories": [
     "id",

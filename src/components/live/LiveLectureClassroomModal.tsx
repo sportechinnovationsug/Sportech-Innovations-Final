@@ -86,6 +86,7 @@ import {
   resolveUnitTopicsForLesson,
   validateYouTubeLiveUrl,
 } from '../../utils/streamEmbed';
+import { playerGuard, useContentDownloads } from '../../hooks/useContentDownloads';
 
 const RTC_ICE_SERVERS: RTCIceServer[] = [
   { urls: 'stun:stun.l.google.com:19302' },
@@ -128,6 +129,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
   onClose,
 }) => {
   const [liveSession, setLiveSession] = useState<LiveLectureSession | null>(initialSession);
+  const canDownload = useContentDownloads();
   const [messages, setMessages] = useState<LiveLectureMessage[]>([]);
   const [participants, setParticipants] = useState<LiveLectureParticipant[]>([]);
   const [sideTab, setSideTab] = useState<'chat' | 'participants'>('chat');
@@ -1761,7 +1763,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
               {session.status === 'ended' && (
                 (session.recordingUrl || session.streamUrl) && externalSource.kind !== 'none' ? (
                   externalSource.kind === 'video' ? (
-                    <video src={externalSource.src} controls className="w-full h-full object-contain bg-black" />
+                    <video src={externalSource.src} controls {...playerGuard(canDownload)} className="w-full h-full object-contain bg-black" />
                   ) : (
                     <div className="relative w-full h-full">
                       <iframe
@@ -1951,6 +1953,7 @@ export const LiveLectureClassroomModal: React.FC<LiveLectureClassroomModalProps>
                   <video
                     src={externalSource.src}
                     controls
+                    {...playerGuard(canDownload)}
                     autoPlay
                     playsInline
                     className="w-full h-full object-contain bg-black"
