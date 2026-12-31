@@ -530,7 +530,7 @@ export interface Submission {
   score?: number;
   maxScore: number;
   percentage?: number;
-  gradeLetter?: 'A' | 'B' | 'C' | 'D' | 'F';
+  gradeLetter?: import('../utils/gradeScale').GradeLetter;
   feedback?: string;
   gradedBy?: string;
   gradedByName?: string;
@@ -1357,6 +1357,7 @@ export interface TranscriptModuleEntry {
   percent?: number;
   letter: string;
   gradePoint?: number;
+  hours?: number;
   parts?: { number: string; title: string; percent?: number }[];
 }
 
@@ -1397,6 +1398,8 @@ export interface TranscriptCourseEntry {
   courseStanding?: string;
   units: TranscriptUnitGradeEntry[];
   modules?: TranscriptModuleEntry[];
+  /** The GPA of each semester. */
+  terms?: { term: string; gpa: number }[];
 }
 
 export interface IssuedTranscript {

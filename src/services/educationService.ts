@@ -138,6 +138,7 @@ import {
   safeStorageSet,
 } from '../utils/safeHelpers';
 import { sanitizeDisplayNameInput, validateEmailAddress } from '../utils/authSecurity';
+import { gradeLetter, type GradeLetter } from '../utils/gradeScale';
 
 function reportSnapshotIssue(source: string, err: unknown): void {
   const raw = err instanceof Error ? err.message : String(err || '');
@@ -2540,7 +2541,7 @@ export const educationService = {
       feedback: string;
       gradedBy: string;
       gradedByName: string;
-      gradeLetter?: 'A' | 'B' | 'C' | 'D' | 'F';
+      gradeLetter?: GradeLetter;
       status?: 'graded' | 'revision_requested';
       isAdmin?: boolean;
     }
@@ -2550,9 +2551,7 @@ export const educationService = {
     const safeMaxScore = rawMax > 0 ? rawMax : 100;
     const safeScore = Math.max(0, Math.min(safeMaxScore, safeFiniteNumber(gradeData.score, 0)));
     const percentage = safePercentage(safeScore, safeMaxScore);
-    const calculatedLetter: 'A' | 'B' | 'C' | 'D' | 'F' =
-      gradeData.gradeLetter ||
-      (percentage >= 85 ? 'A' : percentage >= 70 ? 'B' : percentage >= 55 ? 'C' : percentage >= 40 ? 'D' : 'F');
+    const calculatedLetter = gradeData.gradeLetter || gradeLetter(percentage);
 
     const nowIso = new Date().toISOString();
     const updatePayload = cleanFirestorePayload({

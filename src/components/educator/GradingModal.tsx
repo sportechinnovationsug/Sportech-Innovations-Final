@@ -25,6 +25,7 @@ import {
   triggerSafeFileDownload,
 } from '../../utils/safeHelpers';
 import { PopupMessageNotice } from '../PopupMessageNotice';
+import { gradeLetter as letterOf, type GradeLetter } from '../../utils/gradeScale';
 
 interface GradingModalProps {
   isOpen: boolean;
@@ -39,7 +40,7 @@ interface GradingModalProps {
       feedback: string;
       gradedBy: string;
       gradedByName: string;
-      gradeLetter?: 'A' | 'B' | 'C' | 'D' | 'F';
+      gradeLetter?: GradeLetter;
       status?: 'graded' | 'revision_requested';
     }
   ) => Promise<void>;
@@ -60,7 +61,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
 }) => {
   const [score, setScore] = useState<number>(0);
   const [maxScore, setMaxScore] = useState<number>(100);
-  const [gradeLetter, setGradeLetter] = useState<'A' | 'B' | 'C' | 'D' | 'F'>('A');
+  const [gradeLetter, setGradeLetter] = useState<GradeLetter>('A');
   const [status, setStatus] = useState<'graded' | 'revision_requested'>('graded');
   const [feedback, setFeedback] = useState<string>('');
   const [saving, setSaving] = useState(false);
@@ -94,7 +95,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
       const pct = safePercentage(currentScore, currentMax);
       setGradeLetter(
         submission.gradeLetter ||
-        (pct >= 85 ? 'A' : pct >= 70 ? 'B' : pct >= 55 ? 'C' : pct >= 40 ? 'D' : 'F')
+        letterOf(pct)
       );
     }
   }, [submission, material]);
@@ -108,7 +109,7 @@ export const GradingModal: React.FC<GradingModalProps> = ({
     const clamped = Math.max(0, Math.min(parsed, maxScore > 0 ? maxScore : 100));
     setScore(clamped);
     const pct = safePercentage(clamped, maxScore);
-    setGradeLetter(pct >= 85 ? 'A' : pct >= 70 ? 'B' : pct >= 55 ? 'C' : pct >= 40 ? 'D' : 'F');
+    setGradeLetter(letterOf(pct));
   };
 
   const handleQuickPreset = (presetPercentage: number) => {
@@ -434,9 +435,9 @@ export const GradingModal: React.FC<GradingModalProps> = ({
               <span className="text-[11px] text-slate-500 font-semibold">Quick Presets:</span>
               {[
                 { label: 'Full Marks (100%)', pct: 100 },
-                { label: 'Distinction (90%)', pct: 90 },
-                { label: 'Merit (75%)', pct: 75 },
-                { label: 'Pass (60%)', pct: 60 },
+                { label: 'A+ (90%)', pct: 90 },
+                { label: 'B+ (75%)', pct: 75 },
+                { label: 'Pass (50%)', pct: 50 },
               ].map((preset) => (
                 <button
                   key={preset.pct}
@@ -478,11 +479,11 @@ export const GradingModal: React.FC<GradingModalProps> = ({
                   </span>
                   <span
                     className={`px-3 py-1.5 rounded-xl font-extrabold text-base border ${
-                      gradeLetter === 'A'
+                      gradeLetter.startsWith('A')
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : gradeLetter === 'B'
+                        : gradeLetter.startsWith('B')
                         ? 'bg-[#245BFF]/10 text-[#245BFF] border-[#245BFF]/30'
-                        : gradeLetter === 'C'
+                        : gradeLetter.startsWith('C')
                         ? 'bg-black/5 text-black border-black/10'
                         : 'bg-slate-100 text-slate-700 border-slate-300'
                     }`}

@@ -1,14 +1,5 @@
 import { getSiteOrigin } from './siteOrigin';
 
-export const TRANSCRIPT_GRADING_LEGEND = [
-  { grade: 'A', range: '85–100%', points: '4.00', label: 'Distinction' },
-  { grade: 'B', range: '70–84%', points: '3.00', label: 'Merit / Honours' },
-  { grade: 'C', range: '55–69%', points: '2.00', label: 'Credit' },
-  { grade: 'D', range: '40–54%', points: '1.00', label: 'Pass' },
-  { grade: 'F', range: '0–39%', points: '0.00', label: 'Below Standard' },
-  { grade: 'P', range: 'Ungraded', points: '—', label: 'Module Completed (Credit)' },
-];
-
 export function normalizeTranscriptId(rawInput: string): string {
   const trimmed = (rawInput || '').trim();
   if (!trimmed) return '';

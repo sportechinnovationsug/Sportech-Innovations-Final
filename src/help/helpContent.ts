@@ -240,10 +240,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
   {
     id: 'grades', topic: 'learning', title: 'My grades and feedback',
-    summary: 'What A to F mean and why a grade is missing', words: 'marks score result gpa pass fail feedback revision percent',
+    summary: 'What A+ to F mean, the pass mark and why a grade is missing', words: 'marks score result gpa cgpa class pass fail retake feedback revision percent',
     body: [
       { p: 'Your educator marks your work. An administrator then checks the grade before you see it, so there can be some time between the two.' },
-      { table: { head: ['Grade', 'Score'], rows: [['A', '85 to 100%'], ['B', '70 to 84%'], ['C', '55 to 69%'], ['D', '40 to 54%'], ['F', 'below 40%']] } },
+      { table: { head: ['Grade', 'Score'], rows: [['A+', '90 to 100%'], ['A', '80 to 89%'], ['B+', '75 to 79%'], ['B', '70 to 74%'], ['C+', '65 to 69%'], ['C', '60 to 64%'], ['D', '50 to 59%'], ['F', 'below 50%, not passed']] } },
+      { p: 'Each grade gives points out of 5. Their average is your GPA; longer modules count more. The GPA of the whole course (CGPA) gives the class: First Class from 4.40, Second Class Upper Division from 3.60, Second Class Lower Division from 2.80, and Pass from 2.00.' },
       { p: 'You find grades and comments under **My courses**. The bell tells you when something new is there.' },
     ],
     actions: [{ label: 'My courses', do: 'my-courses' }], related: ['hand-in', 'transcript', 'certificate'],
@@ -269,7 +270,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'transcript', topic: 'learning', title: 'Get a transcript of my results',
     summary: 'At the end of the course, with your certificate', words: 'record results gpa partial full document',
     body: [
-      { p: 'A transcript lists every module of the course with its parts and your marks. The result of the course is the average of the modules that have a mark. You get it at the end of the course, together with the certificate of that course.' },
+      { p: 'A transcript is one page. It lists every module of the course with its hours, grade and points (not your marks), the GPA of each semester, your CGPA and the class of the award. In the result of the course, longer modules count more. You get it at the end of the course, together with the certificate of that course.' },
       { steps: ['Finish every module of the course and hand in every module assessment.', 'Open **My courses**.', 'On the finished course, press **Full transcript (GPA)**.'] },
       { p: '**Who sees your marks:** someone who checks your document sees your name, the course and the date. They see the marks only when you tick **Show my marks when someone checks this document**. The marks of a child always stay private.' },
       { p: 'Do you need proof before that? Ask for the certificate of a module that you finished.' },
