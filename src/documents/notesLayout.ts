@@ -1,4 +1,4 @@
-import { minutesLabel, readNote, runsText, studyMinutes, type NoteBlock, type Run } from '../utils/noteText';
+import { isSheetTable, minutesLabel, readNote, runsText, studyMinutes, type NoteBlock, type Run } from '../utils/noteText';
 import type { NoteLogos } from './assets';
 import { INK, PT, pitchLines, wrapText, type FontWeight, type Measure, type PaperPage, type Shape, type Textures } from './shapes';
 import { WORDMARK } from './wordmark';
@@ -215,19 +215,29 @@ function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePage
   };
 
   const tablePieces = (head: Run[][], rows: Run[][][]): Piece[] => {
-    const size = S.body * 0.92;
-    const pad = size * PT * 0.55;
     const n = head.length;
-    const longest = head.map((h, c) => Math.max(...[h, ...rows.map((r) => r[c])].flatMap((x, r) => runsText(x).split(/\s+/).map((w) => measure(w, size, r === 0 || c === 0 ? 800 : 600)))) + pad * 2 + 0.2);
-    const need = longest.reduce((a, b) => a + b, 0);
+    const all = [head, ...rows];
+    const isSheet = isSheetTable(head);
+    const isShort = all.every((row) => row.every((cell) => runsText(cell).length <= 18));
+    const fit = (scale: number) => {
+      const size = S.body * scale;
+      const pad = size * PT * 0.55;
+      const longest = head.map((_, c) => Math.max(...all.flatMap((row, r) => runsText(row[c]).split(/\s+/).map((w) => Math.max(measure(w, size, 600), measure(w, size, r === 0 || c === 0 ? 800 : 400))))) + pad * 2 + 0.2);
+      const need = longest.reduce((a, b) => a + b, 0);
+      const wish = head.map((_, c) => Math.min(WIDTH, Math.max(...all.map((row) => measure(runsText(row[c]), size, 600))) + pad * 2));
+      const extra = wish.map((w, c) => Math.max(0, w - longest[c]));
+      const total = extra.reduce((a, b) => a + b, 0);
+      const spare = WIDTH - need;
+      const widths = longest.map((w, c) => w + (total ? (spare * extra[c]) / total : spare / n));
+      const isTooNarrow = need > WIDTH || rows.some((row) => row.some((cell, c) => wrapRuns(cell, widths[c] - pad * 2, size, measure).length > (n > 3 ? 3 : 6)));
+      return { size, pad, widths, isTooNarrow };
+    };
+    // A table of short cells may have somewhat smaller letters. A piece of a worksheet always stays a table: its columns are the lesson.
+    const scales = isSheet ? [0.92, 0.8, 0.7, 0.6, 0.5] : isShort ? [0.92, 0.8] : [0.92];
+    const tries = scales.filter((k, i) => i === 0 || S.body * k >= 9).map(fit);
+    const { size, pad, widths, isTooNarrow } = tries.find((t) => !t.isTooNarrow) || tries[0];
     const lineOf = (x: number, at: number, w: number): Shape => ({ kind: 'line', x1: x, y1: at, x2: x + w, y2: at, stroke: C.line, line: 0.3 });
 
-    const wish = head.map((h, c) => Math.min(WIDTH, Math.max(...[h, ...rows.map((r) => r[c])].map((x) => measure(runsText(x), size, 600))) + pad * 2));
-    const extra = wish.map((w, c) => Math.max(0, w - longest[c]));
-    const total = extra.reduce((a, b) => a + b, 0);
-    const spare = WIDTH - need;
-    const widths = longest.map((w, c) => w + (total ? (spare * extra[c]) / total : spare / n));
-    const isTooNarrow = need > WIDTH || rows.some((row) => row.some((cell, c) => wrapRuns(cell, widths[c] - pad * 2, size, measure).length > (n > 3 ? 3 : 6)));
     if (isTooNarrow) {
       // Too narrow for columns: every row becomes a small list with the names of the columns.
       return rows.flatMap((row) => {
@@ -251,6 +261,7 @@ function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePage
         withNext: isHead,
         draw: (at) => [
           ...(isHead ? [{ kind: 'rect', x: LEFT, y: at, w: WIDTH, h, fill: C.head } as Shape] : [lineOf(LEFT, at + h, WIDTH)]),
+          ...(isSheet && !isHead ? [...lefts, LEFT + WIDTH].map((x): Shape => ({ kind: 'line', x1: x, y1: at, x2: x, y2: at + h, stroke: C.line, line: 0.3 })) : []),
           ...wrapped.flatMap((lines, c) => lines.flatMap((line, i) => lineShapes(line, lefts[c] + pad, at + pad * 0.8 + base(size) * 0.95 + i * lead(size) * 0.93, size, isHead ? C.headInk : C.ink, measure))),
         ],
       };
