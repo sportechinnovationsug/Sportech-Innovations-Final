@@ -4,9 +4,11 @@ import {
   Search,
   RefreshCw,
   BookOpen,
+  GraduationCap,
 } from 'lucide-react';
 import { Course, LearningMaterial, ServiceId, Submission, ProjectMarkingSheet } from '../../types';
 import { GradingModal } from './GradingModal';
+import { FinalPapersWindow } from './FinalPapersWindow';
 import { educationService } from '../../services/educationService';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { dispatchRuntimeNotice, safeFormatDate } from '../../utils/safeHelpers';
@@ -47,6 +49,7 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
     }
   }, [preselectedCourseId]);
   const [activeSubmission, setActiveSubmission] = useState<Submission | null>(null);
+  const [isMarkingFinals, setIsMarkingFinals] = useState(false);
   const [gradingSuccess, setGradingSuccess] = useState<string | null>(null);
   const [gradingError, setGradingError] = useState<string | null>(null);
 
@@ -158,6 +161,14 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
           </p>
         </div>
 
+        <button
+          type="button"
+          onClick={() => setIsMarkingFinals(true)}
+          className="min-h-[44px] px-4 rounded-xl border border-[#245BFF] bg-white hover:bg-[#EEF2FF] text-[#245BFF] font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer sm:ml-auto"
+        >
+          <GraduationCap className="w-4 h-4" aria-hidden="true" />
+          <span>Final assessment papers</span>
+        </button>
         <button
           onClick={onRefresh}
           className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs shrink-0 self-start sm:self-auto"
@@ -425,8 +436,10 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
           educatorId={educatorId}
           educatorName={educatorName}
           isAdmin={isAdmin}
+          isTraining={courses.find((c) => c.id === activeSubmission.courseId)?.modules?.find((m) => m.id === getMatchedMaterial(activeSubmission.materialId)?.moduleId)?.marking === 'training'}
         />
       )}
+      {isMarkingFinals && <FinalPapersWindow isAdmin={isAdmin} onClose={() => setIsMarkingFinals(false)} />}
     </div>
   );
 };

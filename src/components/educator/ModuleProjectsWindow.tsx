@@ -119,7 +119,7 @@ export const ModuleProjectsWindow: React.FC<{
         content: projectContent(form),
         isGradable: true,
         // The five projects of a module carry the same marks.
-        totalPoints: old?.totalPoints || counted[0]?.totalPoints || PROJECT_MARKS,
+        totalPoints: old?.totalPoints || counted[0]?.totalPoints || (module.marking ? 100 : PROJECT_MARKS),
         format: 'text',
         publicationStatus: isAdmin ? 'published' : 'draft',
         approvalStatus: isAdmin ? 'approved' : 'pending_approval',

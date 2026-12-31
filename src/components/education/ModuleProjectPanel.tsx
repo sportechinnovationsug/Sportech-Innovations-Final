@@ -14,11 +14,11 @@ export const ProjectTextView: React.FC<{ text: string }> = ({ text }) => {
   return <div className={`max-w-[70ch] space-y-3 text-black ${look.size === 'large' ? 'text-[21px] leading-[1.7]' : 'text-[16px] leading-relaxed'}`}><NoteText text={text} look={{ ...look, paper: 'white' }} /></div>;
 };
 
-const Marking: React.FC<{ max: number }> = ({ max }) => (
+const Marking: React.FC<{ max: number; kind?: 'project' | 'training' }> = ({ max, kind }) => (
   <details className="rounded-[18px] border border-[#E2E2DC] bg-[#F7F7F3] p-4 sm:p-5">
     <summary className="flex min-h-[28px] cursor-pointer items-center text-[16px] font-bold text-black">How the {max} marks are given</summary>
     <ul className="mt-3 divide-y divide-[#E2E2DC]">
-      {markingLines(max).map((m) => (
+      {markingLines(max, kind).map((m) => (
         <li key={m.label} className="flex items-baseline justify-between gap-4 py-2 text-[15px] text-black">
           <span className="min-w-0">{m.label}</span>
           <strong className="shrink-0">{m.marks}</strong>
@@ -36,9 +36,11 @@ export const ModuleProjectPanel: React.FC<{
   /** "Module 1: Communication Skills" */
   heading: string;
   project: ModuleProject;
+  /** Industrial training has a marking sheet of its own. */
+  isTraining?: boolean;
   onChoose: (material: LearningMaterial) => Promise<void>;
   onOpen: (material: LearningMaterial) => void;
-}> = ({ heading, project, onChoose, onOpen }) => {
+}> = ({ heading, project, isTraining, onChoose, onOpen }) => {
   const { projects, chosen, submission } = project;
   // The project is the whole module in ICT Project, training and the final project.
   const max = (chosen || projects[0])?.totalPoints || PROJECT_MARKS;
@@ -141,7 +143,7 @@ export const ModuleProjectPanel: React.FC<{
           </div>
         </div>
       )}
-      <Marking max={max} />
+      <Marking max={max} kind={isTraining ? 'training' : 'project'} />
     </div>
   );
 };

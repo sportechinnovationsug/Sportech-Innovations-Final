@@ -23,7 +23,7 @@ create function pg_temp.sheet(a numeric, b numeric, c numeric, d numeric, e nume
 create function pg_temp.mark(p_id text, p_score numeric, p_sheet jsonb, p_status text default 'graded') returns void language sql as $$
  update public.submissions set score = p_score, marking = p_sheet, status = p_status, grade_approval_status = 'approved' where id = p_id $$;
 
-select is((select sum(private.marking_line(k)) from unnest(array['plan', 'skills', 'work', 'proof', 'report', 'talk']) k), 20::numeric, 'the lines give 20 marks');
+select is((select sum(private.marking_line('project', k)) from unnest(array['plan', 'skills', 'work', 'proof', 'report', 'talk']) k), 20::numeric, 'the lines give 20 marks');
 select is(private.marking_total(pg_temp.sheet(2.5, 6, 3, 2, 1.5, 2), 20, true), 17::numeric, 'a sheet adds up');
 select is(private.marking_total(pg_temp.sheet(2.5, 6, 3, 2, 1.5, 2, true), 20, true), 15::numeric, 'late takes 2 marks');
 select is(private.marking_total(pg_temp.sheet(1, 0, 0, 0, 0, 0, true), 20, true), 0::numeric, 'never below nothing');

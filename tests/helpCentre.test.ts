@@ -86,6 +86,8 @@ test('the answers match what the app really does', () => {
     'src/pages/CourseDetailPage.tsx': ['Enrol for free', 'Pay per module', 'Pay another way', 'Start free trial', 'Unenrol from course'],
     'src/pages/LearnerDashboardPage.tsx': ['Complete module', 'Complete sub-module', 'Submit Task', 'Take Quiz', 'Study Material', 'View completion certificate', 'Full transcript (GPA)', 'Get module certificate', 'Revision Requested', 'Ask Instructor', 'Live lectures', 'Join Live Lecture Now', 'Unlock the next module'],
     'src/components/education/AssessmentHandInModal.tsx': ['Upload File', 'Share Link'],
+    'src/components/education/FinalPanel.tsx': ['Final assessment', 'Start the final assessment', 'Send the link'],
+    'src/components/education/FinalExam.tsx': ['Hand in the paper'],
     'src/components/education/ModuleProjectPanel.tsx': ['See the whole project', 'Choose this project', 'Hand in my project', 'Choose another project', 'Module project'],
     'src/components/AccountSettingsModal.tsx': ['Security &amp; 2FA', 'Change Account Password', 'Save Settings', 'Request Deletion', 'Permanently Delete My Account', 'Send Verification Email', 'Two-Factor Authentication (2FA)'],
     'src/components/AuthModal.tsx': ['Forgot password?', 'Create account'],

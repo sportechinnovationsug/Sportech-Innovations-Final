@@ -79,6 +79,7 @@ and `SUPABASE_IT_SECRET_KEY`; they create and delete their own test users. Don't
 - Notes of a course are plain text with a few marks (`src/utils/noteText.ts`) in the `content` of a sub-topic. The PDF is made from that text in the browser (`src/documents/notesLayout.ts`), so it always matches; never store a second copy. The repository is public: never commit the owner's notes.
 - Course content is not downloadable: use `useContentDownloads`, `usePrintGuard` and `playerGuard` (`src/hooks/useContentDownloads.ts`) in every new viewer or player of course content.
 - Every module of every course has exactly five projects (materials of the type `project` with a `module_id`); the learner chooses one (`choose_project`). Helpers: `src/utils/moduleProjects.ts`. The database refuses a sixth and opens the choice only when five are published.
+- Final assessments: questions, answers and marks are in private tables and go only through the functions of `20261231000077_final_assessment.sql` (`src/services/finalsService.ts`). Never send the right answers, the guides or marks that are not approved to a learner. Never commit real questions: the repository is public.
 - Known weaknesses copied from Firebase are marked `PARITY GAP` in the migrations; fix them as roadmap tasks.
 - `.env.production` is committed on purpose and holds only public values. Never add secrets to it.
 - Don't commit regenerated files: `.manual-changelog.json`, `.manual-snapshot.json`,

@@ -1,3 +1,6 @@
+import { FinalExam } from '../components/education/FinalExam';
+import { FinalPanel } from '../components/education/FinalPanel';
+import { finalsService, type FinalPaper, type ModuleFinal } from '../services/finalsService';
 import { ModuleProjectPanel } from '../components/education/ModuleProjectPanel';
 import { moduleProject, type ModuleProject } from '../utils/moduleProjects';
 import { courseModuleTasks, isModuleFinished, moduleTask, unitChecklist, type ModuleTask } from '../utils/studyParts';
@@ -5,7 +8,7 @@ import { ModuleAssessmentPanel } from '../components/education/ModuleAssessmentP
 import { lockedModules, moduleFee, partIds, payableModuleOf, payableModules, shownModules } from '../utils/modulePayment';
 import { ReadMore } from '../components/common/ReadMore';
 import { placementSummary } from '../utils/educationLevels';
-import React, { useEffect, useState, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useState, useMemo, useRef } from 'react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import { applyFreeTrial, freeTrialDaysLeft, isTrialEnrolment, NO_FREE_TRIAL, type FreeTrialInfo } from '../utils/freeTrial';
 import {
@@ -106,7 +109,7 @@ import {
 import { LiveLectureClassroomModal } from '../components/live/LiveLectureClassroomModal';
 import { formatCountdownUntil, formatScheduledDateTime } from '../utils/streamEmbed';
 import { DocumentModal } from '../components/education/DocumentModal';
-import { gradeLetter } from '../utils/gradeScale';
+import { gradeLetter, PASS_MARK } from '../utils/gradeScale';
 
 interface LearnerDashboardPageProps {
   setCurrentView: (view: string) => void;
@@ -176,7 +179,9 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   const [activeCourseId, setActiveCourseId] = useState<string | null>(null);
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   // The assessment of a whole module that is open in the study room, instead of a sub-module.
-  const [openModuleTask, setOpenModuleTask] = useState<{ courseId: string; moduleId: string; isProject?: boolean } | null>(null);
+  const [openModuleTask, setOpenModuleTask] = useState<{ courseId: string; moduleId: string; isProject?: boolean; isFinal?: boolean } | null>(null);
+  const [finals, setFinals] = useState<{ courseId: string; list: ModuleFinal[] } | null>(null);
+  const [openPaper, setOpenPaper] = useState<{ paper: FinalPaper; heading: string } | null>(null);
   const [projectChoices, setProjectChoices] = useState<string[]>([]);
   useEffect(() => {
     if (!activeCourseId) setOpenModuleTask(null);
@@ -398,8 +403,19 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     return () => unsub();
   }, [user]);
 
+  const loadFinals = useCallback(async (courseId: string) => {
+    const list = await finalsService.mine(courseId);
+    setFinals({ courseId, list });
+  }, []);
+  // The marks of a course change when something is handed in or marked, so they are read again each time it is opened.
+  useEffect(() => {
+    if (activeCourseId && user) loadFinals(activeCourseId).catch(() => setFinals(null));
+  }, [activeCourseId, user, submissions, loadFinals]);
+
   const canAskModuleCertificate = (enrolment: Enrolment | null | undefined, courseId: string, moduleId: string | undefined): boolean =>
     Boolean(user && enrolment && enrolment.status === 'active' && !isTrialEnrolment(enrolment)) &&
+    // A module with a final assessment is finished when it is passed.
+    !(finals?.courseId === courseId && finals.list.some((f) => f.moduleId === moduleId && !((f.result.percent ?? 0) >= PASS_MARK))) &&
     isModuleFinished(moduleId, { courseId, lessons: lessonsMap[courseId] || [], progress: progressMap[courseId] || [], materials, submissions, userId: user?.uid });
 
   /** Asks the database for a document and opens it. `key` says which button waits. */
@@ -587,7 +603,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   const moduleTaskOf = (courseId: string, moduleId: string): ModuleTask | null =>
     moduleTask(moduleId, { courseId, lessons: lessonsMap[courseId] || [], progress: progressMap[courseId] || [], materials, submissions, userId: user?.uid });
   const activeModuleTask = (() => {
-    if (!openModuleTask || openModuleTask.isProject || !activeCourse || openModuleTask.courseId !== activeCourse.id) return null;
+    if (!openModuleTask || openModuleTask.isProject || openModuleTask.isFinal || !activeCourse || openModuleTask.courseId !== activeCourse.id) return null;
     const task = moduleTaskOf(activeCourse.id, openModuleTask.moduleId);
     const group = moduleGroups(activeLessons, activeCourse).find((g) => g.module?.id === openModuleTask.moduleId);
     return task && group?.module ? { id: group.module.id, heading: `Module ${group.number}: ${group.module.title}`, parts: group.units.length, task } : null;
@@ -602,6 +618,16 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
     const project = moduleProjectOf(activeCourse.id, openModuleTask.moduleId);
     const group = moduleGroups(activeLessons, activeCourse).find((g) => g.module?.id === openModuleTask.moduleId);
     return project && group?.module ? { id: group.module.id, heading: `Module ${group.number}: ${group.module.title}`, project } : null;
+  })();
+
+  const finalOf = (courseId: string, moduleId: string): ModuleFinal | undefined => (finals?.courseId === courseId ? finals.list.find((f) => f.moduleId === moduleId) : undefined);
+  const finalState = (f: ModuleFinal) =>
+    typeof f.result.percent === 'number' ? `Module result: ${f.result.percent}%` : f.papers.some((p) => p.state === 'open') ? 'The time is running' : f.result.waits && f.papers[0]?.state === 'handed_in' ? 'Handed in' : f.result.isOpen ? 'Open' : `${f.result.soFar} of the ${f.result.needed} marks you need`;
+  const activeModuleFinal = (() => {
+    if (!openModuleTask?.isFinal || !activeCourse || openModuleTask.courseId !== activeCourse.id) return null;
+    const final = finalOf(activeCourse.id, openModuleTask.moduleId);
+    const group = moduleGroups(activeLessons, activeCourse).find((g) => g.module?.id === openModuleTask.moduleId);
+    return final && group?.module ? { id: group.module.id, heading: `Module ${group.number}: ${group.module.title}`, final } : null;
   })();
 
   const isEnrolledInActiveCourse = activeCourseId
@@ -2405,7 +2431,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                 <div className="min-w-0">
                   <p className="text-[13px] text-[#5E6168] min-w-0 wrap-break-word">{activeCourse.title}</p>
                   <h2 id="study-room-title" className="font-bold text-[16px] sm:text-[18px] text-black leading-tight min-w-0 wrap-break-word">
-                    {activeModuleProject ? 'Module project' : activeModuleTask ? 'Module assessment' : currentLesson ? currentLesson.title : 'Study room'}
+                    {activeModuleFinal ? 'Final assessment' : activeModuleProject ? 'Module project' : activeModuleTask ? 'Module assessment' : currentLesson ? currentLesson.title : 'Study room'}
                   </h2>
                 </div>
               </div>
@@ -2475,7 +2501,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                               );
                               const isOwned = activeAccessInfo.ownedUnitIds.has(lesson.id);
                               const isUnlocked = isLessonUnlocked(idx, activeLessons, activeProgress, activeEnrolment);
-                              const isSelected = !activeModuleTask && !activeModuleProject && (currentLesson?.id || '') === lesson.id;
+                              const isSelected = !activeModuleTask && !activeModuleProject && !activeModuleFinal && (currentLesson?.id || '') === lesson.id;
                               const inModule = Boolean(group.module) && !group.direct;
 
                               return (
@@ -2606,6 +2632,30 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                                     </button>
                                   );
                                 })()}
+                                {(() => {
+                                  const final = group.module && finalOf(activeCourse.id, group.module.id);
+                                  if (!final) return null;
+                                  const isSelected = activeModuleFinal?.id === group.module!.id;
+                                  const isPassed = (final.result.percent ?? 0) >= PASS_MARK;
+                                  return (
+                                    <button
+                                      type="button"
+                                      aria-current={isSelected ? 'true' : undefined}
+                                      onClick={() => setOpenModuleTask({ courseId: activeCourse.id, moduleId: group.module!.id, isFinal: true })}
+                                      className={`w-full p-3 rounded-[14px] text-left flex items-start gap-3 border transition-colors cursor-pointer ${
+                                        isSelected ? 'bg-white border-[#245BFF] ring-1 ring-[#245BFF]' : 'bg-[#F5F8FF] border-[#C9D6FF] hover:border-[#245BFF]'
+                                      }`}
+                                    >
+                                      <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${isPassed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-[#EEF2FF] text-[#245BFF]'}`}>
+                                        {isPassed ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : final.result.isOpen ? <GraduationCap className="w-3.5 h-3.5" aria-hidden="true" /> : <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
+                                      </span>
+                                      <span className="min-w-0 flex-1">
+                                        <span className="block text-[14px] font-semibold leading-snug text-black">Final assessment</span>
+                                        <span className="block wrap-break-word text-[12px] mt-0.5 text-[#5E6168]">{finalState(final)}</span>
+                                      </span>
+                                    </button>
+                                  );
+                                })()}
                                 {group.module && canAskModuleCertificate(activeEnrolment, activeCourse.id, group.module.id) && moduleCertificateButton(activeCourse, group.module.id)}
                               </React.Fragment>
                             ))}
@@ -2654,8 +2704,18 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                   </div>
                 )}
 
-                {activeModuleProject ? (
+                {activeModuleFinal ? (
+                  <FinalPanel
+                    key={activeModuleFinal.id}
+                    heading={activeModuleFinal.heading}
+                    courseId={activeCourse.id}
+                    final={activeModuleFinal.final}
+                    onOpen={(paper) => setOpenPaper({ paper, heading: activeModuleFinal.heading })}
+                    onChanged={() => loadFinals(activeCourse.id)}
+                  />
+                ) : activeModuleProject ? (
                   <ModuleProjectPanel
+                    isTraining={activeCourse.modules?.find((m) => m.id === activeModuleProject.id)?.marking === 'training'}
                     key={activeModuleProject.id}
                     heading={activeModuleProject.heading}
                     project={activeModuleProject.project}
@@ -3020,6 +3080,18 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
           }
         }}
       />
+
+      {openPaper && (
+        <FinalExam
+          key={openPaper.paper.id}
+          paper={openPaper.paper}
+          heading={openPaper.heading}
+          onDone={() => {
+            setOpenPaper(null);
+            if (activeCourseId) void loadFinals(activeCourseId).catch(() => {});
+          }}
+        />
+      )}
 
       {/* Interactive Assignment / Quiz Submission Modal */}
       {activeMaterialToSubmit && (

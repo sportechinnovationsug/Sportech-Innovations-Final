@@ -76,7 +76,7 @@ export function transcriptPages(tr: IssuedTranscript, extras: DocumentExtras): P
   y += 8;
 
   const terms = modules.filter((m, i) => m.term && m.term !== modules[i - 1]?.term).length;
-  const titles = (size: number) => modules.map((m) => fitText(m.title, (hours ? COL.hours - 10 : COL.grade - 10) - titleAt, 1, [size, size - 0.7, size - 1.4], 600, measure));
+  const titles = (size: number) => modules.map((m) => fitText(m.retaken ? `${m.title} (retaken)` : m.title, (hours ? COL.hours - 10 : COL.grade - 10) - titleAt, 1, [size, size - 0.7, size - 1.4], 600, measure));
   const lineHeight = (size: number) => (TABLE_END - y) / (terms * 1.25 + titles(size).reduce((n, t) => n + t.lines.length, 0) || 1);
   // As large as the number of modules allows.
   const sizes = [9, 8.6, 8.2, 7.8, 7.4, 7, 6.6, 6.2, 5.8, 5.4, 5];

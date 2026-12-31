@@ -19,6 +19,7 @@ import {
   Eye,
   Volume2,
   Hammer,
+  GraduationCap,
 } from 'lucide-react';
 import { Course, LearningMaterial, MaterialType, ServiceId } from '../../types';
 import { LearningMaterialModal } from './LearningMaterialModal';
@@ -29,6 +30,7 @@ import { dispatchRuntimeNotice, safeFormatDate } from '../../utils/safeHelpers';
 import { InAppMediaViewerModal, InAppMediaItem } from '../education/InAppMediaViewerModal';
 import { isMaterialApproved } from '../../utils/approvalHelpers';
 import { isModuleProject } from '../../utils/moduleProjects';
+import { FinalQuestionsWindow } from './FinalQuestionsWindow';
 import { ModuleProjectsWindow } from './ModuleProjectsWindow';
 
 interface LearningMaterialsTabProps {
@@ -59,6 +61,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
   );
   const [selectedSubcategoryFilter, setSelectedSubcategoryFilter] = useState<string>('all');
   const [modalOpen, setModalOpen] = useState(false);
+  const [isWritingFinals, setIsWritingFinals] = useState(false);
   const [projectsAt, setProjectsAt] = useState<{ courseId?: string; moduleId?: string; projectId?: string } | null>(null);
   const [editingMaterial, setEditingMaterial] = useState<LearningMaterial | null>(null);
   const [previewMaterial, setPreviewMaterial] = useState<LearningMaterial | null>(null);
@@ -265,6 +268,14 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
           >
             <Hammer className="w-4 h-4" aria-hidden="true" />
             <span>Module projects</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsWritingFinals(true)}
+            className="min-h-[44px] px-4 rounded-xl border border-[#245BFF] bg-white hover:bg-[#EEF2FF] text-[#245BFF] font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <GraduationCap className="w-4 h-4" aria-hidden="true" />
+            <span>Final questions</span>
           </button>
           <button
             type="button"
@@ -576,6 +587,15 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
           userName={currentUserName}
           onChanged={onRefresh}
           onClose={() => setProjectsAt(null)}
+        />
+      )}
+
+      {isWritingFinals && (
+        <FinalQuestionsWindow
+          courses={courses.filter((c) => selectedService === 'all' || c.serviceId === selectedService)}
+          startCourseId={selectedCourseFilter !== 'all' ? selectedCourseFilter : preselectedCourseId}
+          isAdmin={isAdmin}
+          onClose={() => setIsWritingFinals(false)}
         />
       )}
 

@@ -250,6 +250,19 @@ export const HELP_ARTICLES: HelpArticle[] = [
     actions: [{ label: 'My courses', do: 'my-courses' }], related: ['hand-in', 'grades', 'own-work'],
   },
   {
+    id: 'final-assessment', topic: 'learning', title: 'The final assessment of a module',
+    summary: 'When it opens, how long it takes, and how to try again', words: 'exam final test paper retake two hours pass fail 60 marks',
+    body: [
+      { p: 'The final assessment is one paper about the whole module. It carries 60 of the 100 marks. You see it in the study room under the module, when its questions are ready.' },
+      { h: 'Before you start' },
+      { list: ['You need 16 of the 40 marks for coursework and project. The page shows how many you have.', 'Keep 2 hours free. The clock does not stop when you close the page.', 'There are 20 short questions with 1 mark each, and 4 longer ones with 10 marks each.'] },
+      { steps: ['Open the course in **My courses**, then **Final assessment** under the module.', 'Tick that you are ready, and press **Start the final assessment**.', 'Answer the questions. Your answers are saved while you write.', 'Press **Hand in the paper**.', 'Explain two of your answers in a call with your educator, or send a video with **Send the link**.'] },
+      { h: 'If you do not pass' },
+      { list: ['You need 50% in the whole module. Below that you can take a new paper with other questions.', 'Your better result counts.', 'After three results below 50%, your educator talks with you first and then opens a new try.', 'When you passed with less than 60%, you may try once more to improve.'] },
+    ],
+    actions: [{ label: 'My courses', do: 'my-courses' }], related: ['grades', 'module-project', 'own-work'],
+  },
+  {
     id: 'grades', topic: 'learning', title: 'My grades and feedback',
     summary: 'What A+ to F mean, the pass mark and why a grade is missing', words: 'marks score result gpa cgpa class pass fail retake feedback revision percent',
     body: [
