@@ -399,43 +399,28 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     const otherUid = auth.currentUser!.uid;
     assert.equal((await S.enrolLearner(otherUid, course)).success, true);
     await assert.rejects(
-      S.issueOrGetCanonicalCertificate({
-        course, userId: otherUid, recipientName: 'IT other',
-        completedUnitsCount: 2, totalUnitsCount: 2, issuedBy: 'system_completion', issuedByUid: otherUid,
-      }),
+      S.requestCourseCertificate(courseId),
       'no certificate without completed units'
     );
     // One unit done is still not enough. (Unit 1 holds an assignment this
     // learner has not submitted, so unit 2 is the one they can complete.)
     await S.updateLessonProgress(otherUid, courseId, lessons[1].id, true);
     await assert.rejects(
-      S.issueOrGetCanonicalCertificate({
-        course, userId: otherUid, recipientName: 'IT other',
-        completedUnitsCount: 2, totalUnitsCount: 2, issuedBy: 'system_completion', issuedByUid: otherUid,
-      }),
+      S.requestCourseCertificate(courseId),
       'no certificate with one of two units done'
     );
     const { data: none } = await admin.from('certificates').select('id').eq('user_id', otherUid);
     assert.equal(none?.length ?? 0, 0, 'nothing was stored');
 
-    // The learner who completed everything cannot put someone else's name on it.
+    // Nobody writes one by hand.
     await signIn(learner.email);
     const uid = auth.currentUser!.uid;
-    await assert.rejects(
-      S.issueOrGetCanonicalCertificate({
-        course, userId: uid, recipientName: 'Somebody Famous',
-        completedUnitsCount: 2, totalUnitsCount: 2, issuedBy: 'system_completion', issuedByUid: uid,
-      }),
-      'name must be the account name or email'
-    );
-    // Nor date it in the future.
-    await assert.rejects(
-      S.issueOrGetCanonicalCertificate({
-        course, userId: uid, recipientName: 'IT learner', issuedAtIso: '2099-01-01T00:00:00.000Z',
-        completedUnitsCount: 2, totalUnitsCount: 2, issuedBy: 'system_completion', issuedByUid: uid,
-      }),
-      'issue date cannot be in the future'
-    );
+    const { getSupabase } = await import('../../src/backend/supabase/client');
+    const { error } = await getSupabase().from('certificates').insert({
+      id: 'SPT-COD-CFAKE000-000000000000', verification_id: 'SPT-COD-CFAKE000-000000000000', user_id: uid, recipient_name: 'Somebody Famous',
+      course_id: courseId, course_title: 'x', service_id: course.serviceId, status: 'active', issued_at: '2020-01-01', issued_by: 'system_completion', security_fingerprint: 'x',
+    });
+    assert.ok(error, 'a certificate cannot be written by hand');
   });
 
   await t.test('a unit is completed only once its assessed work is submitted (task 4.2b)', async () => {
@@ -470,18 +455,7 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
 
   await t.test('learner earns a certificate that anyone can verify', async () => {
     await signIn(learner.email);
-    const result = await S.issueOrGetCanonicalCertificate({
-      course,
-      userId: auth.currentUser!.uid,
-      recipientName: 'IT learner',
-      completedUnitsCount: 2,
-      totalUnitsCount: 2,
-      approvedScorePercent: 100,
-      approvedGradeLetter: 'A',
-      issuedBy: 'system_completion',
-      issuedByUid: auth.currentUser!.uid,
-    });
-    certificateId = result.certificate.id;
+    certificateId = (await S.requestCourseCertificate(courseId)).id;
     assert.ok(certificateId, 'certificate issued');
     // The database filled in the details itself.
     const { data: certRow } = await admin.from('certificates')
@@ -503,94 +477,37 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     assert.ok(!othersView.some((c) => c.id === certificateId), "others cannot list this learner's certificates");
 
     await A.signOut(auth);
-    const verified = await S.verifyCertificateById(certificateId);
-    assert.equal(verified.status, 'valid', `public verification: ${verified.status}`);
+    const checked = await S.checkDocument(certificateId, 'manual_id');
+    assert.equal(checked?.status, 'active');
+    assert.equal(checked?.percent, undefined, 'the public check shows no marks');
   });
 
   await t.test('Education admin can revoke and reinstate; public check follows', async () => {
     await signIn(eduAdmin.email);
     await S.revokeCertificate(certificateId, { uid: auth.currentUser!.uid, name: 'IT admin' }, 'Integration test');
     await A.signOut(auth);
-    assert.equal((await S.verifyCertificateById(certificateId)).status, 'revoked');
+    assert.equal((await S.checkDocument(certificateId, 'manual_id'))?.status, 'revoked');
     await signIn(eduAdmin.email);
     await S.reinstateCertificate(certificateId);
     await A.signOut(auth);
-    assert.equal((await S.verifyCertificateById(certificateId)).status, 'valid');
+    assert.equal((await S.checkDocument(certificateId, 'manual_id'))?.status, 'active');
   });
 
   await t.test('learner gets an academic transcript that anyone can verify', async () => {
-    const { buildLearnerProgressReport } = await import('../../src/utils/learnerProgressReporting');
-    const { buildAcademicTranscriptDraft } = await import('../../src/utils/transcriptConfig');
     // The educator's grade counts once it is approved, so the transcript carries a real score.
     // It belongs to unit 1, as assignments uploaded in the app do.
     await admin.from('learning_materials').update({ lesson_id: lessons[0].id }).eq('id', materialId);
     await admin.from('submissions').update({ grade_approval_status: 'approved', lesson_id: lessons[0].id })
       .eq('id', submissionId);
     await signIn(learner.email);
-    const uid = auth.currentUser!.uid;
-    const report = buildLearnerProgressReport({
-      userId: uid,
-      learnerName: 'IT learner',
-      learnerEmail: learner.email,
-      enrolments: await S.getUserEnrolments(uid),
-      coursesMap: { [courseId]: course },
-      lessonsMap: { [courseId]: await S.getCourseLessons(courseId) },
-      progressRecords: await S.getUserAllProgress(uid),
-      materials: await S.getLearningMaterials(courseId),
-      submissions: await S.getSubmissions({ userId: uid }),
-    });
-    const draft = buildAcademicTranscriptDraft({
-      userId: uid,
-      studentName: 'IT learner',
-      courseReports: report.courses,
-      coursesMap: { [courseId]: course },
-      scopeCourseId: courseId,
-    });
-    assert.ok(draft, 'transcript draft built from Supabase data');
-
-    // Task 4.2c: tampered transcripts are refused by the database.
-    type Draft = NonNullable<typeof draft>;
-    const tampered = (change: (d: Draft) => void): Draft => {
-      const copy = JSON.parse(JSON.stringify(draft)) as Draft;
-      change(copy);
-      return copy;
-    };
-    // Inflate a unit score to 100% (and make every total agree with it).
-    const inflated = tampered((d) => {
-      const c = d.courses[0];
-      const u = c.units[0];
-      u.scorePercent = 100; u.gradeLetter = 'A'; u.gradePoint = 4;
-      const graded = c.units.filter((x) => x.gradePoint !== undefined);
-      c.courseGpa = Number((graded.reduce((s, x) => s + (x.gradePoint ?? 0), 0) / graded.length).toFixed(2));
-      c.courseAveragePercent = Math.round(graded.reduce((s, x) => s + (x.scorePercent ?? 0), 0) / graded.length);
-      c.courseGradeLetter = c.courseAveragePercent >= 85 ? 'A' : c.courseAveragePercent >= 70 ? 'B' : 'C';
-      c.gradedUnitsCount = graded.length;
-      c.courseStanding = c.courseGpa >= 3.6 ? 'First Class Standing' : 'Second Class Upper Standing';
-      d.cgpa = c.courseGpa; d.overallAveragePercent = c.courseAveragePercent;
-      d.overallGradeLetter = c.courseGradeLetter; d.gradedUnitsCount = graded.length;
-      d.academicStanding = c.courseStanding;
-    });
-    assert.ok(draft!.courses[0].units[0].scorePercent !== undefined, 'unit 1 carries a real graded score');
-    await assert.rejects(S.issueOrGetCanonicalTranscript(inflated), /graded work/, 'an inflated grade is refused');
-    await assert.rejects(
-      S.issueOrGetCanonicalTranscript(tampered((d) => { d.studentName = 'Somebody Famous'; })),
-      /name or email/,
-      "someone else's name is refused"
-    );
-    await assert.rejects(
-      S.issueOrGetCanonicalTranscript(tampered((d) => { d.courses[0].totalUnits = 1; d.totalUnitsAcrossScope = 1; })),
-      /does not match your records/,
-      'a wrong unit count is refused'
-    );
-    const { data: noneYet } = await admin.from('transcripts').select('id').eq('user_id', uid);
-    assert.equal(noneYet?.length ?? 0, 0, 'no tampered transcript was stored');
-
-    // The genuine transcript built by the app is accepted.
-    const { transcript } = await S.issueOrGetCanonicalTranscript(draft!);
+    const transcript = await S.requestTranscript(courseId);
     assert.ok(transcript.id);
+    assert.equal(typeof transcript.overallAveragePercent, 'number', 'the graded work counts');
+    assert.equal(await S.setDocumentMarksVisible(transcript.id, true), true);
     await A.signOut(auth);
-    const verified = await S.verifyTranscriptById(transcript.id);
-    assert.equal(verified.status, 'valid', `public transcript check: ${verified.status}`);
+    const checked = await S.checkDocument(transcript.id, 'manual_id');
+    assert.equal(checked?.kind, 'transcript');
+    assert.equal(checked?.percent, transcript.overallAveragePercent, 'the learner allowed the marks');
   });
 
   await t.test('paid course: learner request needs an admin-confirmed payment (S1-12)', async () => {

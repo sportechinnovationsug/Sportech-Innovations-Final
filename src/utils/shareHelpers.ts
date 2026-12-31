@@ -353,74 +353,41 @@ export function buildCertificateSharePayload(opts: {
     kind: 'certificate',
     brandSection: 'sportech-education',
     serviceId: opts.serviceId,
-    title: `${opts.recipientName} — ${opts.courseTitle}`,
-    subtitle: `${opts.academyName} · ID ${opts.verificationId}`,
-    metaLine: `Verified Credential · ${opts.verificationId}`,
-    description: `Official academic credential issued by ${opts.academyName} and verifiable via QR & registry lookup.`,
-    ctaLabel: 'Verify Official Certificate',
+    title: `${opts.recipientName}: ${opts.courseTitle}`,
+    subtitle: opts.academyName,
+    metaLine: `Certificate ${opts.verificationId}`,
+    description: `A certificate of ${opts.academyName}. Open the link to check it in the register of Sportech Education.`,
+    ctaLabel: 'Check the certificate',
     url,
-    badgeText: 'Verified Credential',
-    hashtags: ['SportechEducation', 'SportsTech', 'VerifiedCredential'],
-    defaultCaption: `Proud to share my verified ${opts.courseTitle} certificate from ${opts.academyName}! Tap to verify authenticity on the official registry:`,
+    badgeText: 'Certificate',
+    hashtags: ['SportechEducation', 'SportsTech'],
+    defaultCaption: `I completed ${opts.courseTitle} at ${opts.academyName}. You can check my certificate here:`,
     hookVariants: [
-      {
-        id: 'curiosity',
-        label: 'Milestone',
-        caption: `Proud to share my verified ${opts.courseTitle} certificate from ${opts.academyName}! Tap to verify authenticity on the official registry:`,
-      },
-      {
-        id: 'verified',
-        label: 'Recruiter Ready',
-        caption: `Official Sportech Education Credential (${opts.verificationId}) for ${opts.courseTitle}. Instant QR & registry verification:`,
-      },
-      {
-        id: 'invite',
-        label: 'Short Note',
-        caption: `Completed ${opts.courseTitle} with ${opts.academyName}. Verify my certificate here:`,
-      },
+      { id: 'curiosity', label: 'Friends', caption: `I completed ${opts.courseTitle} at ${opts.academyName}. You can check my certificate here:` },
+      { id: 'verified', label: 'Employer', caption: `My certificate of ${opts.courseTitle}, number ${opts.verificationId}. You can check it in the register of Sportech Education:` },
+      { id: 'invite', label: 'Short', caption: 'Check my Sportech certificate here:' },
     ],
   };
 }
 
+/** The marks are not in the texts: the learner decides on the document who sees them. */
 export function buildTranscriptSharePayload(transcript: IssuedTranscript): SharePayload {
-  const url = buildTranscriptVerifyUrl(transcript.verificationId);
-  const typeLabel =
-    transcript.transcriptType === 'full'
-      ? 'Full Academic Transcript'
-      : 'Partial Academic Transcript';
-  const cgpaText =
-    transcript.cgpa !== undefined
-      ? `CGPA ${transcript.cgpa.toFixed(2)} / 4.00`
-      : `${transcript.completedUnitsTotal}/${transcript.totalUnitsAcrossScope} Modules Completed`;
-
   return {
     kind: 'transcript',
     brandSection: 'sportech-education',
-    title: `${transcript.studentName} — Official ${typeLabel}`,
-    subtitle: `${cgpaText} · ID ${transcript.verificationId}`,
-    metaLine: `${typeLabel} · ${cgpaText}`,
-    description: `${transcript.scopeLabel} · Tap to inspect verified module grades, GPA & official registry status.`,
-    ctaLabel: 'Verify Official Transcript',
-    url,
-    badgeText: typeLabel,
-    hashtags: ['SportechEducation', 'AcademicTranscript', 'VerifiedGPA'],
-    defaultCaption: `Sharing my official ${typeLabel} from Sportech Education (${cgpaText}). Click to verify module grades & authenticity:`,
+    title: `${transcript.studentName}: transcript`,
+    subtitle: transcript.scopeLabel,
+    metaLine: `Transcript ${transcript.verificationId}`,
+    description: `The transcript of ${transcript.scopeLabel}. Open the link to check it in the register of Sportech Education.`,
+    ctaLabel: 'Check the transcript',
+    url: buildTranscriptVerifyUrl(transcript.verificationId),
+    badgeText: 'Transcript',
+    hashtags: ['SportechEducation'],
+    defaultCaption: `My transcript of ${transcript.scopeLabel} at Sportech Education. You can check it here:`,
     hookVariants: [
-      {
-        id: 'curiosity',
-        label: 'Academic Record',
-        caption: `Sharing my official ${typeLabel} from Sportech Education (${cgpaText}). Click to verify module grades & authenticity:`,
-      },
-      {
-        id: 'admissions',
-        label: 'Admissions / Employer',
-        caption: `Verified ${typeLabel} (${transcript.verificationId}) · ${cgpaText}. Inspect authentic module-by-module grades on the Sportech Registry:`,
-      },
-      {
-        id: 'short',
-        label: 'Direct Verify',
-        caption: `Verify my Sportech Education ${typeLabel} (${cgpaText}) here:`,
-      },
+      { id: 'curiosity', label: 'Friends', caption: `My transcript of ${transcript.scopeLabel} at Sportech Education. You can check it here:` },
+      { id: 'admissions', label: 'School or employer', caption: `My transcript of ${transcript.scopeLabel}, number ${transcript.verificationId}. You can check it in the register of Sportech Education:` },
+      { id: 'short', label: 'Short', caption: 'Check my Sportech transcript here:' },
     ],
   };
 }

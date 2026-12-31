@@ -206,7 +206,7 @@ const formatNavHistoryItem = (snap: NavSnapshot): NavHistoryItem => {
     case 'contact':
       return { label: 'Contact Us', subtitle: 'Desk & direct support' };
     case 'verify-certificate':
-      return { label: 'Verify Certificate', subtitle: 'QR & registry authentication' };
+      return { label: 'Verify Certificate', subtitle: 'Is it real and still valid?' };
     default:
       return { label: snap.currentView, subtitle: platformTitle };
   }
@@ -1134,10 +1134,10 @@ function AppContent() {
         `Explore ${selectedCourse.title} inside Sportech Education.`;
     } else if (currentView === 'verify-certificate') {
       nextTitle = verifyCertId
-        ? `Verify ${verifyCertId} | Sportech Official Registry`
-        : 'Official Credential & Transcript Registry | Sportech Education';
+        ? `Check ${verifyCertId} | Sportech Education`
+        : 'Check a certificate or transcript | Sportech Education';
       nextDesc =
-        'Verify authentic Sportech Education certificates and partial or full academic transcripts with GPA & CGPA.';
+        'Check whether a certificate or transcript of Sportech Education is real and still valid.';
     } else if (
       currentView === 'platform-home' ||
       currentView === 'courses' ||

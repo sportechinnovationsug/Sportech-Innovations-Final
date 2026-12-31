@@ -154,8 +154,9 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               <p>
                 Accounts and platform records are stored with Supabase (servers in western Europe),
                 protected by encrypted connections and row-level access rules; the website is served
-                by Cloudflare. Academic transcripts and QR-verified certificates expose only
-                explicitly verified credential status to authorized verifiers.
+                by Cloudflare. Anyone who has the number or QR code of a certificate or transcript can check
+                it. They see the name on it, the course or module, the date and whether it is still
+                valid. They see marks only when the learner allows it, and never those of a child.
               </p>
               <h3 className="text-base font-bold text-slate-950">3. Your Rights &amp; Requests</h3>
               <p>

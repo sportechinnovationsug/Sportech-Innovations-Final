@@ -8,6 +8,11 @@
   font-display: swap;
 }
 
+/* The letters of certificates and transcripts: the same files as in the PDF (src/documents). */
+@font-face { font-family: 'Sportech Document'; src: url('/fonts/document-regular.ttf') format('truetype'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'Sportech Document'; src: url('/fonts/document-semibold.ttf') format('truetype'); font-weight: 600; font-display: block; }
+@font-face { font-family: 'Sportech Document'; src: url('/fonts/document-extrabold.ttf') format('truetype'); font-weight: 800; font-display: block; }
+
 @theme {
   --breakpoint-3xl: 120rem;
   --breakpoint-4xl: 160rem;
@@ -280,44 +285,16 @@
     margin: 8mm;
   }
 
-  body.printing-certificate * {
-    visibility: hidden !important;
-  }
-
-  body.printing-certificate .certificate-printable-sheet,
-  body.printing-certificate .certificate-printable-sheet * {
-    visibility: visible !important;
-  }
-
-  body.printing-certificate .certificate-printable-sheet {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-
-  body.printing-transcript * {
-    visibility: hidden !important;
-  }
-
-  body.printing-transcript #sportech-transcript-sheet,
-  body.printing-transcript #sportech-transcript-sheet * {
-    visibility: visible !important;
-  }
-
-  body.printing-transcript #sportech-transcript-sheet {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
+  /* Only the pages of the document, each on its own sheet (src/documents). */
+  @page lying { size: A4 landscape; margin: 0; }
+  @page standing { size: A4 portrait; margin: 0; }
+  body.printing-document > * { display: none !important; }
+  body.printing-document > .document-print { display: block !important; }
+  .document-print .document-sheet > * { margin: 0 !important; }
+  .document-print .document-page { width: 100% !important; border-radius: 0 !important; box-shadow: none !important; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .document-print .document-page:last-child { break-after: auto; }
+  /* A hair less than the sheet, so that no empty sheet follows. */
+  html:has(body.printing-document), body.printing-document { min-height: 0 !important; height: auto !important; background: none !important; }
+  .document-print .is-lying { page: lying; height: 209.5mm !important; }
+  .document-print .is-standing { page: standing; height: 296.5mm !important; }
 }

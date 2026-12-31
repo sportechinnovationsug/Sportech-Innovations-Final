@@ -1,4 +1,4 @@
-import { Course, IssuedCertificate, ServiceId } from '../types';
+import { Course, ServiceId } from '../types';
 import {
   BrandingConfig,
   DEFAULT_BRANDING,
@@ -157,56 +157,6 @@ export function resolveCertificateBranding(
   };
 }
 
-/** The words on a certificate. That of one module says so clearly, so that nobody takes it for the whole course. */
-export function certificateWords(
-  theme: AcademyCertificateTheme,
-  courseTitle: string,
-  module?: Pick<IssuedCertificate, 'moduleTitle' | 'moduleCode' | 'moduleTerm'> | null
-): { heading: string; statement: string; title: string; partOf: string } {
-  return module?.moduleTitle
-    ? {
-        heading: 'Certificate of Module Completion',
-        statement: 'has completed all the notes, practical work and assessments of the module',
-        title: module.moduleTitle,
-        partOf: [[module.moduleCode, module.moduleTerm].filter(Boolean).join(', '), `One module of the course: ${courseTitle}`].filter(Boolean).join('\n'),
-      }
-    : { heading: theme.awardHeading, statement: 'has completed all the modules, practical work and assessments of the course', title: courseTitle, partOf: '' };
-}
-
-function fnv1a32(input: string, seedOffset = 0x811c9dc5): number {
-  let hash = seedOffset >>> 0;
-  for (let i = 0; i < input.length; i++) {
-    hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return hash >>> 0;
-}
-
-/**
- * Generates a deterministic, canonical, collision-resistant Verification ID
- * strictly mapped 1-to-1 to (serviceId, userId, courseId) so duplicate records
- * cannot exist in Firestore for the same learner + course completion.
- * Matches Firestore safe ID regex: ^[a-zA-Z0-9_-]+$
- */
-export function buildCertificateVerificationId(
-  serviceId: ServiceId,
-  userId: string,
-  courseId: string
-): string {
-  const shortCode = ACADEMY_CERTIFICATE_THEMES[serviceId]?.shortCode || 'EDU';
-  const cleanUid = (userId || 'SCHOLAR').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-  const cleanCourse = (courseId || 'COURSE').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-
-  const uidPart = cleanUid.slice(0, 4).padEnd(4, 'X');
-  const coursePart = cleanCourse.slice(0, 4).padEnd(4, '0');
-
-  const canonicalSeed = `${serviceId}::${userId || 'SCHOLAR'}::${courseId || 'COURSE'}`;
-  const digestA = fnv1a32(canonicalSeed, 0x811c9dc5).toString(36).toUpperCase().padStart(6, '0').slice(0, 4);
-  const digestB = fnv1a32(`SPT-SEAL::${canonicalSeed}`, 0x9e3779b9).toString(36).toUpperCase().padStart(6, '0').slice(0, 4);
-
-  return `SPT-${shortCode}-${uidPart}${coursePart}-${digestA}${digestB}`;
-}
-
 /**
  * Accepts either a raw Certificate ID or a scanned verification URL (?verify=...)
  * and returns the normalized uppercase Certificate ID.
@@ -234,43 +184,11 @@ export function normalizeCertificateId(rawInput: string): string {
   return trimmed.toUpperCase().replace(/\s+/g, '');
 }
 
-export function isValidCertificateIdFormat(certId: string): boolean {
-  const clean = normalizeCertificateId(certId);
-  return /^SPT-(COD|ATH|CCH|REF|EDU)-[A-Z0-9]{6,12}-[A-Z0-9]{4,12}$/.test(clean) && clean.length <= 64;
-}
-
 export function buildCertificateVerifyUrl(verificationId: string): string {
   const cleanId = normalizeCertificateId(verificationId);
   const origin = getSiteOrigin();
   return `${origin}/?verify=${encodeURIComponent(cleanId)}`;
 }
-
-/**
- * Deterministic integrity fingerprint stored with the certificate record so any
- * tampering with recipientName, courseId, userId, or issuedAt is immediately flagged.
- */
-export function computeCertificateSecurityFingerprint(input: {
-  verificationId: string;
-  userId: string;
-  courseId: string;
-  serviceId: ServiceId;
-  recipientName: string;
-  issuedAt: string;
-}): string {
-  const canonical = [
-    normalizeCertificateId(input.verificationId),
-    (input.userId || '').trim(),
-    (input.courseId || '').trim(),
-    (input.serviceId || '').trim(),
-    (input.recipientName || '').trim().toUpperCase(),
-    (input.issuedAt || '').trim(),
-  ].join('|');
-
-  const p1 = fnv1a32(canonical, 0x811c9dc5).toString(16).toUpperCase().padStart(8, '0');
-  const p2 = fnv1a32(`SIG2::${canonical}`, 0x050c5d1f).toString(16).toUpperCase().padStart(8, '0');
-  return `${p1}-${p2}`;
-}
-
 
 /** A course that has nothing to do with a sport, such as Mathematics. */
 export const NO_SPORT_ID = 'no-sport';

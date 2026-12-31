@@ -17,7 +17,6 @@ import {
 } from 'lucide-react';
 import {
   CertificateVerificationLog,
-  Course,
   IssuedCertificate,
   IssuedTranscript,
   ServiceId,
@@ -27,49 +26,16 @@ import { educationService } from '../../services/educationService';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { resolveCertificateBranding } from '../../utils/certificateConfig';
 import { safeFormatDate } from '../../utils/safeHelpers';
-import { CertificateAwardModal } from '../education/CertificateAwardModal';
-import { TranscriptModal } from '../education/TranscriptModal';
+import { DocumentModal } from '../education/DocumentModal';
+import { CertificateSignersPanel } from './CertificateSignersPanel';
 
 export interface CertificateRegistryAdminTabProps {
-  courses: Course[];
   selectedService: ServiceId | 'all';
   adminInfo: { uid: string; name: string };
   onVerifyCertificate: (certId: string) => void;
 }
 
-function normalizeCourseLevel(raw?: string): Course['level'] {
-  if (raw === 'Beginner' || raw === 'Intermediate' || raw === 'Advanced' || raw === 'All Levels') {
-    return raw;
-  }
-  return 'All Levels';
-}
-
-function resolveCourseForCert(cert: IssuedCertificate, courses: Course[]): Course {
-  const matched = courses.find((c) => c.id === cert.courseId);
-  if (matched) return matched;
-  return {
-    id: cert.courseId,
-    title: cert.courseTitle,
-    slug: cert.courseId,
-    serviceId: cert.serviceId,
-    sportId: cert.sportId,
-    category: cert.category || 'Sports Education',
-    subcategory: cert.subcategory,
-    description: 'Tracked official certificate record.',
-    learningObjectives: [],
-    level: normalizeCourseLevel(cert.level),
-    duration: cert.duration || 'Certified Track',
-    prerequisites: 'Course Completion',
-    deliveryMode: 'Online & Practical Assessment',
-    thumbnail: '',
-    publicationStatus: 'published',
-    instructorName: cert.instructorName,
-    instructorRole: cert.instructorRole,
-  };
-}
-
 export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabProps> = ({
-  courses,
   selectedService,
   adminInfo,
   onVerifyCertificate,
@@ -174,8 +140,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
         c.verificationId.toLowerCase().includes(q) ||
         c.recipientName.toLowerCase().includes(q) ||
         c.courseTitle.toLowerCase().includes(q) ||
-        (c.moduleTitle || '').toLowerCase().includes(q) ||
-        c.securityFingerprint.toLowerCase().includes(q)
+        (c.moduleTitle || '').toLowerCase().includes(q)
       );
     });
   }, [serviceFilteredCerts, statusFilter, searchTerm]);
@@ -188,8 +153,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
       return (
         t.verificationId.toLowerCase().includes(q) ||
         t.studentName.toLowerCase().includes(q) ||
-        t.scopeLabel.toLowerCase().includes(q) ||
-        t.securityFingerprint.toLowerCase().includes(q)
+        t.scopeLabel.toLowerCase().includes(q)
       );
     });
   }, [serviceFilteredTranscripts, statusFilter, searchTerm]);
@@ -341,14 +305,14 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#245BFF]">
             <QrCode className="w-4 h-4" />
-            <span>Anti-Fraud &amp; Tamper-Evident Registry Ledger</span>
+            <span>Register of Sportech Education</span>
           </div>
           <h2 className="text-xl font-extrabold text-slate-950">
             Certificates &amp; Academic Transcripts Registry
           </h2>
           <p className="text-xs text-slate-600 max-w-2xl">
-            Audit completion certificates and verified Partial / Full Academic Transcripts, monitor
-            QR scan logs, or revoke compromised records immediately.
+            Every certificate of a course or module, and every transcript. They are made when a learner
+            finishes. Here you see who checked one, and you can cancel it.
           </p>
         </div>
 
@@ -399,6 +363,8 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
           </button>
         </div>
       </div>
+
+      <CertificateSignersPanel />
 
       {/* KPI Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -509,8 +475,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
                 No Tracked Certificates Match Your Filter
               </h3>
               <p className="text-xs text-slate-500 max-w-md mx-auto">
-                Certificates are registered automatically without duplicates when a scholar opens their
-                completion certificate.
+                A certificate comes here when a learner asks for it after finishing a course or a module.
               </p>
             </div>
           ) : (
@@ -573,7 +538,6 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
 
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
                         <span>Issued {safeFormatDate(cert.issuedAt)}</span>
-                        <span>· Checksum: {cert.securityFingerprint}</span>
                         {typeof cert.completedUnitsCount === 'number' &&
                           typeof cert.totalUnitsCount === 'number' &&
                           cert.totalUnitsCount > 0 && (
@@ -660,8 +624,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
               No Tracked Academic Transcripts Match Your Filter
             </h3>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              Partial and Full Academic Transcripts are automatically registered in the official records
-              whenever a learner generates or downloads a verified transcript.
+              A learner gets a transcript at the end of a course, together with the certificate.
             </p>
           </div>
         ) : (
@@ -730,7 +693,6 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
                       <span>
                         · Modules {trn.completedUnitsTotal}/{trn.totalUnitsAcrossScope}
                       </span>
-                      <span>· Checksum: {trn.securityFingerprint}</span>
                     </div>
 
                     {isRevoked && trn.revokedReason && (
@@ -802,31 +764,15 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
         )}
       </div>
 
-      {/* Preview Certificate Modal */}
-      {previewCert && (
-        <CertificateAwardModal
-          isOpen={Boolean(previewCert)}
-          onClose={() => setPreviewCert(null)}
-          course={resolveCourseForCert(previewCert, courses)}
-          recipientName={previewCert.recipientName}
-          userId={previewCert.userId}
-          completedUnitsCount={previewCert.completedUnitsCount}
-          totalUnitsCount={previewCert.totalUnitsCount}
-          approvedScorePercent={previewCert.approvedScorePercent ?? null}
-          approvedGradeLetter={previewCert.approvedGradeLetter ?? null}
-          issuedAtIso={previewCert.issuedAt}
-          issuedCertificate={previewCert}
-          onVerifyCertificate={onVerifyCertificate}
-        />
-      )}
-
-      {/* Preview Transcript Modal */}
-      {previewTranscript && (
-        <TranscriptModal
-          isOpen={Boolean(previewTranscript)}
+      {(previewCert || previewTranscript) && (
+        <DocumentModal
+          certificate={previewCert}
           transcript={previewTranscript}
-          onClose={() => setPreviewTranscript(null)}
-          onVerifyTranscript={onVerifyCertificate}
+          onClose={() => {
+            setPreviewCert(null);
+            setPreviewTranscript(null);
+          }}
+          onVerify={onVerifyCertificate}
         />
       )}
 
@@ -960,7 +906,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
                 rows={3}
                 value={revokeReason}
                 onChange={(e) => setRevokeReason(e.target.value)}
-                placeholder="Explain why this record is being revoked (visible on verification check)..."
+                placeholder="Why? Only administrators and the learner see this."
                 className="w-full rounded-xl border border-stone-200 p-3 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500"
               />
             </div>

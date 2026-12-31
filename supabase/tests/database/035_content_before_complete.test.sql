@@ -68,15 +68,14 @@ select pg_temp.boss();
 delete from public.submissions where id = 's-35';
 delete from public.lessons where course_id = 'c-fin' and id in ('f3', 'f4');
 update public.enrolments set access_scope = null, paid_unit_ids = null where course_id = 'c-fin';
-create function pg_temp.cert() returns void language sql as $$ insert into public.certificates (id, verification_id, user_id, course_id, service_id, recipient_name, issued_at)
- values ('SPT-35-TEST', 'SPT-35-TEST', '00000000-0000-4000-8000-0000000003f1', 'c-fin', 'code-academy', 'learner35@example.com', now()::text) $$;
+create function pg_temp.cert() returns text language sql as $$ select id from public.issue_course_certificate('c-fin') $$;
 create function pg_temp.try_cert() returns text language plpgsql as $$ begin perform pg_temp.cert(); return ''; exception when others then return sqlerrm; end $$;
 select pg_temp.me('1');
-select throws_like($$ select pg_temp.cert() $$, '%module assessments%', 'no certificate before the module test');
+select throws_like($$ select pg_temp.cert() $$, '%module assessment%', 'no certificate before the module test');
 select pg_temp.boss();
 insert into public.submissions (id, material_id, course_id, user_id, status) values ('s-35', 'm-test', 'c-fin', '00000000-0000-4000-8000-0000000003f1', 'pending');
 select pg_temp.me('1');
-select unalike(coalesce((select pg_temp.try_cert()), ''), '%module assessments%', 'after it, that is no longer the reason');
+select unalike(coalesce((select pg_temp.try_cert()), ''), '%module assessment%', 'after it, that is no longer the reason');
 reset role;
 select * from finish();
 rollback;

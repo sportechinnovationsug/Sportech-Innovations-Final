@@ -35,10 +35,8 @@ import { readAndProcessLogoImage, trimExistingLogoSource } from '../../utils/fil
 import { dispatchRuntimeNotice, safeFiniteNumber } from '../../utils/safeHelpers';
 import { SingleLineSlogan } from '../SportechLogo';
 import { DraggableZoomableLogoFrame } from '../DraggableZoomableLogoFrame';
-import {
-  CertificateAwardModal,
-  SAMPLE_CERTIFICATE_COURSES,
-} from '../education/CertificateAwardModal';
+import { DocumentModal } from '../education/DocumentModal';
+import { sampleCertificate } from '../../documents/sample';
 
 interface LogosSlogansAdminTabProps {
   initialService?: ServiceId | 'all';
@@ -854,20 +852,14 @@ export const LogosSlogansAdminTab: React.FC<LogosSlogansAdminTabProps> = ({
       </div>
 
       {/* Live Branded Certificate Award Preview Modal */}
-      <CertificateAwardModal
-        isOpen={certPreviewOpen}
-        onClose={() => setCertPreviewOpen(false)}
-        course={SAMPLE_CERTIFICATE_COURSES[certPreviewService]}
-        recipientName={user?.displayName || 'Certificate Preview'}
-        userId="SPORTECH_PREVIEW_01"
-        completedUnitsCount={8}
-        totalUnitsCount={8}
-        approvedScorePercent={94}
-        approvedGradeLetter="A"
-        brandingOverride={draftPreviewBranding}
-        isAdminPreview
-        onChangePreviewAcademy={(srv) => setCertPreviewService(srv)}
-      />
+      {certPreviewOpen && (
+        <DocumentModal
+          certificate={sampleCertificate(certPreviewService)}
+          onClose={() => setCertPreviewOpen(false)}
+          brandingOverride={draftPreviewBranding}
+          sample={{ service: certPreviewService, onService: setCertPreviewService }}
+        />
+      )}
     </div>
   );
 };

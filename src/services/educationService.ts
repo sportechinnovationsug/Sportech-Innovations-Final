@@ -22,6 +22,7 @@ import {
 import { SUPER_ADMIN_EMAIL } from '../utils/rbac';
 import { auth, db, BACKEND_PROVIDER } from '../backend/compat/instances';
 import { callFunction } from '../backend/supabase/repository';
+import { getSupabase } from '../backend/supabase/client';
 import { NO_FREE_TRIAL, type FreeTrialInfo } from '../utils/freeTrial';
 import { fromRow } from '../backend/supabase/mapper';
 import { resolveCollection } from '../backend/supabase/tables';
@@ -62,12 +63,11 @@ import {
   SportechPodcastPageContent,
   InnovationsNavItem,
   InnovationsServiceItem,
+  CheckedDocument,
   IssuedCertificate,
   CertificateVerificationLog,
-  CertificateVerificationResult,
   IssuedTranscript,
   TranscriptVerificationLog,
-  TranscriptVerificationResult,
   NewsCategory,
   NewsArticle,
   CompanyCategory,
@@ -98,18 +98,6 @@ import { isMaterialVisibleToLearner } from '../utils/approvalHelpers';
 import { assertAuthenticatedUidMatch } from '../utils/rbac';
 import { resolveCoursePricing } from '../utils/forex';
 import { normalizeExternalStreamUrl } from '../utils/streamEmbed';
-import {
-  buildCertificateVerificationId,
-  computeCertificateSecurityFingerprint,
-  isValidCertificateIdFormat,
-  normalizeCertificateId,
-} from '../utils/certificateConfig';
-import {
-  buildTranscriptVerificationId,
-  computeTranscriptSecurityFingerprint,
-  isValidTranscriptIdFormat,
-  normalizeTranscriptId,
-} from '../utils/transcriptConfig';
 import {
   DEFAULT_INNOVATIONS_NAV_ITEMS,
   DEFAULT_SITE_CONTENT,
@@ -5301,113 +5289,44 @@ export const educationService = {
   // ==========================================
   // AUTHORITATIVE CERTIFICATE REGISTRY & QR VERIFICATION
   // ==========================================
-  async issueOrGetCanonicalCertificate(input: {
-    course: Course;
-    userId: string;
-    recipientName: string;
-    completedUnitsCount?: number;
-    totalUnitsCount?: number;
-    approvedScorePercent?: number | null;
-    approvedGradeLetter?: string | null;
-    issuedAtIso?: string;
-    issuedBy?: 'system_completion' | 'admin';
-    issuedByUid?: string;
-  }): Promise<{ certificate: IssuedCertificate; alreadyExisted: boolean }> {
-    const verifiedUserId =
-      input.issuedBy === 'admin'
-        ? (requireAuthUid('issue certificate as admin'), input.userId)
-        : assertAuthenticatedUidMatch(auth.currentUser?.uid, input.userId, 'issue certificate');
-    const { course } = input;
-    const verificationId = buildCertificateVerificationId(course.serviceId, verifiedUserId, course.id);
-    const certRef = doc(db, 'certificates', verificationId);
+  /** The certificate of a finished course. The database makes it from its own records; asking again gives the same one. */
+  async requestCourseCertificate(courseId: string): Promise<IssuedCertificate> {
+    requireAuthUid('ask for a certificate');
+    return documentRow<IssuedCertificate>('certificates', await callFunction('issue_course_certificate', { p_course_id: courseId }));
+  },
 
-    // 1. Always look up canonical record first so a learner can NEVER create a duplicate
-    try {
-      let existingSnap;
-      try {
-        existingSnap = await getDocFromServer(certRef);
-      } catch {
-        existingSnap = await getDoc(certRef);
-      }
-      if (existingSnap.exists()) {
-        const existingCert = {
-          ...existingSnap.data(),
-          id: existingSnap.id,
-        } as IssuedCertificate;
-        return { certificate: existingCert, alreadyExisted: true };
-      }
-    } catch {
-      // Proceed to create if document does not exist or offline read missed
-    }
+  /** The transcript of a finished course. The database makes the certificate of the course with it. */
+  async requestTranscript(courseId: string): Promise<IssuedTranscript> {
+    requireAuthUid('ask for a transcript');
+    return documentRow<IssuedTranscript>('transcripts', await callFunction('issue_transcript', { p_course_id: courseId }));
+  },
 
-    const issuedAt = (input.issuedAtIso || new Date().toISOString()).slice(0, 64);
-    const cleanRecipient =
-      (input.recipientName || 'Sportech Scholar').trim().slice(0, 120) || 'Sportech Scholar';
-    const securityFingerprint = computeCertificateSecurityFingerprint({
-      verificationId,
-      userId: verifiedUserId,
-      courseId: course.id,
-      serviceId: course.serviceId,
-      recipientName: cleanRecipient,
-      issuedAt,
-    });
+  /** What anyone may know with the number of a certificate or transcript. Nothing when the number does not exist. */
+  async checkDocument(number: string, how: 'qr_scan' | 'manual_id'): Promise<CheckedDocument | null> {
+    return callFunction<CheckedDocument | null>('check_document', { p_number: number, p_how: how });
+  },
 
-    const newCert: IssuedCertificate = cleanFirestorePayload({
-      id: verificationId,
-      verificationId,
-      userId: verifiedUserId,
-      recipientName: cleanRecipient,
-      courseId: course.id,
-      courseTitle: (course.title || 'Sportech Course').trim().slice(0, 200),
-      serviceId: course.serviceId,
-      category: course.category ? course.category.trim().slice(0, 100) : undefined,
-      subcategory: course.subcategory ? course.subcategory.trim().slice(0, 120) : undefined,
-      sportId: course.sportId ? course.sportId.trim().slice(0, 64) : undefined,
-      level: course.level ? String(course.level).slice(0, 40) : undefined,
-      duration: course.duration ? course.duration.trim().slice(0, 60) : undefined,
-      instructorName: course.instructorName ? course.instructorName.trim().slice(0, 120) : undefined,
-      instructorRole: course.instructorRole ? course.instructorRole.trim().slice(0, 120) : undefined,
-      completedUnitsCount:
-        typeof input.completedUnitsCount === 'number' && Number.isFinite(input.completedUnitsCount)
-          ? Math.max(0, Math.min(500, Math.round(input.completedUnitsCount)))
-          : undefined,
-      totalUnitsCount:
-        typeof input.totalUnitsCount === 'number' && Number.isFinite(input.totalUnitsCount)
-          ? Math.max(0, Math.min(500, Math.round(input.totalUnitsCount)))
-          : undefined,
-      approvedScorePercent:
-        typeof input.approvedScorePercent === 'number' && Number.isFinite(input.approvedScorePercent)
-          ? Math.max(0, Math.min(100, Number(input.approvedScorePercent.toFixed(1))))
-          : undefined,
-      approvedGradeLetter: input.approvedGradeLetter
-        ? String(input.approvedGradeLetter).trim().slice(0, 8)
-        : undefined,
-      status: 'active',
-      issuedAt,
-      issuedBy: input.issuedBy || 'system_completion',
-      issuedByUid: input.issuedByUid ? input.issuedByUid.slice(0, 128) : undefined,
-      securityFingerprint,
-      updatedAt: new Date().toISOString(),
-    });
+  async setDocumentMarksVisible(id: string, visible: boolean): Promise<boolean> {
+    return callFunction<boolean>('set_document_marks_visible', { p_id: id, p_visible: visible });
+  },
 
-    try {
-      await setDoc(certRef, newCert);
-      return { certificate: newCert, alreadyExisted: false };
-    } catch (err) {
-      // Handle race condition cleanly if canonical doc was created simultaneously
-      try {
-        const retrySnap = await getDoc(certRef);
-        if (retrySnap.exists()) {
-          return {
-            certificate: { ...retrySnap.data(), id: retrySnap.id } as IssuedCertificate,
-            alreadyExisted: true,
-          };
-        }
-      } catch {
-        // Fall through to structured Firestore error handler
-      }
-      handleFirestoreError(err, OperationType.CREATE, `certificates/${verificationId}`);
-    }
+  async getDocumentSigners(id: string): Promise<CertificateSigner[]> {
+    return (await callFunction<SignerRow[] | null>('document_signers', { p_id: id }) || []).map(toSigner);
+  },
+
+  /** The people who sign new documents. Only administrators of all academies can read them. */
+  async getActiveSigners(): Promise<CertificateSigner[]> {
+    const { data, error } = await getSupabase().from('certificate_signers').select('slot, full_name, job_title, signature').eq('is_active', true).order('slot');
+    if (error) throw error;
+    return ((data || []) as SignerRow[]).map(toSigner);
+  },
+
+  async saveSigner(signer: CertificateSigner): Promise<void> {
+    await callFunction('save_certificate_signer', { p_slot: signer.slot, p_full_name: signer.fullName, p_job_title: signer.jobTitle, p_signature: signer.signature });
+  },
+
+  async removeSigner(slot: number): Promise<void> {
+    await callFunction('remove_certificate_signer', { p_slot: slot });
   },
 
   /**
@@ -5416,118 +5335,7 @@ export const educationService = {
    */
   async requestModuleCertificate(courseId: string, moduleId: string): Promise<IssuedCertificate> {
     requireAuthUid('ask for a module certificate');
-    const row = await callFunction<Record<string, unknown> | Record<string, unknown>[]>('issue_module_certificate', { p_course_id: courseId, p_module_id: moduleId });
-    const one = Array.isArray(row) ? row[0] : row;
-    return fromRow<IssuedCertificate>(resolveCollection(['certificates']).spec, one);
-  },
-
-  async verifyCertificateById(
-    rawInput: string,
-    verifierType: CertificateVerificationLog['verifierType'] = 'manual_id'
-  ): Promise<CertificateVerificationResult> {
-    const cleanId = normalizeCertificateId(rawInput);
-
-    if (!cleanId || !isValidCertificateIdFormat(cleanId)) {
-      return {
-        status: 'invalid_format',
-        certificate: null,
-        checkedId: cleanId || (rawInput || '').trim(),
-        integrityValid: false,
-        message:
-          'Invalid Certificate ID format. Authentic Sportech Education credentials follow the SPT-XXX-XXXXXXXX-XXXXXXXX pattern.',
-      };
-    }
-
-    const certRef = doc(db, 'certificates', cleanId);
-    let snap;
-    try {
-      try {
-        snap = await getDocFromServer(certRef);
-      } catch {
-        snap = await getDoc(certRef);
-      }
-    } catch (err) {
-      handleFirestoreError(err, OperationType.GET, `certificates/${cleanId}`);
-    }
-
-    if (!snap.exists()) {
-      return {
-        status: 'not_found',
-        certificate: null,
-        checkedId: cleanId,
-        integrityValid: false,
-        message:
-          'No certificate matching this ID exists in the official Sportech Education records. It may be forged, unissued, or typed incorrectly.',
-      };
-    }
-
-    const cert = { ...snap.data(), id: snap.id } as IssuedCertificate;
-    const expectedCanonicalId = buildCertificateVerificationId(
-      cert.serviceId,
-      cert.userId,
-      cert.courseId
-    );
-    const expectedFingerprint = computeCertificateSecurityFingerprint({
-      verificationId: cert.verificationId,
-      userId: cert.userId,
-      courseId: cert.courseId,
-      serviceId: cert.serviceId,
-      recipientName: cert.recipientName,
-      issuedAt: cert.issuedAt,
-    });
-
-    // A module certificate can only be made by the database itself, so finding it under its random number is the proof.
-    const integrityValid =
-      cert.id === cleanId &&
-      cert.verificationId === cleanId &&
-      (Boolean(cert.moduleId) || (expectedCanonicalId === cleanId && cert.securityFingerprint === expectedFingerprint));
-
-    if (!integrityValid) {
-      return {
-        status: 'tampered',
-        certificate: cert,
-        checkedId: cleanId,
-        integrityValid: false,
-        message:
-          'Security checksum mismatch detected. This record failed Sportech anti-tamper verification.',
-      };
-    }
-
-    // Best-effort immutable verification audit log (non-blocking)
-    try {
-      const logId = `ver_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-      const logPayload: CertificateVerificationLog = {
-        id: logId,
-        certId: cleanId,
-        verifiedAt: new Date().toISOString(),
-        outcome: cert.status === 'revoked' ? 'revoked' : 'active',
-        verifierType,
-      };
-      void setDoc(doc(db, 'certificates', cleanId, 'verifications', logId), logPayload).catch(() => {});
-    } catch {
-      // Ignore audit log write failure so public verification never breaks
-    }
-
-    if (cert.status === 'revoked') {
-      return {
-        status: 'revoked',
-        certificate: cert,
-        checkedId: cleanId,
-        integrityValid: true,
-        message:
-          cert.revokedReason ||
-          'This credential has been officially revoked by Sportech Education Administration.',
-      };
-    }
-
-    return {
-      status: 'valid',
-      certificate: cert,
-      checkedId: cleanId,
-      integrityValid: true,
-      message:
-        'Authentic & active credential confirmed in the official Sportech Education registry.',
-    };
+    return documentRow<IssuedCertificate>('certificates', await callFunction('issue_module_certificate', { p_course_id: courseId, p_module_id: moduleId }));
   },
 
   async getUserCertificates(userId: string): Promise<IssuedCertificate[]> {
@@ -5614,188 +5422,6 @@ export const educationService = {
     }
   },
 
-  async issueOrGetCanonicalTranscript(
-    draft: IssuedTranscript
-  ): Promise<{ transcript: IssuedTranscript; alreadyExisted: boolean }> {
-    const verifiedUserId =
-      draft.issuedBy === 'admin'
-        ? (requireAuthUid('issue transcript as admin'), draft.userId)
-        : assertAuthenticatedUidMatch(auth.currentUser?.uid, draft.userId, 'issue transcript');
-    const verificationId = draft.verificationId;
-    const trnRef = doc(db, 'transcripts', verificationId);
-
-    try {
-      let existingSnap;
-      try {
-        existingSnap = await getDocFromServer(trnRef);
-      } catch {
-        existingSnap = await getDoc(trnRef);
-      }
-      if (existingSnap.exists()) {
-        return {
-          transcript: { ...existingSnap.data(), id: existingSnap.id } as IssuedTranscript,
-          alreadyExisted: true,
-        };
-      }
-    } catch {
-      // Proceed to canonical creation
-    }
-
-    const cleanStudentName = (draft.studentName || 'Sportech Scholar').trim().slice(0, 120);
-    const issuedAt = draft.issuedAt || new Date().toISOString();
-    const securityFingerprint = computeTranscriptSecurityFingerprint({
-      verificationId,
-      userId: verifiedUserId,
-      transcriptType: draft.transcriptType,
-      studentName: cleanStudentName,
-      issuedAt,
-      cgpa: draft.cgpa,
-      courses: draft.courses,
-    });
-
-    const payload: IssuedTranscript = cleanFirestorePayload({
-      ...draft,
-      id: verificationId,
-      verificationId,
-      userId: verifiedUserId,
-      studentName: cleanStudentName,
-      status: 'active',
-      issuedAt,
-      issuedBy: draft.issuedBy || 'system_transcript',
-      issuedByUid: auth.currentUser?.uid || draft.issuedByUid || verifiedUserId,
-      securityFingerprint,
-    });
-
-    try {
-      await setDoc(trnRef, payload);
-      return { transcript: payload, alreadyExisted: false };
-    } catch (err) {
-      try {
-        const retrySnap = await getDocFromServer(trnRef);
-        if (retrySnap.exists()) {
-          return {
-            transcript: { ...retrySnap.data(), id: retrySnap.id } as IssuedTranscript,
-            alreadyExisted: true,
-          };
-        }
-      } catch {
-        // Fall through
-      }
-      handleFirestoreError(err, OperationType.CREATE, `transcripts/${verificationId}`);
-    }
-  },
-
-  async verifyTranscriptById(
-    rawInput: string,
-    verifierType: TranscriptVerificationLog['verifierType'] = 'manual_id'
-  ): Promise<TranscriptVerificationResult> {
-    const cleanId = normalizeTranscriptId(rawInput);
-
-    if (!cleanId || !isValidTranscriptIdFormat(cleanId)) {
-      return {
-        status: 'invalid_format',
-        transcript: null,
-        checkedId: cleanId || (rawInput || '').trim(),
-        integrityValid: false,
-        message:
-          'Invalid Transcript ID format. Authentic Sportech transcripts follow SPT-TRN-(PRT|FUL)-XXXXXXXX-XXXXXXXX.',
-      };
-    }
-
-    const trnRef = doc(db, 'transcripts', cleanId);
-    let snap;
-    try {
-      try {
-        snap = await getDocFromServer(trnRef);
-      } catch {
-        snap = await getDoc(trnRef);
-      }
-    } catch (err) {
-      handleFirestoreError(err, OperationType.GET, `transcripts/${cleanId}`);
-    }
-
-    if (!snap.exists()) {
-      return {
-        status: 'not_found',
-        transcript: null,
-        checkedId: cleanId,
-        integrityValid: false,
-        message:
-          'No academic transcript matching this ID exists in the official Sportech Education registry.',
-      };
-    }
-
-    const transcript = { ...snap.data(), id: snap.id } as IssuedTranscript;
-    const expectedCanonicalId = buildTranscriptVerificationId({
-      transcriptType: transcript.transcriptType,
-      userId: transcript.userId,
-      scopeCourseId: transcript.scopeCourseId,
-      courses: transcript.courses,
-    });
-    const expectedFingerprint = computeTranscriptSecurityFingerprint({
-      verificationId: transcript.verificationId,
-      userId: transcript.userId,
-      transcriptType: transcript.transcriptType,
-      studentName: transcript.studentName,
-      issuedAt: transcript.issuedAt,
-      cgpa: transcript.cgpa,
-      courses: transcript.courses,
-    });
-
-    const integrityValid =
-      transcript.id === cleanId &&
-      transcript.verificationId === cleanId &&
-      expectedCanonicalId === cleanId &&
-      transcript.securityFingerprint === expectedFingerprint;
-
-    if (!integrityValid) {
-      return {
-        status: 'tampered',
-        transcript,
-        checkedId: cleanId,
-        integrityValid: false,
-        message:
-          'Security checksum mismatch detected. This transcript record failed Sportech anti-tamper verification.',
-      };
-    }
-
-    try {
-      const logId = `ver_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-      const logPayload: TranscriptVerificationLog = {
-        id: logId,
-        transcriptId: cleanId,
-        verifiedAt: new Date().toISOString(),
-        outcome: transcript.status === 'revoked' ? 'revoked' : 'active',
-        verifierType,
-      };
-      void setDoc(doc(db, 'transcripts', cleanId, 'verifications', logId), logPayload).catch(() => {});
-    } catch {
-      // Non-blocking audit write
-    }
-
-    if (transcript.status === 'revoked') {
-      return {
-        status: 'revoked',
-        transcript,
-        checkedId: cleanId,
-        integrityValid: true,
-        message:
-          transcript.revokedReason ||
-          'This academic transcript has been officially revoked by Sportech Education Administration.',
-      };
-    }
-
-    return {
-      status: 'valid',
-      transcript,
-      checkedId: cleanId,
-      integrityValid: true,
-      message: `Authentic & active ${
-        transcript.transcriptType === 'full' ? 'Full' : 'Partial'
-      } Academic Transcript confirmed in the official Sportech Education registry.`,
-    };
-  },
-
   async getUserTranscripts(userId: string): Promise<IssuedTranscript[]> {
     const authUid = auth.currentUser?.uid;
     if (!authUid || authUid !== userId) return [];
@@ -5880,6 +5506,23 @@ export const educationService = {
     }
   },
 };
+
+export interface CertificateSigner {
+  /** 1 is on the left, 2 on the right. */
+  slot: number;
+  fullName: string;
+  jobTitle: string;
+  /** A PNG as a data address. */
+  signature: string;
+}
+type SignerRow = { slot: number; full_name: string; job_title: string; signature: string };
+const toSigner = (r: SignerRow): CertificateSigner => ({ slot: r.slot, fullName: r.full_name, jobTitle: r.job_title, signature: r.signature });
+
+function documentRow<T>(collectionName: 'certificates' | 'transcripts', row: Record<string, unknown> | Record<string, unknown>[] | null): T {
+  const one = Array.isArray(row) ? row[0] : row;
+  if (!one) throw new Error('The document could not be made. Please try again.');
+  return fromRow<T>(resolveCollection([collectionName]).spec, one);
+}
 
 function sortLiveSessions(list: LiveLectureSession[]): LiveLectureSession[] {
   const rank: Record<LiveSessionStatus, number> = {

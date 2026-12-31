@@ -1304,6 +1304,10 @@ export interface IssuedCertificate {
   issuedAt: string;
   issuedBy: 'system_completion' | 'admin';
   issuedByUid?: string;
+  /** Who signed it (certificate_signers). */
+  signerIds?: string[];
+  /** The learner lets anyone who checks the document see the marks. */
+  showMarks?: boolean;
   securityFingerprint: string;
   revokedAt?: string;
   revokedByUid?: string;
@@ -1321,12 +1325,37 @@ export interface CertificateVerificationLog {
   verifierType: 'qr_scan' | 'manual_id' | 'admin_audit';
 }
 
-export interface CertificateVerificationResult {
-  status: 'valid' | 'revoked' | 'not_found' | 'invalid_format' | 'tampered';
-  certificate: IssuedCertificate | null;
-  checkedId: string;
-  integrityValid: boolean;
-  message: string;
+/** What anyone learns with the number of a certificate or transcript. The marks only when the learner allows it. */
+export interface CheckedDocument {
+  kind: 'course' | 'module' | 'transcript';
+  number: string;
+  status: CertificateRecordStatus;
+  name: string;
+  course: string;
+  module?: string;
+  moduleCode?: string;
+  moduleTerm?: string;
+  serviceId: ServiceId;
+  issuedAt: string;
+  revokedAt?: string;
+  percent?: number;
+  letter?: string;
+  gpa?: number;
+  standing?: string;
+  modules?: TranscriptModuleEntry[];
+}
+
+/** One line of a transcript: a module, or a part that stands in no module. */
+export interface TranscriptModuleEntry {
+  number: string;
+  title: string;
+  code?: string;
+  /** "Year 1, Semester 1" */
+  term?: string;
+  percent?: number;
+  letter: string;
+  gradePoint?: number;
+  parts?: { number: string; title: string; percent?: number }[];
 }
 
 export type TranscriptType = 'partial' | 'full';
@@ -1365,6 +1394,7 @@ export interface TranscriptCourseEntry {
   courseGpa?: number;
   courseStanding?: string;
   units: TranscriptUnitGradeEntry[];
+  modules?: TranscriptModuleEntry[];
 }
 
 export interface IssuedTranscript {
@@ -1389,6 +1419,10 @@ export interface IssuedTranscript {
   issuedAt: string;
   issuedBy: 'system_transcript' | 'admin';
   issuedByUid?: string;
+  /** Who signed it (certificate_signers). */
+  signerIds?: string[];
+  /** The learner lets anyone who checks the document see the marks. */
+  showMarks?: boolean;
   securityFingerprint: string;
   revokedAt?: string;
   revokedByUid?: string;
@@ -1404,14 +1438,6 @@ export interface TranscriptVerificationLog {
   verifiedAt: string;
   outcome: 'active' | 'revoked';
   verifierType: 'qr_scan' | 'manual_id' | 'admin_audit';
-}
-
-export interface TranscriptVerificationResult {
-  status: 'valid' | 'revoked' | 'not_found' | 'invalid_format' | 'tampered';
-  transcript: IssuedTranscript | null;
-  checkedId: string;
-  integrityValid: boolean;
-  message: string;
 }
 
 // ==========================================

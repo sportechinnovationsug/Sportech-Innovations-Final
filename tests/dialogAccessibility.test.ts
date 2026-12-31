@@ -21,8 +21,7 @@ const WINDOWS = [
   'src/components/shop/ShopOrderConfirmationModal.tsx',
   'src/components/shop/ShopProductDetailModal.tsx',
   'src/components/education/CourseUnitOrderModal.tsx',
-  'src/components/education/TranscriptModal.tsx',
-  'src/components/education/CertificateAwardModal.tsx',
+  'src/components/education/DocumentModal.tsx',
   'src/components/talks/SportechTalkPlayerModal.tsx',
   'src/components/talks/TalkShowcaseLightboxModal.tsx',
 ];

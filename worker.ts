@@ -1,3 +1,4 @@
+import { badgeIssuer, makeBadge, publicBadgeKey, readBadgeCertificate } from './src/utils/openBadge';
 import { readSiteStatus } from './src/utils/siteStatus';
 import { sendQueuedEmails } from './src/utils/emailQueue';
 import { PUBLIC_SITE_ORIGIN } from './src/utils/siteOrigin';
@@ -90,6 +91,8 @@ export interface WorkerEnv {
   SUPABASE_SECRET_KEY?: string;
   /** Google app password for the order and course emails (task 10.6b). A Worker secret. */
   GMAIL_APP_PASSWORD?: string;
+  /** The private key of the digital badges (a JWK). A Worker secret. */
+  BADGE_SIGNING_KEY?: string;
   /** Remembers which site problem the owner was told about (KV, task 10.6c). */
   SITE_MEMORY?: AlertMemory;
   /**
@@ -1049,6 +1052,40 @@ export async function handleWorkerRequest(
         return jsonResponse({ ok: true, ...result }, 200, allowedOrigin);
       } catch (err) {
         return payError(err);
+      }
+    }
+
+    // Digital badges for certificates (Open Badges 3.0)
+    if (url.pathname === '/api/badges/key' || url.pathname === '/api/badges/issuer') {
+      if (request.method !== 'GET') return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, { Allow: 'GET' });
+      const key = publicBadgeKey(env.BADGE_SIGNING_KEY);
+      if (!key) return jsonResponse({ ok: false, error: 'Digital badges are not set up yet.' }, 503, allowedOrigin);
+      return jsonResponse(url.pathname.endsWith('/key') ? { ...key, kid: `${url.origin}/api/badges/key` } : badgeIssuer(url.origin), 200, '*');
+    }
+    if (url.pathname === '/api/badges/make') {
+      if (request.method !== 'POST') return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, { Allow: 'POST' });
+      const originCheck = validateApiOriginAndCsrf({ method: 'POST', headers: request.headers, requestOrigin: url.origin, extraTrustedOrigins: extraOrigins, requireJsonOnMutation: true });
+      if (!originCheck.ok) return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+      const rate = await checkRate(env.RL_GENERAL, { ip: resolveWorkerClientIp(request), route: 'badges', limit: 10, windowMs: 60_000 });
+      if (!rate.allowed) {
+        return jsonResponse({ ok: false, error: 'Too many requests. Please wait a minute.' }, 429, allowedOrigin, { 'Retry-After': String(Math.max(1, rate.retryAfterSeconds)) });
+      }
+      const who = await verifyToken(request.headers);
+      if (!who.valid) return jsonResponse({ ok: false, error: 'Please sign in first.' }, 401, allowedOrigin);
+      const parsed = parseAndValidateJsonText(await request.text(), { maxBytes: 256, maxDepth: 1, maxKeys: 1, maxStringLength: 80, allowedTopLevelKeys: ['number'] });
+      if (!parsed.ok) return jsonResponse({ ok: false, error: parsed.error }, parsed.status, allowedOrigin);
+      const number = String((parsed.data as Record<string, unknown>).number || '');
+      if (!/^SPT-[A-Z0-9-]{8,60}$/.test(number)) return jsonResponse({ ok: false, error: 'This number is not right.' }, 400, allowedOrigin);
+      if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY || !publicBadgeKey(env.BADGE_SIGNING_KEY)) {
+        return jsonResponse({ ok: false, error: 'Digital badges are not set up yet.' }, 503, allowedOrigin);
+      }
+      try {
+        const cert = await readBadgeCertificate({ number, uid: who.uid, authorization: request.headers.get('Authorization') || '', supabaseUrl: env.SUPABASE_URL, apiKey: env.SUPABASE_PUBLISHABLE_KEY, fetcher: deps.statusFetch || fetch });
+        if (!cert) return jsonResponse({ ok: false, error: 'This certificate was not found.' }, 404, allowedOrigin);
+        if (cert.status !== 'active') return jsonResponse({ ok: false, error: 'This certificate was cancelled.' }, 409, allowedOrigin);
+        return jsonResponse({ ok: true, badge: await makeBadge(cert, who.emailVerified ? who.email : undefined, url.origin, env.BADGE_SIGNING_KEY) }, 200, allowedOrigin);
+      } catch {
+        return jsonResponse({ ok: false, error: 'The badge could not be made. Please try again.' }, 502, allowedOrigin);
       }
     }
 
