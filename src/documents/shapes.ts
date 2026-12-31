@@ -29,6 +29,13 @@ export interface Picture {
   height: number;
 }
 
+/** The milky texture with water drops of the sign-in window (MilkTexture), as pictures of the right shape. */
+export interface Textures {
+  field?: string | null;
+  page?: string | null;
+  head?: string | null;
+}
+
 export const PT = 25.4 / 72;
 
 /** The colours of the app (src/index.css). */
@@ -40,6 +47,8 @@ export const INK = {
   blueSoft: '#E4E9F7',
   grey: '#5E6168',
   border: '#DEDED6',
+  /** Lines on the milky texture. */
+  milkLine: '#CFCFC7',
   green: '#10803F',
   red: '#D21F2B',
 };

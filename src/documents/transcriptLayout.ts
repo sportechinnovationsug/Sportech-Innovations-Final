@@ -2,7 +2,7 @@ import type { IssuedTranscript, TranscriptModuleEntry } from '../types';
 import { ACADEMY_CERTIFICATE_THEMES } from '../utils/certificateConfig';
 import { TRANSCRIPT_GRADING_LEGEND } from '../utils/transcriptConfig';
 import { OWN_DOCUMENT_NOTE, band, documentDate, logoDisc, signatures, wordmark, type DocumentExtras } from './certificateLayout';
-import { INK, fitText, pitchLines, tinyLine, wrapText, type PaperPage, type Shape } from './shapes';
+import { INK, fitText, tinyLine, wrapText, type PaperPage, type Shape } from './shapes';
 
 const LEFT = 12;
 const WIDTH = 186;
@@ -50,14 +50,16 @@ export function transcriptPages(tr: IssuedTranscript, extras: DocumentExtras): P
   newPage();
   // The head
   shapes.push(
-    { kind: 'rect', x: 8, y: 8, w: 194, h: 47, r: 7, fill: INK.black },
-    ...pitchLines(11, 11, 188, 41, '#444444', 0.3, false),
-    { kind: 'rect', x: 16, y: 16, w: 122, h: 31, fill: INK.black },
-    wordmark(18, 23.5, 42, INK.white),
-    { kind: 'text', x: 62.5, y: 23.5, text: 'Education', size: 9.5, weight: 600, color: INK.white },
-    { kind: 'text', x: 18, y: 36.5, text: 'Academic transcript', size: 23, weight: 800, color: INK.white },
-    { kind: 'text', x: 18, y: 43.5, text: theme.academyDefaultName, size: 9.5, weight: 400, color: INK.white },
-    ...logoDisc(181, 31.5, 14, extras.logo, theme.shortCode)
+    extras.textures?.head ? { kind: 'image', x: 8, y: 8, w: 194, h: 47, href: extras.textures.head } : { kind: 'rect', x: 8, y: 8, w: 194, h: 47, r: 7, fill: INK.milk },
+    { kind: 'rect', x: 8, y: 8, w: 194, h: 47, r: 7, stroke: INK.border, line: 0.3 },
+    { kind: 'rect', x: 11, y: 11, w: 188, h: 41, r: 4.5, stroke: INK.milkLine, line: 0.3 },
+    { kind: 'circle', x: 181, y: 31.5, r: 17, stroke: INK.milkLine, line: 0.3 },
+    wordmark(18, 23.5, 42, INK.black),
+    { kind: 'text', x: 62.5, y: 23.5, text: 'Education', size: 9.5, weight: 600, color: INK.black },
+    { kind: 'text', x: 18, y: 36.5, text: 'Academic transcript', size: 23, weight: 800, color: INK.black },
+    { kind: 'text', x: 18, y: 43.5, text: theme.academyDefaultName, size: 9.5, weight: 400, color: INK.black },
+    ...logoDisc(181, 31.5, 14, extras.logo, theme.shortCode),
+    { kind: 'circle', x: 181, y: 31.5, r: 14, stroke: INK.blue, line: 0.6 }
   );
   if (extras.isSample) shapes.push(...band(160, 27, 'Sample, not valid', INK.grey, measure));
   else if (tr.status === 'revoked') shapes.push(...band(160, 27, 'Cancelled, not valid', INK.red, measure));

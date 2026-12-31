@@ -12,7 +12,7 @@ import { generateCertificateQrDataUrl, generateTranscriptQrDataUrl } from '../..
 import { buildCertificateSharePayload, buildTranscriptSharePayload } from '../../utils/shareHelpers';
 import { getSiteHostLabel } from '../../utils/siteOrigin';
 import { ShareButton } from '../common/ShareButton';
-import { loadAcademyLogo, loadMeasure, loadPicture } from '../../documents/assets';
+import { loadAcademyLogo, loadMeasure, loadPicture, loadTextures } from '../../documents/assets';
 import { badgeFile, linkedInAddress } from '../../documents/badgeImage';
 import { certificatePage, documentDate, type DocumentExtras } from '../../documents/certificateLayout';
 import { transcriptPages } from '../../documents/transcriptLayout';
@@ -65,26 +65,28 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
   const [marks, setMarks] = useState(Boolean(doc.showMarks));
   const [printing, setPrinting] = useState(false);
   const isTranscript = Boolean(transcript);
+  const kind = transcript ? 'transcript' : certificate?.moduleTitle ? 'module' : 'course';
   const sampleSigners = sample?.signers;
   const isSample = Boolean(sample);
 
   useEffect(() => {
     let active = true;
     const load = async () => {
-      const [measure, logo, qr, signers] = await Promise.all([
+      const [measure, logo, qr, signers, textures] = await Promise.all([
         loadMeasure(),
         loadAcademyLogo(serviceId, brand),
         (isTranscript ? generateTranscriptQrDataUrl : generateCertificateQrDataUrl)(number, { width: 480, darkColor: '#000000' }).catch(() => null),
         isSample ? sampleSigners || [] : educationService.getDocumentSigners(number),
+        loadTextures(kind),
       ]);
       const withPictures = await Promise.all(signers.map(async (s) => ({ ...s, picture: await loadPicture(s.signature) })));
-      if (active) setExtras({ measure, logo, qr, signers: withPictures, site: getSiteHostLabel(), isSample });
+      if (active) setExtras({ textures, measure, logo, qr, signers: withPictures, site: getSiteHostLabel(), isSample });
     };
     load().catch((err) => active && setProblem(getReadableErrorMessage(err, 'The document could not be shown. Please close it and try again.')));
     return () => {
       active = false;
     };
-  }, [number, serviceId, brand, isTranscript, isSample, sampleSigners]);
+  }, [number, serviceId, brand, isTranscript, kind, isSample, sampleSigners]);
 
   const pages = useMemo(() => (extras ? (certificate ? [certificatePage(certificate, extras)] : transcriptPages(transcript!, extras)) : null), [certificate, transcript, extras]);
 

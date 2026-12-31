@@ -25,7 +25,7 @@ function pathOps(d: string, x: number, y: number, k: number): { op: string; c: n
 function paint(doc: jsPDF, s: Shape): void {
   if (s.kind === 'image') {
     // Pictures that are the same are stored once.
-    doc.addImage(s.href, 'PNG', s.x, s.y, s.w, s.h, undefined, 'FAST');
+    doc.addImage(s.href, s.href.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG', s.x, s.y, s.w, s.h, undefined, 'FAST');
     return;
   }
   if (s.kind === 'text') {

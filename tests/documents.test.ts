@@ -41,8 +41,12 @@ test('a certificate has the name with its own letters, the date in Uganda and th
 test('the certificate of a module says that it is not the whole course, and has another colour', () => {
   const page = certificatePage(moduleCert, extras);
   assert.match(words([page]).join(' '), /Certificate of module completion.*One module of the course ICT Diploma, not the whole course/s);
-  const field = (p: PaperPage) => p.shapes.find((s) => s.kind === 'rect' && s.h === 194);
-  assert.notDeepEqual(field(page), field(certificatePage(cert, extras)));
+  const has = (p: PaperPage, color: string) => p.shapes.some((s) => s.kind === 'rect' && s.h === 194 && s.fill === color);
+  assert.ok(has(page, '#245BFF'));
+  assert.ok(!has(certificatePage(cert, extras), '#245BFF'));
+  const pictures = (c: IssuedCertificate) => certificatePage(c, { ...extras, textures: { field: 'data:field', page: 'data:page' } }).shapes.flatMap((s) => (s.kind === 'image' ? [s.href] : []));
+  assert.ok(pictures(moduleCert).includes('data:page') && !pictures(moduleCert).includes('data:field'));
+  assert.ok(pictures(cert).includes('data:field') && !pictures(cert).includes('data:page'));
 });
 
 test('very long names and titles stay on the page and are never cut', () => {

@@ -1,7 +1,7 @@
 import type { IssuedCertificate } from '../types';
 import { ACADEMY_CERTIFICATE_THEMES } from '../utils/certificateConfig';
 import { certificateSubcategory } from '../utils/educationLevels';
-import { INK, PT, fitText, pitchLines, seal, tinyLine, wrapText, type Measure, type PaperPage, type Picture, type Shape } from './shapes';
+import { INK, PT, fitText, pitchLines, seal, tinyLine, wrapText, type Measure, type PaperPage, type Picture, type Shape, type Textures } from './shapes';
 import { WORDMARK } from './wordmark';
 
 export interface DocumentSigner {
@@ -18,6 +18,7 @@ export interface DocumentExtras {
   site: string;
   signers: DocumentSigner[];
   measure: Measure;
+  textures?: Textures;
   /** Only a picture of how it looks, in the admin pages. */
   isSample?: boolean;
 }
@@ -73,23 +74,35 @@ export function band(x: number, y: number, text: string, color: string, measure:
   ];
 }
 
-/** An A4 page, lying. The certificate of a course has a black field, that of one module a blue one. */
+/**
+ * An A4 page, lying. The certificate of a course has a field with the milky texture on a white page; that of one module
+ * a blue field on a page with the texture.
+ */
 export function certificatePage(cert: IssuedCertificate, extras: DocumentExtras): PaperPage {
   const { measure } = extras;
   const theme = ACADEMY_CERTIFICATE_THEMES[cert.serviceId] || ACADEMY_CERTIFICATE_THEMES['coach-education'];
   const isModule = Boolean(cert.moduleTitle);
-  const field = isModule ? INK.blue : INK.black;
+  const onField = isModule ? INK.white : INK.black;
+  const accent = isModule ? INK.blue : INK.black;
+  const { page, field } = extras.textures || {};
   const shapes: Shape[] = [
-    { kind: 'rect', x: 0, y: 0, w: 297, h: 210, fill: INK.milk },
+    { kind: 'rect', x: 0, y: 0, w: 297, h: 210, fill: isModule ? INK.milk : INK.white },
+    ...(isModule && page ? [{ kind: 'image', x: 0, y: 0, w: 297, h: 210, href: page } as Shape] : []),
     // The field with the brand
-    { kind: 'rect', x: 8, y: 8, w: 78, h: 194, r: 7, fill: field },
-    ...pitchLines(12, 12, 70, 186, isModule ? '#7C9DFF' : '#444444', 0.35, false),
-    wordmark(21, 60, 52, INK.white),
-    { kind: 'text', x: 47, y: 66.2, text: 'Education', size: 10, weight: 600, color: INK.white, align: 'center' },
+    ...(isModule
+      ? [{ kind: 'rect', x: 8, y: 8, w: 78, h: 194, r: 7, fill: INK.blue } as Shape]
+      : [
+          field ? ({ kind: 'image', x: 8, y: 8, w: 78, h: 194, href: field } as Shape) : ({ kind: 'rect', x: 8, y: 8, w: 78, h: 194, r: 7, fill: INK.milk } as Shape),
+          { kind: 'rect', x: 8, y: 8, w: 78, h: 194, r: 7, stroke: INK.border, line: 0.3 } as Shape,
+        ]),
+    ...pitchLines(12, 12, 70, 186, isModule ? '#7C9DFF' : INK.milkLine, 0.35, false),
+    wordmark(21, 60, 52, onField),
+    { kind: 'text', x: 47, y: 66.2, text: 'Education', size: 10, weight: 600, color: onField, align: 'center' },
     ...logoDisc(47, 105, 18.5, extras.logo, theme.shortCode),
+    ...(isModule ? [] : [{ kind: 'circle', x: 47, y: 105, r: 18.5, stroke: INK.blue, line: 0.7 } as Shape]),
   ];
   const academy = wrapText(theme.academyDefaultName, 60, 11, 800, measure);
-  academy.forEach((text, i) => shapes.push({ kind: 'text', x: 47, y: 134.5 + i * 5, text, size: 11, weight: 800, color: INK.white, align: 'center' }));
+  academy.forEach((text, i) => shapes.push({ kind: 'text', x: 47, y: 134.5 + i * 5, text, size: 11, weight: 800, color: onField, align: 'center' }));
 
   // The code stands in the penalty area
   if (extras.qr) {
@@ -97,8 +110,8 @@ export function certificatePage(cert: IssuedCertificate, extras: DocumentExtras)
   }
   const number = fitText(cert.verificationId, 64, 1, [7.4, 6.8, 6.2], 600, measure);
   shapes.push(
-    { kind: 'text', x: 47, y: 160.5, text: 'Scan to check', size: 9, weight: 800, color: INK.white, align: 'center' },
-    { kind: 'text', x: 47, y: 165.5, text: number.lines.join(''), size: number.size, weight: 600, color: INK.white, align: 'center' }
+    { kind: 'text', x: 47, y: 160.5, text: 'Scan to check', size: 9, weight: 800, color: onField, align: 'center' },
+    { kind: 'text', x: 47, y: 165.5, text: number.lines.join(''), size: number.size, weight: 600, color: onField, align: 'center' }
   );
 
   // The words
@@ -135,7 +148,7 @@ export function certificatePage(cert: IssuedCertificate, extras: DocumentExtras)
   if (typeof cert.approvedScorePercent === 'number') facts.push(['Result', `${cert.approvedScorePercent}%${cert.approvedGradeLetter ? `, grade ${cert.approvedGradeLetter}` : ''}`]);
   if (cert.level && cert.level !== 'All Levels') facts.push(['Level', cert.level]);
   const cardY = Math.max(y + 1, 125);
-  shapes.push({ kind: 'rect', x, y: cardY, w: width, h: 19, r: 5, fill: INK.white, stroke: INK.border, line: 0.25 });
+  shapes.push({ kind: 'rect', x, y: cardY, w: width, h: 19, r: 5, fill: isModule ? INK.white : INK.milk, stroke: INK.border, line: 0.25 });
   const cell = width / facts.length;
   facts.forEach(([label, value], i) => {
     const left = x + 6 + i * cell;
@@ -146,7 +159,7 @@ export function certificatePage(cert: IssuedCertificate, extras: DocumentExtras)
   });
 
   shapes.push(...signatures(x, 174, 138, extras));
-  shapes.push(...seal(268, 171, 16, 'SPORTECH EDUCATION • KAMPALA, UGANDA • ', field, measure), wordmark(259, 172.1, 18, INK.white));
+  shapes.push(...seal(268, 171, 16, 'SPORTECH EDUCATION • KAMPALA, UGANDA • ', accent, measure), wordmark(259, 172.1, 18, INK.white));
 
   const note = wrapText(OWN_DOCUMENT_NOTE, width, 7, 400, measure);
   note.forEach((text, i) => shapes.push({ kind: 'text', x, y: 194.5 + i * 3, text, size: 7, weight: 400, color: INK.grey }));

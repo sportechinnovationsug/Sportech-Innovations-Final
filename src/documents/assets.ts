@@ -1,7 +1,7 @@
 import { type BrandingConfig, type ServiceBranding, clampLogoOffset, clampLogoScale } from '../utils/branding';
 import { resolveCertificateBranding } from '../utils/certificateConfig';
 import type { ServiceId } from '../types';
-import { PT, type FontWeight, type Measure, type Picture } from './shapes';
+import { PT, type FontWeight, type Measure, type Picture, type Textures } from './shapes';
 
 /** Plus Jakarta Sans (SIL Open Font License), with the letters of African and European names. */
 export const DOCUMENT_FONTS: { weight: FontWeight; url: string }[] = [
@@ -83,4 +83,32 @@ async function loadLogo(brand: ServiceBranding): Promise<Picture | null> {
 export async function loadAcademyLogo(serviceId: ServiceId, override?: BrandingConfig): Promise<Picture | null> {
   const { academy, global } = resolveCertificateBranding(serviceId, override);
   return (await loadLogo(academy)) || loadLogo(global);
+}
+
+const textureCache = new Map<string, Promise<string | null>>();
+const texture = (name: string): Promise<string | null> => {
+  const known = textureCache.get(name);
+  if (known) return known;
+  const loading = fetch(`/assets/documents/${name}.jpg`)
+    .then((res) => (res.ok ? res.blob() : Promise.reject(new Error('no texture'))))
+    .then((blob) => new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('no texture'));
+      reader.readAsDataURL(blob);
+    }))
+    .catch(() => {
+      // Without the picture the document has the plain colour. Next time it is tried again.
+      textureCache.delete(name);
+      return null;
+    });
+  textureCache.set(name, loading);
+  return loading;
+};
+
+/** Only the pictures that the document needs. */
+export async function loadTextures(kind: 'course' | 'module' | 'transcript'): Promise<Textures> {
+  if (kind === 'course') return { field: await texture('texture-field') };
+  if (kind === 'module') return { page: await texture('texture-page') };
+  return { head: await texture('texture-head') };
 }
