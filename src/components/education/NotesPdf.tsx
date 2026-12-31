@@ -4,17 +4,20 @@ import { ChevronDown, Clock, Download, FileText, Loader2, Printer, X } from 'luc
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { useReadingLook } from '../../hooks/useReadingLook';
-import { loadMeasure, loadTextures } from '../../documents/assets';
+import { loadMeasure, loadNoteLogos, loadTextures, type NoteLogos } from '../../documents/assets';
 import { notePages, type NoteDoc, type NoteLook } from '../../documents/notesLayout';
 import { PaperView } from '../../documents/PaperView';
 import type { Measure, Textures } from '../../documents/shapes';
 import { minutesLabel, pagesLabel, studyMinutes } from '../../utils/noteText';
+import type { ServiceId } from '../../types';
 import type { NotePart } from '../../utils/studyParts';
 import { NoteText, ReadingLookBar } from './NoteText';
 import { ReadMark, useNoteReading } from './NoteReader';
 
 /** Where the notes stand in the course. */
 export interface NotePlace {
+  /** The academy, for its logo behind the text. */
+  serviceId: ServiceId;
   course: string;
   module: string;
   subModule: string;
@@ -133,7 +136,7 @@ export const NotesPdfList: React.FC<{ notes: NotePart[]; place: NotePlace; isRea
 /** The pages of a PDF, with the choices for easier reading, and the buttons to keep or print it. */
 export const NotesPdfModal: React.FC<{ parts: NotePart[]; isWholeTopic: boolean; place: NotePlace; isRead: (id: string) => boolean; onRead?: (id: string) => void; onClose: () => void }> = ({ parts, isWholeTopic, place, isRead, onRead, onClose }) => {
   const [look, setLook] = useReadingLook();
-  const [tools, setTools] = useState<{ measure: Measure; textures: Textures } | null>(null);
+  const [tools, setTools] = useState<{ measure: Measure; textures: Textures; logos: NoteLogos } | null>(null);
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const [printing, setPrinting] = useState(false);
@@ -142,13 +145,13 @@ export const NotesPdfModal: React.FC<{ parts: NotePart[]; isWholeTopic: boolean;
 
   useEffect(() => {
     let active = true;
-    Promise.all([loadMeasure(), loadTextures('note')])
-      .then(([measure, textures]) => active && setTools({ measure, textures }))
+    Promise.all([loadMeasure(), loadTextures('note'), loadNoteLogos(place.serviceId)])
+      .then(([measure, textures, logos]) => active && setTools({ measure, textures, logos }))
       .catch((err) => active && setProblem(getReadableErrorMessage(err, 'The PDF could not be shown. Please close it and try again.')));
     return () => {
       active = false;
     };
-  }, []);
+  }, [place.serviceId]);
   const pages = useMemo(() => (tools ? notePages(doc, look, tools) : null), [doc, look, tools]);
 
   // On paper always white: a black page costs a lot of ink.

@@ -129,8 +129,8 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
   const moduleTitle = module?.title || '';
   const topicNames = JSON.stringify((lesson.topics || []).map((t, i) => ({ id: t.id, number: partNumber(number, i), title: t.title })));
   const place = useMemo<NotePlace>(
-    () => ({ course: courseTitle || course?.title || '', module: moduleTitle, subModule: [number, lesson.title].filter(Boolean).join(' '), topics: JSON.parse(topicNames) }),
-    [courseTitle, course?.title, moduleTitle, number, lesson.title, topicNames]
+    () => ({ serviceId: course?.serviceId || 'coach-education', course: courseTitle || course?.title || '', module: moduleTitle, subModule: [number, lesson.title].filter(Boolean).join(' '), topics: JSON.parse(topicNames) }),
+    [course?.serviceId, courseTitle, course?.title, moduleTitle, number, lesson.title, topicNames]
   );
   const reader = (id: string) => {
     const i = notes.findIndex((n) => n.id === id);

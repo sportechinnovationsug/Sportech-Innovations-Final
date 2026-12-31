@@ -1,4 +1,5 @@
 import { minutesLabel, readNote, runsText, studyMinutes, type NoteBlock, type Run } from '../utils/noteText';
+import type { NoteLogos } from './assets';
 import { INK, PT, pitchLines, wrapText, type FontWeight, type Measure, type PaperPage, type Shape, type Textures } from './shapes';
 import { WORDMARK } from './wordmark';
 
@@ -40,7 +41,7 @@ const PAGE = { w: 148, h: 210 };
 const LEFT = 13;
 const WIDTH = PAGE.w - LEFT * 2;
 const TOP = 14;
-const BOTTOM = 192;
+const BOTTOM = 184;
 
 const SIZES: Record<NoteSize, { body: number; heading: number; title: number; small: number }> = {
   normal: { body: 13, heading: 15.5, title: 21, small: 10 },
@@ -139,9 +140,9 @@ interface Piece {
 }
 
 /** With a little less room between the paragraphs a note often needs one page less. The letters and the lines never change. */
-export function notePages(doc: NoteDoc, look: NoteLook, extras: { measure: Measure; textures?: Textures }): PaperPage[] {
+export function notePages(doc: NoteDoc, look: NoteLook, extras: { measure: Measure; textures?: Textures; logos?: NoteLogos | null }): PaperPage[] {
   const cover = doc.cover ? layout({ ...doc, parts: [] }, look, extras, 1, doc.parts) : [];
-  return numbered([...cover, ...doc.parts.flatMap((p) => best({ ...doc, cover: undefined, parts: [p] }, look, extras))], look, extras.measure);
+  return numbered([...cover, ...doc.parts.flatMap((p) => best({ ...doc, cover: undefined, parts: [p] }, look, extras))], look, extras);
 }
 
 const best = (doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePages>[2]): PaperPage[] =>
@@ -404,8 +405,9 @@ function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePage
   return pages.map((p) => ({ width: PAGE.w, height: PAGE.h, shapes: p.shapes, name: p.name }));
 }
 
-/** The line, the name and the page number at the foot. */
-function numbered(pages: PaperPage[], look: NoteLook, measure: Measure): PaperPage[] {
+/** What every page has: the faint logo of the academy behind the text, and at the foot the name, the page number, the two logos and the owner. */
+function numbered(pages: PaperPage[], look: NoteLook, { measure, logos }: Parameters<typeof notePages>[2]): PaperPage[] {
+  const owner = `© ${new Date().getFullYear()} Sportech Innovations. All rights reserved.`;
   const C = NOTE_PAPERS[look.paper];
   pages.forEach((p, i) => {
     const size = 9;
@@ -417,10 +419,34 @@ function numbered(pages: PaperPage[], look: NoteLook, measure: Measure): PaperPa
       name = `${name}…`;
     }
     p.shapes.push(
-      { kind: 'line', x1: LEFT, y1: 196, x2: LEFT + WIDTH, y2: 196, stroke: C.accent, line: 0.5 },
-      { kind: 'text', x: LEFT, y: 201, text: name, size, weight: 400, color: C.soft },
-      { kind: 'text', x: LEFT + WIDTH, y: 201, text: right, size, weight: 600, color: C.ink, align: 'right' }
+      { kind: 'line', x1: LEFT, y1: 188, x2: LEFT + WIDTH, y2: 188, stroke: C.accent, line: 0.5 },
+      { kind: 'text', x: LEFT, y: 193, text: name, size, weight: 400, color: C.soft },
+      { kind: 'text', x: LEFT + WIDTH, y: 193, text: right, size, weight: 600, color: C.ink, align: 'right' }
     );
+    const isBlack = look.paper === 'black';
+    const mark = isBlack ? logos?.watermarkOnBlack : logos?.watermark;
+    if (mark) {
+      const k = 82 / Math.max(mark.width, mark.height);
+      const [w, h] = [mark.width * k, mark.height * k];
+      // Directly on the paper, so that the text, the boxes and the tables stand on top of it.
+      p.shapes.splice(1, 0, { kind: 'image', x: (PAGE.w - w) / 2, y: 118 - h / 2, w, h, href: mark.href });
+    }
+    // The logos are blue and red, so on a black page they stand on white.
+    const small = [logos?.innovations, logos?.education].flatMap((l) => {
+      if (!l) return [];
+      const k = Math.min(18 / l.width, 7.4 / l.height);
+      return [{ href: l.href, w: l.width * k, h: l.height * k }];
+    });
+    let x = LEFT;
+    if (isBlack && small.length) {
+      p.shapes.push({ kind: 'rect', x, y: 195.4, w: small.reduce((n, l) => n + l.w, 0) + (small.length - 1) * 3 + 4, h: 9.2, r: 2, fill: '#FFFFFF' });
+      x += 2;
+    }
+    for (const l of small) {
+      p.shapes.push({ kind: 'image', x, y: 200 - l.h / 2, w: l.w, h: l.h, href: l.href });
+      x += l.w + 3;
+    }
+    p.shapes.push({ kind: 'text', x: LEFT + WIDTH, y: 201.1, text: owner, size: 8.5, weight: 400, color: C.soft, align: 'right' });
   });
   return pages;
 }

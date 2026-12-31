@@ -76,3 +76,19 @@ test('the letters stand out well from every page colour', () => {
     assert.ok(contrast(c.headInk, c.head) >= 12, name);
   }
 });
+
+test('every page has the logo of the academy behind the text, and both brands and the owner at the foot', () => {
+  const pic = (href: string) => ({ href, width: 200, height: 200 });
+  const logos = { watermark: pic('mark'), watermarkOnBlack: pic('mark-black'), innovations: { href: 'inn', width: 300, height: 150 }, education: pic('edu') };
+  for (const look of LOOKS) {
+    const pages = notePages({ course: 'C', module: 'M', subModule: '1.1 Sub', parts: [{ number: '1.1.1.1', title: 'First', text: 'A sentence that goes on. '.repeat(150) }] }, look, { measure, logos });
+    assert.ok(pages.length > 2);
+    for (const p of pages) {
+      const mark = p.shapes[1];
+      assert.ok(mark.kind === 'image' && mark.href === (look.paper === 'black' ? 'mark-black' : 'mark'), 'directly on the paper');
+      const pictures = p.shapes.flatMap((s) => (s.kind === 'image' ? [s.href] : []));
+      assert.deepEqual(pictures.slice(-2), ['inn', 'edu']);
+      assert.match(words([p]), /© 20\d\d Sportech Innovations\. All rights reserved\./);
+    }
+  }
+});
