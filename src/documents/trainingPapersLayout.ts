@@ -70,7 +70,7 @@ const about = (l: TrainingLetter) => `${l.moduleTitle} at ${l.workplace}, ${l.to
 /** The form with the 40 marks of the workplace, and its opinion without marks. Two pages. */
 export function supervisorFormPages(letter: TrainingLetter, contact: LetterContact, extras: DocumentExtras): PaperPage[] {
   const one = sheet(letter, extras, 'Form of the supervisor', 'Page 1 of 2');
-  let y = one.who(51, about(letter)) + 1.5;
+  let y = one.who(49.5, about(letter)) + 1.5;
   y = one.block(LEFT, y, WIDTH, 'For the supervisor at the workplace: please fill in this form in the last week. Your marks are 40 of the 100 marks of this training. Write a number in each box, for example 3 or 3.5.', 9, 400) + 1.5;
   one.part(y, '1. Your marks');
   y += 9;
@@ -106,7 +106,7 @@ export function supervisorFormPages(letter: TrainingLetter, contact: LetterConta
   one.stamp(second, y - 2, half, 42);
 
   const two = sheet(letter, extras, 'Form of the supervisor', 'Page 2 of 2');
-  y = two.who(51, about(letter)) + 1.5;
+  y = two.who(49.5, about(letter)) + 1.5;
   y = two.block(LEFT, y, WIDTH, 'Your opinion carries no marks here. It helps the educator of Sportech to give the 45 marks for work performance and practical skills. An educator calls you about it.', 9, 400) + 1.5;
   two.part(y, '3. Your opinion');
   const cols = [['Very good', 96], ['Good', 124], ['Weak', 148], ['Not seen', 172]] as const;
@@ -147,7 +147,7 @@ export function logbookPages(letter: TrainingLetter, extras: DocumentExtras): Pa
   const days = workingDays(letter.from, letter.weeks * 5);
   const all = letter.weeks + 1;
   const cover = sheet(letter, extras, 'Logbook', `Page 1 of ${all}`);
-  let y = cover.who(51, about(letter)) + 2;
+  let y = cover.who(49.5, about(letter)) + 2;
   cover.field(LEFT, y, half, 'Department');
   cover.field(second, y, half, 'Name and telephone of the supervisor');
   y += 17;
@@ -184,10 +184,10 @@ export function logbookPages(letter: TrainingLetter, extras: DocumentExtras): Pa
   const weeks = Array.from({ length: letter.weeks }, (_, w) => {
     const s = sheet(letter, extras, `Logbook, week ${w + 1}`, `Page ${w + 2} of ${all}`);
     const week = days.slice(w * 5, w * 5 + 5);
-    let at = 50.5;
+    let at = 48.6;
     const n = fitText(letter.studentName, WIDTH, 1, [9.5, 8.5, 7.5, 6.5], 600, extras.measure);
     s.text(LEFT, at, n.lines.join(' '), n.size, 600, INK.black);
-    at += 3.5;
+    at += 3;
     const x = LEFT + 37;
     week.forEach((iso) => {
       s.shapes.push({ kind: 'rect', x: LEFT, y: at, w: 33, h: 33.4, r: 2.4, fill: INK.milk });
@@ -222,7 +222,7 @@ export function logbookPages(letter: TrainingLetter, extras: DocumentExtras): Pa
 /** The tasks that the learner can do, signed one by one. */
 export function skillsListPages(letter: TrainingLetter, extras: DocumentExtras): PaperPage[] {
   const s = sheet(letter, extras, 'List of skills', 'Page 1 of 1');
-  let y = s.who(51, about(letter)) + 1.5;
+  let y = s.who(49.5, about(letter)) + 1.5;
   y = s.block(LEFT, y, WIDTH, 'For the supervisor: tick one box for each task that you saw, and sign the line. The learner needs at least five tasks done alone for full marks.', 9, 400) + 1.5;
   s.part(y, 'Tasks');
   y += 12.5;
@@ -238,9 +238,9 @@ export function skillsListPages(letter: TrainingLetter, extras: DocumentExtras):
     else s.line(LEFT + 7, LEFT + 76, y + 10);
     cols.forEach(([, x]) => s.box(LEFT + x - 2, y + 9));
     s.line(LEFT + 134, RIGHT, y + 10);
-    y += 13;
+    y += 12.4;
   });
-  y += 7;
+  y += 6.5;
   s.block(LEFT, y, WIDTH, 'Lines without words are for other tasks at this workplace.', 8.5, 400, INK.grey);
   y += 7;
   s.field(LEFT, y, half, 'Name and signature of the supervisor');

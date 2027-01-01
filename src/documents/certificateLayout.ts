@@ -3,6 +3,7 @@ import { ACADEMY_CERTIFICATE_THEMES } from '../utils/certificateConfig';
 import { gpaLabel } from '../utils/gradeScale';
 import { certificateSubcategory } from '../utils/educationLevels';
 import { INK, PT, fitText, pitchLines, seal, tinyLine, wrapText, type Measure, type PaperPage, type Picture, type Shape, type Textures } from './shapes';
+import type { NoteLogos } from './assets';
 import { WORDMARK } from './wordmark';
 
 export interface DocumentSigner {
@@ -20,6 +21,8 @@ export interface DocumentExtras {
   signers: DocumentSigner[];
   measure: Measure;
   textures?: Textures;
+  /** The watermark and the two small logos of the notes, for the papers of a training. */
+  logos?: NoteLogos | null;
   /** Only a picture of how it looks, in the admin pages. */
   isSample?: boolean;
 }

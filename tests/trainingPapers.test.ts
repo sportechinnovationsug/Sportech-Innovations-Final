@@ -45,9 +45,9 @@ test('long names stay on every page', () => {
       if (s.kind === 'text') {
         const w = measure(s.text, s.size, s.weight);
         const left = s.align === 'center' ? s.x - w / 2 : s.align === 'right' ? s.x - w : s.x;
-        assert.ok(left > 5 && left + w < 206 && (s.y < 282 || s.y > 286), `"${s.text}" sticks out`);
+        assert.ok(left > 5 && left + w < 206 && (s.y < 277.5 || s.y > 281), `"${s.text}" sticks out`);
       }
-      if (s.kind === 'rect' && s.y > 20) assert.ok(s.y + s.h < 282, `a box ends at ${s.y + s.h}`);
+      if (s.kind === 'rect' && s.y > 20) assert.ok(s.y + s.h < 277.9, `a box ends at ${s.y + s.h}`);
     }
   }
 });

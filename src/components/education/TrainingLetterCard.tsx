@@ -1,9 +1,10 @@
 import React, { useEffect, useId, useState } from 'react';
-import { FileText } from 'lucide-react';
+import { FileText, Printer } from 'lucide-react';
 import { documentDate } from '../../documents/certificateLayout';
 import type { TrainingLetter } from '../../documents/trainingLetterLayout';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { useAccountRules } from '../../hooks/useAccountRules';
+import type { TrainingPaper } from './DocumentModal';
 import { LETTERS_PER_TRAINING, daysLater, lastTrainingDay, todayInUganda, trainingLetterService } from '../../services/trainingLetterService';
 
 const field = 'mt-1 block min-h-[44px] w-full rounded-xl border border-slate-400 bg-white px-3 text-[16px] font-normal text-black focus:border-[#245BFF] focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20';
@@ -16,7 +17,7 @@ export const TrainingLetterCard: React.FC<{
   moduleId: string;
   /** Why the learner cannot ask now, for example in the free days. */
   block?: string;
-  onOpen: (letter: TrainingLetter) => void;
+  onOpen: (letter: TrainingLetter, paper?: TrainingPaper) => void;
 }> = ({ courseId, moduleId, block, onOpen }) => {
   const id = useId();
   const { isChild } = useAccountRules();
@@ -63,7 +64,7 @@ export const TrainingLetterCard: React.FC<{
     <section aria-labelledby={`${id}-head`} className="space-y-4 rounded-[18px] border border-[#245BFF] bg-[#F5F8FF] p-4 sm:p-5">
       <div className="space-y-1.5">
         <h4 id={`${id}-head`} className="text-[19px] font-bold leading-snug text-black">Your letter for the workplace</h4>
-        <p className="max-w-[70ch] text-[15px] leading-relaxed text-black">Sportech asks the workplace for a place for you. Print both pages and take them there. The workplace answers on page 2.</p>
+        <p className="max-w-[70ch] text-[15px] leading-relaxed text-black">Sportech asks the workplace for a place for you. Print both pages and take them there. The workplace answers on page 2. Under <strong>Papers to print</strong> are the form for your supervisor, your logbook and the list of skills.</p>
         {isChild && <p className="max-w-[70ch] text-[15px] font-semibold leading-relaxed text-black">You are under 18, so your parent or guardian must sign part 3 on page 2 before you begin.</p>}
       </div>
 
@@ -76,7 +77,7 @@ export const TrainingLetterCard: React.FC<{
                 <span className="block text-[14px] text-[#5E6168]">{documentDate(l.from)} to {documentDate(l.until)}</span>
                 {l.status === 'revoked' && <span className="block wrap-break-word text-[14px] font-semibold text-[#A3121D]">Cancelled, not valid. {l.revokedReason}</span>}
               </div>
-              {l.status === 'active' && <button type="button" onClick={() => onOpen(l)} aria-label={`Open letter for ${l.workplace}`} className={plain}><FileText className="h-4 w-4" aria-hidden="true" /> Open letter</button>}
+              {l.status === 'active' && <div className="flex flex-wrap gap-2"><button type="button" onClick={() => onOpen(l)} aria-label={`Open letter for ${l.workplace}`} className={plain}><FileText className="h-4 w-4" aria-hidden="true" /> Open letter</button><button type="button" onClick={() => onOpen(l, 'form')} aria-label={`Papers to print for ${l.workplace}`} className={plain}><Printer className="h-4 w-4" aria-hidden="true" /> Papers to print</button></div>}
             </li>
           ))}
         </ul>

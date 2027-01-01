@@ -13,19 +13,31 @@ import { buildCertificateSharePayload, buildTranscriptSharePayload } from '../..
 import { getCachedSiteContent } from '../../utils/siteContent';
 import { getSiteHostLabel } from '../../utils/siteOrigin';
 import { ShareButton } from '../common/ShareButton';
-import { loadAcademyLogo, loadMeasure, loadPicture, loadTextures } from '../../documents/assets';
+import { loadAcademyLogo, loadMeasure, loadNoteLogos, loadPicture, loadTextures } from '../../documents/assets';
 import { badgeFile, linkedInAddress } from '../../documents/badgeImage';
 import { certificatePage, documentDate, type DocumentExtras } from '../../documents/certificateLayout';
 import { transcriptPages } from '../../documents/transcriptLayout';
 import { trainingLetterPages, type TrainingLetter } from '../../documents/trainingLetterLayout';
+import { logbookPages, skillsListPages, supervisorFormPages } from '../../documents/trainingPapersLayout';
 import { PaperView } from '../../documents/PaperView';
+import type { PaperPage } from '../../documents/shapes';
 import { gpaLabel } from '../../utils/gradeScale';
+
+export type TrainingPaper = 'letter' | 'form' | 'logbook' | 'skills';
+const PAPERS: Record<TrainingPaper, { name: string; file: string; pages: (l: TrainingLetter, x: DocumentExtras) => PaperPage[] }> = {
+  letter: { name: 'Introductory letter', file: 'Letter', pages: (l, x) => trainingLetterPages(l, letterContact(), x) },
+  form: { name: 'Form of the supervisor', file: 'Supervisor_Form', pages: (l, x) => supervisorFormPages(l, letterContact(), x) },
+  logbook: { name: 'Logbook', file: 'Logbook', pages: logbookPages },
+  skills: { name: 'List of skills', file: 'Skills', pages: skillsListPages },
+};
 
 export interface DocumentModalProps {
   certificate?: IssuedCertificate | null;
   transcript?: IssuedTranscript | null;
   /** The introductory letter for industrial training. */
   letter?: TrainingLetter | null;
+  /** Which paper of the training opens first. */
+  paper?: TrainingPaper;
   onClose: () => void;
   /** The learner whose document it is: only that person shows the marks, and gets the badge. */
   isOwner?: boolean;
@@ -57,12 +69,13 @@ const save = (blob: Blob, name: string) => {
 const fileName = (text: string) => text.replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 60);
 
 /** Shows a certificate, a transcript or a letter, exactly as it is in the PDF. */
-export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, transcript, letter, onClose, isOwner = false, onVerify, brandingOverride, sample }) => {
+export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, transcript, letter, paper = 'letter', onClose, isOwner = false, onVerify, brandingOverride, sample }) => {
   const doc = certificate || transcript || letter!;
   const number = letter ? letter.number : (certificate || transcript)!.verificationId;
   const serviceId = transcript ? transcript.courses[0]?.serviceId : (certificate || letter)!.serviceId;
   const isActive = doc.status === 'active' && !sample;
   const { isChild } = useAccountRules();
+  const [shownPaper, setShownPaper] = useState<TrainingPaper>(paper);
 
   const [branding, setBranding] = useState<BrandingConfig>(() => getCustomBranding());
   useEffect(() => subscribeToBrandingChanges(setBranding), []);
@@ -75,6 +88,7 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
   const [marks, setMarks] = useState(Boolean((certificate || transcript)?.showMarks));
   const [printing, setPrinting] = useState(false);
   const isTranscript = Boolean(transcript);
+  const isLetter = Boolean(letter);
   const kind = transcript || letter ? 'transcript' : certificate?.moduleTitle ? 'module' : 'course';
   const sampleSigners = sample?.signers;
   const isSample = Boolean(sample);
@@ -82,23 +96,24 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
   useEffect(() => {
     let active = true;
     const load = async () => {
-      const [measure, logo, qr, signers, textures] = await Promise.all([
+      const [measure, logo, qr, signers, textures, logos] = await Promise.all([
         loadMeasure(),
         loadAcademyLogo(serviceId, brand),
         (isTranscript ? generateTranscriptQrDataUrl : generateCertificateQrDataUrl)(number, { width: 480, darkColor: '#000000' }).catch(() => null),
         isSample ? sampleSigners || [] : educationService.getDocumentSigners(number),
         loadTextures(kind),
+        isLetter ? loadNoteLogos(serviceId) : null,
       ]);
       const withPictures = await Promise.all(signers.map(async (s) => ({ ...s, picture: await loadPicture(s.signature) })));
-      if (active) setExtras({ textures, measure, logo, qr, signers: withPictures, site: getSiteHostLabel(), isSample });
+      if (active) setExtras({ logos, textures, measure, logo, qr, signers: withPictures, site: getSiteHostLabel(), isSample });
     };
     load().catch((err) => active && setProblem(getReadableErrorMessage(err, 'The document could not be shown. Please close it and try again.')));
     return () => {
       active = false;
     };
-  }, [number, serviceId, brand, isTranscript, kind, isSample, sampleSigners]);
+  }, [number, serviceId, brand, isTranscript, isLetter, kind, isSample, sampleSigners]);
 
-  const pages = useMemo(() => (extras ? (certificate ? [certificatePage(certificate, extras)] : letter ? trainingLetterPages(letter, letterContact(), extras) : transcriptPages(transcript!, extras)) : null), [certificate, transcript, letter, extras]);
+  const pages = useMemo(() => (extras ? (certificate ? [certificatePage(certificate, extras)] : letter ? PAPERS[shownPaper].pages(letter, extras) : transcriptPages(transcript!, extras)) : null), [certificate, transcript, letter, shownPaper, extras]);
 
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogA11y(dialogRef, { active: true, onClose });
@@ -122,7 +137,7 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
 
   const person = certificate ? certificate.recipientName : (transcript || letter)!.studentName;
   const what = letter ? letter.moduleTitle : certificate ? certificate.moduleTitle || certificate.courseTitle : transcript!.courses[0]?.courseTitle || transcript!.scopeLabel;
-  const heading = sample ? 'How a certificate looks' : letter ? 'Introductory letter' : transcript ? 'Transcript' : certificate!.moduleTitle ? 'Module certificate' : 'Certificate of completion';
+  const heading = sample ? 'How a certificate looks' : letter ? PAPERS[shownPaper].name : transcript ? 'Transcript' : certificate!.moduleTitle ? 'Module certificate' : 'Certificate of completion';
   const label = `${heading} of ${person}: ${what}`;
 
   const run = async (kind: 'pdf' | 'badge' | 'marks', job: () => Promise<void>, fallback: string) => {
@@ -141,7 +156,7 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
       // The PDF tool is downloaded only when needed (task 9.6b).
       const { documentPdf } = await import('../../documents/pdf');
       const pdf = await documentPdf(pages!, { title: label, subject: what, number });
-      save(pdf.output('blob'), `Sportech_${letter ? 'Letter' : transcript ? 'Transcript' : certificate!.moduleTitle ? 'Module_Certificate' : 'Certificate'}_${fileName(letter ? letter.workplace : what)}.pdf`);
+      save(pdf.output('blob'), `Sportech_${letter ? PAPERS[shownPaper].file : transcript ? 'Transcript' : certificate!.moduleTitle ? 'Module_Certificate' : 'Certificate'}_${fileName(letter ? letter.workplace : what)}.pdf`);
     }, 'The PDF could not be made. Please try again.');
   const downloadBadge = () =>
     run('badge', async () => save(await badgeFile(certificate!, extras!.measure), `Sportech_Badge_${fileName(what)}.png`), 'The badge could not be made. Please try again.');
@@ -189,6 +204,16 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
                 {ACADEMIES.map(([id, name]) => (
                   <button key={id} type="button" aria-pressed={sample.service === id} onClick={() => sample.onService!(id)} className={`min-h-[44px] px-4 rounded-full text-sm font-semibold cursor-pointer ${sample.service === id ? 'bg-black text-white' : 'bg-white text-black border border-[#C9CAC2]'}`}>
                     {name}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {letter && letter.status === 'active' && (
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Papers of the training">
+                {(Object.keys(PAPERS) as TrainingPaper[]).map((k) => (
+                  <button key={k} type="button" aria-pressed={shownPaper === k} onClick={() => setShownPaper(k)} className={`min-h-[44px] px-4 rounded-full text-sm font-semibold cursor-pointer ${shownPaper === k ? 'bg-black text-white' : 'bg-white text-black border border-[#C9CAC2]'}`}>
+                    {PAPERS[k].name}
                   </button>
                 ))}
               </div>

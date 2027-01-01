@@ -111,7 +111,7 @@ import {
 } from '../utils/learnerProgressReporting';
 import { LiveLectureClassroomModal } from '../components/live/LiveLectureClassroomModal';
 import { formatCountdownUntil, formatScheduledDateTime } from '../utils/streamEmbed';
-import { DocumentModal } from '../components/education/DocumentModal';
+import { DocumentModal, type TrainingPaper } from '../components/education/DocumentModal';
 import { gradeLetter, PASS_MARK } from '../utils/gradeScale';
 
 interface LearnerDashboardPageProps {
@@ -192,7 +192,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   const [updatingProgress, setUpdatingProgress] = useState(false);
 
   // The certificate or transcript that is open. The database makes it when the learner asks.
-  const [openDocument, setOpenDocument] = useState<{ certificate?: IssuedCertificate; transcript?: IssuedTranscript; letter?: TrainingLetter } | null>(null);
+  const [openDocument, setOpenDocument] = useState<{ certificate?: IssuedCertificate; transcript?: IssuedTranscript; letter?: TrainingLetter; paper?: TrainingPaper } | null>(null);
   const [askingFor, setAskingFor] = useState<string | null>(null);
 
   // In-App Media Viewer Modal state
@@ -2749,7 +2749,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                         courseId={activeCourse.id}
                         moduleId={activeModuleProject.id}
                         block={requiresEmailVerification ? 'Confirm your email first. Then you can get your letter.' : isTrialEnrolment(activeEnrolment) ? 'You get this letter when you pay for the module. It is not part of the free days.' : undefined}
-                        onOpen={(letter) => setOpenDocument({ letter })}
+                        onOpen={(letter, paper) => setOpenDocument({ letter, paper })}
                       />
                     )}
                     key={activeModuleProject.id}
