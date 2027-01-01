@@ -934,13 +934,15 @@ function AppContent() {
       currentView: 'courses',
       activePlatform,
       selectedCourse: null,
-      selectedSportId,
+      selectedSportId: '',
       selectedCategoryName: 'all',
       selectedSubcategoryName: 'all',
       adminActiveTab,
       searchQuery: q,
     });
     setSearchQuery(q);
+    // A sport that was chosen before must not hide results.
+    setSelectedSportId('');
     setSelectedCategoryName('all');
     setSelectedSubcategoryName('all');
     setSelectedCourse(null);
@@ -2099,6 +2101,7 @@ function AppContent() {
               openAuthModal={(mode, s, r) => openAuth(mode, s || activePlatform || 'code-academy', r || 'learner')}
               onSwitchPlatform={() => handleSelectPlatform(null, 'gateway')}
               initialSearchTerm={searchQuery}
+              onSearchTermChange={setSearchQuery}
               initialCategory={selectedCategoryName}
               initialSubcategory={selectedSubcategoryName}
             />

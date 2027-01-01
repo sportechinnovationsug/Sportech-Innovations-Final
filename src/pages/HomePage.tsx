@@ -21,6 +21,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { getReadableErrorMessage } from '../firebase/errors';
 import { CourseHorizontalCarousel, CarouselCourseItem } from '../components/courses/CourseHorizontalCarousel';
+import { CourseSearchBox } from '../components/courses/CourseSearchBox';
 import { CourseCategoriesCarousel } from '../components/courses/CourseCategoriesCarousel';
 import { getCarouselItemsForService, distributeAppCoursesIntoThreeSections } from '../utils/carouselCourseData';
 import { CourseAdvertisementBillboard } from '../components/ads/CourseAdvertisementBillboard';
@@ -70,6 +71,7 @@ interface HomePageProps {
 }
 
 export const HomePage: React.FC<HomePageProps> = ({
+  sports,
   featuredCourses = [],
   categories: propCategories,
   setCurrentView,
@@ -204,11 +206,15 @@ export const HomePage: React.FC<HomePageProps> = ({
   const panelLogoKey = ACADEMY_NAMES[panelService] ? panelService : 'sportech-education';
   const panelBrand = academyBrands[panelLogoKey] || academyBrands['sportech-education'];
 
+  const openCourse = (course: Course) => {
+    setSelectedCourse(course);
+    setCurrentView('course-detail');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleCarouselSelect = (item: CarouselCourseItem) => {
     if (item.courseRef) {
-      setSelectedCourse(item.courseRef);
-      setCurrentView('course-detail');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      openCourse(item.courseRef);
     } else {
       if (!user) {
         openAuthModal('signup', item.serviceId, 'learner');
@@ -242,14 +248,19 @@ export const HomePage: React.FC<HomePageProps> = ({
             }}
             className="w-full max-w-xl mx-auto flex items-stretch gap-2"
           >
-            <label htmlFor="education-hero-search" className="sr-only">Search courses</label>
-            <input
+            <CourseSearchBox
               id="education-hero-search"
-              type="search"
               value={heroSearch}
-              onChange={(e) => setHeroSearch(e.target.value)}
-              placeholder="Search courses"
-              className="flex-1 min-w-0 min-h-[48px] px-4 rounded-full bg-white text-black placeholder:text-[#6B6B66] text-base sm:text-sm border border-[#E6E6E0] outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
+              onChange={setHeroSearch}
+              onSubmit={onSearchCourses}
+              onSelectCourse={openCourse}
+              onSelectCategory={onSelectCategory}
+              courses={featuredCourses}
+              sports={sports}
+              categories={resolvedCategories}
+              academy={activePlatform}
+              list="floating"
+              inputClassName="w-full min-h-[48px] px-4 rounded-full bg-white text-black placeholder:text-[#6B6B66] text-base sm:text-sm border border-[#E6E6E0] outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
             />
             <button type="submit" className="btn-primary min-h-[48px] px-5 gap-2 text-sm rounded-full shrink-0">
               <Search className="w-4 h-4" aria-hidden="true" />

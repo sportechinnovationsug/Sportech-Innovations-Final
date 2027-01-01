@@ -2,6 +2,7 @@ import { courseCategories, courseInCategory, courseInSubcategory, courseSubcateg
 import { categoryInAcademy } from '../utils/categoryAcademies';
 import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
 import React, { useState, useEffect, useRef } from 'react';
+import { CourseSearchBox } from './courses/CourseSearchBox';
 import { HelpMenuPanel } from './help/HelpMenu';
 import { openHelp } from '../help/openHelp';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from './common/AccountMenuParts';
@@ -304,13 +305,18 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     };
   }, []);
 
-  const handleSearchKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      closeAllMenus();
-      setMobileSearchOpen(false);
-      onSearchSubmit(searchQuery);
-    }
+  const searchBox = {
+    value: searchQuery, onChange: setSearchQuery, courses, sports, categories, academy: activePlatform,
+    onSelectCourse: (course: Course) => onSelectCourse?.(course), onSelectCategory: (name: string) => onSelectCategory?.(name),
   };
+  /** On phones the field is in a panel that closes after a choice. */
+  const leaveMenu = () => {
+    closeAllMenus();
+    setMobileSearchOpen(false);
+  };
+  const submitFromMenu = (q: string) => { leaveMenu(); onSearchSubmit(q); };
+  const selectFromMenu = (course: Course) => { leaveMenu(); onSelectCourse?.(course); };
+  const selectCategoryFromMenu = (name: string) => { leaveMenu(); onSelectCategory?.(name); };
 
   const navigateTo = (view: string) => {
     closeAllMenus();
@@ -616,18 +622,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
           {/* Center Zone: Fluid Course & Curriculum Search Bar */}
           <div className="flex-1 max-w-sm lg:max-w-lg xl:max-w-xl 2xl:max-w-2xl 3xl:max-w-3xl hidden md:block min-w-0">
-            <div className="relative">
+            <CourseSearchBox {...searchBox} onSubmit={onSearchSubmit} inputClassName={topBarSearchInput}>
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#9A9DA4]">
                 <Search className="w-4 h-4" />
               </div>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={handleSearchKeyPress}
-                placeholder="Search"
-                className={topBarSearchInput}
-              />
               {searchQuery && (
                 <button
                   type="button"
@@ -646,7 +644,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               >
                 <Search className="w-3.5 h-3.5" />
               </button>
-            </div>
+            </CourseSearchBox>
           </div>
 
           {/* Right Zone: Mobile Search Toggle + Quick Utilities + Auth/Account */}
@@ -838,20 +836,10 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
             ref={mobileSearchPanelRef}
             className={`md:hidden ${topBarDrawer}`}
           >
-            <div className="relative">
+            <CourseSearchBox {...searchBox} onSubmit={submitFromMenu} onSelectCourse={selectFromMenu} onSelectCategory={selectCategoryFromMenu} autoFocus list="inline" inputClassName={topBarDrawerInput}>
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                 <Search className="w-4 h-4" />
               </div>
-              <input
-                type="text"
-                autoFocus
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={handleSearchKeyPress}
-                placeholder="Search"
-                aria-label="Search courses"
-                className={topBarDrawerInput}
-              />
               <button
                 type="button"
                 onClick={() => {
@@ -862,7 +850,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               >
                 Go
               </button>
-            </div>
+            </CourseSearchBox>
           </div>
         )}
       </div>
@@ -2260,18 +2248,17 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 
                   {/* Mobile Search Box */}
                   <div className="px-4 pt-3 pb-2 border-b border-stone-100 bg-white">
-                    <div className="relative">
+                    <CourseSearchBox
+                      {...searchBox}
+                      onSubmit={submitFromMenu}
+                      onSelectCourse={selectFromMenu}
+                      onSelectCategory={selectCategoryFromMenu}
+                      list="inline"
+                      inputClassName="w-full min-h-11 pl-9 pr-20 bg-[#faf8f5] border border-stone-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF] focus:bg-white"
+                    >
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
                         <Search className="w-4 h-4" />
                       </div>
-                      <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        onKeyDown={handleSearchKeyPress}
-                        placeholder="Search"
-                        className="w-full min-h-11 pl-9 pr-20 bg-[#faf8f5] border border-stone-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#245BFF] focus:bg-white"
-                      />
                       <button
                         type="button"
                         onClick={() => {
@@ -2282,7 +2269,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                       >
                         Search
                       </button>
-                    </div>
+                    </CourseSearchBox>
                   </div>
 
                   <div className={topBarPhoneMenuBody}>
