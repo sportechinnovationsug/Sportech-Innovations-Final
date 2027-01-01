@@ -158,7 +158,7 @@ test('the letters of the PDF have the signs that lessons use', () => {
       }
       return false;
     };
-    for (const c of '÷×−π✓₂²√≤≥→Ω«»½') assert.ok(has(c.codePointAt(0)!), `${c} in ${name}`);
+    for (const c of '÷×−π✓₂²√≤≥→Ω«»½ᵐⁿˣʸᵖₐ⁻∝∈∉⊂∪∩∅′₁₆') assert.ok(has(c.codePointAt(0)!), `${c} in ${name}`);
   }
 });
 

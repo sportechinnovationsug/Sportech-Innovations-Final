@@ -9,9 +9,9 @@
 }
 
 /* The letters of certificates and transcripts: the same files as in the PDF (src/documents). */
-@font-face { font-family: 'Sportech Document'; src: url('/fonts/document-regular.ttf?v=2') format('truetype'); font-weight: 400; font-display: block; }
-@font-face { font-family: 'Sportech Document'; src: url('/fonts/document-semibold.ttf?v=2') format('truetype'); font-weight: 600; font-display: block; }
-@font-face { font-family: 'Sportech Document'; src: url('/fonts/document-extrabold.ttf?v=2') format('truetype'); font-weight: 800; font-display: block; }
+@font-face { font-family: 'Sportech Document'; src: url('/fonts/document-regular.ttf?v=3') format('truetype'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'Sportech Document'; src: url('/fonts/document-semibold.ttf?v=3') format('truetype'); font-weight: 600; font-display: block; }
+@font-face { font-family: 'Sportech Document'; src: url('/fonts/document-extrabold.ttf?v=3') format('truetype'); font-weight: 800; font-display: block; }
 
 @theme {
   --breakpoint-3xl: 120rem;

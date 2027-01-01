@@ -110,6 +110,28 @@ export const NOTE_PICTURES: Record<string, NotePicture> = {
   "path-of-a-file": { file: 'path-of-a-file.png', width: 1080, height: 750, alt: "Folders inside one another: C:, Users, Amina, Documents, and in it the file notes.docx." },
   "charger-check": { file: 'charger-check.png', width: 1080, height: 630, alt: "A laptop that needs 19 V and 3.42 A, with a charger that gives 19 V and 4.74 A. The voltage is the same, the current is higher, and the plug is the same." },
   "power-problems": { file: 'power-problems.png', width: 1080, height: 936, alt: "Waves of the mains power. Normal is even. Sag and brownout are lower, surge is higher, a spike is one sudden high point, and in a blackout the line is flat." },
+  // Basic Mathematics
+  "number-sets": { file: 'number-sets.png', width: 1080, height: 666, alt: "Boxes inside one another. Real numbers hold rational and irrational numbers. Rational numbers hold the integers, and the integers hold the natural numbers." },
+  "standard-form": { file: 'standard-form.png', width: 1080, height: 618, alt: "The number 45000000. The point moves 7 places to the left, to stand after the 4. The result is 4.5 times 10 to the power 7." },
+  "binary-place-values": { file: 'binary-place-values.png', width: 1080, height: 450, alt: "Eight cards with the values 128, 64, 32, 16, 8, 4, 2 and 1 over the digits 00101101. 32 + 8 + 4 + 1 = 45." },
+  "groups-of-bits": { file: 'groups-of-bits.png', width: 1080, height: 684, alt: "10110111 in groups of four gives B and 7. In groups of three, with a 0 added on the left, it gives 2, 6 and 7." },
+  "equation-balance": { file: 'equation-balance.png', width: 1080, height: 1134, alt: "Three balances. 3x + 5 = 20. Take away 5 on both sides: 3x = 15. Divide both sides by 3: x = 5." },
+  "roots-of-a-curve": { file: 'roots-of-a-curve.png', width: 1080, height: 636, alt: "Three curves. Discriminant more than 0: the curve meets the x-axis twice. Equal to 0: it touches it once. Less than 0: it does not meet it." },
+  "full-mesh": { file: 'full-mesh.png', width: 1080, height: 840, alt: "Five computers, each joined to all the others with 10 cables. 5 times 4 divided by 2 is 10." },
+  "kinds-of-variation": { file: 'kinds-of-variation.png', width: 1080, height: 540, alt: "Three graphs. Direct: a straight line from 0. Inverse: a curve that falls. Partial: a straight line that starts above 0." },
+  "number-lines": { file: 'number-lines.png', width: 1080, height: 798, alt: "Three number lines. x less than 5: open circle at 5, arrow to the left. x at least -4: filled circle at -4, arrow to the right. x more than -2 and at most 4: open circle at -2 and filled circle at 4." },
+  "set-operations": { file: 'set-operations.png', width: 1080, height: 924, alt: "Four Venn diagrams. The union colours both circles, the intersection only the part that they share, A minus B only the rest of A, and the complement everything outside A." },
+  "venn-two-sets": { file: 'venn-two-sets.png', width: 1080, height: 624, alt: "Two circles in a box of 50. Only V: 18. Both: 10. Only N: 15. Outside the circles: 7." },
+  "venn-three-sets": { file: 'venn-three-sets.png', width: 1080, height: 900, alt: "Three circles in a box of 60. Only Word 13, only Excel 12, only Access 8, Word and Excel 7, Excel and Access 4, Word and Access 5, all three 5, none 6." },
+  "function-or-not": { file: 'function-or-not.png', width: 1080, height: 666, alt: "Left, a function: 1 goes to 3, 2 to 5 and 3 to 7. Right, not a function: 1 goes to 3 and also to 4, and 2 goes to 5." },
+  "slope-of-a-line": { file: 'slope-of-a-line.png', width: 1080, height: 942, alt: "A line through the points (2, 3) and (6, 11). It goes 4 across and 8 up, so the slope is 2." },
+  "quadratic-curve": { file: 'quadratic-curve.png', width: 1080, height: 924, alt: "A curve that meets the x-axis at -1 and 3. Its lowest point is (1, -4), and the line x = 1 cuts it in two equal halves." },
+  "exponential-curve": { file: 'exponential-curve.png', width: 1080, height: 900, alt: "The curve y = 2 to the power x. It meets the y-axis at 1, rises faster and faster, and on the left it comes near the x-axis without touching it." },
+  "growth-and-decay": { file: 'growth-and-decay.png', width: 1080, height: 582, alt: "Two curves over time. Growth rises faster and faster. Decay falls quickly at first and then slowly." },
+  "logarithm-curve": { file: 'logarithm-curve.png', width: 1080, height: 936, alt: "The curve y = log2 x goes through (1, 0), (2, 1), (4, 2) and (8, 3). The curve y = 2 to the power x is its mirror image in the line y = x." },
+  "halving-steps": { file: 'halving-steps.png', width: 1080, height: 792, alt: "A list of 16 names becomes 8, 4, 2 and 1 in four steps, by taking one half each time." },
+  "two-forms": { file: 'two-forms.png', width: 1080, height: 624, alt: "Index form: 2 to the power 3 is 8. Logarithm form: log base 2 of 8 is 3. The base is 2, the power is 3 and the number is 8 in both." },
+  "parts-of-a-logarithm": { file: 'parts-of-a-logarithm.png', width: 1080, height: 498, alt: "345 is 3.45 times 10 to the power 2, and log 345 = 2.5378. The 2 is the characteristic, the power of 10. 5378 is the mantissa, from the tables." },
 };
 
 export const notePicture = (name: string): NotePicture | undefined => (Object.hasOwn(NOTE_PICTURES, name) ? NOTE_PICTURES[name] : undefined);

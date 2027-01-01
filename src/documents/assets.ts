@@ -5,9 +5,9 @@ import { PT, type FontWeight, type Measure, type Picture, type Textures } from '
 
 /** Plus Jakarta Sans (SIL Open Font License), with the letters of African and European names. */
 export const DOCUMENT_FONTS: { weight: FontWeight; url: string }[] = [
-  { weight: 400, url: '/fonts/document-regular.ttf?v=2' },
-  { weight: 600, url: '/fonts/document-semibold.ttf?v=2' },
-  { weight: 800, url: '/fonts/document-extrabold.ttf?v=2' },
+  { weight: 400, url: '/fonts/document-regular.ttf?v=3' },
+  { weight: 600, url: '/fonts/document-semibold.ttf?v=3' },
+  { weight: 800, url: '/fonts/document-extrabold.ttf?v=3' },
 ];
 const FAMILY = 'Sportech Document';
 
