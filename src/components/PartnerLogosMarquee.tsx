@@ -1,3 +1,4 @@
+import { SECONDS_PER_LOGO } from '../utils/flowSpeed';
 import React, { useMemo } from 'react';
 import { Building2, Plus } from 'lucide-react';
 import { PartnerLogo, SportLogo } from '../types';
@@ -57,7 +58,7 @@ export const PartnerLogosMarquee: React.FC<PartnerLogosMarqueeProps> = ({
   }, [activeLogos]);
 
   const durationSeconds = useMemo(() => {
-    return Math.max(18, unitSequence.length * 3.2);
+    return Math.max(18, unitSequence.length * SECONDS_PER_LOGO);
   }, [unitSequence.length]);
 
   return (
