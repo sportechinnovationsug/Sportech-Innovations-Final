@@ -6,6 +6,7 @@ import { FINAL_BANK, FINAL_PAPER, countOfYear, examYears, finalsService, isFullY
 import { orderedModules } from '../../utils/academicStructure';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
 import { AdminBadge, AdminWindow, adminCancel, adminDelete, adminEdit, adminError, adminPlain, adminPrimary } from '../admin/fitnessAdminUi';
+import { QuestionText } from '../education/NoteText';
 
 const label = 'block text-[14px] font-semibold text-slate-900';
 const field = 'mt-1 w-full min-h-[44px] rounded-xl border border-slate-300 bg-white px-3 py-2 text-[15px] font-normal text-slate-900 focus:border-[#245BFF] focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20';
@@ -187,8 +188,8 @@ export const FinalQuestionsWindow: React.FC<{ courses: Course[]; startCourseId?:
                   <ol className="space-y-2">
                     {list.filter((q) => q.section === s).map((q, i) => (
                       <li key={q.id} className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="min-w-0">
-                          <p className="whitespace-pre-line wrap-break-word text-[15px] text-slate-900"><strong>{i + 1}.</strong> {q.question}</p>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex gap-1.5 text-[15px]"><strong className="shrink-0 text-slate-900">{i + 1}.</strong><QuestionText text={q.question} className="flex-1" /></div>
                           {q.options && typeof q.correct === 'number' && <p className="wrap-break-word text-[14px] text-emerald-800">Right: {q.options[q.correct]}</p>}
                           {!q.isApproved && <AdminBadge tone="amber">Waiting for approval</AdminBadge>}
                         </div>
