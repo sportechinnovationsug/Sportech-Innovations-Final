@@ -1,0 +1,191 @@
+import type { ServiceId } from '../types';
+import { ACADEMY_CERTIFICATE_THEMES } from '../utils/certificateConfig';
+import { band, documentDate, logoDisc, signatures, wordmark, type DocumentExtras } from './certificateLayout';
+import { INK, PT, fitText, tinyLine, wrapText, type FontWeight, type PaperPage, type Shape } from './shapes';
+
+/** The letter with which a learner asks a workplace for industrial training. It shows no marks, no age and no phone number of the learner. */
+export interface TrainingLetter {
+  number: string;
+  issuedAt: string;
+  status: 'active' | 'revoked';
+  studentName: string;
+  courseTitle: string;
+  serviceId: ServiceId;
+  moduleTitle: string;
+  moduleCode?: string;
+  /** Without a workplace it is a letter that the learner can show anywhere. */
+  workplace?: string;
+  town?: string;
+  from: string;
+  until: string;
+  weeks: number;
+  hours: number;
+  /** Modules that the learner has finished. */
+  studied: string[];
+  email: string;
+}
+
+const LEFT = 16;
+const WIDTH = 178;
+const RIGHT = LEFT + WIDTH;
+
+/** Two A4 pages: the letter, and the answer of the workplace to fill in, sign and stamp. */
+export function trainingLetterPages(letter: TrainingLetter, extras: DocumentExtras): PaperPage[] {
+  const { measure } = extras;
+  const theme = ACADEMY_CERTIFICATE_THEMES[letter.serviceId] || ACADEMY_CERTIFICATE_THEMES['coach-education'];
+  const time = `${documentDate(letter.from)} to ${documentDate(letter.until)}`;
+
+  const paper = (title: string, name: string) => {
+    const shapes: Shape[] = [{ kind: 'rect', x: 0, y: 0, w: 210, h: 297, fill: INK.white }];
+    const text = (x: number, y: number, words: string, size: number, weight: FontWeight, color: string, align?: 'center' | 'right') =>
+      shapes.push({ kind: 'text', x, y, text: words, size, weight, color, ...(align ? { align } : {}) });
+    const block = (x: number, y: number, width: number, words: string, size: number, weight: FontWeight, color = INK.black, high = 1.42) => {
+      wrapText(words, width, size, weight, measure).forEach((line) => {
+        text(x, y, line, size, weight, color);
+        y += size * PT * high;
+      });
+      return y;
+    };
+    shapes.push(
+      extras.textures?.head ? { kind: 'image', x: 8, y: 8, w: 194, h: 34, href: extras.textures.head } : { kind: 'rect', x: 8, y: 8, w: 194, h: 34, r: 6, fill: INK.milk },
+      { kind: 'rect', x: 8, y: 8, w: 194, h: 34, r: 6, stroke: INK.border, line: 0.3 },
+      { kind: 'rect', x: 10.5, y: 10.5, w: 189, h: 29, r: 4, stroke: INK.milkLine, line: 0.3 },
+      { kind: 'circle', x: 183, y: 25, r: 13.6, stroke: INK.milkLine, line: 0.3 },
+      wordmark(16, 20.5, 36, INK.black)
+    );
+    text(54.5, 20.5, 'Education', 8.5, 600, INK.black);
+    text(16, 30, title, 19, 800, INK.black);
+    text(16, 35.6, theme.academyDefaultName, 8.5, 400, INK.black);
+    shapes.push(...logoDisc(183, 25, 11.4, extras.logo, theme.shortCode), { kind: 'circle', x: 183, y: 25, r: 11.4, stroke: INK.blue, line: 0.5 });
+    if (extras.isSample) shapes.push(...band(166, 20.5, 'Sample, not valid', INK.grey, measure));
+    else if (letter.status === 'revoked') shapes.push(...band(166, 20.5, 'Cancelled, not valid', INK.red, measure));
+    shapes.push({ kind: 'line', x1: LEFT, y1: 283, x2: RIGHT, y2: 283, stroke: INK.border, line: 0.25 });
+    text(LEFT, 287.2, `Check this letter at ${extras.site} with the number ${letter.number}.`, 6.4, 600, INK.grey);
+    text(RIGHT, 287.2, name, 6.4, 400, INK.grey, 'right');
+    shapes.push(tinyLine(letter.number, LEFT, 290, WIDTH, INK.grey, measure));
+    return { shapes, text, block };
+  };
+
+  // The letter
+  const one = paper('Introductory letter', 'Page 1 of 2');
+  let y = 52;
+  one.text(RIGHT, y, documentDate(letter.issuedAt), 9.5, 600, INK.black, 'right');
+  one.text(RIGHT, y + 5, letter.number, 7.4, 400, INK.grey, 'right');
+  const to = letter.workplace ? ['The Manager', letter.workplace, letter.town].filter(Boolean) as string[] : ['To the manager', 'of the workplace'];
+  to.forEach((line, i) => {
+    y = one.block(LEFT, y, 108, line, 9.5, i === 1 && letter.workplace ? 800 : 400);
+  });
+  y += 5;
+  y = one.block(LEFT, y, WIDTH, 'Dear Sir or Madam,', 9.5, 400) + 2.5;
+  const about = fitText(`A place for industrial training for ${letter.studentName}`, WIDTH, 2, [14, 13, 12], 800, measure);
+  y = one.block(LEFT, y + 1.5, WIDTH, about.lines.join(' '), about.size, 800, INK.blue, 1.25) + 1.5;
+  y = one.block(LEFT, y, WIDTH, `${letter.studentName} studies the course ${letter.courseTitle} with Sportech Education. ${letter.moduleTitle} is a part of this course: at least ${letter.weeks} weeks of real work in a workplace. We kindly ask you to offer our learner a place for this time.`, 9.5, 400) + 1;
+
+  const facts: [string, string][] = [
+    ['Time that we ask for', time],
+    ['Hours', `at least ${letter.hours}`],
+    ['Module', [letter.moduleTitle, letter.moduleCode].filter(Boolean).join(', ')],
+  ];
+  const wide = [70, 32, 76];
+  one.shapes.push({ kind: 'rect', x: LEFT, y, w: WIDTH, h: 15, r: 3.5, fill: INK.milk, stroke: INK.border, line: 0.25 });
+  let left = LEFT + 4;
+  facts.forEach(([label, value], i) => {
+    if (i) one.shapes.push({ kind: 'line', x1: left - 4, y1: y + 3, x2: left - 4, y2: y + 12, stroke: INK.border, line: 0.25 });
+    one.text(left, y + 5.6, label, 7.4, 400, INK.grey);
+    const v = fitText(value, wide[i] - 6, 1, [9.5, 8.8, 8, 7.2, 6.4], 800, measure);
+    one.text(left, y + 11.2, v.lines.join(' '), v.size, 800, INK.black);
+    left += wide[i];
+  });
+  y += 22.5;
+
+  const heading = (words: string) => {
+    y = one.block(LEFT, y, WIDTH, words, 11, 800, INK.black, 1.3) + 1;
+  };
+  if (letter.studied.length) {
+    heading('What our learner has studied');
+    y = one.block(LEFT, y, WIDTH, `${letter.studied.join(', ')}.`, 9.5, 400) + 3;
+  }
+  heading('What we ask of you');
+  [
+    'Name one person as the supervisor, who gives the learner tasks and advice.',
+    'Explain your rules for work and safety on the first day.',
+    'Sign and stamp the logbook of the learner once a week.',
+    'Fill in our form at the end. You give 40 of the 100 marks: for attendance, time, discipline and safety, and initiative.',
+  ].forEach((words, i) => {
+    one.shapes.push({ kind: 'circle', x: LEFT + 2.4, y: y - 1.2, r: 2.4, fill: INK.blue });
+    one.text(LEFT + 2.4, y - 0.15, String(i + 1), 7.6, 800, INK.white, 'center');
+    y = one.block(LEFT + 8, y, WIDTH - 8, words, 9.5, 400) + 1.1;
+  });
+  y += 2;
+  heading('What you can expect');
+  y = one.block(LEFT, y, WIDTH, 'An educator of Sportech talks with you in the middle and at the end of the training. Our learner follows your rules and keeps the affairs of your workplace secret. You decide whether you help with transport, lunch or pay. Nobody may ask the learner for money for this place.', 9.5, 400) + 2.5;
+  y = one.block(LEFT, y, WIDTH, `Please give your answer on the second page. You can also write to us at ${letter.email}. Thank you for helping our learner to gain real experience.`, 9.5, 400) + 2;
+  one.text(LEFT, y, 'Yours faithfully,', 9.5, 400, INK.black);
+
+  one.shapes.push(...signatures(LEFT, 267, 120, extras));
+  if (extras.qr) {
+    one.shapes.push({ kind: 'rect', x: 170, y: 252, w: 24, h: 24, r: 2.6, fill: INK.white, stroke: INK.border, line: 0.25 }, { kind: 'image', x: 171.2, y: 253.2, w: 21.6, h: 21.6, href: extras.qr });
+    one.text(167, 262.6, 'Scan to check', 7.4, 600, INK.black, 'right');
+    one.text(167, 266.2, 'this letter', 7.4, 600, INK.black, 'right');
+  }
+
+  // The answer
+  const two = paper('Answer of the workplace', 'Page 2 of 2');
+  y = 51;
+  const who = fitText(letter.studentName, WIDTH, 1, [14, 13, 12, 11], 800, measure);
+  y = two.block(LEFT, y, WIDTH, who.lines.join(' '), who.size, 800, INK.blue, 1.25);
+  y = two.block(LEFT, y, WIDTH, `${letter.moduleTitle}, ${time}, at least ${letter.hours} hours`, 9, 600) + 3;
+
+  const field = (x: number, at: number, w: number, label: string) => {
+    two.text(x, at, label, 8, 600, INK.grey);
+    two.shapes.push({ kind: 'line', x1: x, y1: at + 9.6, x2: x + w, y2: at + 9.6, stroke: INK.black, line: 0.2 });
+  };
+  const box = (x: number, at: number, words: string, weight: FontWeight = 400) => {
+    two.shapes.push({ kind: 'rect', x, y: at - 3.3, w: 4, h: 4, r: 0.8, stroke: INK.black, line: 0.3 });
+    two.text(x + 6, at, words, 9, weight, INK.black);
+  };
+  const part = (words: string) => {
+    two.shapes.push({ kind: 'rect', x: LEFT, y, w: WIDTH, h: 7, r: 2.4, fill: INK.black });
+    two.text(LEFT + 4, y + 4.8, words, 9, 800, INK.white);
+    y += 13;
+  };
+  const half = (WIDTH - 8) / 2;
+  const right = LEFT + half + 8;
+
+  part('1. The workplace');
+  box(LEFT, y, 'Yes, we offer this place', 800);
+  box(right, y, 'No, we have no place at this time', 800);
+  y += 7;
+  field(LEFT, y, half, 'Name of the workplace');
+  field(right, y, half, 'Address and town');
+  y += 15;
+  field(LEFT, y, half, 'First day and last day');
+  field(right, y, half, 'Working days and hours');
+  y += 15;
+  field(LEFT, y, half, 'Name and position of the supervisor');
+  field(right, y, half, 'Telephone and email of the supervisor');
+  y += 16.5;
+  two.text(LEFT, y, 'Work that the learner can do with you', 8, 600, INK.grey);
+  y += 5.6;
+  ['Office work', 'Help for users', 'Cleaning and repair', 'Installation', 'Networks', 'Websites', 'Programs and data', 'Design and printing'].forEach((words, i) => box(LEFT + (i % 4) * (WIDTH / 4), y + Math.floor(i / 4) * 6.4, words));
+  y += 13.5;
+  field(LEFT, y + 10, half, 'Name, signature and date');
+  two.shapes.push({ kind: 'rect', x: right, y: y - 2, w: half, h: 22, r: 3, stroke: INK.border, line: 0.4 });
+  two.text(right + half / 2, y + 10, 'Stamp', 9, 400, INK.grey, 'center');
+  y += 29;
+
+  part('2. The learner');
+  y = two.block(LEFT, y - 1, WIDTH, 'I come every working day and on time. I follow the rules of the workplace and work safely. I keep everything secret that I see there. I write my logbook every day, and I hand in my report.', 9, 400) + 2;
+  field(LEFT, y, half, 'Signature');
+  field(right, y, half, 'Date');
+  y += 18;
+
+  part('3. The parent or guardian, only when the learner is under 18');
+  y = two.block(LEFT, y - 1, WIDTH, 'I know the workplace, the working hours and the supervisor, and I agree with this training.', 9, 400) + 2;
+  field(LEFT, y, half, 'Name and telephone');
+  field(right, y, half, 'Signature and date');
+  y += 19;
+  two.block(LEFT, Math.min(y, 278), WIDTH, 'Learner: send a photo of this page to your educator before the first day. Keep the paper for your report.', 9, 600, INK.blue);
+
+  return [one, two].map((p): PaperPage => ({ width: 210, height: 297, shapes: p.shapes }));
+}
