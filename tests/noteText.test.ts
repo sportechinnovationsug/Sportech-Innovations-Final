@@ -172,7 +172,7 @@ test('a picture is a block of its own, with its words counted and its file in th
     assert.ok(/^[a-z0-9-]+$/.test(name) && existsSync(`public/note-pictures/${p.file}`), name);
     assert.ok(p.alt.length > 20, name);
     // Photos only without conditions; the drawings are ours.
-    assert.ok(p.file.endsWith('.png') ? !p.source : ['CC0', 'Public domain'].includes(p.source!.licence), name);
+    assert.ok(p.file.endsWith('.png') ? !p.source : p.source!.licence.split(' and ').every((l) => ['CC0', 'Public domain'].includes(l)), name);
   }
   assert.equal(readdirSync('public/note-pictures').length, Object.keys(NOTE_PICTURES).length);
 });
