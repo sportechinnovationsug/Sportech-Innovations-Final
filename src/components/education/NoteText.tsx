@@ -10,12 +10,12 @@ const Runs: React.FC<{ runs: Run[] }> = ({ runs }) => (
   </>
 );
 
-/** A line of code. When it is too long for the screen, it is broken before a closing tag if possible, and the rest stands further in than its start. */
+/** A line of code. When it is too long for the screen, it is broken before a closing tag or the name of a function if possible, and the rest stands further in than its start. */
 const CodeLine: React.FC<{ line: string; isLast: boolean }> = ({ line, isLast }) => {
   const inset = `${((line.length - line.trimStart().length) * 0.28 + 1.3).toFixed(2)}em`;
   return (
     <span className="block min-h-[1lh]" style={{ paddingLeft: inset, textIndent: `-${inset}` }}>
-      {line.split(/(?=<\/|&)/).map((part, n) => <React.Fragment key={n}>{n > 0 && <wbr />}{part}</React.Fragment>)}
+      {line.split(/(?=<\/|&|\.[a-z]+[A-Z]|\(["'])/).map((part, n) => <React.Fragment key={n}>{n > 0 && <wbr />}{part}</React.Fragment>)}
       {isLast ? '' : '\n'}
     </span>
   );
