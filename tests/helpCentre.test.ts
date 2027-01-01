@@ -83,7 +83,7 @@ test('the answers match what the app really does', () => {
 
   // Buttons and labels that the answers name must exist on the screens.
   const screens: Record<string, string[]> = {
-    'src/pages/CourseDetailPage.tsx': ['Enrol for free', 'Pay per module', 'Pay another way', 'Start free trial', 'Unenrol from course'],
+    'src/pages/CourseDetailPage.tsx': ['What you need', 'Enrol for free', 'Pay per module', 'Pay another way', 'Start free trial', 'Unenrol from course'],
     'src/pages/LearnerDashboardPage.tsx': ['Complete module', 'Complete sub-module', 'Submit Task', 'Take Quiz', 'Study Material', 'View completion certificate', 'Full transcript (GPA)', 'Get module certificate', 'Revision Requested', 'Ask Instructor', 'Live lectures', 'Join Live Lecture Now', 'Unlock the next module'],
     'src/components/education/AssessmentHandInModal.tsx': ['Upload File', 'Share Link', 'Try again'],
     'src/components/education/MyMarks.tsx': ['My marks'],

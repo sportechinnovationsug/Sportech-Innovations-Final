@@ -1,4 +1,5 @@
 import { placementLines } from '../utils/educationLevels';
+import { normalizeSpecLines } from '../utils/curriculumQuality';
 import React, { useEffect, useState } from 'react';
 import { applyFreeTrial, freeTrialDaysLeft, isTrialEnrolment, isTrialCourse, NO_FREE_TRIAL, type FreeTrialInfo } from '../utils/freeTrial';
 import {
@@ -923,6 +924,19 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           <p className="text-[15px] text-[#5E6168] leading-relaxed">
             {course.prerequisites || 'No previous experience needed. Open to all students, athletes, and coaches.'}
           </p>
+          {normalizeSpecLines(course.learningTools).length > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-[16px] font-bold text-black">What you need</h3>
+              <ul className="space-y-1.5">
+                {normalizeSpecLines(course.learningTools).map((item) => (
+                  <li key={item} className="flex items-start gap-2.5 text-[15px] leading-relaxed text-[#3A3D44]">
+                    <Check className="mt-1 h-4 w-4 shrink-0 text-[#245BFF]" aria-hidden="true" />
+                    <span className="min-w-0 wrap-break-word">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {(course.deliveryMode || course.duration) && (
             <dl className="grid grid-cols-2 gap-3 text-[14px]">
               {course.deliveryMode && (
