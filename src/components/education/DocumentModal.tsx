@@ -10,18 +10,22 @@ import { getCustomBranding, subscribeToBrandingChanges, type BrandingConfig } fr
 import { buildCertificateVerifyUrl, resolveCertificateBranding } from '../../utils/certificateConfig';
 import { generateCertificateQrDataUrl, generateTranscriptQrDataUrl } from '../../utils/qrCodeHelper';
 import { buildCertificateSharePayload, buildTranscriptSharePayload } from '../../utils/shareHelpers';
+import { getCachedSiteContent } from '../../utils/siteContent';
 import { getSiteHostLabel } from '../../utils/siteOrigin';
 import { ShareButton } from '../common/ShareButton';
 import { loadAcademyLogo, loadMeasure, loadPicture, loadTextures } from '../../documents/assets';
 import { badgeFile, linkedInAddress } from '../../documents/badgeImage';
 import { certificatePage, documentDate, type DocumentExtras } from '../../documents/certificateLayout';
 import { transcriptPages } from '../../documents/transcriptLayout';
+import { trainingLetterPages, type TrainingLetter } from '../../documents/trainingLetterLayout';
 import { PaperView } from '../../documents/PaperView';
 import { gpaLabel } from '../../utils/gradeScale';
 
 export interface DocumentModalProps {
   certificate?: IssuedCertificate | null;
   transcript?: IssuedTranscript | null;
+  /** The introductory letter for industrial training. */
+  letter?: TrainingLetter | null;
   onClose: () => void;
   /** The learner whose document it is: only that person shows the marks, and gets the badge. */
   isOwner?: boolean;
@@ -38,6 +42,11 @@ const ACADEMIES: [ServiceId, string][] = [
   ['referees-academy', 'Referees'],
 ];
 
+const letterContact = () => {
+  const { primaryEmail, phoneNumbers } = getCachedSiteContent().contact;
+  return { email: primaryEmail || 'sportechinnovationsug@gmail.com', phone: phoneNumbers };
+};
+
 const save = (blob: Blob, name: string) => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -47,11 +56,11 @@ const save = (blob: Blob, name: string) => {
 };
 const fileName = (text: string) => text.replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 60);
 
-/** Shows a certificate or a transcript, exactly as it is in the PDF. */
-export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, transcript, onClose, isOwner = false, onVerify, brandingOverride, sample }) => {
-  const doc = certificate || transcript!;
-  const number = doc.verificationId;
-  const serviceId = certificate ? certificate.serviceId : transcript!.courses[0]?.serviceId;
+/** Shows a certificate, a transcript or a letter, exactly as it is in the PDF. */
+export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, transcript, letter, onClose, isOwner = false, onVerify, brandingOverride, sample }) => {
+  const doc = certificate || transcript || letter!;
+  const number = letter ? letter.number : (certificate || transcript)!.verificationId;
+  const serviceId = transcript ? transcript.courses[0]?.serviceId : (certificate || letter)!.serviceId;
   const isActive = doc.status === 'active' && !sample;
   const { isChild } = useAccountRules();
 
@@ -63,10 +72,10 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState<'pdf' | 'badge' | 'marks' | null>(null);
   const [copied, setCopied] = useState(false);
-  const [marks, setMarks] = useState(Boolean(doc.showMarks));
+  const [marks, setMarks] = useState(Boolean((certificate || transcript)?.showMarks));
   const [printing, setPrinting] = useState(false);
   const isTranscript = Boolean(transcript);
-  const kind = transcript ? 'transcript' : certificate?.moduleTitle ? 'module' : 'course';
+  const kind = transcript || letter ? 'transcript' : certificate?.moduleTitle ? 'module' : 'course';
   const sampleSigners = sample?.signers;
   const isSample = Boolean(sample);
 
@@ -89,7 +98,7 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
     };
   }, [number, serviceId, brand, isTranscript, kind, isSample, sampleSigners]);
 
-  const pages = useMemo(() => (extras ? (certificate ? [certificatePage(certificate, extras)] : transcriptPages(transcript!, extras)) : null), [certificate, transcript, extras]);
+  const pages = useMemo(() => (extras ? (certificate ? [certificatePage(certificate, extras)] : letter ? trainingLetterPages(letter, letterContact(), extras) : transcriptPages(transcript!, extras)) : null), [certificate, transcript, letter, extras]);
 
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialogA11y(dialogRef, { active: true, onClose });
@@ -111,9 +120,9 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
     };
   }, [printing]);
 
-  const person = certificate ? certificate.recipientName : transcript!.studentName;
-  const what = certificate ? certificate.moduleTitle || certificate.courseTitle : transcript!.courses[0]?.courseTitle || transcript!.scopeLabel;
-  const heading = sample ? 'How a certificate looks' : transcript ? 'Transcript' : certificate!.moduleTitle ? 'Module certificate' : 'Certificate of completion';
+  const person = certificate ? certificate.recipientName : (transcript || letter)!.studentName;
+  const what = letter ? letter.moduleTitle : certificate ? certificate.moduleTitle || certificate.courseTitle : transcript!.courses[0]?.courseTitle || transcript!.scopeLabel;
+  const heading = sample ? 'How a certificate looks' : letter ? 'Introductory letter' : transcript ? 'Transcript' : certificate!.moduleTitle ? 'Module certificate' : 'Certificate of completion';
   const label = `${heading} of ${person}: ${what}`;
 
   const run = async (kind: 'pdf' | 'badge' | 'marks', job: () => Promise<void>, fallback: string) => {
@@ -132,7 +141,7 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
       // The PDF tool is downloaded only when needed (task 9.6b).
       const { documentPdf } = await import('../../documents/pdf');
       const pdf = await documentPdf(pages!, { title: label, subject: what, number });
-      save(pdf.output('blob'), `Sportech_${transcript ? 'Transcript' : certificate!.moduleTitle ? 'Module_Certificate' : 'Certificate'}_${fileName(what)}.pdf`);
+      save(pdf.output('blob'), `Sportech_${letter ? 'Letter' : transcript ? 'Transcript' : certificate!.moduleTitle ? 'Module_Certificate' : 'Certificate'}_${fileName(letter ? letter.workplace : what)}.pdf`);
     }, 'The PDF could not be made. Please try again.');
   const downloadBadge = () =>
     run('badge', async () => save(await badgeFile(certificate!, extras!.measure), `Sportech_Badge_${fileName(what)}.png`), 'The badge could not be made. Please try again.');
@@ -141,7 +150,8 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
 
   const facts: [string, string][] = [
     ['Name', person],
-    [certificate?.moduleTitle ? 'Module' : 'Course', what],
+    [certificate?.moduleTitle || letter ? 'Module' : 'Course', what],
+    ...(letter ? ([['Workplace', `${letter.workplace}, ${letter.town}`], ['Time', `${documentDate(letter.from)} to ${documentDate(letter.until)}`]] as [string, string][]) : []),
     ...(certificate?.moduleTitle ? ([['Part of the course', certificate.courseTitle]] as [string, string][]) : []),
     ['Issued', documentDate(doc.issuedAt)],
     ...(certificate?.moduleTitle && certificate.approvedGradeLetter ? ([['Grade', certificate.approvedGradeLetter]] as [string, string][]) : []),
@@ -207,7 +217,7 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
               ))}
             </dl>
 
-            {isOwner && isActive && (
+            {isOwner && isActive && !letter && (
               <div className="rounded-[20px] bg-white border border-[#DEDED6] p-4 space-y-3">
                 {isChild ? (
                   <p className="text-sm text-[#5E6168]">Someone who checks this document sees your name, the course and the date. Your grades stay private.</p>
@@ -255,7 +265,7 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ certificate, trans
                 <ShieldCheck className="w-4 h-4" aria-hidden="true" /> Check it
               </button>
             )}
-            {isActive && isOwner && (
+            {isActive && isOwner && !letter && (
               <ShareButton
                 label="Share"
                 size="md"

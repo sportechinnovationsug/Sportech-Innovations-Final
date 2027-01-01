@@ -3,6 +3,8 @@ import { FinalPanel } from '../components/education/FinalPanel';
 import { MyMarks } from '../components/education/MyMarks';
 import { finalsService, type FinalPaper, type ModuleFinal } from '../services/finalsService';
 import { ModuleProjectPanel } from '../components/education/ModuleProjectPanel';
+import { TrainingLetterCard } from '../components/education/TrainingLetterCard';
+import type { TrainingLetter } from '../documents/trainingLetterLayout';
 import { moduleProject, type ModuleProject } from '../utils/moduleProjects';
 import { courseModuleTasks, isModuleFinished, moduleTask, unitChecklist, type ModuleTask } from '../utils/studyParts';
 import { ModuleAssessmentPanel } from '../components/education/ModuleAssessmentPanel';
@@ -190,7 +192,7 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
   const [updatingProgress, setUpdatingProgress] = useState(false);
 
   // The certificate or transcript that is open. The database makes it when the learner asks.
-  const [openDocument, setOpenDocument] = useState<{ certificate?: IssuedCertificate; transcript?: IssuedTranscript } | null>(null);
+  const [openDocument, setOpenDocument] = useState<{ certificate?: IssuedCertificate; transcript?: IssuedTranscript; letter?: TrainingLetter } | null>(null);
   const [askingFor, setAskingFor] = useState<string | null>(null);
 
   // In-App Media Viewer Modal state
@@ -2742,6 +2744,14 @@ export const LearnerDashboardPage: React.FC<LearnerDashboardPageProps> = ({
                 ) : activeModuleProject ? (
                   <ModuleProjectPanel
                     isTraining={activeCourse.modules?.find((m) => m.id === activeModuleProject.id)?.marking === 'training'}
+                    letter={activeCourse.modules?.find((m) => m.id === activeModuleProject.id)?.marking === 'training' && activeEnrolment && (
+                      <TrainingLetterCard
+                        courseId={activeCourse.id}
+                        moduleId={activeModuleProject.id}
+                        block={requiresEmailVerification ? 'Confirm your email first. Then you can get your letter.' : isTrialEnrolment(activeEnrolment) ? 'You get this letter when you pay for the module. It is not part of the free days.' : undefined}
+                        onOpen={(letter) => setOpenDocument({ letter })}
+                      />
+                    )}
                     key={activeModuleProject.id}
                     heading={activeModuleProject.heading}
                     project={activeModuleProject.project}

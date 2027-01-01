@@ -125,9 +125,9 @@ select is(private.module_percent('00000000-0000-4000-8000-0000000003e1', 'c-fi',
 select is((private.course_results('00000000-0000-4000-8000-0000000003e1', 'c-fi') -> 'modules' -> 0 ->> 'retaken'), 'true', 'the transcript knows that it was retaken');
 
 -- Industrial training
-select is((select sum(private.marking_line('training', k)) from unnest(array['supervisor', 'logbook', 'report', 'talk']) k), 100::numeric, 'the sheet of a training has 100 marks');
+select is((select sum(private.marking_line('training', k)) from unnest(array['attendance', 'time', 'discipline', 'initiative', 'performance', 'skills', 'report']) k), 100::numeric, 'the sheet of a training has 100 marks');
 select throws_like($$ update public.submissions set status = 'graded', score = 100, marking = '{"lines":{"plan":{"marks":15},"skills":{"marks":35},"work":{"marks":20},"proof":{"marks":10},"report":{"marks":10},"talk":{"marks":10}}}' where id = 's42-t' $$, '%not the marking sheet of this module%', 'a training needs its own sheet');
-select lives_ok($$ update public.submissions set status = 'graded', score = 82, marking = '{"kind":"training","lines":{"supervisor":{"marks":35},"logbook":{"marks":25},"report":{"marks":14},"talk":{"marks":8}}}' where id = 's42-t' $$, 'and is marked with it');
+select lives_ok($$ update public.submissions set status = 'graded', score = 82, marking = '{"kind":"training","lines":{"attendance":{"marks":9},"time":{"marks":9},"discipline":{"marks":9},"initiative":{"marks":8},"performance":{"marks":20},"skills":{"marks":15},"report":{"marks":12}}}' where id = 's42-t' $$, 'and is marked with it');
 select ok(pg_get_functiondef('private.delete_child(text)'::regprocedure) like '%final_papers%', 'papers go away with a child');
 select * from finish();
 rollback;

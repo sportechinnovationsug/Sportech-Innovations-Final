@@ -1347,7 +1347,7 @@ export interface CertificateVerificationLog {
 
 /** What anyone learns with the number of a certificate or transcript. The marks only when the learner allows it. */
 export interface CheckedDocument {
-  kind: 'course' | 'module' | 'transcript';
+  kind: 'course' | 'module' | 'transcript' | 'training';
   number: string;
   status: CertificateRecordStatus;
   name: string;
@@ -1357,6 +1357,9 @@ export interface CheckedDocument {
   moduleTerm?: string;
   serviceId: ServiceId;
   issuedAt: string;
+  /** The time of an industrial training. */
+  startsOn?: string;
+  endsOn?: string;
   revokedAt?: string;
   /** The grade of a module. A course and a transcript have a CGPA and a class instead. */
   letter?: string;

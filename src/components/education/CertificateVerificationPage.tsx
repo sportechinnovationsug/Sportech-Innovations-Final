@@ -16,7 +16,7 @@ export interface CertificateVerificationPageProps {
 
 const clean = (raw: string) => (raw.includes('verifyTranscript=') || isTranscriptCredentialId(raw) ? normalizeTranscriptId(raw) : normalizeCertificateId(raw));
 
-const KIND = { course: 'Certificate of a whole course', module: 'Certificate of one module', transcript: 'Transcript of a whole course' } as const;
+const KIND = { course: 'Certificate of a whole course', module: 'Certificate of one module', transcript: 'Transcript of a whole course', training: 'Introductory letter for industrial training' } as const;
 
 type Answer = { number: string; found: CheckedDocument | null };
 
@@ -82,7 +82,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
         <section className="relative overflow-hidden rounded-[24px] bg-black text-white p-6 sm:p-9">
           <Pitch />
           <div className="relative">
-            <h1 className="text-[28px] sm:text-4xl font-extrabold leading-tight tracking-tight text-white">Check a certificate or transcript</h1>
+            <h1 className="text-[28px] sm:text-4xl font-extrabold leading-tight tracking-tight text-white">Check a certificate, transcript or letter</h1>
             <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-white/85">Every document of Sportech Education is in our register. Only this page shows whether it is real and still valid.</p>
             <form onSubmit={(e) => { e.preventDefault(); void check(value, 'manual_id'); }} className="mt-6 space-y-2">
               <label htmlFor="document-number" className="block text-sm font-semibold text-white">Number on the document</label>
@@ -130,7 +130,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                   <h2 className="text-xl font-extrabold text-black">{isValid ? 'Real and valid' : 'Cancelled, not valid'}</h2>
                   <p className="mt-1 text-[15px] text-black">
                     {isValid
-                      ? 'Compare the name, the course and the date below with those on the document. They must be the same.'
+                      ? `Compare the name, the ${d.kind === 'training' ? 'module and the dates' : 'course and the date'} below with those on the document. They must be the same.`
                       : `Sportech Education cancelled this document${d.revokedAt ? ` on ${documentDate(d.revokedAt)}` : ''}. Do not accept it.`}
                   </p>
                 </div>
@@ -143,11 +143,12 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                   {d.module && (
                     <span className="block mt-1 text-[15px] font-normal text-black">
                       {[d.moduleCode, d.moduleTerm].filter(Boolean).join(', ')}
-                      {d.moduleCode || d.moduleTerm ? '. ' : ''}One module of the course <strong>{d.course}</strong>, not the whole course.
+                      {d.moduleCode || d.moduleTerm ? '. ' : ''}One module of the course <strong>{d.course}</strong>{d.kind === 'training' ? '.' : ', not the whole course.'}
                     </span>
                   )}
                 </Fact>
                 <Fact label="Academy">{ACADEMY_CERTIFICATE_THEMES[d.serviceId]?.academyDefaultName || 'Sportech Education'}</Fact>
+                {d.startsOn && d.endsOn && <Fact label="Time of the training">{documentDate(d.startsOn)} to {documentDate(d.endsOn)}</Fact>}
                 <Fact label="Issued">{documentDate(d.issuedAt)}</Fact>
                 <Fact label="Number"><span className="text-[15px] break-all">{d.number}</span></Fact>
                 {d.letter && <Fact label="Grade">{d.letter}</Fact>}
@@ -169,7 +170,7 @@ export const CertificateVerificationPage: React.FC<CertificateVerificationPagePr
                 </div>
               )}
               <p className="border-t border-[#DEDED6] px-6 py-4 text-sm text-[#5E6168]">
-                {d.letter || typeof d.gpa === 'number' ? 'The learner allows you to see these grades.' : 'This page does not show grades unless the learner allows it. Ask the learner when you need them.'}
+                {d.kind === 'training' ? 'This letter asks for a place. It is not a certificate and says nothing about grades.' : d.letter || typeof d.gpa === 'number' ? 'The learner allows you to see these grades.' : 'This page does not show grades unless the learner allows it. Ask the learner when you need them.'}
               </p>
             </section>
           )}

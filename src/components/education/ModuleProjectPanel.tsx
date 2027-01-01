@@ -38,9 +38,11 @@ export const ModuleProjectPanel: React.FC<{
   project: ModuleProject;
   /** Industrial training has a marking sheet of its own. */
   isTraining?: boolean;
+  /** The letter for the workplace, before the training. */
+  letter?: React.ReactNode;
   onChoose: (material: LearningMaterial) => Promise<void>;
   onOpen: (material: LearningMaterial) => void;
-}> = ({ heading, project, isTraining, onChoose, onOpen }) => {
+}> = ({ heading, project, isTraining, letter, onChoose, onOpen }) => {
   const { projects, chosen, submission } = project;
   // The project is the whole module in ICT Project, training and the final project.
   const max = (chosen || projects[0])?.totalPoints || PROJECT_MARKS;
@@ -87,6 +89,8 @@ export const ModuleProjectPanel: React.FC<{
           {heading}. {showList ? `Choose one of these ${PROJECTS_PER_MODULE} projects. You can start now and work on it while you study. You can change your choice until you hand it in.` : 'This is the project you chose.'}
         </p>
       </div>
+
+      {!submission && letter}
 
       {problem && <p role="alert" className="rounded-[14px] border border-red-200 bg-red-50 p-4 text-[15px] text-red-800">{problem}</p>}
 
