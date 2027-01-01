@@ -18,13 +18,17 @@ test('no title or word is cut off: text wraps, and a long text gets "Read more" 
   assert.doesNotMatch(readFileSync('src/index.css', 'utf8'), /line-clamp:\s*\d/, 'headings are never limited to a number of lines');
 });
 
-test('card rows show whole cards on every screen and stand still while people read', () => {
+test('card rows flow slowly in both directions and wait while somebody uses them (owner, 2 Jan 2027)', () => {
   const row = readFileSync('src/components/common/cardRow.tsx', 'utf8');
   assert.match(row, /snap-mandatory/);
   assert.match(row, /prefers-reduced-motion/);
+  assert.match(row, /requestAnimationFrame\(flow\)/);
+  const speed = Number(row.match(/FLOW_SPEED = (\d+)/)?.[1]);
+  assert.ok(speed >= 15 && speed <= 30, 'slow enough to read');
+  assert.match(readFileSync('src/components/courses/CourseCategoriesCarousel.tsx', 'utf8'), /reverse: true/, 'the categories flow from left to right');
   for (const f of ['courses/CourseHorizontalCarousel', 'courses/CourseCategoriesCarousel', 'innovations/ServiceHighlightCarousel', 'shop/ShopDealsSection']) {
     const code = readFileSync(`src/components/${f}.tsx`, 'utf8');
     assert.match(code, /cardRowCard/, f);
-    assert.doesNotMatch(code, /requestAnimationFrame/, `${f} must not glide without stopping`);
+    assert.doesNotMatch(code, /requestAnimationFrame/, `${f} uses the shared row`);
   }
 });
