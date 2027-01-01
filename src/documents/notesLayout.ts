@@ -300,7 +300,9 @@ function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePage
           return [];
         }
         const inset = (line.length - line.trimStart().length) * S.body * PT * 0.35;
-        const pieces = textPieces([{ text: line.trim(), strong: true }], { x: LEFT + 1.4 + pad + inset, width: WIDTH - 1.4 - pad * 2 - inset, gap: empty });
+        // Two or more spaces in a line of code mean something, such as columns, so they stay.
+        const kept = line.trim().replace(/ {2,}/g, (m) => ` ${'\u00a0'.repeat(m.length - 1)}`);
+        const pieces = textPieces([{ text: kept, strong: true }], { x: LEFT + 1.4 + pad + inset, width: WIDTH - 1.4 - pad * 2 - inset, gap: empty });
         empty = 0;
         return pieces;
       }), { bar: C.accent });
