@@ -1,6 +1,7 @@
 import type { ServiceId } from '../types';
 import { ACADEMY_CERTIFICATE_THEMES } from '../utils/certificateConfig';
-import { band, documentDate, logoDisc, signatures, wordmark, type DocumentExtras } from './certificateLayout';
+import { band, documentDate, signatures, wordmark, type DocumentExtras } from './certificateLayout';
+import { NOTE_PAPERS } from './notesLayout';
 import { INK, PT, fitText, tinyLine, wrapText, type FontWeight, type PaperPage, type Shape } from './shapes';
 
 /** The letter with which a learner asks a workplace for industrial training. It shows no marks, no age and no phone number of the learner. */
@@ -33,50 +34,76 @@ export interface LetterContact {
   phone?: string;
 }
 
-const LEFT = 16;
-const WIDTH = 178;
-const RIGHT = LEFT + WIDTH;
+export const LEFT = 16;
+export const WIDTH = 178;
+export const RIGHT = LEFT + WIDTH;
+
+/** An A4 page of the training, with the head, the foot and the watermark of the notes. */
+export function trainingSheet(letter: TrainingLetter, extras: DocumentExtras, title: string, name: string, isLetter = true) {
+  const { measure } = extras;
+  const theme = ACADEMY_CERTIFICATE_THEMES[letter.serviceId] || ACADEMY_CERTIFICATE_THEMES['coach-education'];
+  const shapes: Shape[] = [{ kind: 'rect', x: 0, y: 0, w: 210, h: 297, fill: INK.white }];
+  const text = (x: number, y: number, words: string, size: number, weight: FontWeight, color: string, align?: 'center' | 'right') =>
+    shapes.push({ kind: 'text', x, y, text: words, size, weight, color, ...(align ? { align } : {}) });
+  const block = (x: number, y: number, width: number, words: string, size: number, weight: FontWeight, color = INK.black, high = 1.42) => {
+    wrapText(words, width, size, weight, measure).forEach((line) => {
+      text(x, y, line, size, weight, color);
+      y += size * PT * high;
+    });
+    return y;
+  };
+  // Behind everything: the faint logo of the academy, as in the notes.
+  const mark = extras.logos?.watermark;
+  if (mark) {
+    const k = 116 / Math.max(mark.width, mark.height);
+    shapes.push({ kind: 'image', x: 105 - (mark.width * k) / 2, y: 166 - (mark.height * k) / 2, w: mark.width * k, h: mark.height * k, href: mark.href });
+  }
+  // The head, as in the notes.
+  const soft = NOTE_PAPERS.white.soft;
+  shapes.push(
+    extras.textures?.head ? { kind: 'image', x: 8, y: 8, w: 194, h: 34, href: extras.textures.head } : { kind: 'rect', x: 8, y: 8, w: 194, h: 34, r: 6, fill: INK.milk },
+    { kind: 'rect', x: 8, y: 8, w: 194, h: 34, r: 6, stroke: NOTE_PAPERS.white.line, line: 0.35 },
+    wordmark(LEFT, 17.4, 34, INK.black)
+  );
+  text(LEFT + 36.5, 17.4, 'Education', 9.5, 600, INK.black);
+  const code = letter.moduleCode || letter.moduleTitle;
+  const chip = fitText(code, 60, 1, [9, 8, 7], 800, measure);
+  const wide = measure(chip.lines[0], chip.size, 800) + 6;
+  shapes.push({ kind: 'rect', x: LEFT, y: 20.4, w: wide, h: 6.4, r: 3.2, fill: INK.blue });
+  text(LEFT + wide / 2, 24.7, chip.lines[0], chip.size, 800, INK.white, 'center');
+  if (letter.moduleCode) text(LEFT + wide + 3, 24.7, letter.moduleTitle, 9, 600, INK.black);
+  text(LEFT, 34, title, 18, 800, INK.black);
+  text(LEFT, 38.8, theme.academyDefaultName, 8.5, 400, soft);
+  if (extras.isSample) shapes.push(...band(RIGHT, 12.5, 'Sample, not valid', INK.grey, measure));
+  else if (letter.status === 'revoked') shapes.push(...band(RIGHT, 12.5, 'Cancelled, not valid', INK.red, measure));
+
+  // The foot, as in the notes, with the number of the letter.
+  shapes.push({ kind: 'line', x1: LEFT, y1: 278, x2: RIGHT, y2: 278, stroke: NOTE_PAPERS.white.accent, line: 0.5 });
+  text(LEFT, 282, title, 8, 400, soft);
+  text(RIGHT, 282, name, 8, 600, INK.black, 'right');
+  let x = LEFT;
+  for (const l of [extras.logos?.innovations, extras.logos?.education]) {
+    if (!l) continue;
+    const k = Math.min(18 / l.width, 7 / l.height);
+    shapes.push({ kind: 'image', x, y: 287.4 - (l.height * k) / 2, w: l.width * k, h: l.height * k, href: l.href });
+    x += l.width * k + 3;
+  }
+  text(RIGHT, 286, isLetter ? `Check this letter at ${extras.site} with the number ${letter.number}.` : `Belongs to the letter ${letter.number}. Check it at ${extras.site}.`, 6.2, 600, soft, 'right');
+  text(RIGHT, 289.8, `© ${new Date(letter.issuedAt).getFullYear()} Sportech Innovations. All rights reserved.`, 8, 400, soft, 'right');
+  shapes.push(tinyLine(letter.number, LEFT, 292, WIDTH, INK.grey, measure));
+  return { shapes, text, block };
+}
 
 /** Two A4 pages: the letter, and the answer of the workplace to fill in, sign and stamp. */
 export function trainingLetterPages(letter: TrainingLetter, contact: LetterContact, extras: DocumentExtras): PaperPage[] {
   const { measure } = extras;
-  const theme = ACADEMY_CERTIFICATE_THEMES[letter.serviceId] || ACADEMY_CERTIFICATE_THEMES['coach-education'];
   const time = `${documentDate(letter.from)} to ${documentDate(letter.until)}`;
 
-  const paper = (title: string, name: string) => {
-    const shapes: Shape[] = [{ kind: 'rect', x: 0, y: 0, w: 210, h: 297, fill: INK.white }];
-    const text = (x: number, y: number, words: string, size: number, weight: FontWeight, color: string, align?: 'center' | 'right') =>
-      shapes.push({ kind: 'text', x, y, text: words, size, weight, color, ...(align ? { align } : {}) });
-    const block = (x: number, y: number, width: number, words: string, size: number, weight: FontWeight, color = INK.black, high = 1.42) => {
-      wrapText(words, width, size, weight, measure).forEach((line) => {
-        text(x, y, line, size, weight, color);
-        y += size * PT * high;
-      });
-      return y;
-    };
-    shapes.push(
-      extras.textures?.head ? { kind: 'image', x: 8, y: 8, w: 194, h: 34, href: extras.textures.head } : { kind: 'rect', x: 8, y: 8, w: 194, h: 34, r: 6, fill: INK.milk },
-      { kind: 'rect', x: 8, y: 8, w: 194, h: 34, r: 6, stroke: INK.border, line: 0.3 },
-      { kind: 'rect', x: 10.5, y: 10.5, w: 189, h: 29, r: 4, stroke: INK.milkLine, line: 0.3 },
-      { kind: 'circle', x: 183, y: 25, r: 13.6, stroke: INK.milkLine, line: 0.3 },
-      wordmark(16, 20.5, 36, INK.black)
-    );
-    text(54.5, 20.5, 'Education', 8.5, 600, INK.black);
-    text(16, 30, title, 19, 800, INK.black);
-    text(16, 35.6, theme.academyDefaultName, 8.5, 400, INK.black);
-    shapes.push(...logoDisc(183, 25, 11.4, extras.logo, theme.shortCode), { kind: 'circle', x: 183, y: 25, r: 11.4, stroke: INK.blue, line: 0.5 });
-    if (extras.isSample) shapes.push(...band(166, 20.5, 'Sample, not valid', INK.grey, measure));
-    else if (letter.status === 'revoked') shapes.push(...band(166, 20.5, 'Cancelled, not valid', INK.red, measure));
-    shapes.push({ kind: 'line', x1: LEFT, y1: 283, x2: RIGHT, y2: 283, stroke: INK.border, line: 0.25 });
-    text(LEFT, 287.2, `Check this letter at ${extras.site} with the number ${letter.number}.`, 6.4, 600, INK.grey);
-    text(RIGHT, 287.2, name, 6.4, 400, INK.grey, 'right');
-    shapes.push(tinyLine(letter.number, LEFT, 290, WIDTH, INK.grey, measure));
-    return { shapes, text, block };
-  };
+  const paper = (title: string, name: string) => trainingSheet(letter, extras, title, name);
 
   // The letter
   const one = paper('Introductory letter', 'Page 1 of 2');
-  let y = 52;
+  let y = 50.5;
   one.text(RIGHT, y, documentDate(letter.issuedAt), 9.5, 600, INK.black, 'right');
   one.text(RIGHT, y + 5, letter.number, 7.4, 400, INK.grey, 'right');
   ['The Manager', letter.workplace, letter.town].forEach((line, i) => {
@@ -129,16 +156,16 @@ export function trainingLetterPages(letter: TrainingLetter, contact: LetterConta
   y = one.block(LEFT, y, WIDTH, `Please give your answer on the second page. You can also write to us at ${contact.email}${contact.phone ? ` or call ${contact.phone}` : ''}. Thank you for helping our learner to gain real experience.`, 9.5, 400) + 2;
   one.text(LEFT, y, 'Yours faithfully,', 9.5, 400, INK.black);
 
-  one.shapes.push(...signatures(LEFT, 267, 120, extras));
+  one.shapes.push(...signatures(LEFT, 265, 120, extras));
   if (extras.qr) {
-    one.shapes.push({ kind: 'rect', x: 170, y: 252, w: 24, h: 24, r: 2.6, fill: INK.white, stroke: INK.border, line: 0.25 }, { kind: 'image', x: 171.2, y: 253.2, w: 21.6, h: 21.6, href: extras.qr });
-    one.text(167, 262.6, 'Scan to check', 7.4, 600, INK.black, 'right');
-    one.text(167, 266.2, 'this letter', 7.4, 600, INK.black, 'right');
+    one.shapes.push({ kind: 'rect', x: 170, y: 250, w: 24, h: 24, r: 2.6, fill: INK.white, stroke: INK.border, line: 0.25 }, { kind: 'image', x: 171.2, y: 251.2, w: 21.6, h: 21.6, href: extras.qr });
+    one.text(167, 260.6, 'Scan to check', 7.4, 600, INK.black, 'right');
+    one.text(167, 264.2, 'this letter', 7.4, 600, INK.black, 'right');
   }
 
   // The answer
   const two = paper('Answer of the workplace', 'Page 2 of 2');
-  y = 51;
+  y = 49.5;
   const who = fitText(letter.studentName, WIDTH, 1, [14, 13, 12, 11], 800, measure);
   y = two.block(LEFT, y, WIDTH, who.lines.join(' '), who.size, 800, INK.blue, 1.25);
   y = two.block(LEFT, y, WIDTH, `${letter.moduleTitle}, ${time}, at least ${letter.hours} hours`, 9, 600) + 3;
@@ -192,7 +219,7 @@ export function trainingLetterPages(letter: TrainingLetter, contact: LetterConta
   field(LEFT, y, half, 'Name and telephone');
   field(right, y, half, 'Signature and date');
   y += 19;
-  two.block(LEFT, Math.min(y, 278), WIDTH, 'Learner: send a photo of this page to your educator before the first day. Keep the paper for your report.', 9, 600, INK.blue);
+  two.block(LEFT, Math.min(y, 275), WIDTH, 'Learner: send a photo of this page to your educator before the first day. Keep the paper for your report.', 9, 600, INK.blue);
 
   return [one, two].map((p): PaperPage => ({ width: 210, height: 297, shapes: p.shapes }));
 }
