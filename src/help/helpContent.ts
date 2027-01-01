@@ -261,7 +261,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { list: ['You need 16 of the 40 marks for coursework and project. The page shows how many you have.', 'Keep 2 hours free. The clock does not stop when you close the page.', 'There are 20 short questions with 1 mark each, and 4 longer ones with 10 marks each.'] },
       { steps: ['Open the course in **My courses**, then **Final assessment** under the module.', 'Tick that you are ready, and press **Start the final assessment**.', 'Answer the questions. Your answers are saved while you write.', 'Press **Hand in the paper**.', 'Explain two of your answers in a call with your educator, or send a video with **Send the link**.'] },
       { h: 'If you do not pass' },
-      { list: ['You need 50% in the whole module. Below that you can take a new paper with other questions.', 'Your better result counts.', 'After three results below 50%, your educator talks with you first and then opens a new try.', 'When you passed with less than 60%, you may try once more to improve.'] },
+      { list: ['You need 50% in the whole module. Below that you can take a new paper with other questions.', 'The examination of a module changes every year. A new paper has questions of the year that is in use.', 'Your better result counts.', 'After three results below 50%, your educator talks with you first and then opens a new try.', 'When you passed with less than 60%, you may try once more to improve.'] },
     ],
     actions: [{ label: 'My courses', do: 'my-courses' }], related: ['grades', 'module-project', 'own-work'],
   },

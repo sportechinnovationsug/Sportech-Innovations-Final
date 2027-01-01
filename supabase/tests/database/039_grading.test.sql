@@ -25,8 +25,9 @@ insert into public.learning_materials (id, course_id, service_id, title, type, i
 create function pg_temp.mark(p_task text, p_score numeric, p_of numeric, p_status text default 'graded', p_ok text default null) returns void language sql as $$
  insert into public.submissions (id, material_id, course_id, lesson_id, user_id, status, score, max_score, percentage, grade_approval_status)
  values ('s39-' || p_task || '-' || (select count(*) from public.submissions where material_id = p_task), p_task, 'c-gr', null, '00000000-0000-4000-8000-0000000003b1', p_status, p_score, p_of, round(p_score / p_of * 100), p_ok) $$;
-insert into private.final_questions (course_id, module_id, section, question, options, correct, is_approved)
- select 'c-gr', 'one', case when n <= 40 then 'A' else 'B' end, 'Question ' || n, case when n <= 40 then '["a","b"]'::jsonb end, case when n <= 40 then 0 end, true from generate_series(1, 48) n;
+insert into private.final_years (course_id, module_id, exam_year) values ('c-gr', 'one', 2027);
+insert into private.final_questions (course_id, module_id, exam_year, section, question, options, correct, is_approved)
+ select 'c-gr', 'one', 2027, case when n <= 40 then 'A' else 'B' end, 'Question ' || n, case when n <= 40 then '["a","b"]'::jsonb end, case when n <= 40 then 0 end, true from generate_series(1, 48) n;
 create function pg_temp.final(p_marks numeric, p_state text default 'approved') returns void language sql as $$
  insert into private.final_papers (user_id, learner_name, course_id, module_id, attempt, questions, ends_at, state, marks, approved_at)
  values ('00000000-0000-4000-8000-0000000003b1', 'L', 'c-gr', 'one', (select count(*) + 1 from private.final_papers), '[]', now(), p_state, p_marks, now()) $$;

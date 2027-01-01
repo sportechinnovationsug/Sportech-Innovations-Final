@@ -1,7 +1,7 @@
 -- The final assessment of a module, marks before approval, and the sheet of industrial training.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(59);
+select plan(60);
 insert into public.courses (id, title, slug, service_id, publication_status, is_free, price_ugx, grading_scheme, modules) values
  ('c-fi', 'ICT', 'ict-fi', 'code-academy', 'published', true, 0, 'full', '[{"id":"one","title":"One","year":"Year 1","semester":"Semester 1"},{"id":"tr","title":"Training","year":"Year 1","semester":"Semester 1","marking":"training"}]');
 insert into public.lessons (course_id, id, title, sort_order, publication_status, module_id, content) values ('c-fi', 'a', 'A', 1, 'published', 'one', 'notes'), ('c-fi', 't', 'T', 2, 'published', 'tr', 'notes');
@@ -49,7 +49,8 @@ select throws_like($$ select public.save_final_question('c-fi', 'one', '{"sectio
 select throws_like($$ select public.save_final_question('c-fi', 'nope', '{"section":"B","question":"Explain."}') $$, '%module of this course%', 'the module must exist');
 select lives_ok($$ select public.save_final_question('c-fi', 'one', jsonb_build_object('section', 'A', 'question', 'Short question ' || n, 'options', jsonb_build_array('right', 'wrong 1', 'wrong 2', 'wrong 3'), 'correct', 0, 'note', 'KEYNOTE')) from generate_series(1, 40) n $$, 'forty short questions');
 select lives_ok($$ select public.save_final_question('c-fi', 'one', jsonb_build_object('section', 'B', 'question', 'Long question ' || n, 'note', 'GUIDE')) from generate_series(1, 8) n $$, 'eight long ones');
-select is(public.final_question_counts('c-fi') -> 'one', '{"a": 40, "b": 8, "waiting": 0}'::jsonb, 'an administrator''s questions count at once');
+select ok(public.final_question_counts('c-fi') -> 'one' @> '{"a": 40, "b": 8, "waiting": 0, "inUse": null}'::jsonb, 'an administrator''s questions count at once');
+select lives_ok($$ select public.use_final_year('c-fi', 'one', extract(year from now() at time zone 'Africa/Kampala')::int) $$, 'and the year is put into use');
 
 -- Starting
 select pg_temp.me('1');
