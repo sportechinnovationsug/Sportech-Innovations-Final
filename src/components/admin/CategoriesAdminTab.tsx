@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import { courseInCategory, coursesToRename, coursesUsing } from '../../utils/educationLevels';
 import { StandardLevelsPicker } from './StandardLevelsPicker';
 import { AcademyPicker, academyLabel } from './AcademyPicker';
@@ -30,6 +31,8 @@ import { educationService } from '../../services/educationService';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
 import { PopupMessageNotice } from '../PopupMessageNotice';
+
+const CATEGORY_FIELDS = searchFields<CourseCategory>([10, (c) => c.name], [5, (c) => (c.subcategories || []).map((s) => s.name)], [3, (c) => c.description]);
 
 interface CategoriesAdminTabProps {
   categories: CourseCategory[];
@@ -162,18 +165,11 @@ export const CategoriesAdminTab: React.FC<CategoriesAdminTabProps> = ({
   );
 
   const visibleCategories = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return sortedCategories.filter((cat) => {
+    return smartFilter(sortedCategories, searchQuery, CATEGORY_FIELDS).filter((cat) => {
       if (scopeFilter === 'workspace' && selectedService !== 'all') {
         if (!categoryInAcademy(cat, selectedService)) return false;
       }
-      if (!q) return true;
-      const inName = (cat.name || '').toLowerCase().includes(q);
-      const inDesc = (cat.description || '').toLowerCase().includes(q);
-      const inSubs = (cat.subcategories || []).some((s) =>
-        (s.name || '').toLowerCase().includes(q)
-      );
-      return inName || inDesc || inSubs;
+      return true;
     });
   }, [sortedCategories, scopeFilter, selectedService, searchQuery]);
 

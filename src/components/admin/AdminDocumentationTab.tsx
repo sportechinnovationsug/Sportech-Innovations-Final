@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import React, { useMemo, useState } from 'react';
 import {
   BookOpen,
@@ -23,6 +24,13 @@ import {
   downloadSecurityAndReadinessReportPdf,
 } from '../../utils/securityReadinessPdf';
 
+type Manual = ReturnType<typeof buildLiveManualData>;
+const SECTION_FIELDS = searchFields<Manual['sections'][number]>([10, (s) => s.title], [5, (s) => s.steps.map((st) => st.heading)], [4, (s) => [s.summary, s.audience]], [2, (s) => s.steps.map((st) => st.details)]);
+const PAGE_FIELDS = searchFields<Manual['manifest']['pages'][number]>([10, (p) => p.name], [5, (p) => p.file], [3, (p) => p.summary]);
+const TAB_FIELDS = searchFields<Manual['manifest']['adminTabs'][number]>([10, (t) => t.label], [5, (t) => t.id], [3, (t) => t.summary]);
+const COLLECTION_FIELDS = searchFields<Manual['manifest']['collections'][number]>([10, (c) => c.entity], [5, (c) => c.path], [3, (c) => c.description]);
+
+
 interface AdminDocumentationTabProps {
   snapshot: LivePlatformSnapshot;
 }
@@ -39,52 +47,10 @@ export const AdminDocumentationTab: React.FC<AdminDocumentationTabProps> = ({ sn
   const manualData = useMemo(() => buildLiveManualData(snapshot), [snapshot]);
   const liveMarkdown = useMemo(() => generateLiveUserGuideMarkdown(snapshot), [snapshot]);
 
-  const query = searchTerm.trim().toLowerCase();
-
-  const filteredSections = useMemo(() => {
-    if (!query) return manualData.sections;
-    return manualData.sections.filter(
-      (sec) =>
-        sec.title.toLowerCase().includes(query) ||
-        sec.summary.toLowerCase().includes(query) ||
-        sec.audience.toLowerCase().includes(query) ||
-        sec.steps.some(
-          (st) =>
-            st.heading.toLowerCase().includes(query) ||
-            st.details.some((d) => d.toLowerCase().includes(query))
-        )
-    );
-  }, [manualData.sections, query]);
-
-  const filteredPages = useMemo(() => {
-    if (!query) return manualData.manifest.pages;
-    return manualData.manifest.pages.filter(
-      (p) =>
-        p.name.toLowerCase().includes(query) ||
-        p.file.toLowerCase().includes(query) ||
-        p.summary.toLowerCase().includes(query)
-    );
-  }, [manualData.manifest.pages, query]);
-
-  const filteredAdminTabs = useMemo(() => {
-    if (!query) return manualData.manifest.adminTabs;
-    return manualData.manifest.adminTabs.filter(
-      (t) =>
-        t.id.toLowerCase().includes(query) ||
-        t.label.toLowerCase().includes(query) ||
-        t.summary.toLowerCase().includes(query)
-    );
-  }, [manualData.manifest.adminTabs, query]);
-
-  const filteredCollections = useMemo(() => {
-    if (!query) return manualData.manifest.collections;
-    return manualData.manifest.collections.filter(
-      (c) =>
-        c.path.toLowerCase().includes(query) ||
-        c.entity.toLowerCase().includes(query) ||
-        c.description.toLowerCase().includes(query)
-    );
-  }, [manualData.manifest.collections, query]);
+  const filteredSections = useMemo(() => smartFilter(manualData.sections, searchTerm, SECTION_FIELDS), [manualData.sections, searchTerm]);
+  const filteredPages = useMemo(() => smartFilter(manualData.manifest.pages, searchTerm, PAGE_FIELDS), [manualData.manifest.pages, searchTerm]);
+  const filteredAdminTabs = useMemo(() => smartFilter(manualData.manifest.adminTabs, searchTerm, TAB_FIELDS), [manualData.manifest.adminTabs, searchTerm]);
+  const filteredCollections = useMemo(() => smartFilter(manualData.manifest.collections, searchTerm, COLLECTION_FIELDS), [manualData.manifest.collections, searchTerm]);
 
   const handleDownloadPdf = () => {
     setExportingPdf(true);

@@ -1,3 +1,5 @@
+import { ORDER_FIELDS, PRODUCT_FIELDS } from '../../utils/shopSearch';
+import { smartFilter } from '../../utils/smartSearch';
 import { useShopSports } from '../../hooks/useShopSports';
 import React, { useState, useEffect } from 'react';
 import {
@@ -564,24 +566,15 @@ export const ShopAdminWorkspace: React.FC<ShopAdminWorkspaceProps> = ({
     }
   };
 
-  const filteredProducts = products.filter((p) => {
+  const filteredProducts = smartFilter(products, searchQuery, PRODUCT_FIELDS).filter((p) => {
     const matchesSport = adminSportFilter === 'all' || p.sport === adminSportFilter;
     const matchesSegment = adminSegmentFilter === 'all' || p.segment === adminSegmentFilter;
-    const matchesSearch =
-      !searchQuery.trim() ||
-      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.sku.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.brand.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesSport && matchesSegment && matchesSearch;
+    return matchesSport && matchesSegment;
   });
 
-  const filteredOrders = orders.filter((o) => {
-    const matchesSearch =
-      o.orderNumber.toLowerCase().includes(orderSearch.toLowerCase()) ||
-      o.customerName.toLowerCase().includes(orderSearch.toLowerCase()) ||
-      o.district.toLowerCase().includes(orderSearch.toLowerCase());
+  const filteredOrders = smartFilter(orders, orderSearch, ORDER_FIELDS).filter((o) => {
     const matchesFilter = orderStatusFilter === 'all' || o.orderStatus === orderStatusFilter;
-    return matchesSearch && matchesFilter && matchesQuickFilter(o, orderQuickFilter);
+    return matchesFilter && matchesQuickFilter(o, orderQuickFilter);
   });
 
   const quickFilters: Array<{ id: typeof orderQuickFilter; label: string }> = [

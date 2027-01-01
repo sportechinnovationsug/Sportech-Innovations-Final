@@ -179,6 +179,17 @@ export const HELP_ARTICLES: HelpArticle[] = [
 
   // ---------- Learning ----------
   {
+    id: 'find-course', topic: 'learning', title: 'Find a course',
+    summary: 'The search, and how to get good results', words: 'search look for course subject module spelling filter category level results suggestions',
+    body: [
+      { steps: ['Open **Sportech Education** and type in the field **Search courses**, or press the magnifying glass in the top bar.', 'Courses show while you type. Press one to open it.', 'Press **See all … results** to see every course that fits. The best one is first.'] },
+      { list: ['You may make a small spelling mistake: “compter” finds computer courses.', 'Everyday words work too: “car repair” finds mechanics, “IT” finds Information and Communication Technology.', 'The search also looks at the modules of a course. Under the title you see why it was found.', 'Add a level to be more exact, for example “accounting diploma”.'] },
+      { p: 'The search fields of the Shop, the Podcast, the news and the jobs understand small mistakes in the same way.' },
+      { p: 'On the page with the results you can also choose a category, an education level, a sport and a level. If you see nothing, press **Clear all** and try one general word.' },
+    ],
+    actions: [{ label: 'See the courses', do: 'courses' }], related: ['join-course', 'free-trial'],
+  },
+  {
     id: 'join-course', topic: 'learning', title: 'Join a course',
     summary: 'Free and paid courses, whole or by module', words: 'enrol enroll start class study academy request unlock',
     body: [
@@ -746,7 +757,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
 /** The first answers in the Help menu of each service. */
 export const POPULAR: Record<HelpService, string[]> = {
   innovations: ['what-is-sportech', 'create-account', 'sign-in-problem', 'under-18-join', 'work-with-us'],
-  education: ['join-course', 'course-locked', 'hand-in', 'certificate', 'pay-course'],
+  education: ['find-course', 'join-course', 'course-locked', 'hand-in', 'certificate', 'pay-course'],
   podcast: ['listen', 'podcast-chat', 'be-a-guest', 'video-problem', 'sign-in-problem'],
   shop: ['place-order', 'order-status', 'delivery', 'returns', 'change-order'],
   fitness: ['fitness-start', 'fitness-health', 'fitness-training', 'fitness-pay', 'fitness-children'],

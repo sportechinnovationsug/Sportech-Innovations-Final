@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import React, { useState, useEffect } from 'react';
 import {
   Save,
@@ -15,6 +16,8 @@ import {
   FaqItem,
   DEFAULT_HELP_CONTENT,
 } from '../../services/shop/shopSiteContent';
+
+const FAQ_FIELDS = searchFields<{ question: string; answer: string; category: string }>([10, (f) => f.question], [5, (f) => f.category], [3, (f) => f.answer]);
 
 export const ShopHelpCenterCMS: React.FC = () => {
   const [helpForm, setHelpForm] = useState<HelpCenterContent>(
@@ -98,12 +101,7 @@ export const ShopHelpCenterCMS: React.FC = () => {
     setHelpForm({ ...helpForm, faqs: updatedFaqs });
   };
 
-  const filteredFaqs = (helpForm.faqs || []).filter(
-    (f) =>
-      f.question.toLowerCase().includes(faqSearch.toLowerCase()) ||
-      f.answer.toLowerCase().includes(faqSearch.toLowerCase()) ||
-      f.category.toLowerCase().includes(faqSearch.toLowerCase())
-  );
+  const filteredFaqs = smartFilter(helpForm.faqs || [], faqSearch, FAQ_FIELDS);
 
   return (
     <div className="space-y-6 text-left">

@@ -1,3 +1,5 @@
+import { PRODUCT_FIELDS } from '../utils/shopSearch';
+import { smartFilter } from '../utils/smartSearch';
 import { useShopSports } from '../hooks/useShopSports';
 import React, { useState, useEffect } from 'react';
 import { SlidersHorizontal, X, ShieldCheck, Filter } from 'lucide-react';
@@ -187,24 +189,16 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
     return () => window.removeEventListener('sportech_catalog_updated', handleCatalogUpdate);
   }, []);
 
-  const filteredProducts = products.filter((p) => {
-    if (!p.isActive) return false;
-    const matchesSport = !selectedSport || p.sport === selectedSport;
-    const matchesSegment = !selectedSegment || p.segment === selectedSegment;
-    const matchesSearch =
-      !searchQuery.trim() ||
-      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (p.brand && p.brand.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (p.sportName && p.sportName.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (p.sku && p.sku.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchesSport && matchesSegment && matchesSearch;
-  });
+  const filteredProducts = smartFilter(products, searchQuery, PRODUCT_FIELDS).filter(
+    (p) => p.isActive && (!selectedSport || p.sport === selectedSport) && (!selectedSegment || p.segment === selectedSegment)
+  );
 
   const sortedProducts = [...filteredProducts].sort((a, b) => {
     if (sortOption === 'price-asc') return a.price - b.price;
     if (sortOption === 'price-desc') return b.price - a.price;
     if (sortOption === 'name') return a.name.localeCompare(b.name);
+    // While somebody searches, the best result stays first.
+    if (searchQuery.trim()) return 0;
     return (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
   });
 

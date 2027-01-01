@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -35,6 +36,8 @@ import {
 } from '../../utils/learnerProgressReporting';
 import { safeFormatDate } from '../../utils/safeHelpers';
 import { LearnerProgressReportSection } from '../progress/LearnerProgressReportSection';
+
+const REPORT_FIELDS = searchFields<{ learnerName: string; learnerEmail: string; userId: string; courses: { courseTitle: string }[] }>([10, (r) => r.learnerName], [6, (r) => [r.learnerEmail, r.userId]], [4, (r) => r.courses.map((c) => c.courseTitle)]);
 
 interface LearnerProgressReportingTabProps {
   isAdmin: boolean;
@@ -148,8 +151,7 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
   ]);
 
   const filteredReports = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return learnerReports.filter((r) => {
+    return smartFilter(learnerReports, searchQuery, REPORT_FIELDS).filter((r) => {
       if (standingFilter !== 'all' && r.standingStatus !== standingFilter) {
         return false;
       }
@@ -158,14 +160,6 @@ export const LearnerProgressReportingTab: React.FC<LearnerProgressReportingTabPr
         !r.courses.some((c) => c.courseId === courseFilter)
       ) {
         return false;
-      }
-      if (q) {
-        const matchesLearner =
-          r.learnerName.toLowerCase().includes(q) ||
-          r.learnerEmail.toLowerCase().includes(q) ||
-          r.userId.toLowerCase().includes(q) ||
-          r.courses.some((c) => c.courseTitle.toLowerCase().includes(q));
-        if (!matchesLearner) return false;
       }
       return true;
     });

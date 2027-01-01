@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Award,
@@ -30,6 +31,10 @@ import { DocumentModal } from '../education/DocumentModal';
 import { CertificateSignersPanel } from './CertificateSignersPanel';
 import { TrainingLettersPanel } from './TrainingLettersPanel';
 import { gpaLabel } from '../../utils/gradeScale';
+
+const TRANSCRIPT_FIELDS = searchFields<IssuedTranscript>([10, (t) => t.studentName], [10, (t) => t.verificationId], [5, (t) => t.scopeLabel]);
+
+const CERTIFICATE_FIELDS = searchFields<IssuedCertificate>([10, (c) => c.recipientName], [10, (c) => c.verificationId], [5, (c) => [c.courseTitle, c.moduleTitle]]);
 
 export interface CertificateRegistryAdminTabProps {
   selectedService: ServiceId | 'all';
@@ -134,29 +139,16 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
   }, [ledgerMode, serviceFilteredCerts, serviceFilteredTranscripts]);
 
   const filteredCertificates = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    return serviceFilteredCerts.filter((c) => {
+    return smartFilter(serviceFilteredCerts, searchTerm, CERTIFICATE_FIELDS).filter((c) => {
       if (statusFilter !== 'all' && c.status !== statusFilter) return false;
-      if (!q) return true;
-      return (
-        c.verificationId.toLowerCase().includes(q) ||
-        c.recipientName.toLowerCase().includes(q) ||
-        c.courseTitle.toLowerCase().includes(q) ||
-        (c.moduleTitle || '').toLowerCase().includes(q)
-      );
+      return true;
     });
   }, [serviceFilteredCerts, statusFilter, searchTerm]);
 
   const filteredTranscripts = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    return serviceFilteredTranscripts.filter((t) => {
+    return smartFilter(serviceFilteredTranscripts, searchTerm, TRANSCRIPT_FIELDS).filter((t) => {
       if (statusFilter !== 'all' && t.status !== statusFilter) return false;
-      if (!q) return true;
-      return (
-        t.verificationId.toLowerCase().includes(q) ||
-        t.studentName.toLowerCase().includes(q) ||
-        t.scopeLabel.toLowerCase().includes(q)
-      );
+      return true;
     });
   }, [serviceFilteredTranscripts, statusFilter, searchTerm]);
 

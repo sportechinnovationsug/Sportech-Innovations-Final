@@ -1,11 +1,13 @@
 import { courseTerms } from '../utils/academicStructure';
+import { MarkedText } from '../components/courses/CourseSearchBox';
+import { courseIndexFor, searchCourses } from '../utils/courseSearch';
 import { ReadMore } from '../components/common/ReadMore';
 import {
-  courseCategories, courseInCategory, courseInSubcategory, courseSubcategories, isInformal, levelTabs, placementLines, subcategoryFilterOptions, subcategoryLabels,
+  courseCategories, courseInCategory, courseInSubcategory, courseSubcategories, isInformal, levelTabs, subcategoryFilterOptions, subcategoryLabels,
 } from '../utils/educationLevels';
 import { LevelButtons } from '../components/courses/LevelButtons';
 import { categoryInAcademy } from '../utils/categoryAcademies';
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useDeferredValue } from 'react';
 import { EmptyState } from '../components/common/EmptyState';
 import { BrandMedallion, MilkTexture, useServiceBrand } from '../components/common/BrandSurfaces';
 import {
@@ -105,6 +107,8 @@ interface CoursesCataloguePageProps {
   onSwitchPlatform?: () => void;
   openAuthModal?: (mode?: 'signin' | 'signup', service?: ServiceId, role?: 'learner' | 'educator' | 'admin') => void;
   initialSearchTerm?: string;
+  /** Keeps the field in the top bar the same, and the search when the person comes back to this page. */
+  onSearchTermChange?: (q: string) => void;
   initialCategory?: string;
   initialSubcategory?: string;
 }
@@ -121,13 +125,18 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
   onSwitchPlatform,
   openAuthModal,
   initialSearchTerm = '',
+  onSearchTermChange,
   initialCategory,
   initialSubcategory,
 }) => {
   const { user, profile, isAdmin, isEducator, isRegisteredForApp, registerForApp } = useAuth();
   const [registeringApp, setRegisteringApp] = useState(false);
   const [registerSuccess, setRegisterSuccess] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
+  const [searchTerm, setTerm] = useState(initialSearchTerm);
+  const setSearchTerm = (q: string) => {
+    setTerm(q);
+    onSearchTermChange?.(q);
+  };
   const [selectedSport, setSelectedSport] = useState<string>(selectedSportId || 'all');
   const [selectedLevel, setSelectedLevel] = useState<string>('all');
   /** The level button that is pressed in each category. */
@@ -148,9 +157,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
   }, [selectedSportId]);
 
   useEffect(() => {
-    if (initialSearchTerm) {
-      setSearchTerm(initialSearchTerm);
-    }
+    setTerm(initialSearchTerm);
   }, [initialSearchTerm]);
 
   useEffect(() => {
@@ -259,41 +266,36 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     });
   }, [categories, activePlatform]);
 
-  const filteredCourses = useMemo(() => {
-    return courses.filter((c) => {
-      // 1. Strict platform isolation: If inside a platform app, show ONLY that service's courses!
-      if (activePlatform && c.serviceId !== activePlatform) {
-        return false;
-      }
+  // Typing stays smooth on a slow phone: the list may follow one moment later.
+  const asked = useDeferredValue(searchTerm).trim();
+  const answer = useMemo(() => (asked ? searchCourses(courseIndexFor(courses, sports), asked) : null), [courses, sports, asked]);
+  const reasons = useMemo(() => new Map(answer?.hits.map((h) => [h.course.id, h.reason])), [answer]);
 
-      // 2. Search term
-      const matchesSearch =
-        (c.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (c.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-        placementLines(c).join(' ').toLowerCase().includes(searchTerm.toLowerCase());
-
-      // 3. Category filter
+  /** The courses that fit the search and the filters, the best first; and those of other academies. */
+  const [filteredCourses, elsewhere] = useMemo(() => {
+    const fits = (answer ? answer.hits.map((h) => h.course) : courses).filter((c) => {
       const matchesCategory =
         selectedCategory === 'all' ||
         courseInCategory(c, selectedCategory);
 
-      // 3b. Subcategory filter
       const matchesSubcategory =
         selectedSubcategory === 'all' ||
         courseInSubcategory(c, selectedSubcategory, categories, selectedCategory === 'all' ? undefined : selectedCategory);
 
-      // 4. Sport filter (in relation to the sport selected)
+      // Sport filter (in relation to the sport selected)
       const matchesSport =
         selectedSport === 'all' ||
         c.sportId === selectedSport ||
         (c.sportId === 'all-sports' && selectedSport !== NO_SPORT_ID);
 
-      // 5. Level filter
       const matchesLevel = selectedLevel === 'all' || c.level === selectedLevel;
 
-      return matchesSearch && matchesCategory && matchesSubcategory && matchesSport && matchesLevel;
+      return matchesCategory && matchesSubcategory && matchesSport && matchesLevel;
     });
-  }, [courses, categories, activePlatform, searchTerm, selectedCategory, selectedSubcategory, selectedSport, selectedLevel]);
+    // Strict platform isolation: inside an academy, the list shows only its own courses.
+    if (!activePlatform) return [fits, []];
+    return [fits.filter((c) => c.serviceId === activePlatform), answer ? fits.filter((c) => c.serviceId !== activePlatform) : []];
+  }, [courses, categories, activePlatform, answer, selectedCategory, selectedSubcategory, selectedSport, selectedLevel]);
 
   // Distinct category list from categories table + any custom ones attached to courses
   const displayCategories = useMemo(() => {
@@ -344,7 +346,8 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     [courses, activePlatform]
   );
 
-  const viewMode = chosenView ?? defaultCatalogueView(academyCourses);
+  // While somebody searches, one list with the best course first; by category the order would be lost.
+  const viewMode = chosenView ?? (answer ? 'grid' : defaultCatalogueView(academyCourses));
   const sportOptions = useMemo(
     () => catalogueSportOptions(academyCourses, sports, selectedSport),
     [academyCourses, sports, selectedSport]
@@ -398,9 +401,12 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
     categoryButtonRef.current?.focus();
   };
 
+  const marks = answer ? answer.corrected || asked : '';
+
   // Render a Course Card
   const renderCourseCard = (course: Course, Heading: 'h2' | 'h3' | 'h4') => {
-    const isLockedForUser = Boolean(activePlatform) && !isUserRegisteredForThisApp;
+    const isElsewhere = Boolean(activePlatform) && course.serviceId !== activePlatform;
+    const isLockedForUser = Boolean(activePlatform) && !isElsewhere && !isUserRegisteredForThisApp;
     const openCourse = () => {
       if (isLockedForUser) {
         handleRegisterForCurrentApp();
@@ -433,7 +439,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
             <CourseCover course={course} dimmed={isLockedForUser} />
 
             <div className="absolute top-3 left-3 right-14 flex gap-1.5 flex-wrap">
-              {!activePlatform && <span className={`${cardChipLight} !bg-white`}>{academyLabel(course.serviceId)}</span>}
+              {(!activePlatform || isElsewhere) && <span className={`${cardChipLight} !bg-white`}>{academyLabel(course.serviceId)}</span>}
               {courseCategories(course).slice(0, 3).map((name) => <span key={name} className={`${cardChipLight} !bg-white`}>{name}</span>)}
               {courseCategories(course).length > 3 && <span className={`${cardChipLight} !bg-white`}>+{courseCategories(course).length - 3} more</span>}
             </div>
@@ -462,9 +468,10 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
             {facts.length > 0 && <p className={`mb-1.5 ${cardMeta}`}>{facts.join(' · ')}</p>}
             <Heading className={`${cardTitle} !text-[17px]`}>
               <button type="button" data-card-target onClick={openCourse} className={cardStretchedButton}>
-                {course.title}
+                <MarkedText text={course.title} query={marks} />
               </button>
             </Heading>
+            {reasons.get(course.id) && <p className="mt-1.5 text-[13px] font-semibold text-[#1A46D6]">{reasons.get(course.id)}</p>}
             <ReadMore className={`mt-2 ${cardText}`}>{course.description}</ReadMore>
             {topics.length > 0 && (
               <div className="mt-3 flex gap-1.5 flex-wrap">
@@ -618,13 +625,33 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#5E6168]" aria-hidden="true" />
             <input
-              type="search"
+              type="text"
+              inputMode="search"
+              enterKeyHint="search"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={120}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
               aria-label="Search courses"
               placeholder="Search courses"
-              className={`${fieldControl} !min-h-[48px] !pl-11 !text-[16px] placeholder:text-[#5E6168]`}
+              className={`${fieldControl} !min-h-[48px] !pl-11 !pr-12 !text-[16px] placeholder:text-[#5E6168]`}
             />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  setSearchTerm('');
+                  e.currentTarget.parentElement?.querySelector('input')?.focus();
+                }}
+                aria-label="Clear search"
+                className={`absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-[#5E6168] hover:text-black cursor-pointer ${focusRing}`}
+              >
+                <X className="w-[18px] h-[18px]" aria-hidden="true" />
+              </button>
+            )}
           </div>
 
           <div className="flex items-center p-1 rounded-[14px] bg-white border border-[#C9CAC2] shrink-0" role="group" aria-label="How to show courses">
@@ -781,11 +808,24 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
       </div>
 
       {/* Courses */}
-      {filteredCourses.length === 0 ? (
+      {answer && filteredCourses.length + elsewhere.length > 0 && (answer.corrected || answer.closest) && (
+        <p role="status" className="text-[15px] text-[#5E6168]">
+          {answer.closest ? (
+            <>No course has all the words of <strong className="text-black">{asked}</strong>. These are the closest.</>
+          ) : (
+            <>Showing results for <strong className="text-black">{answer.corrected}</strong>. You typed “{asked}”.</>
+          )}
+        </p>
+      )}
+      {filteredCourses.length === 0 && elsewhere.length > 0 ? null : filteredCourses.length === 0 ? (
         <EmptyState
           icon={BookOpen}
           title="No courses match your search"
-          message="Try another category, or clear your search to see every course."
+          message={
+            answer?.hits.length
+              ? 'There are courses for your words, but the filters hide them. Clear the filters to see them.'
+              : 'Check the spelling, or try a shorter or more general word. You can also look through the categories.'
+          }
           actionLabel="Show all courses"
           onAction={resetFilters}
         />
@@ -841,6 +881,16 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
         </div>
       ) : (
         <div className={courseGrid}>{filteredCourses.map((course) => renderCourseCard(course, 'h2'))}</div>
+      )}
+
+      {elsewhere.length > 0 && (
+        <section aria-label="In other academies" className="space-y-5">
+          <h2 className="text-[20px] sm:text-[24px] font-extrabold text-black tracking-tight leading-[1.2]">In other academies</h2>
+          <p className="!mt-1 text-[14px] text-[#5E6168]">
+            {filteredCourses.length === 0 ? `${academyName} has no course for this search. ` : ''}{countLabel(elsewhere.length)} found in our other academies.
+          </p>
+          <div className={courseGrid}>{elsewhere.map((course) => renderCourseCard(course, 'h3'))}</div>
+        </section>
       )}
     </div>
   );

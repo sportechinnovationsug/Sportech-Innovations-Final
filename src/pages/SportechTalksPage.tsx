@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../utils/smartSearch';
 import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
 import { ReadMore } from '../components/common/ReadMore';
 import { openFitnessPage } from '../services/fitness/fitnessAddress';
@@ -55,6 +56,7 @@ import {
   ShoppingBag,
   Dumbbell,
   X,
+  Search,
 } from 'lucide-react';
 import {
   PodcastCategory,
@@ -155,6 +157,11 @@ import {
   topBarMenuLink,
 } from '../components/common/topBarStyles';
 
+const EPISODE_FIELDS = searchFields<SportechTalk>(
+  [10, (t) => t.title], [6, (t) => [t.speakerName, t.seriesName]], [5, (t) => [t.topicTheme, t.sportTopic, t.tags, t.podcastCategory, t.language]],
+  [4, (t) => [t.speakerRole, t.speakerOrganization]], [3, (t) => t.description]
+);
+
 const sectionTitle = 'text-[24px] sm:text-[30px] font-extrabold text-black tracking-tight leading-[1.15]';
 const episodeGrid = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6';
 const sectionButton = 'btn-secondary min-h-[44px] px-4 gap-1.5 text-[14px]';
@@ -252,6 +259,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<'all' | PodcastCategory>('all');
   const [selectedSportTopic, setSelectedSportTopic] = useState<string>('all');
   // The person's own choice; until they choose, the length of the list decides (see groupBy below).
+  const [episodeSearch, setEpisodeSearch] = useState('');
   const [chosenGroupBy, setGroupBy] = useState<'category' | 'language' | 'sport' | 'none' | null>(null);
   const [registeredSportNames, setRegisteredSportNames] = useState<string[]>(PODCAST_SPORT_OPTIONS);
 
@@ -486,15 +494,16 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
     });
   }, [talks, isStaff, selectedLanguage, selectedCategory, selectedSportTopic]);
   const visibleTalks = useMemo(() => {
-    return baseFilteredTalks.filter((talk) => {
+    return smartFilter(baseFilteredTalks, episodeSearch, EPISODE_FIELDS).filter((talk) => {
       const kind = inferTalkMediaKind(talk);
       if (streamMode !== 'all' && kind !== streamMode) return false;
       if (podcastFormatFilter !== 'all' && inferTalkFormat(talk) !== podcastFormatFilter) return false;
       return true;
     });
-  }, [baseFilteredTalks, streamMode, podcastFormatFilter]);
+  }, [baseFilteredTalks, streamMode, podcastFormatFilter, episodeSearch]);
 
-  const groupBy = chosenGroupBy ?? defaultEpisodeGrouping(
+  // While somebody searches, one list with the best episode first.
+  const groupBy = chosenGroupBy ?? (episodeSearch.trim() ? 'none' : null) ?? defaultEpisodeGrouping(
     talks.filter((t) => isStaff || t.publicationStatus === 'published').length // all episodes, so filtering never switches the view
   );
 
@@ -1209,12 +1218,14 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
   listFilters.push({ id: 'group', label: 'Show', value: groupBy, options: groupOptions, onChange: (v) => setGroupBy(v as 'category' | 'language' | 'sport' | 'none') });
 
   const activeListFilters: Array<{ key: string; label: string; clear: () => void }> = [];
+  if (episodeSearch.trim()) activeListFilters.push({ key: 'search', label: `“${episodeSearch.trim()}”`, clear: () => setEpisodeSearch('') });
   if (streamMode !== 'all') activeListFilters.push({ key: 'kind', label: streamMode === 'audio' ? 'Audio only' : 'Video only', clear: () => handleSelectStreamMode('all') });
   if (podcastFormatFilter !== 'all') activeListFilters.push({ key: 'format', label: getPodcastFormatLabel(podcastFormatFilter, true), clear: () => setPodcastFormatFilter('all') });
   if (selectedCategory !== 'all') activeListFilters.push({ key: 'category', label: getPodcastCategoryLabel(selectedCategory, true), clear: () => setSelectedCategory('all') });
   if (selectedSportTopic !== 'all') activeListFilters.push({ key: 'topic', label: selectedSportTopic, clear: () => setSelectedSportTopic('all') });
   if (selectedLanguage !== 'all') activeListFilters.push({ key: 'language', label: selectedLanguage, clear: () => setSelectedLanguage('all') });
   const clearListFilters = () => {
+    setEpisodeSearch('');
     setStreamMode('all');
     setPodcastFormatFilter('all');
     setSelectedLanguage('all');
@@ -3023,6 +3034,20 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
 
           {(loading || visibleTalks.length > 0 || activeListFilters.length > 0) && (
           <div className="p-4 sm:p-6 rounded-[20px] bg-white border border-[#E2E2DC] space-y-4">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-[#5E6168]" aria-hidden="true" />
+              <input
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                maxLength={120}
+                value={episodeSearch}
+                onChange={(e) => setEpisodeSearch(e.target.value)}
+                aria-label="Search episodes"
+                placeholder="Search episodes"
+                className="w-full min-h-[48px] pl-11 pr-3 bg-white border border-[#C9CAC2] hover:border-black rounded-[14px] text-[16px] text-black placeholder:text-[#5E6168] transition-colors focus:outline-none focus-visible:border-[#245BFF] focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/30"
+              />
+            </div>
             <div className="grid grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(180px,1fr))] gap-3">
               {listFilters.map((filter) => (
                 <div key={filter.id} className="min-w-0">

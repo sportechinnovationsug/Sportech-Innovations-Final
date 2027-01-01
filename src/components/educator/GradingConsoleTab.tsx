@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   CheckCircle2,
@@ -13,6 +14,8 @@ import { educationService } from '../../services/educationService';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { dispatchRuntimeNotice, safeFormatDate } from '../../utils/safeHelpers';
 import type { GradeLetter } from '../../utils/gradeScale';
+
+const SUBMISSION_FIELDS = searchFields<Submission>([10, (s) => s.learnerName], [6, (s) => s.learnerEmail], [5, (s) => [s.materialTitle, s.courseTitle]]);
 
 interface GradingConsoleTabProps {
   submissions: Submission[];
@@ -85,7 +88,7 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
 
   // Filter submissions
   const filteredSubmissions = useMemo(() => {
-    return submissions.filter((s) => {
+    return smartFilter(submissions, searchQuery, SUBMISSION_FIELDS).filter((s) => {
       if (selectedService !== 'all' && s.serviceId && s.serviceId !== selectedService) {
         return false;
       }
@@ -94,16 +97,6 @@ export const GradingConsoleTab: React.FC<GradingConsoleTabProps> = ({
       }
       if (selectedStatus !== 'all' && s.status !== selectedStatus) {
         return false;
-      }
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchesName = (s.learnerName || '').toLowerCase().includes(q);
-        const matchesEmail = (s.learnerEmail || '').toLowerCase().includes(q);
-        const matchesMaterial = (s.materialTitle || '').toLowerCase().includes(q);
-        const matchesCourse = (s.courseTitle || '').toLowerCase().includes(q);
-        if (!matchesName && !matchesEmail && !matchesMaterial && !matchesCourse) {
-          return false;
-        }
       }
       return true;
     });

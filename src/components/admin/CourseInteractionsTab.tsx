@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import { ModuleUnitOptions } from '../courses/ModuleUnitOptions';
 import { moduleHeadings, unitNumber } from '../../utils/academicStructure';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -25,6 +26,11 @@ import { educationService } from '../../services/educationService';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { dispatchRuntimeNotice, safeFormatDateTime } from '../../utils/safeHelpers';
 import { isInteractionAddressedToEducator } from '../../utils/approvalHelpers';
+
+const MESSAGE_FIELDS = searchFields<CourseInteraction>(
+  [10, (i) => i.subject], [8, (i) => i.studentName], [6, (i) => [i.studentEmail, i.instructorName]],
+  [5, (i) => [i.courseTitle, i.lessonTitle, i.topicTitle, i.materialTitle]], [3, (i) => [i.message, i.instructorReply]]
+);
 
 interface CourseInteractionsTabProps {
   interactions: CourseInteraction[];
@@ -138,7 +144,7 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
   }, [courseFilter, courseLessonsMap]);
 
   const filteredInteractions = useMemo(() => {
-    return serviceScopedInteractions.filter((item) => {
+    return smartFilter(serviceScopedInteractions, searchQuery, MESSAGE_FIELDS).filter((item) => {
       if (courseFilter !== 'all' && item.courseId !== courseFilter) return false;
       if (unitFilter !== 'all' && item.lessonId !== unitFilter) return false;
       if (typeFilter !== 'all' && item.type !== typeFilter) return false;
@@ -152,25 +158,6 @@ export const CourseInteractionsTab: React.FC<CourseInteractionsTabProps> = ({
           (item.instructorEmail && curEmail && item.instructorEmail.toLowerCase() === curEmail) ||
           ((item.instructorName || '').toLowerCase() !== '' && (item.instructorName || '').toLowerCase() === curName);
         if (!matchesMe) return false;
-      }
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const hay = [
-          item.studentName,
-          item.studentEmail,
-          item.instructorName,
-          item.courseTitle,
-          item.lessonTitle,
-          item.topicTitle,
-          item.materialTitle,
-          item.subject,
-          item.message,
-          item.instructorReply,
-        ]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase();
-        if (!hay.includes(q)) return false;
       }
       return true;
     });

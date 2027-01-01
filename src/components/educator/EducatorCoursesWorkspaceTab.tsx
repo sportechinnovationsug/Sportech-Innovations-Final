@@ -1,5 +1,6 @@
 import { moduleAssessments } from '../../utils/studyParts';
 import { courseCategories, courseInCategory, placementLines, placementSummary } from '../../utils/educationLevels';
+import { buildCourseIndex, searchCourses } from '../../utils/courseSearch';
 import { NO_SPORT_ID } from '../../utils/catalogueView';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -145,9 +146,9 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
     return Array.from(new Set(courses.flatMap(courseCategories))).sort();
   }, [courses]);
 
+  const courseIndex = useMemo(() => buildCourseIndex(courses), [courses]);
   const filteredCourses = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return courses.filter((c) => {
+    return (searchQuery.trim() ? searchCourses(courseIndex, searchQuery).hits.map((h) => h.course) : courses).filter((c) => {
       if (selectedService !== 'all' && c.serviceId !== selectedService) return false;
       if (categoryFilter !== 'all' && !courseInCategory(c, categoryFilter)) {
         return false;
@@ -155,13 +156,9 @@ export const EducatorCoursesWorkspaceTab: React.FC<EducatorCoursesWorkspaceTabPr
       if (assignmentFilter === 'lead_only' && getCourseAssignmentRole(c) !== 'lead') {
         return false;
       }
-      if (q) {
-        const hay = `${c.title} ${placementLines(c).join(' ')} ${c.description || ''} ${c.instructorName || ''}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
       return true;
     });
-  }, [courses, selectedService, categoryFilter, assignmentFilter, searchQuery, courseLessonsMap, educatorIdentity]);
+  }, [courses, courseIndex, selectedService, categoryFilter, assignmentFilter, searchQuery, courseLessonsMap, educatorIdentity]);
 
   // Auto-select first matching assigned course if none selected or current selection is not visible
   const activeCourse = useMemo(() => {

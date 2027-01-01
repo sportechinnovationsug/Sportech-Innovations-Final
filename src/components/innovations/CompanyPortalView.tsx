@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import React, { useEffect, useMemo, useState } from 'react';
 import { CardRow, cardRowSmallCard } from '../common/cardRow';
 import { ReadMore } from '../common/ReadMore';
@@ -32,6 +33,8 @@ import {
 import { resolveInnovationsImage } from '../../utils/siteContent';
 import { PartnerLogosMarquee } from '../PartnerLogosMarquee';
 import { openSafeExternalUrl } from '../../utils/safeHelpers';
+
+const ENTRY_FIELDS = searchFields<CompanyEntry>([10, (e) => e.title], [5, (e) => [e.subtitle, e.locationLabel]], [3, (e) => e.summary], [2, (e) => e.body]);
 
 interface CompanyPortalViewProps {
   isSuperAdmin?: boolean;
@@ -135,24 +138,15 @@ export const CompanyPortalView: React.FC<CompanyPortalViewProps> = ({
 
   const categoryEntries = useMemo(() => {
     if (!selectedCategory) return [];
-    const q = searchTerm.trim().toLowerCase();
     const slugLower = selectedCategory.slug.trim().toLowerCase();
     const nameLower = selectedCategory.name.trim().toLowerCase();
 
-    return publishedEntries.filter((entry) => {
+    return smartFilter(publishedEntries, searchTerm, ENTRY_FIELDS).filter((entry) => {
       const belongs =
         entry.categoryId === selectedCategory.id ||
         entry.categorySlug.trim().toLowerCase() === slugLower ||
         entry.categoryName.trim().toLowerCase() === nameLower;
-      if (!belongs) return false;
-      if (!q) return true;
-      return (
-        entry.title.toLowerCase().includes(q) ||
-        (entry.subtitle || '').toLowerCase().includes(q) ||
-        entry.summary.toLowerCase().includes(q) ||
-        entry.body.toLowerCase().includes(q) ||
-        (entry.locationLabel || '').toLowerCase().includes(q)
-      );
+      return belongs;
     });
   }, [publishedEntries, selectedCategory, searchTerm]);
 

@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import React, { useMemo, useState } from 'react';
 import { ReadMore } from '../common/ReadMore';
 import {
@@ -29,6 +30,8 @@ import {
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
 import { PopupMessageNotice } from '../PopupMessageNotice';
 import { safeFormatDateTime, sanitizeSafeHref } from '../../utils/safeHelpers';
+
+const REPORT_FIELDS = searchFields<SystemErrorReport>([10, (r) => r.title], [6, (r) => [r.errorCode, r.userEmail, r.locationLabel]], [3, (r) => [r.userMessage, r.technicalDetails, r.howToFix, r.adminNotes]]);
 
 interface ErrorReportsTabProps {
   reports: SystemErrorReport[];
@@ -146,21 +149,10 @@ export const ErrorReportsTab: React.FC<ErrorReportsTabProps> = ({
   }, [reports]);
 
   const filteredReports = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return reports.filter((r) => {
+    return smartFilter(reports, searchQuery, REPORT_FIELDS).filter((r) => {
       if (statusFilter !== 'all' && r.status !== statusFilter) return false;
       if (severityFilter !== 'all' && r.severity !== severityFilter) return false;
-      if (!q) return true;
-      return (
-        r.title.toLowerCase().includes(q) ||
-        r.technicalDetails.toLowerCase().includes(q) ||
-        r.howToFix.toLowerCase().includes(q) ||
-        r.userMessage.toLowerCase().includes(q) ||
-        (r.locationLabel || '').toLowerCase().includes(q) ||
-        (r.errorCode || '').toLowerCase().includes(q) ||
-        (r.userEmail || '').toLowerCase().includes(q) ||
-        (r.adminNotes || '').toLowerCase().includes(q)
-      );
+      return true;
     });
   }, [reports, searchQuery, statusFilter, severityFilter]);
 

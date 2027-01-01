@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import React, { useEffect, useId, useState } from 'react';
 import type { ServiceId } from '../../types';
 import { documentDate } from '../../documents/certificateLayout';
@@ -5,6 +6,8 @@ import type { TrainingLetter } from '../../documents/trainingLetterLayout';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { trainingLetterService } from '../../services/trainingLetterService';
 import { DocumentModal } from '../education/DocumentModal';
+
+const LETTER_FIELDS = searchFields<TrainingLetter>([10, (l) => l.studentName], [10, (l) => l.number], [6, (l) => [l.workplace, l.town]]);
 
 const button = 'inline-flex min-h-[44px] cursor-pointer items-center rounded-[12px] border border-[#C9CAC2] bg-white px-4 text-[15px] font-semibold text-black hover:border-black disabled:cursor-wait disabled:opacity-60';
 
@@ -46,8 +49,7 @@ export const TrainingLettersPanel: React.FC<{ selectedService: ServiceId | 'all'
     }
   };
 
-  const words = search.trim().toLowerCase();
-  const shown = (letters || []).filter((l) => (selectedService === 'all' || l.serviceId === selectedService) && (!words || [l.number, l.studentName, l.workplace, l.town].some((t) => (t || '').toLowerCase().includes(words))));
+  const shown = smartFilter(letters || [], search, LETTER_FIELDS).filter((l) => selectedService === 'all' || l.serviceId === selectedService);
 
   return (
     <section className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4 sm:p-6">
@@ -63,7 +65,7 @@ export const TrainingLettersPanel: React.FC<{ selectedService: ServiceId | 'all'
       {!letters ? (
         <p className="py-6 text-[15px] text-[#5E6168]">One moment…</p>
       ) : !shown.length ? (
-        <p className="py-6 text-[15px] text-[#5E6168]">{words ? 'No letter fits this search.' : 'No letters yet. They appear here when learners ask for them.'}</p>
+        <p className="py-6 text-[15px] text-[#5E6168]">{search.trim() ? 'No letter fits this search.' : 'No letters yet. They appear here when learners ask for them.'}</p>
       ) : (
         <ul className="divide-y divide-[#DEDED6]">
           {shown.map((l) => (

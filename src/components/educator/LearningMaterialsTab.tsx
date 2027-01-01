@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import { courseInSubcategory, courseSubcategories } from '../../utils/educationLevels';
 import { ReadMore } from '../common/ReadMore';
 import React, { useState, useMemo, useEffect } from 'react';
@@ -32,6 +33,8 @@ import { isMaterialApproved } from '../../utils/approvalHelpers';
 import { isModuleProject } from '../../utils/moduleProjects';
 import { FinalQuestionsWindow } from './FinalQuestionsWindow';
 import { ModuleProjectsWindow } from './ModuleProjectsWindow';
+
+const MATERIAL_FIELDS = searchFields<LearningMaterial>([10, (m) => m.title], [5, (m) => [m.courseTitle, m.subcategory]], [3, (m) => m.description]);
 
 interface LearningMaterialsTabProps {
   materials: LearningMaterial[];
@@ -102,7 +105,7 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
 
   // Filter materials based on search, type, course, subcategory, and selectedService
   const filteredMaterials = useMemo(() => {
-    return materials.filter((m) => {
+    return smartFilter(materials, searchQuery, MATERIAL_FIELDS).filter((m) => {
       // Service filter
       if (selectedService !== 'all' && m.serviceId && m.serviceId !== selectedService) {
         return false;
@@ -122,17 +125,6 @@ export const LearningMaterialsTab: React.FC<LearningMaterialsTabProps> = ({
       // Type filter
       if (selectedType !== 'all' && m.type !== selectedType) {
         return false;
-      }
-      // Search query
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase();
-        const matchesTitle = (m.title || '').toLowerCase().includes(query);
-        const matchesDesc = (m.description || '').toLowerCase().includes(query);
-        const matchesCourse = (m.courseTitle || '').toLowerCase().includes(query);
-        const matchesSub = (m.subcategory || '').toLowerCase().includes(query);
-        if (!matchesTitle && !matchesDesc && !matchesCourse && !matchesSub) {
-          return false;
-        }
       }
       return true;
     });
