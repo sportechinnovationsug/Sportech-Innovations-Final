@@ -1,6 +1,7 @@
 /**
  * The notes of a course are written as plain text with a few simple marks, so that an educator can type them anywhere:
  *   ### Heading      **bold**      *name*      - point      1. step      | table | row |      > quoted text
+ *   ![Words under the picture](motherboard)      a picture of src/data/notePictures.ts, on a line of its own
  * Lines between two lines of ``` are code: they stay as they were typed.
  * A text without marks shows as it always did. The same reading is used on the screen (NoteText.tsx) and in the PDF
  * (notesLayout.ts).
@@ -20,6 +21,8 @@ export type NoteBlock =
   | { kind: 'quote'; paragraphs: Run[][] }
   /** Code, such as SQL. Every line stands alone and no sign in it is a mark. */
   | { kind: 'code'; lines: string[] }
+  /** `name` is a name in NOTE_PICTURES. */
+  | { kind: 'picture'; name: string; caption: Run[] }
   | { kind: 'list'; ordered: boolean; start: number; items: Run[][] }
   | { kind: 'table'; head: Run[][]; rows: Run[][][] };
 
@@ -49,6 +52,7 @@ export const runsText = (runs: Run[]): string => runs.map((r) => r.text).join(''
 export const isSheetTable = (head: Run[][]): boolean => head.length > 2 && !runsText(head[0]) && head.slice(1).every((h, i) => runsText(h) === String.fromCharCode(65 + i));
 
 const BULLET = /^[-•]\s+(.*)$/;
+const PICTURE = /^!\[([^\]]*)\]\(([\w-]+)\)\s*$/;
 const STEP = /^(\d{1,3})\.\s+(.*)$/;
 const cells = (line: string) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => noteRuns(c.trim()));
 
@@ -63,7 +67,7 @@ export function readNote(text: string): NoteBlock[] {
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   const blocks: NoteBlock[] = [];
   let i = 0;
-  const isStart = (l: string) => !l.trim() || l.startsWith('```') || /^#{1,6}\s/.test(l) || BULLET.test(l) || STEP.test(l) || /^>/.test(l) || (l.startsWith('|') && l.trimEnd().endsWith('|'));
+  const isStart = (l: string) => !l.trim() || l.startsWith('```') || PICTURE.test(l) || /^#{1,6}\s/.test(l) || BULLET.test(l) || STEP.test(l) || /^>/.test(l) || (l.startsWith('|') && l.trimEnd().endsWith('|'));
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) {
@@ -74,6 +78,10 @@ export function readNote(text: string): NoteBlock[] {
       while (i < lines.length && !lines[i].startsWith('```')) code.push(lines[i++].trimEnd());
       i += 1;
       if (code.some(Boolean)) blocks.push({ kind: 'code', lines: code });
+    } else if (PICTURE.test(line)) {
+      const [, caption, name] = PICTURE.exec(line)!;
+      blocks.push({ kind: 'picture', name, caption: noteRuns(caption.trim()) });
+      i += 1;
     } else if (/^#{1,6}\s/.test(line)) {
       blocks.push({ kind: 'heading', runs: noteRuns(line.replace(/^#+\s+/, '').trim()) });
       i += 1;
@@ -117,7 +125,7 @@ export function readNote(text: string): NoteBlock[] {
 
 /** The words that a person reads, without the marks. */
 export const noteWords = (text: string): number =>
-  text.replace(/^#+\s/gm, '').split(/[\s|]+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+  text.replace(/^!\[([^\]]*)\]\([\w-]+\)\s*$/gm, '$1').replace(/^#+\s/gm, '').split(/[\s|]+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
 
 /**
  * How long a learner needs to study a note. Grown-ups read easy texts at about 240 words a minute. A lesson with steps,

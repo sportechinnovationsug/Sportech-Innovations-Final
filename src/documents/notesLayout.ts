@@ -1,3 +1,4 @@
+import { notePicture, pictureUrl } from '../data/notePictures';
 import { isSheetTable, minutesLabel, readNote, runsText, studyMinutes, type NoteBlock, type Run } from '../utils/noteText';
 import type { NoteLogos } from './assets';
 import { INK, PT, pitchLines, wrapText, type FontWeight, type Measure, type PaperPage, type Shape, type Textures } from './shapes';
@@ -146,9 +147,10 @@ export function notePages(doc: NoteDoc, look: NoteLook, extras: { measure: Measu
 }
 
 const best = (doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePages>[2]): PaperPage[] =>
-  [1, 0.8, 0.62, 0.48].map((air) => layout(doc, look, extras, air)).reduce((a, b) => (b.length < a.length ? b : a));
+  // A picture that is somewhat smaller can save a page too.
+  [[1, 1], [0.8, 1], [0.62, 1], [0.48, 1], [0.8, 0.85], [0.62, 0.75]].map(([air, shrink]) => layout(doc, look, extras, air, doc.parts, shrink)).reduce((a, b) => (b.length < a.length ? b : a));
 
-function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePages>[2], air: number, listed: NoteDocPart[] = doc.parts): PaperPage[] {
+function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePages>[2], air: number, listed: NoteDocPart[] = doc.parts, shrink = 1): PaperPage[] {
   const { measure } = extras;
   const S = SIZES[look.size];
   const C = NOTE_PAPERS[look.paper];
@@ -302,6 +304,51 @@ function layout(doc: NoteDoc, look: NoteLook, extras: Parameters<typeof notePage
         empty = 0;
         return pieces;
       }), { bar: C.accent });
+    }
+    if (b.kind === 'picture') {
+      const p = notePicture(b.name);
+      const caption = b.caption.map((r) => ({ ...r, strong: true }));
+      if (!p) return textPieces(b.caption);
+      const words = textPieces(caption, { gap: S.body * PT * 0.5 });
+      // The names of the numbers, in two columns when there are many or the letters are not large. A learner looks from one to the other, so they stand on the page of the picture.
+      const names = p.parts || [];
+      const columns = look.size === 'large' && names.length < 6 ? 1 : 2;
+      const size = S.body * (columns === 1 ? 1 : look.size === 'large' ? 0.8 : 0.9);
+      const perColumn = Math.ceil(names.length / columns);
+      const columnWidth = (WIDTH - (columns - 1) * 5) / columns;
+      const numberWidth = measure(`${names.length}.`, size, 800) + size * PT * 0.5;
+      const wrapped = names.map((t) => wrapRuns([{ text: t }], columnWidth - numberWidth, size, measure));
+      const rows = Array.from({ length: perColumn }, (_, r): Piece => {
+        const cells = Array.from({ length: columns }, (_, c) => r + c * perColumn).filter((n) => n < names.length);
+        return {
+          h: Math.max(...cells.map((n) => wrapped[n].length)) * lead(size),
+          gap: size * PT * 0.3,
+          draw: (at) => cells.flatMap((n) => {
+            const left = LEFT + Math.floor(n / perColumn) * (columnWidth + 5);
+            return [{ kind: 'text', x: left, y: at + base(size), text: `${n + 1}.`, size, weight: 800, color: C.accent } as Shape, ...wrapped[n].flatMap((line, i) => lineShapes(line, left + numberWidth, at + base(size) + i * lead(size), size, C.ink, measure))];
+          }),
+        };
+      });
+      const under = [...words, ...rows];
+      const room = BOTTOM - TOP - 2 - under.reduce((n, q) => n + q.gap + q.h, 0);
+      const isOnePage = room >= 45;
+      const k = Math.min((WIDTH - 1) / p.width, ((p.parts ? 82 : 104) * shrink) / p.height, (isOnePage ? room : 82) / p.height);
+      const [w, h] = [p.width * k, p.height * k];
+      const x = LEFT + (WIDTH - w) / 2;
+      const together = under.map((q, n) => ({ ...q, withNext: n < under.length - 1 && (isOnePage || n < words.length + 1) }));
+      return [
+        {
+          h: h + 1,
+          gap: S.body * PT * 1.1,
+          withNext: true,
+          draw: (at) => [
+            { kind: 'rect', x: x - 0.5, y: at, w: w + 1, h: h + 1, fill: '#FFFFFF' },
+            { kind: 'image', x, y: at + 0.5, w, h, href: pictureUrl(p) },
+            { kind: 'rect', x: x - 0.5, y: at, w: w + 1, h: h + 1, stroke: C.line, line: 0.3 },
+          ],
+        },
+        ...together,
+      ];
     }
     if (b.kind === 'table') return tablePieces(b.head, b.rows);
     const numberWidth = b.ordered ? measure(`${b.start + b.items.length - 1}.`, S.body, 800) + S.body * PT * 0.55 : S.body * PT * 1.2;

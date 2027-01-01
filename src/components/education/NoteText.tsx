@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { CircleHelp, TriangleAlert } from 'lucide-react';
 import { NOTE_PAPERS, type NoteLook } from '../../documents/notesLayout';
+import { notePicture, pictureUrl } from '../../data/notePictures';
 import { isSheetTable, readNote, runsText, type NoteBlock, type Run } from '../../utils/noteText';
 
 const Runs: React.FC<{ runs: Run[] }> = ({ runs }) => (
@@ -40,6 +41,20 @@ export const NoteText: React.FC<{ text: string; look: NoteLook }> = ({ text, loo
             <code className="font-sans font-semibold">{b.lines.join('\n')}</code>
           </pre>
         );
+      case 'picture': {
+        const p = notePicture(b.name);
+        if (!p) return <p key={i} className="wrap-break-word"><Runs runs={b.caption} /></p>;
+        return (
+          <figure key={i} className="overflow-hidden rounded-[12px] border" style={{ borderColor: c.line, background: '#FFFFFF' }}>
+            {/* A drawing has black letters, so it always stands on white. */}
+            <img src={pictureUrl(p)} alt={p.alt} width={p.width} height={p.height} loading="lazy" decoding="async" draggable={false} className={`mx-auto block h-auto w-full ${p.parts ? '' : 'max-w-[480px]'}`} />
+            <figcaption className="space-y-2 border-t px-3.5 py-3" style={{ background: c.box, borderColor: c.line }}>
+              <p className="font-semibold wrap-break-word"><Runs runs={b.caption} /></p>
+              {p.parts && <ol className={`list-decimal space-y-1 pl-7 marker:font-bold ${isLarge ? '' : 'sm:columns-2 sm:gap-8'}`}>{p.parts.map((t) => <li key={t} className="break-inside-avoid pl-1 wrap-break-word">{t}</li>)}</ol>}
+            </figcaption>
+          </figure>
+        );
+      }
       case 'list': {
         const items = b.items.map((item, n) => <li key={n} className="pl-1 wrap-break-word"><Runs runs={item} /></li>);
         return b.ordered

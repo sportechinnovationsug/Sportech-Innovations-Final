@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { noteRuns, noteWords, readNote, runsText, studyMinutes } from '../src/utils/noteText';
 import { NOTE_PAPERS, notePages, type NoteLook } from '../src/documents/notesLayout';
+import { NOTE_PICTURES } from '../src/data/notePictures';
 import { PT, type Measure, type PaperPage } from '../src/documents/shapes';
 
 const measure: Measure = (text, size) => text.length * size * PT * 0.58;
@@ -159,4 +160,33 @@ test('the letters of the PDF have the signs that lessons use', () => {
     };
     for (const c of '÷×−π✓₂²√≤≥→Ω«»½') assert.ok(has(c.codePointAt(0)!), `${c} in ${name}`);
   }
+});
+
+test('a picture is a block of its own, with its words counted and its file in the app', () => {
+  const text = 'Look at this.\n![The **parts** of a motherboard](motherboard)\nNext line.';
+  const blocks = readNote(text);
+  assert.deepEqual(blocks.map((b) => b.kind), ['text', 'picture', 'text']);
+  assert.ok(blocks[1].kind === 'picture' && blocks[1].name === 'motherboard' && runsText(blocks[1].caption) === 'The parts of a motherboard');
+  assert.equal(noteWords(text), 10);
+  for (const [name, p] of Object.entries(NOTE_PICTURES)) {
+    assert.ok(/^[a-z0-9-]+$/.test(name) && existsSync(`public/note-pictures/${p.file}`), name);
+    assert.ok(p.alt.length > 20, name);
+    // Photos only without conditions; the drawings are ours.
+    assert.ok(p.file.endsWith('.png') ? !p.source : ['CC0', 'Public domain'].includes(p.source!.licence), name);
+  }
+  assert.equal(readdirSync('public/note-pictures').length, Object.keys(NOTE_PICTURES).length);
+});
+
+test('a picture stands whole on a page of the PDF, with its words and the names of its numbers', () => {
+  const filler = 'Some words to fill the page. '.repeat(40);
+  for (const look of LOOKS) for (const [name, p] of Object.entries(NOTE_PICTURES)) {
+    const pages = notePages({ course: 'C', module: 'M', subModule: 'S', parts: [{ number: '1', title: 'T', text: `${filler}\n\n![Caption under it](${name})\n\nAfter.` }] }, look, { measure });
+    const page = pages.find((x) => x.shapes.some((s) => s.kind === 'image'))!;
+    const s = page.shapes.find((x) => x.kind === 'image');
+    assert.ok(s?.kind === 'image' && s.x >= 13 && s.x + s.w <= 135 && s.y > 8 && s.y + s.h < 186, `${name} ${look.size}`);
+    assert.ok(Math.abs(s.w / s.h - p.width / p.height) < 0.01, name);
+    assert.ok(words([page]).includes('Caption under it'), name);
+    for (const t of p.parts || []) assert.ok(words([page]).includes(t.split(' ')[0]), `${t} ${look.size}`);
+  }
+  assert.ok(words(notePages({ course: 'C', module: 'M', subModule: 'S', parts: [{ number: '1', title: 'T', text: '![Only words](no-such-picture)' }] }, LOOKS[0], { measure })).includes('Only words'));
 });

@@ -2,6 +2,19 @@ import { jsPDF } from 'jspdf';
 import { type FontWeight, type PaperPage, type Shape } from './shapes';
 import { DOCUMENT_FONTS } from './assets';
 
+/** A picture of the notes as data, because the PDF tool cannot load an address itself. */
+async function pictureData(url: string): Promise<string> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('A picture of the document could not be loaded.');
+  const blob = await res.blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('A picture of the document could not be loaded.'));
+    reader.readAsDataURL(blob);
+  });
+}
+
 /** Only here because the PDF tool wants its fonts as base64. */
 async function fontData(url: string): Promise<string> {
   const res = await fetch(url);
@@ -22,10 +35,11 @@ function pathOps(d: string, x: number, y: number, k: number): { op: string; c: n
   });
 }
 
-function paint(doc: jsPDF, s: Shape): void {
+function paint(doc: jsPDF, s: Shape, pictures: Map<string, string>): void {
   if (s.kind === 'image') {
     // Pictures that are the same are stored once.
-    doc.addImage(s.href, s.href.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG', s.x, s.y, s.w, s.h, undefined, 'FAST');
+    const data = pictures.get(s.href) ?? s.href;
+    doc.addImage(data, data.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG', s.x, s.y, s.w, s.h, undefined, 'FAST');
     return;
   }
   if (s.kind === 'text') {
@@ -67,9 +81,11 @@ export async function documentPdf(pages: PaperPage[], about: { title: string; su
   }
   doc.setProperties({ title: about.title, subject: about.subject, author: 'Sportech Education', creator: 'Sportech Education', keywords: about.number });
   doc.setLanguage('en-GB');
+  const pictures = new Map<string, string>();
+  for (const s of pages.flatMap((p) => p.shapes)) if (s.kind === 'image' && s.href.startsWith('/') && !pictures.has(s.href)) pictures.set(s.href, await pictureData(s.href));
   pages.forEach((page, i) => {
     if (i) doc.addPage([page.width, page.height], page.width > page.height ? 'landscape' : 'portrait');
-    page.shapes.forEach((s) => paint(doc, s));
+    page.shapes.forEach((s) => paint(doc, s, pictures));
     if (page.name && page.name !== pages[i - 1]?.name) doc.outline.add(null, page.name, { pageNumber: i + 1 });
   });
   return doc;
