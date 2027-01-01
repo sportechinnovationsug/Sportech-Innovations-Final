@@ -132,6 +132,27 @@ export const NOTE_PICTURES: Record<string, NotePicture> = {
   "halving-steps": { file: 'halving-steps.png', width: 1080, height: 792, alt: "A list of 16 names becomes 8, 4, 2 and 1 in four steps, by taking one half each time." },
   "two-forms": { file: 'two-forms.png', width: 1080, height: 624, alt: "Index form: 2 to the power 3 is 8. Logarithm form: log base 2 of 8 is 3. The base is 2, the power is 3 and the number is 8 in both." },
   "parts-of-a-logarithm": { file: 'parts-of-a-logarithm.png', width: 1080, height: 498, alt: "345 is 3.45 times 10 to the power 2, and log 345 = 2.5378. The 2 is the characteristic, the power of 10. 5378 is the mantissa, from the tables." },
+  // Communication Skills
+  "message-and-feedback": { file: 'message-and-feedback.png', width: 1080, height: 750, alt: "The sender says: Please restart the computer. The receiver answers: Yes, I am doing it now. The message goes to the receiver and the feedback comes back." },
+  "seven-cs": { file: 'seven-cs.png', width: 1080, height: 870, alt: "Seven cards: clear, concise, concrete, correct, coherent, complete and courteous, each with its meaning." },
+  "directions-of-communication": { file: 'directions-of-communication.png', width: 1080, height: 906, alt: "A manager over two technicians, and a finance manager beside. Arrows go down, up, sideways between the technicians, and diagonally from a technician to the finance manager." },
+  "parts-of-a-sentence": { file: 'parts-of-a-sentence.png', width: 1080, height: 744, alt: "The words Oh, She, carefully, installed, the new printer, but, it, failed, each with its part of speech under it." },
+  "six-tenses": { file: 'six-tenses.png', width: 1080, height: 714, alt: "A time line from past to later. Simple past and past continuous on the left, present continuous and perfect at now, future on the right, and simple present for every day." },
+  "communication-process": { file: 'communication-process.png', width: 1080, height: 618, alt: "The sender encodes a message, a channel carries it, and the receiver decodes it. Noise disturbs it, and feedback goes back to the sender." },
+  "choose-a-channel": { file: 'choose-a-channel.png', width: 1080, height: 870, alt: "Urgent: voice, a call or an alarm. Private: meet the person alone. A record: letter, memo or contract. Many receivers: email or a messaging list. Easier to see: show it, or send a video." },
+  "barriers": { file: 'barriers.png', width: 1080, height: 762, alt: "Eight small drawings: physical, language, technical, emotional, cultural, attitude, organisational and body-related barriers." },
+  "parts-of-a-letter": { file: 'parts-of-a-letter.png', width: 1080, height: 1200, alt: "A letter with numbers from top to bottom: the sender's address, date, receiver's address, salutation, subject line, body, close, signature with name, and enclosures, all at the left margin." },
+  "parts-of-a-cv": { file: 'parts-of-a-cv.png', width: 1080, height: 1020, alt: "One page with seven numbered sections under one another, from the personal details at the top to the referees at the bottom.", parts: ['Name, phone, email and town', 'Profile', 'Education', 'Skills', 'Experience', 'Languages', 'Referees'] },
+  "memo-and-notice": { file: 'memo-and-notice.png', width: 1080, height: 672, alt: "Left, a memo with To, From, Date and Subject. Right, a notice with a large heading and who, when, where and the writer." },
+  "findings-in-a-chart": { file: 'findings-in-a-chart.png', width: 1080, height: 582, alt: "Bars for 40 computers: 30 work well, 6 work but are slow, and 4 do not work." },
+  "three-stages-of-a-meeting": { file: 'three-stages-of-a-meeting.png', width: 1080, height: 444, alt: "Before: purpose, people, agenda and room. During: follow the agenda, let everyone speak, agree on actions, keep to the time. After: send the minutes, do the actions and check them." },
+  "a-price-to-agree-on": { file: 'a-price-to-agree-on.png', width: 1080, height: 522, alt: "A line of prices. The buyer's range goes from 1,350 to 1,420 thousand shillings. The first price was 1,500, and the agreed price is 1,400." },
+  "time-of-a-speech": { file: 'time-of-a-speech.png', width: 1080, height: 414, alt: "A bar of 300 seconds: 30 for the opening, three points of 80 seconds each, and 30 for the closing." },
+  "hearing-and-listening": { file: 'hearing-and-listening.png', width: 1080, height: 600, alt: "Left, an ear that gets a sound without effort. Right, a person who pays attention and finds the meaning." },
+  "active-listening": { file: 'active-listening.png', width: 1080, height: 966, alt: "Six steps: stop, show attention, do not interrupt, ask, repeat in your own words, and agree on the next step." },
+  "faces": { file: 'faces.png', width: 1080, height: 450, alt: "Three faces: a smile is friendly, raised eyebrows show surprise, and a frown shows worry or anger." },
+  "postures": { file: 'postures.png', width: 1080, height: 582, alt: "Three figures: standing straight looks confident, leaning forward looks interested, and a low head looks tired or sad." },
+  "eye-contact-with-a-group": { file: 'eye-contact-with-a-group.png', width: 1080, height: 894, alt: "A speaker in front of a group looks at the left part, then the middle, then the right part of the room." },
 };
 
 export const notePicture = (name: string): NotePicture | undefined => (Object.hasOwn(NOTE_PICTURES, name) ? NOTE_PICTURES[name] : undefined);
