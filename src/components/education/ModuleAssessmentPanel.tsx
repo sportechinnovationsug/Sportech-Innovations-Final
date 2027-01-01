@@ -80,7 +80,7 @@ export const ModuleAssessmentPanel: React.FC<{
                 }`}
               >
                 {!task.isOpen ? <Lock className="h-4 w-4" aria-hidden="true" /> : m.type === 'quiz' ? <HelpCircle className="h-4 w-4" aria-hidden="true" /> : <FileCheck className="h-4 w-4" aria-hidden="true" />}
-                {!task.isOpen ? 'Locked' : sub ? (m.type === 'quiz' ? 'Take the quiz again' : 'View or hand in again') : m.type === 'quiz' ? 'Take Quiz' : 'Submit Task'}
+                {!task.isOpen ? 'Locked' : sub ? (m.type === 'quiz' ? 'Open the quiz again' : 'View or hand in again') : m.type === 'quiz' ? 'Take Quiz' : 'Submit Task'}
               </button>
             </div>
           </li>

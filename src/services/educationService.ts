@@ -284,7 +284,18 @@ export interface QuizResult {
   percentage: number;
   gradeLetter: string;
   review: QuizReviewItem[];
+  tries: number;
+  triesLeft: number;
+  /** The right answers and the reasons are in the review: after the third try, or after full marks. */
+  isOpen: boolean;
+  /** The result that counts. */
+  best: { score: number; percentage: number; gradeLetter: string; submittedAt: string };
 }
+
+/** What a learner finds when they open a quiz: nothing yet, or the result of the last try. */
+export type QuizState = { tries: 0; triesLeft: number; isOpen: false } | QuizResult;
+
+export const QUIZ_TRIES = 3;
 
 /** The sports follow "Our Sports Offer": screens that are open read them again. */
 export const SPORTS_CHANGED = 'sportech_sports_changed';
@@ -2508,6 +2519,10 @@ export const educationService = {
       throw new Error('The quiz could not be marked. Please try again.');
     }
     return result;
+  },
+
+  async getMyQuiz(materialId: string): Promise<QuizState | null> {
+    return callFunction<QuizState | null>('my_quiz', { p_material_id: materialId });
   },
 
   async getMyWaitingSubmissions(): Promise<Submission[]> {
