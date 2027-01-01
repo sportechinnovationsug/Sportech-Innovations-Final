@@ -253,6 +253,19 @@ export const HELP_ARTICLES: HelpArticle[] = [
     actions: [{ label: 'My courses', do: 'my-courses' }], related: ['hand-in', 'grades', 'own-work'],
   },
   {
+    id: 'industrial-training', topic: 'learning', title: 'Industrial training (internship)',
+    summary: 'The workplace, the logbook, the report and the 100 marks', words: 'internship attachment field supervisor logbook placement letter report marks weeks',
+    body: [
+      { p: 'In industrial training you work in a real workplace for at least six weeks, about 240 hours. You find the place yourself, with the letter that the notes show you. If you are under 18, your parent or guardian must agree first.' },
+      { h: 'Who gives the 100 marks' },
+      { table: { head: ['Part', 'Marks'], rows: [['Supervisor at the workplace: attendance, time, discipline and safety, initiative', '40'], ['Your educator at Sportech: work performance and practical skills', '45'], ['Your written report', '15']] } },
+      { h: 'What you hand in' },
+      { list: ['The form of your supervisor, signed and stamped.', 'Your logbook, signed every week.', 'Your report. The improvement that you chose under **Module project** is one chapter of it.'] },
+      { p: 'You also talk with your educator twice, in the middle and at the end. When one of the three papers is missing, the training cannot be passed yet.' },
+    ],
+    actions: [{ label: 'My courses', do: 'my-courses' }], related: ['module-project', 'grades', 'own-work'],
+  },
+  {
     id: 'final-assessment', topic: 'learning', title: 'The final assessment of a module',
     summary: 'When it opens, how long it takes, and how to try again', words: 'exam final test paper retake two hours pass fail 60 marks',
     body: [

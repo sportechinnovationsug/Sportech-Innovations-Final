@@ -506,7 +506,7 @@ export type ApprovalStatus = 'pending_approval' | 'approved' | 'rejected';
 export interface ProjectMarkingSheet {
   /** A project when it is not said. Industrial training has a sheet of its own. */
   kind?: 'project' | 'training';
-  lines: Partial<Record<'plan' | 'skills' | 'work' | 'proof' | 'report' | 'talk' | 'supervisor' | 'logbook', { marks?: number; comment?: string }>>;
+  lines: Partial<Record<'plan' | 'skills' | 'work' | 'proof' | 'report' | 'talk' | 'attendance' | 'time' | 'discipline' | 'initiative' | 'performance', { marks?: number; comment?: string }>>;
   /** Up to one week late: 2 of the 20 marks less. */
   late?: boolean;
 }

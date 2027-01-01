@@ -44,6 +44,8 @@ interface MarkingLine {
   full: string;
   half: string;
   none: string;
+  /** Who gives these marks, when it is not always the educator. */
+  by?: string;
 }
 
 /** How the 20 marks are given. The learner sees `label` before choosing; the educator sees the rest while marking. The database has the same lines (private.marking_line). */
@@ -57,12 +59,20 @@ export const PROJECT_MARKING: MarkingLine[] = [
 ];
 export const LATE_MARKS = 2;
 
-/** Industrial training: 100 marks, mostly from the workplace. */
+const WORKPLACE = 'From your supervisor at the workplace';
+const EDUCATOR = 'From your educator at Sportech';
+/**
+ * Industrial training: 100 marks, as Ugandan institutions give them. The seven lines are those of the national syllabus.
+ * The workplace gives 40 marks on its signed form; the educator gives 45 after the logbook, the form and two talks, and 15 for the report.
+ */
 export const TRAINING_MARKING: MarkingLine[] = [
-  { key: 'supervisor', label: 'Your supervisor at the workplace is happy with your work', marks: 40, name: 'Supervisor at the workplace', full: 'Very good work, on time and with others, confirmed in writing', half: 'Good in part; needs help or reminders', none: 'No report from the supervisor' },
-  { key: 'logbook', label: 'Your weekly logbook is complete', marks: 30, name: 'Weekly logbook', full: 'Every week, with tasks, tools, problems and what was learned', half: 'Some weeks are missing or very short', none: 'No logbook' },
-  { key: 'report', label: 'Your final report is clear and shows your improvement', marks: 20, name: 'Final report', full: 'Clear, with the improvement and its result', half: 'Unclear, or the result is missing', none: 'No report' },
-  { key: 'talk', label: 'You explain your training in a short talk', marks: 10, name: 'Short talk', full: 'Explains the work and answers two questions', half: 'Explains only part of it', none: 'Cannot explain it' },
+  { key: 'attendance', by: WORKPLACE, label: 'You are there every working day', marks: 10, name: 'Attendance', full: 'Every day, or excused in time', half: 'Several days missing without a good reason', none: 'Hardly ever there, or no signed form' },
+  { key: 'time', by: WORKPLACE, label: 'You come on time and finish on the agreed day', marks: 10, name: 'Time management', full: 'Always on time, tasks ready when agreed', half: 'Often late', none: 'No care about time, or no signed form' },
+  { key: 'discipline', by: WORKPLACE, label: 'You follow the rules and work safely', marks: 10, name: 'Discipline and safety', full: 'Follows rules, uses tools with care, protects people and data', half: 'Had to be reminded', none: 'Dangerous or dishonest, or no signed form' },
+  { key: 'initiative', by: WORKPLACE, label: 'You see what is needed and bring your own ideas', marks: 10, name: 'Initiative and innovation', full: 'The chosen improvement is done and used', half: 'Good questions, but no idea carried out', none: 'Waits for orders, or no signed form' },
+  { key: 'performance', by: EDUCATOR, label: 'Your logbook shows good work with others, every week', marks: 25, name: 'Work performance and involvement', full: 'Complete signed logbook, good work, and the supervisor confirms it', half: 'Logbook with gaps, or works only when told', none: 'No signed logbook' },
+  { key: 'skills', by: EDUCATOR, label: 'You can do your tasks alone, and explain them', marks: 20, name: 'Practical skills', full: 'At least five kinds of tasks alone, one shown and explained', half: 'Needs help with most, or explains only a part', none: 'Cannot show or explain a task' },
+  { key: 'report', by: EDUCATOR, label: 'Your report is complete and clear', marks: 15, name: 'Written report', full: 'All chapters, with numbers, pictures and recommendations', half: 'Parts are missing or unclear', none: 'No report' },
 ];
 
 /** The sheet, more than once as large for a project of 100 marks. */
