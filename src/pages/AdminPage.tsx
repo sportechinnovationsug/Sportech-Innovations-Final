@@ -6614,6 +6614,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                 />
               </div>
 
+              <div>
+                <label htmlFor="course-what-you-need" className="block font-semibold text-slate-700 mb-1">What you need</label>
+                <p id="course-what-you-need-help" className="mb-1 text-slate-600">What a learner must have for this course, such as a computer or a program. Write one thing on each line. Everybody sees it on the course page.</p>
+                <textarea
+                  id="course-what-you-need"
+                  aria-describedby="course-what-you-need-help"
+                  rows={3}
+                  value={(courseForm.learningTools || []).join('\n')}
+                  onChange={(e) => setCourseForm({ ...courseForm, learningTools: e.target.value.split('\n') })}
+                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-600"
+                />
+              </div>
+
               <CurriculumQualitySpecEditor
                 level="course"
                 entityTitle={courseForm.title}
