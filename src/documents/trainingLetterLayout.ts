@@ -5,6 +5,7 @@ import { INK, PT, fitText, tinyLine, wrapText, type FontWeight, type PaperPage, 
 
 /** The letter with which a learner asks a workplace for industrial training. It shows no marks, no age and no phone number of the learner. */
 export interface TrainingLetter {
+  id: string;
   number: string;
   issuedAt: string;
   status: 'active' | 'revoked';
@@ -13,16 +14,23 @@ export interface TrainingLetter {
   serviceId: ServiceId;
   moduleTitle: string;
   moduleCode?: string;
-  /** Without a workplace it is a letter that the learner can show anywhere. */
-  workplace?: string;
-  town?: string;
+  workplace: string;
+  town: string;
   from: string;
   until: string;
   weeks: number;
   hours: number;
   /** Modules that the learner has finished. */
   studied: string[];
+  revokedAt?: string;
+  /** Why an administrator cancelled it. */
+  revokedReason?: string;
+}
+
+/** How a workplace reaches Sportech: the contact page of the site. */
+export interface LetterContact {
   email: string;
+  phone?: string;
 }
 
 const LEFT = 16;
@@ -30,7 +38,7 @@ const WIDTH = 178;
 const RIGHT = LEFT + WIDTH;
 
 /** Two A4 pages: the letter, and the answer of the workplace to fill in, sign and stamp. */
-export function trainingLetterPages(letter: TrainingLetter, extras: DocumentExtras): PaperPage[] {
+export function trainingLetterPages(letter: TrainingLetter, contact: LetterContact, extras: DocumentExtras): PaperPage[] {
   const { measure } = extras;
   const theme = ACADEMY_CERTIFICATE_THEMES[letter.serviceId] || ACADEMY_CERTIFICATE_THEMES['coach-education'];
   const time = `${documentDate(letter.from)} to ${documentDate(letter.until)}`;
@@ -71,9 +79,8 @@ export function trainingLetterPages(letter: TrainingLetter, extras: DocumentExtr
   let y = 52;
   one.text(RIGHT, y, documentDate(letter.issuedAt), 9.5, 600, INK.black, 'right');
   one.text(RIGHT, y + 5, letter.number, 7.4, 400, INK.grey, 'right');
-  const to = letter.workplace ? ['The Manager', letter.workplace, letter.town].filter(Boolean) as string[] : ['To the manager', 'of the workplace'];
-  to.forEach((line, i) => {
-    y = one.block(LEFT, y, 108, line, 9.5, i === 1 && letter.workplace ? 800 : 400);
+  ['The Manager', letter.workplace, letter.town].forEach((line, i) => {
+    y = one.block(LEFT, y, 108, line, 9.5, i === 1 ? 800 : 400);
   });
   y += 5;
   y = one.block(LEFT, y, WIDTH, 'Dear Sir or Madam,', 9.5, 400) + 2.5;
@@ -119,7 +126,7 @@ export function trainingLetterPages(letter: TrainingLetter, extras: DocumentExtr
   y += 2;
   heading('What you can expect');
   y = one.block(LEFT, y, WIDTH, 'An educator of Sportech talks with you in the middle and at the end of the training. Our learner follows your rules and keeps the affairs of your workplace secret. You decide whether you help with transport, lunch or pay. Nobody may ask the learner for money for this place.', 9.5, 400) + 2.5;
-  y = one.block(LEFT, y, WIDTH, `Please give your answer on the second page. You can also write to us at ${letter.email}. Thank you for helping our learner to gain real experience.`, 9.5, 400) + 2;
+  y = one.block(LEFT, y, WIDTH, `Please give your answer on the second page. You can also write to us at ${contact.email}${contact.phone ? ` or call ${contact.phone}` : ''}. Thank you for helping our learner to gain real experience.`, 9.5, 400) + 2;
   one.text(LEFT, y, 'Yours faithfully,', 9.5, 400, INK.black);
 
   one.shapes.push(...signatures(LEFT, 267, 120, extras));

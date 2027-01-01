@@ -254,9 +254,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
   {
     id: 'industrial-training', topic: 'learning', title: 'Industrial training (internship)',
-    summary: 'The workplace, the logbook, the report and the 100 marks', words: 'internship attachment field supervisor logbook placement letter report marks weeks',
+    summary: 'The letter, the logbook, the report and the 100 marks', words: 'internship attachment field supervisor logbook placement introductory letter recommendation report marks weeks',
     body: [
-      { p: 'In industrial training you work in a real workplace for at least six weeks, about 240 hours. You find the place yourself, with the letter that the notes show you. If you are under 18, your parent or guardian must agree first.' },
+      { p: 'In industrial training you work in a real workplace for at least six weeks, about 240 hours. You find the place yourself, with a letter from Sportech. If you are under 18, your parent or guardian must agree first.' },
+      { h: 'Your letter for the workplace' },
+      { steps: ['Open the course in **My courses**, then **Module project** under Industrial Training.', 'Write the name and the town of the workplace, and choose the first day. We work out the last day, after six weeks.', 'Press **Get my introductory letter**, then **Download PDF**.', 'Print both pages and take them to the workplace. It answers on page 2, with a signature and a stamp.', 'Send a photo of page 2 to your educator before the first day.'] },
+      { p: 'The letter shows your name, your course, the dates and the modules that you finished, but no marks. The workplace can scan its code to see that it is real. For another workplace, press **Letter for another workplace**. You can make 10 letters for each training. In the free days of a paid course you cannot get the letter yet.' },
       { h: 'Who gives the 100 marks' },
       { table: { head: ['Part', 'Marks'], rows: [['Supervisor at the workplace: attendance, time, discipline and safety, initiative', '40'], ['Your educator at Sportech: work performance and practical skills', '45'], ['Your written report', '15']] } },
       { h: 'What you hand in' },
@@ -324,7 +327,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'verify-certificate', topic: 'learning', title: 'Check if a certificate is real',
     summary: 'For employers, clubs and federations', words: 'verify validate qr code genuine fake employer id number',
     body: [
-      { p: 'Anyone can check a Sportech certificate or transcript, without an account.' },
+      { p: 'Anyone can check a Sportech certificate, transcript or introductory letter, without an account.' },
       { steps: ['Scan the QR code on the document, or open the check page.', 'Write the number on the document. It starts with **SPT-**.', 'You see whose it is, for which course, and whether it is still valid.'] },
       { p: 'If the number is not found, check for a typing mistake. If it still is not found, write to us.' },
     ],

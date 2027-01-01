@@ -28,6 +28,7 @@ import { resolveCertificateBranding } from '../../utils/certificateConfig';
 import { safeFormatDate } from '../../utils/safeHelpers';
 import { DocumentModal } from '../education/DocumentModal';
 import { CertificateSignersPanel } from './CertificateSignersPanel';
+import { TrainingLettersPanel } from './TrainingLettersPanel';
 import { gpaLabel } from '../../utils/gradeScale';
 
 export interface CertificateRegistryAdminTabProps {
@@ -41,7 +42,7 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
   adminInfo,
   onVerifyCertificate,
 }) => {
-  const [ledgerMode, setLedgerMode] = useState<'certificates' | 'transcripts'>('certificates');
+  const [ledgerMode, setLedgerMode] = useState<'certificates' | 'transcripts' | 'letters'>('certificates');
   const [certificates, setCertificates] = useState<IssuedCertificate[]>([]);
   const [transcripts, setTranscripts] = useState<IssuedTranscript[]>([]);
   const [loading, setLoading] = useState(true);
@@ -343,6 +344,18 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
               <FileText className="w-3.5 h-3.5" />
               <span>Transcripts ({serviceFilteredTranscripts.length})</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setLedgerMode('letters')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                ledgerMode === 'letters'
+                  ? 'bg-white text-[#245BFF] shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span>Letters</span>
+            </button>
           </div>
 
           <button
@@ -367,6 +380,10 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
 
       <CertificateSignersPanel />
 
+      {ledgerMode === 'letters' ? (
+        <TrainingLettersPanel selectedService={selectedService} onVerify={onVerifyCertificate} />
+      ) : (
+      <>
       {/* KPI Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-white rounded-2xl border border-stone-200 p-4 shadow-xs">
@@ -776,6 +793,9 @@ export const CertificateRegistryAdminTab: React.FC<CertificateRegistryAdminTabPr
           }}
           onVerify={onVerifyCertificate}
         />
+      )}
+
+      </>
       )}
 
       {/* Audit Logs Modal (Certificate or Transcript) */}
