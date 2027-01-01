@@ -18,7 +18,7 @@ export const MarkingSheet: React.FC<{ sheet: ProjectMarkingSheet; maxScore: numb
           return (
             <li key={l.key} className="space-y-2.5 rounded-[14px] border border-[#E2E2DC] bg-white p-3.5 sm:p-4">
               <div className="flex items-center justify-between gap-3">
-                <label htmlFor={`${id}-${l.key}`} className="min-w-0 text-[15px] font-bold text-black">{l.name}</label>
+                <label htmlFor={`${id}-${l.key}`} className="min-w-0 text-[15px] font-bold text-black">{l.name}{l.by && <span className="block text-[14px] font-normal text-[#5E6168]">{l.by.replace('your educator at Sportech', 'you, the educator').replace('your supervisor', 'the signed form of the supervisor')}</span>}</label>
                 <span className="flex shrink-0 items-center gap-2 text-[15px] text-[#3A3D44]">
                   <input
                     id={`${id}-${l.key}`}

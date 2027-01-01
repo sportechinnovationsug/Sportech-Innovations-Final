@@ -7,7 +7,7 @@ import type { ProjectMarkingSheet } from '../src/types';
 const sheet = (marks: (number | undefined)[], late = false): ProjectMarkingSheet => ({ late, lines: Object.fromEntries(PROJECT_MARKING.map((l, i) => [l.key, { marks: marks[i] }])) });
 
 test('the app and the database have the same lines', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/20261231000077_final_assessment.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/migrations/20270101000082_training_marks.sql', import.meta.url), 'utf8');
   for (const [kind, lines] of [['project', PROJECT_MARKING], ['training', TRAINING_MARKING]] as const) {
     assert.ok(sql.includes(`when '${kind}' then case p_key ${lines.map((l) => `when '${l.key}' then ${l.marks}`).join(' ')} end`), kind);
     assert.ok(sql.includes(`array[${lines.map((l) => `'${l.key}'`).join(', ')}]`), kind);
@@ -36,11 +36,15 @@ test('a marking guide never goes into the task that learners can read', () => {
   for (const f of ['pages/LearnerDashboardPage.tsx', 'components/education/ModuleProjectPanel.tsx', 'components/education/AssessmentHandInModal.tsx']) assert.doesNotMatch(src(f), /getMarkingGuides|MarkingGuide/, f);
 });
 
-test('industrial training has 100 marks of its own', () => {
-  const training: ProjectMarkingSheet = { kind: 'training', lines: { supervisor: { marks: 35 }, logbook: { marks: 25 }, report: { marks: 14 }, talk: { marks: 8 } } };
+test('industrial training has the seven lines of the national syllabus', () => {
+  const marks = { attendance: 9, time: 8, discipline: 9, initiative: 6, performance: 20, skills: 16, report: 11 };
+  const training: ProjectMarkingSheet = { kind: 'training', lines: Object.fromEntries(Object.entries(marks).map(([k, m]) => [k, { marks: m }])) };
   assert.equal(TRAINING_MARKING.reduce((n, l) => n + l.marks, 0), 100);
-  assert.equal(markingTotal(training, 100), 82);
-  assert.equal(markingTotal({ ...training, late: true }, 100), 72);
+  // A workplace gives at most 40 of the 100 marks, as at Ugandan universities.
+  assert.equal(TRAINING_MARKING.filter((l) => l.by?.includes('workplace')).reduce((n, l) => n + l.marks, 0), 40);
+  assert.equal(markingTotal(training, 100), 79);
+  assert.equal(markingTotal({ ...training, late: true }, 100), 69);
   assert.equal(markingProblem(training, 100, true), '');
-  assert.match(markingProblem({ ...training, lines: { ...training.lines, talk: { marks: 11 } } }, 100, true), /Short talk/);
+  assert.match(markingProblem({ ...training, lines: { ...training.lines, report: { marks: 16 } } }, 100, true), /Written report/);
+  assert.match(markingProblem({ ...training, lines: { ...training.lines, attendance: {} } }, 100, true), /Attendance/);
 });

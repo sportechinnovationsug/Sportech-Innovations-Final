@@ -20,7 +20,7 @@ const Marking: React.FC<{ max: number; kind?: 'project' | 'training' }> = ({ max
     <ul className="mt-3 divide-y divide-[#E2E2DC]">
       {markingLines(max, kind).map((m) => (
         <li key={m.label} className="flex items-baseline justify-between gap-4 py-2 text-[15px] text-black">
-          <span className="min-w-0">{m.label}</span>
+          <span className="min-w-0">{m.label}{m.by && <span className="block text-[14px] text-[#5E6168]">{m.by}</span>}</span>
           <strong className="shrink-0">{m.marks}</strong>
         </li>
       ))}
@@ -142,6 +142,11 @@ export const ModuleProjectPanel: React.FC<{
             {!submission && <button type="button" onClick={() => setIsChanging(true)} className={plain}>Choose another project</button>}
           </div>
         </div>
+      )}
+      {isTraining && (
+        <p className="max-w-[70ch] rounded-[14px] border border-[#E2E2DC] bg-[#F7F7F3] p-4 text-[15px] leading-relaxed text-black">
+          <strong>You hand in three things:</strong> the signed form of your supervisor at the workplace, your signed logbook, and your report with your improvement in it. When one is missing, your training cannot be passed yet.
+        </p>
       )}
       <Marking max={max} kind={isTraining ? 'training' : 'project'} />
     </div>
