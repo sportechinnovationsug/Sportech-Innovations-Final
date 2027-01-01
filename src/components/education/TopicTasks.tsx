@@ -97,7 +97,7 @@ export const TopicTasks: React.FC<{
                         className={`inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[12px] px-4 text-[15px] font-semibold ${sub ? 'border border-[#E2E2DC] bg-white text-black hover:bg-[#F3F3EF]' : 'bg-[#245BFF] text-white hover:bg-[#1A46D6]'}`}
                       >
                         {sub ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : isQuiz ? <HelpCircle className="h-4 w-4" aria-hidden="true" /> : <FileCheck className="h-4 w-4" aria-hidden="true" />}
-                        {isQuiz ? (sub ? 'Take the quiz again' : 'Take Quiz') : sub ? 'View or hand in again' : 'Submit Task'}
+                        {isQuiz ? (sub ? 'Open the quiz again' : 'Take Quiz') : sub ? 'View or hand in again' : 'Submit Task'}
                       </button>
                     )}
                     {task.mediaUrl && (

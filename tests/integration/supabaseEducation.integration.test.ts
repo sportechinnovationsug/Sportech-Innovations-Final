@@ -916,8 +916,9 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     assert.equal(result.gradeLetter, 'C');
     const q1 = result.review.find((r) => r.questionId === 'q1');
     assert.equal(q1?.isCorrect, true);
-    assert.equal(q1?.explanation, 'Because b.', 'explanation shown after submitting');
-    assert.equal(result.review.find((r) => r.questionId === 'q2')?.correctIndex, 0, 'correct answer shown after submitting');
+    assert.equal(q1?.explanation, undefined, 'no reasons before the last try');
+    assert.equal(result.review.find((r) => r.questionId === 'q2')?.correctIndex, undefined, 'no right answers before the last try');
+    assert.equal(result.triesLeft, 2);
     const row = await admin.from('submissions').select('status,score,user_id').eq('id', result.submissionId).single();
     assert.equal(row.data?.status, 'graded');
     assert.equal(Number(row.data?.score), 2);
@@ -927,10 +928,11 @@ test('Sportech Education on Supabase', { skip: !enabled && 'set SUPABASE_IT=1 to
     const after = await admin.from('submissions').select('score').eq('id', result.submissionId).single();
     assert.equal(Number(after.data?.score), 2, 'stored score unchanged');
 
-    // Re-taking replaces the same submission.
+    // A better try replaces the same submission.
     const retake = await S.submitQuiz(quizId, { q1: 1, q2: 0, q3: 1 });
     assert.equal(retake.submissionId, result.submissionId, 'same submission updated');
     assert.equal(retake.score, 3);
+    assert.equal(retake.review.find((r) => r.questionId === 'q1')?.explanation, 'Because b.', 'reasons shown after full marks');
 
     // A learner who is not enrolled cannot take it.
     const outsider = await makeUser('quizout', 'learner');

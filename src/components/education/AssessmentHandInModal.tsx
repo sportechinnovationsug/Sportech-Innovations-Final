@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
   X,
@@ -16,7 +16,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { LearningMaterial, Submission } from '../../types';
-import { educationService, QuizResult } from '../../services/educationService';
+import { educationService, QUIZ_TRIES, type QuizResult } from '../../services/educationService';
 import { notifyPopupError, safeFormatDate, safeFormatDateTime } from '../../utils/safeHelpers';
 import { readLocalDocumentFile } from '../../utils/fileUpload';
 import { isGradeApprovedForLearner, isGradeRevisionApproved } from '../../utils/approvalHelpers';
@@ -89,9 +89,7 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
   );
 
   const [textContent, setTextContent] = useState(existingSubmission?.content || '');
-  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>(
-    existingSubmission?.quizAnswers || {}
-  );
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
 
   const [uploadError, setUploadErrorState] = useState<string | null>(null);
   const setUploadError = (msg: string | null) => {
@@ -108,6 +106,21 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
+  /** The last try, while the learner fills in a new one. */
+  const [lastTry, setLastTry] = useState<QuizResult | null>(null);
+  const [isQuizLoading, setIsQuizLoading] = useState(isQuiz);
+  useEffect(() => {
+    if (!isQuiz) return;
+    let live = true;
+    educationService.getMyQuiz(material.id)
+      .then((quiz) => live && quiz?.tries && setQuizResult(quiz as QuizResult))
+      // Without this the learner can still answer; the database counts the tries.
+      .catch((err) => console.warn('Could not read the tries of this quiz:', err))
+      .finally(() => live && setIsQuizLoading(false));
+    return () => {
+      live = false;
+    };
+  }, [isQuiz, material.id]);
   const [submitError, setSubmitErrorState] = useState<string | null>(null);
   const setSubmitError = (msg: string | null) => {
     setSubmitErrorState(msg);
@@ -220,15 +233,14 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
             learnerEmail: currentUser.email || '',
             submissionType: material.type,
             submissionMethod: 'interactive_quiz',
-            submittedAt: new Date().toISOString(),
-            content: `Completed ${Object.keys(quizAnswers).length} quiz questions. Score: ${result.score}/${result.maxScore}`,
-            quizAnswers,
+            submittedAt: result.best.submittedAt,
+            content: `Completed ${Object.keys(quizAnswers).length} quiz questions. Score: ${result.best.score}/${result.maxScore}`,
             status: 'graded',
-            score: result.score,
+            score: result.best.score,
             maxScore: result.maxScore,
-            percentage: result.percentage,
-            gradeLetter: result.gradeLetter as Submission['gradeLetter'],
-            feedback: `Automatic quiz evaluation: ${result.score} / ${result.maxScore} points.`,
+            percentage: result.best.percentage,
+            gradeLetter: result.best.gradeLetter as Submission['gradeLetter'],
+            feedback: `Automatic quiz evaluation: ${result.best.score} / ${result.maxScore} points.`,
           } as Submission);
         }
         return;
@@ -356,7 +368,7 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
         </div>
 
         {/* Existing Submission Status Alert */}
-        {existingSubmission && (
+        {existingSubmission && !isQuiz && (
           <div className="px-5 py-3 border-b border-slate-200 bg-[#FAF8F3] flex items-center justify-between gap-3 text-xs shrink-0">
             <div className="flex items-center gap-2">
               <Award className="w-4 h-4 text-[#245BFF] shrink-0" />
@@ -388,14 +400,21 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
         {quizResult && (
           <div className="p-5 sm:p-6 space-y-5 overflow-y-auto grow" aria-live="polite">
             <div className="rounded-2xl border border-black/10 bg-[#FAF8F3] p-5 text-center">
-              <p className="text-sm font-semibold text-black/60">Your result</p>
+              <p className="text-[15px] font-semibold text-[#5E6168]">Your result, try {quizResult.tries} of {QUIZ_TRIES}</p>
               <p className="mt-1 text-4xl font-bold text-black">
                 {quizResult.score} / {quizResult.maxScore}
               </p>
               <p className="mt-1 text-sm text-black/70">
                 {quizResult.percentage}% · Grade {quizResult.gradeLetter}
               </p>
-              <p className="mt-2 text-xs text-black/50">Marked automatically and saved to your progress.</p>
+              {quizResult.best.score > quizResult.score && (
+                <p className="mt-2 text-[15px] font-semibold text-black">Your best result counts: {quizResult.best.score} / {quizResult.maxScore}</p>
+              )}
+              <p className="mt-2 text-[15px] leading-relaxed text-[#3A3D44]">
+                {quizResult.isOpen
+                  ? quizResult.best.percentage >= 100 ? 'Full marks. Well done!' : 'You have used your three tries. Below you see the right answers.'
+                  : `You have ${quizResult.triesLeft === 1 ? 'one more try' : `${quizResult.triesLeft} more tries`}. Read the notes again first. The right answers show after the third try.`}
+              </p>
             </div>
             <ol className="space-y-3">
               {(material.quizData?.questions || []).map((q, qIdx) => {
@@ -430,11 +449,25 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
                 );
               })}
             </ol>
-            <div className="pt-4 border-t border-black/10 flex justify-end">
+            <div className="pt-4 border-t border-black/10 flex flex-wrap justify-end gap-2.5">
+              {!quizResult.isOpen && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLastTry(quizResult);
+                    setQuizAnswers({});
+                    setSubmitError(null);
+                    setQuizResult(null);
+                  }}
+                  className="min-h-11 px-5 rounded-xl border border-[#E2E2DC] bg-white hover:bg-[#F3F3EF] text-black font-semibold text-[15px] cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
+                >
+                  Try again
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-11 px-5 rounded-xl bg-[#245BFF] hover:bg-[#1d4ed8] text-white font-semibold text-sm focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
+                className="min-h-11 px-5 rounded-xl bg-[#245BFF] hover:bg-[#1d4ed8] text-white font-semibold text-[15px] cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40"
               >
                 Done
               </button>
@@ -442,8 +475,10 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
           </div>
         )}
 
+        {isQuizLoading && <p role="status" className="p-6 text-[16px] text-[#3A3D44]">Opening the quiz…</p>}
+
         {/* Scrollable Form Content */}
-        {!quizResult && (
+        {!quizResult && !isQuizLoading && (
         <form noValidate onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-5 overflow-y-auto grow">
           {submitError && (
             <PopupMessageNotice
@@ -494,6 +529,10 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
           {/* QUIZ INTERACTIVE QUESTIONS */}
           {isQuiz && material.quizData?.questions && (
             <div className="space-y-4">
+              <p className="rounded-xl bg-[#EDF2FF] p-4 text-[15px] leading-relaxed text-black">
+                {lastTry ? <><strong>Try {lastTry.tries + 1} of {QUIZ_TRIES}.</strong> Your best result is {lastTry.best.score} of {lastTry.maxScore}, and it stays when this try is lower.</>
+                  : <><strong>You have three tries.</strong> Your best result counts. After a try you see which questions were wrong. The right answers show after the third try, or after full marks.</>}
+              </p>
               <div className="flex items-center justify-between">
                 <span className="font-bold text-slate-900 text-sm block">
                   Questions ({material.quizData.questions.length})
@@ -508,6 +547,7 @@ export const AssessmentHandInModal: React.FC<AssessmentHandInModalProps> = ({
                   <div className="flex items-start justify-between gap-2">
                     <span id={`question-${q.id}`} className="min-w-0 wrap-break-word text-[17px] font-semibold leading-snug text-black">
                       {qIdx + 1}. {q.question}
+                      {lastTry?.review.some((r) => r.questionId === q.id && !r.isCorrect) && <span className="mt-1 block text-[14px] font-semibold text-red-700">Wrong in your last try</span>}
                     </span>
                     <span className="text-[13px] font-bold text-[#245BFF] bg-[#245BFF]/10 px-2 py-0.5 rounded border border-[#245BFF]/30 shrink-0">
                       {q.points || 10} {q.points === 1 ? 'mark' : 'marks'}
