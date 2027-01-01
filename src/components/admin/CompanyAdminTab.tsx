@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ReadMore } from '../common/ReadMore';
 import {
@@ -35,6 +36,8 @@ import { readAndCompressImage } from '../../utils/fileUpload';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { dispatchRuntimeNotice } from '../../utils/safeHelpers';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
+
+const ENTRY_FIELDS = searchFields<CompanyEntry>([10, (e) => e.title], [5, (e) => [e.subtitle, e.categoryName]], [3, (e) => e.summary]);
 
 interface CompanyAdminTabProps {
   isSuperAdmin?: boolean;
@@ -150,17 +153,10 @@ export const CompanyAdminTab: React.FC<CompanyAdminTabProps> = ({
   );
 
   const filteredEntries = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    return sortedEntries.filter((e) => {
+    return smartFilter(sortedEntries, searchTerm, ENTRY_FIELDS).filter((e) => {
       if (filterCatId !== 'all' && e.categoryId !== filterCatId) return false;
       if (filterStatus !== 'all' && e.publicationStatus !== filterStatus) return false;
-      if (!q) return true;
-      return (
-        e.title.toLowerCase().includes(q) ||
-        (e.subtitle || '').toLowerCase().includes(q) ||
-        e.categoryName.toLowerCase().includes(q) ||
-        e.summary.toLowerCase().includes(q)
-      );
+      return true;
     });
   }, [sortedEntries, filterCatId, filterStatus, searchTerm]);
 

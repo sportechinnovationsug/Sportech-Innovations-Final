@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import { getSupabase } from '../../backend/supabase/client';
 import { extractYouTubeVideoId } from '../../utils/streamEmbed';
 import { captionsProblem, needsCaptions, toLanguage, type SessionLanguage } from './fitnessLanguages';
@@ -98,11 +99,11 @@ const fromRow = (r: Row): FitnessExercise => ({
 export interface ExerciseFilter { search: string; level: string; bodyPart: string; equipment: string; language: string; shown: string }
 export const NO_FILTER: ExerciseFilter = { search: '', level: '', bodyPart: '', equipment: '', language: '', shown: '' };
 
+const EXERCISE_FIELDS = searchFields<FitnessExercise>([10, (e) => e.name], [3, (e) => [e.equipmentNote, e.bodyPart]]);
+
 export const filterExercises = (all: FitnessExercise[], f: ExerciseFilter) => {
-  const words = f.search.toLowerCase().split(/\s+/).filter(Boolean);
-  return all.filter(
+  return smartFilter(all, f.search, EXERCISE_FIELDS).filter(
     (e) =>
-      words.every((w) => `${e.name} ${e.equipmentNote}`.toLowerCase().includes(w)) &&
       (!f.level || e.level === f.level) &&
       (!f.bodyPart || e.bodyPart === f.bodyPart) &&
       (!f.equipment || e.equipment === f.equipment) &&

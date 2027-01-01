@@ -2,7 +2,8 @@ import React, { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, us
 import { createPortal } from 'react-dom';
 import { ArrowRight, BookOpen, Layers, Search } from 'lucide-react';
 import { Course, CourseCategory, ServiceId, Sport } from '../../types';
-import { courseIndexFor, markWords, searchCategories, searchCourses } from '../../utils/courseSearch';
+import { courseIndexFor, searchCategories, searchCourses } from '../../utils/courseSearch';
+import { markWords } from '../../utils/smartSearch';
 
 const ACADEMY: Record<string, string> = {
   'code-academy': 'Code Academy',

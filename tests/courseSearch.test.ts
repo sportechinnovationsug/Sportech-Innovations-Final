@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { Course, CourseCategory } from '../src/types';
-import { buildCourseIndex, letterDistance, markWords, searchCategories, searchCourses } from '../src/utils/courseSearch';
+import { buildCourseIndex, searchCategories, searchCourses } from '../src/utils/courseSearch';
+import { letterDistance, markWords, searchFields, smartFilter } from '../src/utils/smartSearch';
 
 const course = (title: string, more: Partial<Course> = {}): Course =>
   ({ id: title, title, serviceId: 'code-academy', category: 'Technology', subcategory: 'Certificate', level: 'Beginner', description: '', isFree: true, sportId: 'no-sport', ...more }) as Course;
@@ -101,8 +102,51 @@ test('categories are suggested', () => {
   assert.deepEqual(searchCategories(list, ''), []);
 });
 
-test('every course search bar uses this search', () => {
+test('it adapts by itself to a course that is added, changed or taken away', () => {
+  const before = [course('Marketing')];
+  assert.deepEqual(searchCourses(buildCourseIndex(before), 'tailoring').hits, []);
+  // Words that are written nowhere in the code of the search.
+  const after = [...before, course('Tailoring, Garment Cutting and Beadwork', { description: 'Sew dresses and school gowns.', modules: [mod('Crochet and Knitting')] })];
+  const now = (q: string) => searchCourses(buildCourseIndex(after), q).hits.map((h) => h.course.title)[0]?.slice(0, 9);
+  for (const q of ['tailoring', 'taylorin', 'garmet', 'bead work', 'sewing gowns', 'knit', 'croshet', 'cutting garments']) {
+    assert.equal(now(q), 'Tailoring', q);
+  }
+  assert.deepEqual(searchCourses(buildCourseIndex(before), 'tailoring').hits, []);
+  // First letters of a new name.
+  const hotel = buildCourseIndex([...after, course('Hotel Front Office Operations')]);
+  assert.equal(searchCourses(hotel, 'HFOO').hits[0].course.title, 'Hotel Front Office Operations');
+});
+
+test('the same search works for every other list', () => {
+  const FIELDS = searchFields<{ name: string; mail: string; ref: string }>([10, (p) => p.name], [6, (p) => p.mail], [8, (p) => p.ref]);
+  const people = [
+    { name: 'Okello James', mail: 'james.okello@example.com', ref: 'ORD-2027-004512' },
+    { name: 'Nakato Ruth', mail: 'ruth22@example.com', ref: 'ORD-2027-004513' },
+  ];
+  const who = (q: string) => smartFilter(people, q, FIELDS).map((p) => p.name);
+  assert.deepEqual(who(''), ['Okello James', 'Nakato Ruth']);
+  assert.deepEqual(who('okelo'), ['Okello James']);
+  assert.deepEqual(who('ruth22@ex'), ['Nakato Ruth']);
+  assert.deepEqual(who('4513'), ['Nakato Ruth'], 'the last digits of a number');
+  assert.deepEqual(who('ORD-2027-004512'), ['Okello James'], 'a number is never guessed');
+  assert.deepEqual(who('004519'), []);
+  // Nothing that the old search found is lost: the exact letters, anywhere in the text.
+  for (const p of people) for (const t of [p.name, p.mail, p.ref]) for (let i = 0; i + 4 <= t.length; i++) assert.ok(who(t.slice(i, i + 4)).includes(p.name), t.slice(i, i + 4));
+  // A list that grows is read again.
+  people.push({ name: 'Mirembe Joy', mail: 'joy@example.com', ref: 'ORD-2027-004514' });
+  assert.deepEqual(who('mirembe'), ['Mirembe Joy']);
+});
+
+test('every search bar of the application uses this search', () => {
   for (const f of ['pages/CoursesCataloguePage', 'components/courses/CourseSearchBox', 'components/educator/EducatorCoursesWorkspaceTab']) assert.match(readFileSync(`src/${f}.tsx`, 'utf8'), /searchCourses\(/, f);
   assert.equal(readFileSync('src/components/TopNavbar.tsx', 'utf8').match(/<CourseSearchBox/g)?.length, 3);
   assert.match(readFileSync('src/pages/HomePage.tsx', 'utf8'), /<CourseSearchBox/);
+  const lists = [
+    'pages/SportechShopPage.tsx', 'pages/SportechTalksPage.tsx', 'services/fitness/fitnessListService.ts', 'services/fitness/fitnessExercisesService.ts',
+    ...['CompanyPortalView', 'NewsPortalView', 'JoinOurTeamPortalView'].map((f) => `components/innovations/${f}.tsx`),
+    ...['GradingConsoleTab', 'LearningMaterialsTab'].map((f) => `components/educator/${f}.tsx`),
+    ...['ShopAdminWorkspace', 'ShopHelpCenterCMS'].map((f) => `components/shop/${f}.tsx`),
+    ...['CourseInteractionsTab', 'AdminDocumentationTab', 'CompanyAdminTab', 'LearnerProgressReportingTab', 'CategoriesAdminTab', 'CertificateRegistryAdminTab', 'ErrorReportsTab', 'NewsAdminTab', 'TrainingLettersPanel'].map((f) => `components/admin/${f}.tsx`),
+  ];
+  for (const f of lists) assert.match(readFileSync(`src/${f}`, 'utf8'), /smartFilter\(/, f);
 });

@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -21,6 +22,8 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { PopupMessageNotice } from '../PopupMessageNotice';
 import { getReadableErrorMessage } from '../../firebase/errors';
+
+const ROLE_FIELDS = searchFields<CompanyEntry>([10, (r) => r.title], [5, (r) => [r.subtitle, r.locationLabel, r.badgeLabel]], [3, (r) => r.summary]);
 
 export type JoinTeamSubTabId = 'all' | 'roles' | 'structure' | 'process';
 type DepartmentKey = 'all' | 'engineering' | 'faculty' | 'media' | 'operations';
@@ -154,19 +157,7 @@ export const JoinOurTeamPortalView: React.FC<JoinOurTeamPortalViewProps> = ({
     return [...liveJobs].sort((a, b) => (a.sortOrder ?? 999) - (b.sortOrder ?? 999));
   }, [companyEntries]);
 
-  const filteredRoles = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    return openRoles.filter((role) => {
-      if (!q) return true;
-      return (
-        role.title.toLowerCase().includes(q) ||
-        (role.subtitle || '').toLowerCase().includes(q) ||
-        role.summary.toLowerCase().includes(q) ||
-        (role.locationLabel || '').toLowerCase().includes(q) ||
-        (role.badgeLabel || '').toLowerCase().includes(q)
-      );
-    });
-  }, [openRoles, searchTerm]);
+  const filteredRoles = useMemo(() => smartFilter(openRoles, searchTerm, ROLE_FIELDS), [openRoles, searchTerm]);
 
   const rolesByTrack = useMemo(
     () =>

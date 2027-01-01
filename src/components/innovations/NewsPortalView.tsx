@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ReadMore } from '../common/ReadMore';
 import {
@@ -27,6 +28,8 @@ import {
 import { resolveInnovationsImage } from '../../utils/siteContent';
 import { ShareButton } from '../common/ShareButton';
 import { buildInnovationsSharePayload } from '../../utils/shareHelpers';
+
+const ARTICLE_FIELDS = searchFields<NewsArticle>([10, (a) => a.title], [5, (a) => [a.categoryName, a.authorName, a.eyebrow]], [3, (a) => a.summary]);
 
 interface NewsPortalViewProps {
   isAdmin?: boolean;
@@ -119,10 +122,9 @@ export const NewsPortalView: React.FC<NewsPortalViewProps> = ({
   );
 
   const filteredArticles = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
     const selectedCat = activeCategories.find((c) => c.id === selectedCategoryId) || null;
 
-    return publishedArticles.filter((art) => {
+    return smartFilter(publishedArticles, searchTerm, ARTICLE_FIELDS).filter((art) => {
       if (selectedCat) {
         const matchesCat =
           art.categoryId === selectedCat.id ||
@@ -133,14 +135,7 @@ export const NewsPortalView: React.FC<NewsPortalViewProps> = ({
       if (selectedTemplate !== 'all' && art.templateType !== selectedTemplate) {
         return false;
       }
-      if (!q) return true;
-      return (
-        art.title.toLowerCase().includes(q) ||
-        art.summary.toLowerCase().includes(q) ||
-        art.categoryName.toLowerCase().includes(q) ||
-        art.authorName.toLowerCase().includes(q) ||
-        (art.eyebrow || '').toLowerCase().includes(q)
-      );
+      return true;
     });
   }, [
     publishedArticles,

@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import { getSupabase } from '../../backend/supabase/client';
 import { formatUGX } from '../shop/shopFormat';
 import { EXERCISE_LEVELS, type ExerciseEquipment, type ExerciseLevel } from './fitnessExercisesService';
@@ -31,11 +32,11 @@ export const isFiltering = (f: CardFilter) => Object.values(f).some((v) => v.tri
 /** A programme for everyone also fits athletes and teams; one that needs less also fits people who have more. */
 const NEEDS = { none: ['none'], simple: ['none', 'simple'], field: ['none', 'simple', 'field'] } as Record<string, string[]>;
 
+const CARD_FIELDS = searchFields<ProgrammeCard>([10, (p) => p.name], [3, (p) => p.summary], [2, (p) => [p.level, p.goal, p.audience]]);
+
 export const filterCards = (all: ProgrammeCard[], f: CardFilter) => {
-  const words = f.search.toLowerCase().split(/\s+/).filter(Boolean);
-  return all.filter(
+  return smartFilter(all, f.search, CARD_FIELDS).filter(
     (p) =>
-      words.every((w) => `${p.name} ${p.summary}`.toLowerCase().includes(w)) &&
       (!f.language || p.language === f.language) &&
       (!f.level || p.level === f.level) &&
       (!f.goal || p.goal === f.goal) &&

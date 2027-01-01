@@ -184,6 +184,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     body: [
       { steps: ['Open **Sportech Education** and type in the field **Search courses**, or press the magnifying glass in the top bar.', 'Courses show while you type. Press one to open it.', 'Press **See all … results** to see every course that fits. The best one is first.'] },
       { list: ['You may make a small spelling mistake: “compter” finds computer courses.', 'Everyday words work too: “car repair” finds mechanics, “IT” finds Information and Communication Technology.', 'The search also looks at the modules of a course. Under the title you see why it was found.', 'Add a level to be more exact, for example “accounting diploma”.'] },
+      { p: 'The search fields of the Shop, the Podcast, the news and the jobs understand small mistakes in the same way.' },
       { p: 'On the page with the results you can also choose a category, an education level, a sport and a level. If you see nothing, press **Clear all** and try one general word.' },
     ],
     actions: [{ label: 'See the courses', do: 'courses' }], related: ['join-course', 'free-trial'],

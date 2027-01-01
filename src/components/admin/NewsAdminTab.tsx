@@ -1,3 +1,4 @@
+import { searchFields, smartFilter } from '../../utils/smartSearch';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ReadMore } from '../common/ReadMore';
 import {
@@ -46,6 +47,8 @@ import { readAndCompressImage } from '../../utils/fileUpload';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { dispatchRuntimeNotice } from '../../utils/safeHelpers';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
+
+const ARTICLE_FIELDS = searchFields<NewsArticle>([10, (a) => a.title], [5, (a) => [a.categoryName, a.authorName]], [3, (a) => a.summary]);
 
 interface NewsAdminTabProps {
   adminUid?: string;
@@ -173,17 +176,10 @@ export const NewsAdminTab: React.FC<NewsAdminTabProps> = ({
   );
 
   const filteredArticles = useMemo(() => {
-    const q = articleSearch.trim().toLowerCase();
-    return sortedArticles.filter((art) => {
+    return smartFilter(sortedArticles, articleSearch, ARTICLE_FIELDS).filter((art) => {
       if (filterCategoryId !== 'all' && art.categoryId !== filterCategoryId) return false;
       if (filterStatus !== 'all' && art.publicationStatus !== filterStatus) return false;
-      if (!q) return true;
-      return (
-        art.title.toLowerCase().includes(q) ||
-        art.summary.toLowerCase().includes(q) ||
-        art.categoryName.toLowerCase().includes(q) ||
-        art.authorName.toLowerCase().includes(q)
-      );
+      return true;
     });
   }, [sortedArticles, filterCategoryId, filterStatus, articleSearch]);
 
