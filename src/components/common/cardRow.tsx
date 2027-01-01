@@ -4,8 +4,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 /**
  * A row of cards that slides sideways (owner's wish, 31 Dec 2026: no card and no word is ever cut in half).
  *
- * A whole number of cards fits the row on every screen: 1 on a phone, up to 5 on a very wide one. The row stands
- * still while people read, moves by one card every few seconds, and stops while somebody uses it.
+ * The cards are as wide as the row allows: 1 on a phone, up to 5 on a very wide one. A row that goes round flows slowly
+ * and without a stop (owner's wish, 2 Jan 2027), from right to left, or from left to right with `reverse`. It waits while
+ * somebody points at it, touches it or uses the keyboard. The arrows always stop at a whole card.
  */
 
 /** The part that slides. Its width decides how many cards fit. */
@@ -24,7 +25,10 @@ export const cardRowSmallCard =
   'shrink-0 snap-start w-[calc((100cqw-16px)/2)] @min-[500px]:w-[calc((100cqw-32px)/3)] @min-[780px]:w-[calc((100cqw-48px)/4)] @min-[1060px]:w-[calc((100cqw-64px)/5)] @min-[1500px]:w-[calc((100cqw-80px)/6)]';
 
 const GAP = 16;
-const REST_MS = 6000;
+/** How fast a row flows, in pixels a second. Before 31 Dec 2026 it was 42, which was too fast to read. */
+const FLOW_SPEED = 24;
+/** How long a row waits after somebody has used it. */
+const REST_MS = 2500;
 
 export const useCardRow = ({ count, loop, reverse = false }: { count: number; loop: boolean; reverse?: boolean }) => {
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -73,28 +77,77 @@ export const useCardRow = ({ count, loop, reverse = false }: { count: number; lo
       const one = cardStep();
       if (one) setPlace(Math.round(row.scrollLeft / one) % count);
     };
+    let held = false;
+    let pointed = false;
     const used = () => {
-      quietUntil.current = Date.now() + REST_MS * 2;
+      quietUntil.current = Date.now() + REST_MS;
+    };
+    const hold = () => {
+      held = true;
+    };
+    const release = () => {
+      held = false;
+      used();
+    };
+    // Only a mouse: after a tap, a phone goes on pointing at the same place.
+    const point = (e: PointerEvent) => {
+      pointed = e.type === 'pointerenter' && e.pointerType === 'mouse';
     };
     row.addEventListener('scroll', onScroll, { passive: true });
-    row.addEventListener('pointerdown', used);
-    row.addEventListener('touchmove', used, { passive: true });
+    row.addEventListener('pointerenter', point);
+    row.addEventListener('pointerleave', point);
     row.addEventListener('wheel', used, { passive: true });
-    const timer = window.setInterval(() => {
-      if (!loop || calm() || document.hidden || Date.now() < quietUntil.current) return;
-      if (row.matches(':hover') || row.contains(document.activeElement) || row.querySelector('[aria-expanded="true"]')) return;
-      const box = row.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > window.innerHeight) return;
-      move(reverse ? 'prev' : 'next');
-    }, REST_MS);
+    row.addEventListener('touchstart', hold, { passive: true });
+    row.addEventListener('touchend', release, { passive: true });
+    row.addEventListener('touchcancel', release, { passive: true });
+
+    const flows = loop && !calm();
+    // Snapping to a card would pull the flowing row back.
+    row.style.scrollSnapType = flows ? 'none' : '';
+    const inUse = () =>
+      held || Date.now() < quietUntil.current || pointed || Boolean(row.querySelector(':focus-visible, [aria-expanded="true"]')) || row.matches(':focus-visible');
+    let frame = 0;
+    let last = 0;
+    let at = row.scrollLeft;
+    const flow = (now: number) => {
+      frame = window.requestAnimationFrame(flow);
+      const passed = Math.min(now - last, 100) / 1000;
+      last = now;
+      if (inUse()) {
+        at = row.scrollLeft;
+        return;
+      }
+      const set = firstCopyRef.current?.offsetWidth || 0;
+      // All the cards fit on the screen: nothing to show by moving.
+      if (set < row.clientWidth) return;
+      // Somebody else moved the row, for example a finger.
+      if (Math.abs(row.scrollLeft - at) > 4) at = row.scrollLeft;
+      at += (reverse ? -1 : 1) * FLOW_SPEED * passed;
+      // The second set of cards looks the same, so this jump cannot be seen.
+      if (at >= set) at -= set;
+      if (at < 0) at += set;
+      row.scrollLeft = at;
+    };
+    // Only a row on the screen works.
+    const watcher = new IntersectionObserver(([entry]) => {
+      window.cancelAnimationFrame(frame);
+      if (!flows || !entry.isIntersecting) return;
+      last = performance.now();
+      frame = window.requestAnimationFrame(flow);
+    });
+    watcher.observe(row);
     return () => {
       row.removeEventListener('scroll', onScroll);
-      row.removeEventListener('pointerdown', used);
-      row.removeEventListener('touchmove', used);
+      row.removeEventListener('pointerenter', point);
+      row.removeEventListener('pointerleave', point);
       row.removeEventListener('wheel', used);
-      window.clearInterval(timer);
+      row.removeEventListener('touchstart', hold);
+      row.removeEventListener('touchend', release);
+      row.removeEventListener('touchcancel', release);
+      watcher.disconnect();
+      window.cancelAnimationFrame(frame);
     };
-  }, [count, loop, reverse, move]);
+  }, [count, loop, reverse]);
 
   return { viewportRef, firstCopyRef, go, place };
 };
@@ -130,7 +183,7 @@ export const CardRowSteps: React.FC<{ place: number; count: number; name: string
 /** The whole row, for places without their own arrows. The cards are drawn twice, so that the row can go round. */
 export const CardRow: React.FC<{ count: number; name: string; children: (copy: number) => React.ReactNode }> = ({ count, name, children }) => {
   const loop = count > 1;
-  const { viewportRef, firstCopyRef, go, place } = useCardRow({ count, loop });
+  const { viewportRef, firstCopyRef, go, place } = useCardRow({ count, loop, reverse: true });
   return (
     <div role="group" aria-roledescription="carousel" aria-label={name}>
       <div ref={viewportRef} className={cardRowViewport}>
