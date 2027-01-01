@@ -10,6 +10,17 @@ const Runs: React.FC<{ runs: Run[] }> = ({ runs }) => (
   </>
 );
 
+/** A line of code. When it is too long for the screen, it is broken before a closing tag if possible, and the rest stands further in than its start. */
+const CodeLine: React.FC<{ line: string; isLast: boolean }> = ({ line, isLast }) => {
+  const inset = `${((line.length - line.trimStart().length) * 0.28 + 1.3).toFixed(2)}em`;
+  return (
+    <span className="block min-h-[1lh]" style={{ paddingLeft: inset, textIndent: `-${inset}` }}>
+      {line.split(/(?=<\/|&)/).map((part, n) => <React.Fragment key={n}>{n > 0 && <wbr />}{part}</React.Fragment>)}
+      {isLast ? '' : '\n'}
+    </span>
+  );
+};
+
 /** The text of a note, with its headings, steps, tables and boxes, in the size and colours that the reader chose. */
 export const NoteText: React.FC<{ text: string; look: NoteLook }> = ({ text, look }) => {
   const blocks = useMemo(() => readNote(text), [text]);
@@ -37,8 +48,9 @@ export const NoteText: React.FC<{ text: string; look: NoteLook }> = ({ text, loo
         );
       case 'code':
         return (
-          <pre key={i} className="border-l-4 px-3.5 py-3 font-sans whitespace-pre-wrap wrap-break-word" style={{ background: c.box, borderColor: c.accent }}>
-            <code className="font-sans font-semibold">{b.lines.join('\n')}</code>
+          // A little smaller on a phone, so that fewer lines of code are broken. The rest of a broken line stands further in.
+          <pre key={i} className={`border-l-4 px-3.5 py-3 font-sans whitespace-pre-wrap wrap-break-word ${isLarge ? '' : 'text-[0.86em] sm:text-[1em]'}`} style={{ background: c.box, borderColor: c.accent }}>
+            <code className="font-sans font-semibold">{b.lines.map((line, n) => <CodeLine key={n} line={line} isLast={n === b.lines.length - 1} />)}</code>
           </pre>
         );
       case 'picture': {
