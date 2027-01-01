@@ -56,8 +56,9 @@ select is(public.my_marks('c-mm') #>> '{modules,0,marks,lines,assignment,marks}'
 select is(public.my_marks('c-mm') #>> '{modules,0,marks,lines,quiz,marks}', '7.2', 'the quiz counts');
 select ok(public.my_marks('c-mm')::text not like '%18%' and public.my_marks('c-mm')::text not like '%Secret%', 'nothing else leaks');
 select pg_temp.boss();
-insert into private.final_questions (course_id, module_id, section, question, options, correct, is_approved)
- select 'c-mm', 'one', case when n <= 40 then 'A' else 'B' end, 'Question ' || n, case when n <= 40 then '["a","b"]'::jsonb end, case when n <= 40 then 0 end, true from generate_series(1, 48) n;
+insert into private.final_years (course_id, module_id, exam_year) values ('c-mm', 'one', 2027);
+insert into private.final_questions (course_id, module_id, exam_year, section, question, options, correct, is_approved)
+ select 'c-mm', 'one', 2027, case when n <= 40 then 'A' else 'B' end, 'Question ' || n, case when n <= 40 then '["a","b"]'::jsonb end, case when n <= 40 then 0 end, true from generate_series(1, 48) n;
 insert into private.final_papers (user_id, learner_name, course_id, module_id, attempt, state, questions, ends_at, marks, marks_a, talk_ok, approved_at)
  values ('00000000-0000-4000-8000-0000000004e1', 'L', 'c-mm', 'one', 1, 'approved', '[]', now(), 48, 18, true, now());
 update public.submissions set grade_approval_status = 'approved' where id = 's-mm-a';

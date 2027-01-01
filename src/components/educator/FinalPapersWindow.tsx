@@ -115,7 +115,7 @@ export const FinalPapersWindow: React.FC<{ isAdmin: boolean; onClose: () => void
                   <button type="button" disabled={busy} onClick={() => void open(p.id)} className="flex min-h-[56px] w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left hover:bg-slate-50">
                     <span className="min-w-0 flex-1">
                       <span className="block wrap-break-word text-[15px] font-semibold text-slate-900">{p.learnerName}</span>
-                      <span className="block wrap-break-word text-[13px] text-slate-600">{p.moduleTitle}, paper {p.attempt}. {p.courseTitle}</span>
+                      <span className="block wrap-break-word text-[13px] text-slate-600">{p.moduleTitle}, {p.examYear ? `${p.examYear} examination, ` : ''}paper {p.attempt}. {p.courseTitle}</span>
                       <span className="block text-[13px] text-slate-600">{safeFormatDateTime(p.handedInAt || '', 'en-GB')}{p.marks !== undefined && p.state !== 'void' ? `. ${p.marks} of ${FINAL_MARKS}` : ''}</span>
                     </span>
                     <AdminBadge tone={STATE[p.state].tone}>{STATE[p.state].text}</AdminBadge>
@@ -137,7 +137,7 @@ export const FinalPapersWindow: React.FC<{ isAdmin: boolean; onClose: () => void
             <button type="button" onClick={() => (isDirty ? setLeave('paper') : show(null))} className={`${adminPlain} ${big}`}><ArrowLeft className="h-4 w-4" aria-hidden="true" />All papers</button>
             <div>
               <h4 className="wrap-break-word text-[19px] font-bold text-black">{paper.learnerName}</h4>
-              <p className="wrap-break-word text-[14px] text-slate-600">{paper.moduleTitle}, paper {paper.attempt}. Handed in {safeFormatDateTime(paper.handedInAt || '', 'en-GB')}</p>
+              <p className="wrap-break-word text-[14px] text-slate-600">{paper.moduleTitle}, {paper.examYear ? `${paper.examYear} examination, ` : ''}paper {paper.attempt}. Handed in {safeFormatDateTime(paper.handedInAt || '', 'en-GB')}</p>
             </div>
 
             <section className="space-y-3">
