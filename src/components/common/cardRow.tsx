@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { flowSpeed } from '../../utils/flowSpeed';
 
 /**
  * A row of cards that slides sideways (owner's wish, 31 Dec 2026: no card and no word is ever cut in half).
  *
- * The cards are as wide as the row allows: 1 on a phone, up to 5 on a very wide one. A row that goes round flows slowly
- * and without a stop (owner's wish, 2 Jan 2027), from right to left, or from left to right with `reverse`. It waits while
+ * The cards are as wide as the row allows: 1 on a phone, up to 5 on a very wide one. A row that goes round flows
+ * without a stop, as fast as "Our Sports Offer" (owner's wish, 2 Jan 2027), from right to left, or from left to right with `reverse`. It waits while
  * somebody points at it, touches it or uses the keyboard. The arrows always stop at a whole card.
  */
 
@@ -25,8 +26,6 @@ export const cardRowSmallCard =
   'shrink-0 snap-start w-[calc((100cqw-16px)/2)] @min-[500px]:w-[calc((100cqw-32px)/3)] @min-[780px]:w-[calc((100cqw-48px)/4)] @min-[1060px]:w-[calc((100cqw-64px)/5)] @min-[1500px]:w-[calc((100cqw-80px)/6)]';
 
 const GAP = 16;
-/** How fast a row flows, in pixels a second. Before 31 Dec 2026 it was 42, which was too fast to read. */
-const FLOW_SPEED = 24;
 /** How long a row waits after somebody has used it. */
 const REST_MS = 2500;
 
@@ -122,7 +121,7 @@ export const useCardRow = ({ count, loop, reverse = false }: { count: number; lo
       if (set < row.clientWidth) return;
       // Somebody else moved the row, for example a finger.
       if (Math.abs(row.scrollLeft - at) > 4) at = row.scrollLeft;
-      at += (reverse ? -1 : 1) * FLOW_SPEED * passed;
+      at += (reverse ? -1 : 1) * flowSpeed(window.innerWidth) * passed;
       // The second set of cards looks the same, so this jump cannot be seen.
       if (at >= set) at -= set;
       if (at < 0) at += set;
