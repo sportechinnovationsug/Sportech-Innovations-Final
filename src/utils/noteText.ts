@@ -51,6 +51,14 @@ export const runsText = (runs: Run[]): string => runs.map((r) => r.text).join(''
 /** A piece of a worksheet: the head is empty and then A, B, C. */
 export const isSheetTable = (head: Run[][]): boolean => head.length > 2 && !runsText(head[0]) && head.slice(1).every((h, i) => runsText(h) === String.fromCharCode(65 + i));
 
+/** A truth table, a trace table or another table of numbers that is narrow enough to stay a table on a phone. */
+export const isNumberTable = (head: Run[][], rows: Run[][][]): boolean => {
+  if (head.length < 3) return false;
+  const isNumber = (cell: Run[]) => runsText(cell).length <= 14 && !/\p{L}{4,}/u.test(runsText(cell));
+  const longestWord = (n: number) => Math.max(...[head, ...rows].flatMap((row) => runsText(row[n] || []).split(/\s+/).map((w) => w.length)));
+  return rows.every((row) => row.slice(1).every(isNumber)) && head.reduce((sum, _, n) => sum + longestWord(n) + 1.5, 0) <= 41;
+};
+
 const BULLET = /^[-•]\s+(.*)$/;
 const PICTURE = /^!\[([^\]]*)\]\(([\w-]+)\)\s*$/;
 const STEP = /^(\d{1,3})\.\s+(.*)$/;

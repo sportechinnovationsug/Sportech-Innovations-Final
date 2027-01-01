@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { noteRuns, noteWords, readNote, runsText, studyMinutes } from '../src/utils/noteText';
+import { isNumberTable, noteRuns, noteWords, readNote, runsText, studyMinutes } from '../src/utils/noteText';
 import { NOTE_PAPERS, notePages, type NoteLook } from '../src/documents/notesLayout';
 import { NOTE_PICTURES } from '../src/data/notePictures';
 import { PT, type Measure, type PaperPage } from '../src/documents/shapes';
@@ -158,8 +158,20 @@ test('the letters of the PDF have the signs that lessons use', () => {
       }
       return false;
     };
-    for (const c of '÷×−π✓₂²√≤≥→Ω«»½ᵐⁿˣʸᵖₐ⁻∝∈∉⊂∪∩∅′₁₆') assert.ok(has(c.codePointAt(0)!), `${c} in ${name}`);
+    for (const c of '÷×−π✓₂²√≤≥→Ω«»½ᵐⁿˣʸᵖₐ⁻∝∈∉⊂∪∩∅′₁₆∧∨¬↔∫ᵀᵏᵗ∞') assert.ok(has(c.codePointAt(0)!), `${c} in ${name}`);
   }
+});
+
+test('a table of numbers stays a table on a phone, and a table of words does not', () => {
+  const isNumbers = (text: string) => {
+    const t = readNote(text)[0];
+    return t.kind === 'table' && isNumberTable(t.head, t.rows);
+  };
+  assert.ok(isNumbers('| p | q | r | (p ∨ q) ∧ r |\n|---|---|---|---|\n| 0 | 0 | 1 | 0 |\n| 1 | 0 | 1 | 1 |'));
+  assert.ok(isNumbers('| Test | count ≤ 4? | total after the body | count after the change |\n|---|---|---|---|\n| Start |  | 0 | 1 |\n| 1 | Yes | 1 | 2 |'));
+  assert.ok(!isNumbers('| Type | Full name | Example |\n|---|---|---|\n| LAN | Local area network | A laboratory |'));
+  assert.ok(!isNumbers('| Work | Pay |\n|---|---|\n| 1 | 2 |'));
+  assert.ok(!isNumbers('| Organisation | Administration | Communication |\n|---|---|---|\n| 1 | 2 | 3 |'));
 });
 
 test('a picture is a block of its own, with its words counted and its file in the app', () => {

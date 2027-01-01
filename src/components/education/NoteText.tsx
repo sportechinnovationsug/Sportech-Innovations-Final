@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { CircleHelp, TriangleAlert } from 'lucide-react';
 import { NOTE_PAPERS, type NoteLook } from '../../documents/notesLayout';
 import { notePicture, pictureUrl } from '../../data/notePictures';
-import { isSheetTable, readNote, runsText, type NoteBlock, type Run } from '../../utils/noteText';
+import { isNumberTable, isSheetTable, readNote, runsText, type NoteBlock, type Run } from '../../utils/noteText';
 
 const Runs: React.FC<{ runs: Run[] }> = ({ runs }) => (
   <>
@@ -68,8 +68,9 @@ export const NoteText: React.FC<{ text: string; look: NoteLook }> = ({ text, loo
         const isAllShort = [b.head, ...b.rows].every((row) => row.every((cell) => runsText(cell).length <= 18));
         const isShort = !isLarge && b.head.length <= 5 && isAllShort;
         // A worksheet, or a table of records with many columns, can be wider than a phone. It moves sideways, as in Excel and Access.
-        const isMoved = isSheet || (b.head.length > 5 && isAllShort);
-        const pad = isSheet ? 'px-2 border' : isMoved ? 'px-2' : isShort ? 'px-1.5 sm:px-3' : 'px-3';
+        const isNumbers = !isLarge && isNumberTable(b.head, b.rows);
+        const isMoved = isSheet || (b.head.length > 5 && isAllShort) || isNumbers;
+        const pad = isSheet ? 'px-2 border' : isNumbers ? 'px-1 first:pl-2 sm:px-3' : isMoved ? 'px-2' : isShort ? 'px-1.5 sm:px-3' : 'px-3';
         const wide = isMoved ? 'table text-[0.86em]' : isShort ? `hidden ${b.head.length > 4 ? 'min-[600px]:table' : 'min-[430px]:table'} text-[0.86em] sm:text-[1em]` : isLarge ? 'hidden lg:table' : b.head.length > 2 ? 'hidden md:table' : 'hidden sm:table';
         const small = isMoved ? 'hidden' : isShort ? (b.head.length > 4 ? 'min-[600px]:hidden' : 'min-[430px]:hidden') : isLarge ? 'lg:hidden' : b.head.length > 2 ? 'md:hidden' : 'sm:hidden';
         return (
