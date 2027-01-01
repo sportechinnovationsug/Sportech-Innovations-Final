@@ -4,6 +4,7 @@ import { getReadableErrorMessage } from '../../firebase/errors';
 import { FINAL_MARKS, FINAL_PAPER, GATE_OF, finalsService, type FinalPaper, type ModuleFinal } from '../../services/finalsService';
 import { gradeLetter, PASS_MARK } from '../../utils/gradeScale';
 import { safeFormatDate } from '../../utils/safeHelpers';
+import { QuestionText } from './NoteText';
 
 const LINES = { quiz: 'Quizzes', assignment: 'Assignments', exercise: 'Exercises' } as const;
 const plain = 'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-[12px] border border-[#E2E2DC] bg-white px-4 text-[15px] font-semibold text-black hover:bg-[#F3F3EF] disabled:opacity-60';
@@ -65,7 +66,7 @@ const PaperCard: React.FC<{ paper: FinalPaper; onSent: () => Promise<void> }> = 
           <div className="space-y-2 rounded-[14px] bg-[#F5F8FF] p-4 text-[15px] leading-relaxed text-black">
             <p className="font-bold">One more step: explain two of your answers</p>
             <p>Your educator may call you for 5 minutes, or you record a video of up to 5 minutes. Explain in your own words what you answered here:</p>
-            <ol className="list-decimal space-y-1 pl-5">{(paper.talk || []).map((t) => <li key={t} className="whitespace-pre-line wrap-break-word">{t}</li>)}</ol>
+            <ol className="list-decimal space-y-1 pl-5">{(paper.talk || []).map((t) => <li key={t}><QuestionText text={t} /></li>)}</ol>
             <form noValidate onSubmit={send} className="space-y-2 pt-1">
               <label className="block font-semibold">
                 Link to your video <span className="font-normal text-[#5E6168]">(not needed when you have a call)</span>
@@ -84,7 +85,7 @@ const PaperCard: React.FC<{ paper: FinalPaper; onSent: () => Promise<void> }> = 
             <li className="flex items-baseline justify-between gap-4 py-2"><span>Section A, {FINAL_PAPER.a} short questions</span><strong className="shrink-0">{paper.marksA ?? 0} of 20</strong></li>
             {(paper.lines || []).map((l) => (
               <li key={l.question} className="py-2">
-                <p className="flex items-baseline justify-between gap-4"><span className="min-w-0 whitespace-pre-line wrap-break-word">{l.question}</span><strong className="shrink-0">{l.marks ?? 0} of 10</strong></p>
+                <div className="flex items-baseline justify-between gap-4"><QuestionText text={l.question} className="flex-1" /><strong className="shrink-0">{l.marks ?? 0} of 10</strong></div>
                 {l.comment && <p className="wrap-break-word text-[#3A3D44]">{l.comment}</p>}
               </li>
             ))}

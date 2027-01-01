@@ -4,9 +4,12 @@ import { NOTE_PAPERS, type NoteLook } from '../../documents/notesLayout';
 import { notePicture, pictureUrl } from '../../data/notePictures';
 import { isNumberTable, isSheetTable, readNote, runsText, type NoteBlock, type Run } from '../../utils/noteText';
 
+/** A command option such as --databases and the arrow -> of C++ stay in one piece on a narrow screen. */
+const joined = (text: string) => text.split(/(\B--[a-z][\w-]*|->)/).map((part, n) => (n % 2 ? <span key={n} className="whitespace-nowrap">{part}</span> : <React.Fragment key={n}>{part}</React.Fragment>));
+
 const Runs: React.FC<{ runs: Run[] }> = ({ runs }) => (
   <>
-    {runs.map((r, i) => (r.strong ? <strong key={i} className="font-semibold">{r.text}</strong> : <React.Fragment key={i}>{r.text}</React.Fragment>))}
+    {runs.map((r, i) => (r.strong ? <strong key={i} className="font-semibold">{joined(r.text)}</strong> : <React.Fragment key={i}>{r.text}</React.Fragment>))}
   </>
 );
 
@@ -15,7 +18,7 @@ const CodeLine: React.FC<{ line: string; isLast: boolean }> = ({ line, isLast })
   const inset = `${((line.length - line.trimStart().length) * 0.28 + 1.3).toFixed(2)}em`;
   return (
     <span className="block min-h-[1lh]" style={{ paddingLeft: inset, textIndent: `-${inset}` }}>
-      {line.split(/(?=<\/|&|\.[a-z]+[A-Z]|\(["'])/).map((part, n) => <React.Fragment key={n}>{n > 0 && <wbr />}{part}</React.Fragment>)}
+      {line.split(/(?=<\/|&[a-z]+;|\.[a-z]+[A-Z]|\(["'])/).map((part, n) => <React.Fragment key={n}>{n > 0 && <wbr />}{joined(part)}</React.Fragment>)}
       {isLast ? '' : '\n'}
     </span>
   );
@@ -160,4 +163,9 @@ export const ReadingLookBar: React.FC<{ look: NoteLook; onChange: (change: Parti
       ))}
     </div>
   </div>
+);
+
+/** A question of an examination in a staff screen: code in it is shown as code, as the learner sees it. */
+export const QuestionText: React.FC<{ text: string; className?: string }> = ({ text, className = '' }) => (
+  <div className={`min-w-0 space-y-2 wrap-break-word text-black ${className}`}><NoteText text={text} look={{ size: 'normal', paper: 'white' }} /></div>
 );

@@ -5,6 +5,7 @@ import { FINAL_MARKS, finalsService, type FinalLines, type StaffPaper, type Staf
 import { safeFormatDateTime } from '../../utils/safeHelpers';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
 import { AdminBadge, AdminWindow, adminCancel, adminError, adminPlain, adminPrimary, type AdminTone } from '../admin/fitnessAdminUi';
+import { QuestionText } from '../education/NoteText';
 
 const big = 'min-h-[44px] !text-[14px]';
 const field = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-[15px] text-black focus:border-[#245BFF] focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20';
@@ -144,7 +145,7 @@ export const FinalPapersWindow: React.FC<{ isAdmin: boolean; onClose: () => void
               <h5 className="text-[17px] font-bold text-black">Section B: give marks</h5>
               {long.map((q, i) => (
                 <div key={q.id} className="space-y-3 rounded-[14px] border border-[#E2E2DC] p-3.5 sm:p-4">
-                  <p className="whitespace-pre-line wrap-break-word text-[16px] font-semibold text-black">{short.length + i + 1}. {q.question}</p>
+                  <div className="flex gap-2 text-[16px]"><strong className="shrink-0 text-black">{short.length + i + 1}.</strong><QuestionText text={q.question} className="flex-1" /></div>
                   <p className="whitespace-pre-line wrap-break-word rounded-[12px] bg-[#F7F7F3] p-3 text-[16px] leading-relaxed text-black">{String(paper.answers[q.id] ?? '').trim() || 'No answer.'}</p>
                   {q.note && <details className="rounded-[12px] border border-[#C9D6FF] bg-[#F5F8FF] p-3"><summary className="cursor-pointer text-[14px] font-bold text-black">Marking guide</summary><p className="mt-2 whitespace-pre-line wrap-break-word text-[15px] text-black">{q.note}</p></details>}
                   <label className="flex items-center gap-2 text-[15px] font-semibold text-black">
@@ -166,7 +167,7 @@ export const FinalPapersWindow: React.FC<{ isAdmin: boolean; onClose: () => void
                   return (
                     <li key={q.id} className="flex gap-2 text-[15px] text-black">
                       {isRight ? <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-label="Right" /> : <X className="mt-0.5 h-4 w-4 shrink-0 text-red-700" aria-label="Wrong" />}
-                      <span className="min-w-0 wrap-break-word">{i + 1}. {q.question}<span className="block text-[#5E6168]">Answer: {typeof a === 'number' ? q.options?.[a] : 'none'}{!isRight && `. Right: ${q.options?.[q.correct ?? 0]}`}</span></span>
+                      <div className="min-w-0 flex-1 wrap-break-word"><div className="flex gap-1.5"><span className="shrink-0">{i + 1}.</span><QuestionText text={q.question} className="flex-1" /></div><span className="block text-[#5E6168]">Answer: {typeof a === 'number' ? q.options?.[a] : 'none'}{!isRight && `. Right: ${q.options?.[q.correct ?? 0]}`}</span></div>
                     </li>
                   );
                 })}
