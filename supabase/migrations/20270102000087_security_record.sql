@@ -3,7 +3,7 @@
 -- * private.admin_record: who changed a price, a right, a mark, a payment… Written by triggers, kept for one year.
 --   Nobody can change or delete a line, not even the super admin. A monitor sees no marks and no names of learners.
 -- * private.security_events: many wrong passwords, a staff sign-in from a new country, new rights, very many changes.
---   No IP address is kept, and the country only for people who work here.
+--   No IP address is kept. The country is kept with wrong sign-ins, and for the sign-ins of people who work here.
 -- * A monitor can pause an account with a written reason, but never the super admin, an admin, a child or themselves.
 --   The super admin can also pause an admin (owner's wish). The person and the owner get an email.
 
