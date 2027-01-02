@@ -1,13 +1,15 @@
 import { useEffect } from 'react';
-import { wordsToKeep, type SearchPlace, type UseItem, type UseStep } from './appUse';
+import { deviceKey, wordsToKeep, type SearchPlace, type UseItem, type UseStep } from './appUse';
 
 /**
  * Counts how the application is used, in numbers only. Nothing here knows who somebody is: no account, no visitor number,
- * no IP address. Kept in this tab only: that the visit, and each step, was counted once.
+ * no IP address. Kept in the browser: in this tab, that the visit and each step was counted once; and the date of the last
+ * visit, so that a device counts once a day.
  */
 /** The privacy policy says it before the counting starts. */
 export const COUNT_FROM = Date.parse('2027-01-04T00:00:00+03:00');
 const TAB_KEY = 'sportech_counted';
+const DAY_KEY = 'sportech_last_visit';
 const WAIT = 15_000;
 
 let allowed: boolean | null = null;
@@ -48,8 +50,18 @@ export function allowCounting(value: boolean | null): void {
   allowed = value;
   if (value === false) queue.clear();
 }
+function countDevice(): void {
+  try {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Kampala' }).format(new Date());
+    const key = deviceKey(localStorage.getItem(DAY_KEY), today);
+    if (!key) return;
+    localStorage.setItem(DAY_KEY, today);
+    if (localStorage.getItem(DAY_KEY) === today) add('device', key);
+  } catch { /* Without storage a device is not counted. */ }
+}
 export function countPage(key: string): void {
   const width = window.innerWidth;
+  if (Date.now() >= COUNT_FROM && allowed !== false && !refused()) countDevice();
   if (Date.now() >= COUNT_FROM && allowed !== false && !refused() && firstTime('visit')) add('visit', width < 640 ? 'phone' : width < 1100 ? 'tablet' : 'computer');
   add('page', key);
 }

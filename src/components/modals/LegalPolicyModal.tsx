@@ -217,8 +217,10 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 From 4 January 2027 we count, in numbers only, how many visits we have each day and at what hour, on which kind
                 of device, which pages are opened, and at which step people stop, for example in the Shop.
                 The numbers do not say who you are: we do not connect them with your account, a visitor number or your IP address.
-                When a search finds nothing, we also keep the words, but never an email address or a long number. So please
-                do not write names in a search. Numbers are deleted after 90 days. If your browser sends &ldquo;Do Not
+                Your browser remembers the date of your last visit, so that we count each device once.
+                When a search finds nothing, we also keep the words, but never an email address, a long number or the name of
+                somebody with an account. Words that only one or two searches used are deleted after about a week. Please do not write
+                names in a search. Numbers are deleted after 90 days. If your browser sends &ldquo;Do Not
                 Track&rdquo; or &ldquo;Global Privacy Control&rdquo;, we do not count your visit.
               </p>
               {showFitness && <FitnessPrivacyText />}
@@ -343,7 +345,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 Sportech uses strictly necessary browser storage and authentication session tokens to
                 keep you signed in, preserve your Sportech Shop cart items, remember selected academy
                 views, and synchronize preferences across sessions. Until you close the tab, it also remembers
-                that your visit was counted once. We do not sell browsing telemetry
+                that your visit was counted once, and it keeps the date of your last visit. We do not sell browsing telemetry
                 or run third-party advertising trackers.
               </p>
               <div className="p-4 rounded-xl bg-stone-50 border border-stone-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">

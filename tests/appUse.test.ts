@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { biggestLoss, busiestHours, pageKey, PATHS, pathSteps, wordsToKeep } from '../src/utils/appUse';
+import { biggestLoss, busiestHours, change, deviceKey, pageKey, part, PATHS, pathSteps, wordsToKeep } from '../src/utils/appUse';
 import { readCounters, saveCounters } from '../src/utils/appUseServer';
 
 const sql = readFileSync('supabase/migrations/20270102000088_app_use.sql', 'utf8');
@@ -31,7 +31,8 @@ test('nothing about a person is kept, and the staff pages are not counted', () =
   assert.equal(pageKey('course-detail', 'code-academy', 'c1'), 'course:c1');
   assert.equal(pageKey('platform-home', 'code-academy'), 'code-academy');
   const counter = readFileSync('src/utils/useCounter.ts', 'utf8');
-  assert.doesNotMatch(counter, /localStorage|document\.cookie|randomUUID|Math\.random/);
+  assert.doesNotMatch(counter, /document\.cookie|randomUUID|Math\.random/);
+  for (const [, key] of counter.matchAll(/localStorage\.\w+\((\w+)/g)) assert.equal(key, 'DAY_KEY', 'only the date of the last visit');
   const app = readFileSync('src/App.tsx', 'utf8');
   assert.match(app, /allowCounting\(authLoading \? null : !isAdmin && !isEducator\)/);
 });
@@ -52,6 +53,23 @@ test('where people stop', () => {
   const ids = new Set(PATHS.flatMap((p) => p.steps.map((s) => s.id)));
   const type = /export type UseStep = ([^;]+);/.exec(readFileSync('src/utils/appUse.ts', 'utf8'))![1];
   for (const [, id] of type.matchAll(/'(\w+)'/g)) assert.ok(ids.has(id), id);
+});
+
+test('a device is counted once a day, and once in any time', () => {
+  assert.equal(deviceKey(null, '2027-01-05'), 'new');
+  assert.equal(deviceKey('rubbish', '2027-01-05'), 'new');
+  assert.equal(deviceKey('2027-01-05', '2027-01-05'), null);
+  assert.equal(deviceKey('2027-01-02', '2027-01-05'), 'd3');
+  assert.equal(deviceKey('2026-01-02', '2027-01-05'), 'd90');
+});
+
+test('small numbers are not dressed up as percentages', () => {
+  assert.equal(part(3, 12), '3 of 12');
+  assert.equal(part(25, 100), '25%');
+  assert.equal(change(300, 99), null);
+  assert.equal(change(99, 300), null);
+  assert.equal(change(150, 100), 50);
+  assert.equal(change(150, null), null);
 });
 
 test('the busiest hours', () => {

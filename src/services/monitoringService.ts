@@ -6,6 +6,7 @@ export const monitoringService = {
   today: () => callFunction<MonitorToday>('monitor_today'),
   people: (unit: PeopleUnit) => callFunction<MonitorPeople>('monitor_people', { p_unit: unit }),
   use: (days: AppUse['days']) => callFunction<AppUse>('monitor_use', { p_days: days }),
+  removeWords: (place: string, words: string) => callFunction<void>('monitor_use_remove', { p_place: place, p_words: words }),
   errors: async () => (await callFunction<MonitorError[] | null>('monitor_errors')) || [],
   setError: (id: string, status: ErrorState, note?: string) => callFunction<MonitorError>('monitor_set_error', { p_id: id, p_status: status, p_note: note ?? null }),
   /** The same check the alert emails use. Null when the check itself does not answer. */

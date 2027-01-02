@@ -1,14 +1,15 @@
 /** What is counted about the use of the application. The rules are in 20270102000088_app_use.sql. */
 export type SearchPlace = 'courses' | 'shop' | 'podcast' | 'help' | 'news';
 export type UseStep = 'join_open' | 'course_open' | 'enrol_open' | 'enrol_done' | 'lesson_open' | 'lesson_done' | 'product_open' | 'cart_add' | 'checkout_open' | 'order_done';
-export interface UseItem { k: 'visit' | 'page' | 'search' | 'none' | 'nothing' | 'step'; n: string; c: number }
+export interface UseItem { k: 'visit' | 'page' | 'search' | 'none' | 'nothing' | 'step' | 'device'; n: string; c: number }
 
 export interface Named { name: string; n: number }
 export interface AppUse {
   days: 7 | 30 | 90;
   /** The first day with numbers. */
   since: string | null;
-  visits: { total: number; before: number | null; steps: { from: string; n: number }[]; devices: Record<string, number>; hours: Record<string, number> };
+  /** visitors: devices, each counted once. fresh: devices that came for the first time. In steps, v: devices of that day. */
+  visits: { total: number; visitors: number; fresh: number; before: number | null; steps: { from: string; n: number; v: number }[]; devices: Record<string, number>; hours: Record<string, number> };
   pages: Named[];
   courses: Named[];
   products: Named[];
@@ -45,6 +46,21 @@ export const PATHS: { title: string; steps: { id: string; label: string }[] }[] 
   { title: 'Learning', steps: [{ id: 'lesson_open', label: 'Opened a sub-module' }, { id: 'lesson_done', label: 'Finished a sub-module' }] },
   { title: 'Buying in the Shop', steps: [{ id: 'product_open', label: 'Opened a product' }, { id: 'cart_add', label: 'Put it in the bag' }, { id: 'checkout_open', label: 'Opened the checkout' }, { id: 'order_done', label: 'Sent the order' }] },
 ];
+/** Below this a percentage says more than the numbers can carry. */
+export const ENOUGH = 30;
+export const ENOUGH_TO_COMPARE = 100;
+/** "25%", or "3 of 12" while the numbers are small. */
+export const part = (n: number, all: number): string => (all >= ENOUGH ? `${Math.round((n / all) * 100)}%` : `${n} of ${all}`);
+/** The change in percent; null when one of the two is too small to compare. */
+export const change = (now: number, before: number | null): number | null => (before !== null && now >= ENOUGH_TO_COMPARE && before >= ENOUGH_TO_COMPARE ? Math.round(((now - before) / before) * 100) : null);
+
+/** What a browser tells once a day: 'new', or how many days ago it came last. Null: counted today already. */
+export function deviceKey(last: string | null, today: string): string | null {
+  if (last === today) return null;
+  const days = last && /^\d{4}-\d{2}-\d{2}$/.test(last) ? Math.round((Date.parse(today) - Date.parse(last)) / 86_400_000) : 0;
+  return days > 0 ? `d${Math.min(90, days)}` : 'new';
+}
+
 export interface PathStep { id: string; label: string; n: number; share: number | null; lost: number | null }
 /** Each step with its share of the first one, and how many stopped before it. */
 export function pathSteps(path: (typeof PATHS)[number], counts: Record<string, number>): PathStep[] {
@@ -53,7 +69,7 @@ export function pathSteps(path: (typeof PATHS)[number], counts: Record<string, n
 }
 /** The step with the biggest loss; null for a path of two steps, or when there are too few people to say so. */
 export function biggestLoss(steps: PathStep[]): number | null {
-  if (steps.length < 3 || steps[0].n < 10) return null;
+  if (steps.length < 3 || steps[0].n < ENOUGH) return null;
   let at: number | null = null;
   steps.forEach((s, i) => { if (s.lost && s.lost > (at === null ? 0 : steps[at].lost || 0)) at = i; });
   return at;

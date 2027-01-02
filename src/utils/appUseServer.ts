@@ -1,6 +1,6 @@
 /** The Worker passes the counters on. It adds nothing about the visitor. */
 interface UseEnv { SUPABASE_URL?: string; SUPABASE_SECRET_KEY?: string }
-const KINDS = ['visit', 'page', 'search', 'none', 'nothing', 'step'];
+const KINDS = ['visit', 'page', 'search', 'none', 'nothing', 'step', 'device'];
 
 /** Only the three known fields, and at most 30 counters. The database checks each one again. */
 export function readCounters(data: unknown): { k: string; n: string; c: number }[] {
