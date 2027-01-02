@@ -30,7 +30,7 @@ const VisitChart: React.FC<{ steps: AppUse['visits']['steps'] }> = ({ steps }) =
         </div>
       </div>
       <div className="ml-12 mt-2 flex gap-px text-xs text-[#5E6168] sm:gap-[2px]" aria-hidden="true">
-        {steps.map((s, i) => <span key={s.from} className="relative h-4 min-w-0 flex-1">{(steps.length - 1 - i) % every === 0 && (i > 1 || every === 1) && <span className={`absolute whitespace-nowrap ${i === steps.length - 1 && every > 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}>{stepName(s.from, 'day', true)}</span>}</span>)}
+        {steps.map((s, i) => <span key={s.from} className="relative h-4 min-w-0 flex-1">{(steps.length - 1 - i) % every === 0 && i > 1 && <span className={`absolute whitespace-nowrap ${i === steps.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'}`}>{stepName(s.from, 'day', true)}</span>}</span>)}
       </div>
     </figure>
   );
