@@ -1511,8 +1511,6 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 />
               </div>
 
-              <span className="hidden xl:inline-block h-6 w-px bg-[#B9BAB4] shrink-0" aria-hidden="true" />
-
               {/* Organized Top Explore Mega-Menu Trigger */}
               <button
                 ref={exploreTriggerRef}
@@ -1598,7 +1596,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     closeAllHeaderMenus();
                     onOpenTalkStudio();
                   }}
-                  className="hidden md:inline-flex items-center gap-1.5 px-3 lg:px-3.5 py-1.5 lg:py-2 rounded-full bg-[#245BFF] hover:bg-[#1B47D6] text-white text-xs lg:text-[13px] font-bold shadow-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="hidden md:inline-flex items-center gap-1.5 px-3 lg:px-3.5 min-h-[44px] rounded-[12px] bg-[#245BFF] hover:bg-[#1A46D6] text-white text-[13px] lg:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Mic className="w-3.5 h-3.5 shrink-0" />
                   <span className="hidden xl:inline">Podcast Studio</span>
