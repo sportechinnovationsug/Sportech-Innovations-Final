@@ -27,13 +27,15 @@ export interface MonitorToday {
   parents: Waiting;
   payments: { stuck: number; failed: number; refunds: number };
   emails: { stuck: number; failed: number };
+  /** high: everything but wrong passwords. */
+  security?: { open: number; high: number };
   people: { total: number; joined: number; left: number };
 }
 /** What GET /api/status says; null when it cannot be read. */
 export interface SiteCheck { database: boolean; signIn: boolean; recentErrors: number | null }
 
 export type Urgency = 'urgent' | 'late' | 'waiting';
-export interface Attention { id: string; urgency: Urgency; text: string; where: string; open?: 'errors' | 'help' }
+export interface Attention { id: string; urgency: Urgency; text: string; where: string; open?: 'errors' | 'help' | 'security' }
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -48,7 +50,9 @@ export function needsAttention(today: MonitorToday, site: SiteCheck | null): Att
   add(payments.stuck > 0, { id: 'pay-stuck', urgency: 'urgent', text: `${count(payments.stuck, 'payment has', 'payments have')} waited more than an hour`, where: 'Payments of the service' });
   add(emails.stuck + emails.failed > 0, { id: 'emails', urgency: 'urgent', text: `${count(emails.stuck + emails.failed, 'email has', 'emails have')} not gone out`, where: 'Tell the super admin now' });
   add(errors.serious > 0, { id: 'errors', urgency: 'urgent', text: `${count(errors.serious, 'serious error is', 'serious errors are')} not fixed`, where: 'Errors', open: 'errors' });
-  const { messages } = today;
+  const { messages, security = { open: 0, high: 0 } } = today;
+  add(security.high > 0, { id: 'security', urgency: 'urgent', text: `${count(security.high, 'security event needs', 'security events need')} a look`, where: 'Security', open: 'security' });
+  add(security.open - security.high > 0, { id: 'security-passwords', urgency: 'waiting', text: `${count(security.open - security.high, 'account', 'accounts')} with many wrong passwords`, where: 'Security', open: 'security' });
   add(messages.urgent > 0, { id: 'messages-urgent', urgency: 'urgent', text: `${count(messages.urgent, 'urgent message is', 'urgent messages are')} waiting for an answer`, where: 'Help desk', open: 'help' });
   const queue = (id: string, q: Waiting, one: string, many: string, where: string, open?: 'help') => {
     add(q.late > 0, { id: `${id}-late`, urgency: 'late', text: `${count(q.late, `${one} has`, `${many} have`)} waited more than 2 working days`, where, open });

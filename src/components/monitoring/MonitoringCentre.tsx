@@ -1,16 +1,17 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Activity, Bug, LifeBuoy, MessageSquareText, RefreshCw, Users } from 'lucide-react';
+import { Activity, Bug, LifeBuoy, MessageSquareText, RefreshCw, ShieldAlert, Users } from 'lucide-react';
 import { monitoringService } from '../../services/monitoringService';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { MONITORING_NAME, type MonitorToday, type SiteCheck } from '../../utils/monitoring';
 import { ErrorsSection } from './ErrorsSection';
 import { HelpDeskSection } from './HelpDeskSection';
 import { PeopleSection } from './PeopleSection';
+import { SecuritySection } from './SecuritySection';
 import { SurveysSection } from './SurveysSection';
 import { TodaySection } from './TodaySection';
 import { Loading, plainButton, Problem, quiet, when } from './monitoringUi';
 
-const SECTIONS = [{ id: 'today', label: 'Today', icon: Activity }, { id: 'help', label: 'Help desk', icon: LifeBuoy }, { id: 'people', label: 'People', icon: Users }, { id: 'surveys', label: 'Surveys', icon: MessageSquareText }, { id: 'errors', label: 'Errors', icon: Bug }] as const;
+const SECTIONS = [{ id: 'today', label: 'Today', icon: Activity }, { id: 'help', label: 'Help desk', icon: LifeBuoy }, { id: 'people', label: 'People', icon: Users }, { id: 'surveys', label: 'Surveys', icon: MessageSquareText }, { id: 'security', label: 'Security', icon: ShieldAlert }, { id: 'errors', label: 'Errors', icon: Bug }] as const;
 type Section = (typeof SECTIONS)[number]['id'];
 const EVERY = 60_000;
 
@@ -37,7 +38,7 @@ export const MonitoringCentre: React.FC<{ switcher?: React.ReactNode }> = ({ swi
     const timer = setInterval(() => { if (!document.hidden) void look(); }, EVERY);
     return () => clearInterval(timer);
   }, [look]);
-  const waiting: Partial<Record<Section, number>> = { errors: today?.errors.open, help: today?.messages.waiting };
+  const waiting: Partial<Record<Section, number>> = { errors: today?.errors.open, help: today?.messages.waiting, security: today?.security?.open };
   const open = (id: Section) => { setSection(id); window.scrollTo({ top: 0 }); };
   const refresh = () => { setRefreshKey((n) => n + 1); void look(); };
   return (
@@ -66,6 +67,7 @@ export const MonitoringCentre: React.FC<{ switcher?: React.ReactNode }> = ({ swi
       {section === 'help' && <HelpDeskSection refreshKey={`${refreshKey}-${today?.messages.waiting ?? 0}`} onChanged={look} />}
       {section === 'people' && <PeopleSection refreshKey={refreshKey} onSurveys={() => open('surveys')} />}
       {section === 'surveys' && <SurveysSection refreshKey={refreshKey} />}
+      {section === 'security' && <SecuritySection refreshKey={refreshKey} onChanged={look} />}
       {section === 'errors' && <ErrorsSection refreshKey={refreshKey} onChanged={look} />}
     </div>
   );

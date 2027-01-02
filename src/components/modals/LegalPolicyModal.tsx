@@ -205,6 +205,13 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 day and, for a course, its title. Apart from that we remember only that you were asked, so that we do not ask again. Please
                 do not write names or contact details in an answer.
               </p>
+              <h3 className="text-base font-bold text-slate-950">7. Keeping Accounts Safe</h3>
+              <p>
+                To notice break-in attempts we count wrong passwords for each account, with the country the
+                attempt came from. For people who work at Sportech we also keep the countries they sign in
+                from, and a record of the changes they make. We do not store IP addresses for this. These
+                records are deleted after one year. If we pause an account, we tell the person by email.
+              </p>
               {showFitness && <FitnessPrivacyText />}
             </div>
           )}
