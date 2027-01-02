@@ -1,3 +1,4 @@
+import { useSearchCount } from '../../utils/useCounter';
 import React, { useDeferredValue, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, BookOpen, Layers, Search } from 'lucide-react';
@@ -74,6 +75,7 @@ export const CourseSearchBox: React.FC<CourseSearchBoxProps> = ({
   }, [open, query, courses, sports, categories, academy, onSelectCategory]);
 
   useEffect(() => setActive(-1), [query]);
+  useSearchCount('courses', open ? query : '', result?.hits.length || 0, courses.length > 0);
 
   useEffect(() => {
     if (!open) return;

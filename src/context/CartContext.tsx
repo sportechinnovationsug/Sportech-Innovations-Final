@@ -1,3 +1,4 @@
+import { countStep } from '../utils/useCounter';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { CartItem, ShopProduct } from '../types';
 
@@ -38,6 +39,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [items]);
 
   const addToCart = (product: ShopProduct, quantity = 1, selectedSize?: string) => {
+    countStep('cart_add');
     setItems((prev) => {
       const existing = prev.find(
         (item) =>

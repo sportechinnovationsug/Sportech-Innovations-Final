@@ -1,3 +1,4 @@
+import { useSearchCount } from '../utils/useCounter';
 import { courseTerms } from '../utils/academicStructure';
 import { MarkedText } from '../components/courses/CourseSearchBox';
 import { courseIndexFor, searchCourses } from '../utils/courseSearch';
@@ -269,6 +270,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
   // Typing stays smooth on a slow phone: the list may follow one moment later.
   const asked = useDeferredValue(searchTerm).trim();
   const answer = useMemo(() => (asked ? searchCourses(courseIndexFor(courses, sports), asked) : null), [courses, sports, asked]);
+  useSearchCount('courses', asked, answer?.hits.length || 0, courses.length > 0);
   const reasons = useMemo(() => new Map(answer?.hits.map((h) => [h.course.id, h.reason])), [answer]);
 
   /** The courses that fit the search and the filters, the best first; and those of other academies. */

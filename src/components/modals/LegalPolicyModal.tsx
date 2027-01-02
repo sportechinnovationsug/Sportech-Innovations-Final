@@ -212,6 +212,15 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 from, and a record of the changes they make. We do not store IP addresses for this. These
                 records are deleted after one year. If we pause an account, we tell the person by email.
               </p>
+              <h3 className="text-base font-bold text-slate-950">8. How the Application Is Used</h3>
+              <p>
+                From 4 January 2027 we count, in numbers only, how many visits we have each day and at what hour, on which kind
+                of device, which pages are opened, and at which step people stop, for example in the Shop.
+                The numbers do not say who you are: we do not connect them with your account, a visitor number or your IP address.
+                When a search finds nothing, we also keep the words, but never an email address or a long number. So please
+                do not write names in a search. Numbers are deleted after 90 days. If your browser sends &ldquo;Do Not
+                Track&rdquo; or &ldquo;Global Privacy Control&rdquo;, we do not count your visit.
+              </p>
               {showFitness && <FitnessPrivacyText />}
             </div>
           )}
@@ -333,7 +342,8 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               <p>
                 Sportech uses strictly necessary browser storage and authentication session tokens to
                 keep you signed in, preserve your Sportech Shop cart items, remember selected academy
-                views, and synchronize preferences across sessions. We do not sell browsing telemetry
+                views, and synchronize preferences across sessions. Until you close the tab, it also remembers
+                that your visit was counted once. We do not sell browsing telemetry
                 or run third-party advertising trackers.
               </p>
               <div className="p-4 rounded-xl bg-stone-50 border border-stone-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">

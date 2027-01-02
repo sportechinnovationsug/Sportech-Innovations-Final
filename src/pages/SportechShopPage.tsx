@@ -1,3 +1,4 @@
+import { countPage, countStep, useSearchCount } from '../utils/useCounter';
 import { PRODUCT_FIELDS } from '../utils/shopSearch';
 import { smartFilter } from '../utils/smartSearch';
 import { useShopSports } from '../hooks/useShopSports';
@@ -103,6 +104,8 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
     onProductOpened?.();
   }, [openProductId, loading, products, onProductOpened]);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  useEffect(() => { if (selectedProduct) { countPage(`product:${selectedProduct.id}`); countStep('product_open'); } }, [selectedProduct]);
+  useEffect(() => { if (isCheckoutOpen) countStep('checkout_open'); }, [isCheckoutOpen]);
   const [checkoutAfterSignIn, setCheckoutAfterSignIn] = useState(false);
 
   // A visitor who pressed "Go to checkout" signs in first; open checkout once they have.
@@ -192,6 +195,8 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
   const filteredProducts = smartFilter(products, searchQuery, PRODUCT_FIELDS).filter(
     (p) => p.isActive && (!selectedSport || p.sport === selectedSport) && (!selectedSegment || p.segment === selectedSegment)
   );
+
+  useSearchCount('shop', searchQuery, filteredProducts.length, products.length > 0);
 
   const sortedProducts = [...filteredProducts].sort((a, b) => {
     if (sortOption === 'price-asc') return a.price - b.price;
