@@ -170,7 +170,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'delete-account', topic: 'account', title: 'Delete my account',
     summary: 'This cannot be undone', words: 'remove close erase cancel account data',
     body: [
-      { steps: ['Open **Profile and settings**, then **Security & 2FA**.', 'Under **Delete Account**, press **Request Deletion**.', 'Write your password and the word DELETE, then press **Permanently Delete My Account**.'] },
+      { steps: ['Open **Profile and settings**, then **Security & 2FA**.', 'Under **Delete Account**, press **Request Deletion**.', 'If you like, tell us why you are leaving. You may leave these questions empty. We save the answer without your name.', 'Write your password and the word DELETE, then press **Permanently Delete My Account**.'] },
       { note: 'You cannot undo this. Download your certificates first, and wait until open orders have arrived.' },
       { p: 'For the account of your child, use **My children** instead.' },
     ],

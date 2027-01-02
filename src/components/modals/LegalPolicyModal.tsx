@@ -198,6 +198,13 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 the child, including results and certificates. We ask the parent again every year; without
                 an answer the account closes in the same way. At 18 the person agrees for themselves. If you believe a child has an account without permission, please tell us.
               </p>
+              <h3 className="text-base font-bold text-slate-950">6. Surveys</h3>
+              <p>
+                We sometimes ask adults a few questions, for example after a course or when an account is
+                deleted. Answering is your choice. We save the answers without your name or account, with the
+                day and, for a course, its title. Apart from that we remember only that you were asked, so that we do not ask again. Please
+                do not write names or contact details in an answer.
+              </p>
               {showFitness && <FitnessPrivacyText />}
             </div>
           )}

@@ -25,6 +25,8 @@ import {
   Smartphone,
   Clock,
 } from 'lucide-react';
+import { LeaveQuestions } from './surveys/LeaveQuestions';
+import type { SurveyAnswers } from '../utils/surveys';
 import { useAuth, MfaFactorSummary } from '../context/AuthContext';
 import { ServiceId } from '../types';
 import { getReadableErrorMessage } from '../firebase/errors';
@@ -90,6 +92,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [leaveAnswers, setLeaveAnswers] = useState<SurveyAnswers>({});
   const [deletingAccount, setDeletingAccount] = useState(false);
 
   const [error, setErrorState] = useState<string | null>(null);
@@ -129,6 +132,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
       setShowDeleteConfirm(false);
       setDeletePassword('');
       setDeleteConfirmText('');
+      setLeaveAnswers({});
     }
     setErrorState(null);
     setSuccess(null);
@@ -291,7 +295,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
     }
     setDeletingAccount(true);
     try {
-      await deleteOwnAccount(hasPasswordProvider ? deletePassword : undefined);
+      await deleteOwnAccount(hasPasswordProvider ? deletePassword : undefined, Object.keys(leaveAnswers).length ? leaveAnswers : undefined);
       onClose();
     } catch (err: any) {
       setError(getReadableErrorMessage(err, 'Unable to delete account right now. Please sign in again and retry.'));
@@ -978,6 +982,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
                     <p className="text-[11px] text-red-900 leading-relaxed">
                       This permanently deletes your login account and profile document. This action cannot be undone.
                     </p>
+                    <LeaveQuestions answers={leaveAnswers} onChange={setLeaveAnswers} onHelp={onClose} />
                     {hasPasswordProvider && (
                       <input
                         type="password"

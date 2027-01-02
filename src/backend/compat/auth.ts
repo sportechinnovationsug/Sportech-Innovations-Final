@@ -702,12 +702,13 @@ async function sbReauthenticateWithPopup(user: CompatUser) {
   );
 }
 
-async function sbDeleteUser(user: CompatUser) {
+/** `why`: the answers of somebody who leaves. The database saves them, without a name, together with the deletion. */
+async function sbDeleteUser(user: CompatUser, why?: Record<string, unknown>) {
   const sbAuth = getSupabaseAuth();
   if (sbAuth.currentUser?.authUserId !== user.authUserId) {
     throw authError('auth/requires-recent-login', 'Only the signed-in account can be deleted.');
   }
-  const { error } = await sbAuth.client.rpc('delete_own_account');
+  const { error } = why ? await sbAuth.client.rpc('delete_own_account_why', { p_answers: why }) : await sbAuth.client.rpc('delete_own_account');
   if (error) throw toAppError(error);
   await sbSignOut(sbAuth);
 }
@@ -890,7 +891,7 @@ export const updateProfile = sbUpdateProfile as unknown as typeof fa.updateProfi
 export const updatePassword = sbUpdatePassword as unknown as (user: Parameters<typeof fa.updatePassword>[0], newPassword: string, currentPassword?: string) => Promise<void>;
 export const reauthenticateWithCredential = sbReauthenticateWithCredential as unknown as typeof fa.reauthenticateWithCredential;
 export const reauthenticateWithPopup = sbReauthenticateWithPopup as unknown as typeof fa.reauthenticateWithPopup;
-export const deleteUser = sbDeleteUser as unknown as typeof fa.deleteUser;
+export const deleteUser = sbDeleteUser as unknown as (user: Parameters<typeof fa.deleteUser>[0], why?: Record<string, unknown>) => Promise<void>;
 export const multiFactor = sbMultiFactor as unknown as typeof fa.multiFactor;
 export const getMultiFactorResolver = sbGetMultiFactorResolver as unknown as typeof fa.getMultiFactorResolver;
 export const onAuthStateChanged = sbOnAuthStateChanged as unknown as typeof fa.onAuthStateChanged;
