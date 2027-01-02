@@ -196,6 +196,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       { steps: ['Open **Sportech Education** and choose an academy.', 'Open a course and read what it is about and **What you need**.', 'Sign in, if you have not yet.', 'Is it your first course in this academy? Then press **Join and continue** once. It is free, and you sign in the same way as before.', 'Free course: press **Enrol for free**. It opens at once.', 'Paid course: choose the whole course, or press **Pay per module** to start with the first module. A module comes with everything inside it.'] },
       { p: 'In a paid course you see what is inside after you are enrolled. If you pay module by module, you see the modules you have and the next one. The module after that shows once the next one is open.' },
       { p: 'After you send a request for a paid course, we confirm your payment with you. Then the course or the modules open, and you get an email.' },
+      { p: 'Does the course say **Coming soon**? Then its lessons are not ready yet. You can read what it is about, and enrol as soon as the lessons are there.' },
       { p: 'You find your courses under **My courses**.' },
     ],
     actions: [{ label: 'See the courses', do: 'courses' }], related: ['free-trial', 'pay-course', 'course-locked'],

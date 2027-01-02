@@ -36,6 +36,7 @@ import { useAuth } from '../context/AuthContext';
 import { catalogueSportOptions, courseSportLabel, defaultCatalogueView, NO_SPORT_ID, sportDisplayName } from '../utils/catalogueView';
 import { getCourseCoverImage } from '../utils/courseImages';
 import { resolveCoursePricing, useForexRate } from '../utils/forex';
+import { isComingSoon } from '../utils/comingSoon';
 import { academyLabel } from '../utils/academyLabels';
 import { buildCourseSharePayload } from '../utils/shareHelpers';
 import { ShareButton } from '../components/common/ShareButton';
@@ -51,6 +52,7 @@ import {
   cardMeta,
   cardPrice,
   cardPriceNote,
+  cardSoonTag,
   cardSurface,
   cardText,
   cardTitle,
@@ -426,13 +428,14 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
         <div className={`mx-5 pb-4 pt-3 space-y-2.5 ${cardDivider}`}>
           <div className="flex items-center justify-between gap-2 flex-wrap">
             {pricing.isFree ? (
-              <span className={cardFreeTag}>Free course</span>
+              <span className={cardFreeTag}>{isComingSoon(course) ? 'Free' : 'Free course'}</span>
             ) : (
               <>
                 <span className={cardPrice}>{pricing.ugxFormatted}</span>
                 <span className={cardPriceNote}>&asymp; {pricing.usdFormatted} USD</span>
               </>
             )}
+            {isComingSoon(course) && <span className={cardSoonTag}>Coming soon</span>}
           </div>
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className={`min-w-0 wrap-break-word max-w-[160px] ${cardMeta}`}>{course.instructorName || 'Sportech Education'}</span>

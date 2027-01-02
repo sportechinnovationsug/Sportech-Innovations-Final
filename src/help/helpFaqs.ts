@@ -41,6 +41,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       ['Can I pay for only a part of a course?', 'Yes. Choose “Pay per module” on a paid course. You start with the first module, with all its sub-modules, and add the next one when you are ready.', 'pay-course'],
       ['Why can I not see all the modules of a paid course?', 'You see what is inside a paid course after you are enrolled. If you pay module by module, you see the modules you have and the next one.', 'join-course'],
       ['How do I pay for a course?', 'Press “Pay another way” to send a request; our team agrees the payment with you. When online payment is open, you can also pay with mobile money or a card.', 'pay-course'],
+      ['Why can I not enrol in a course that says “Coming soon”?', 'Its lessons are not ready yet. You can look at it now, and enrol as soon as the lessons are there.', 'join-course'],
       ['I paid. When does my course open?', 'As soon as the payment is confirmed. You get an email.', 'course-locked'],
       ['Can I learn at my own speed?', 'Yes. You go through the modules in your own time. Live classes and some tasks have a date, which you see beside them.', 'study-unit'],
       ['Why is the next sub-module locked?', 'Sub-modules open in order. Finish the one before it and press “Complete sub-module”. You can open any other module you have at any time.', 'course-locked'],

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { ArrowRight, BookOpen, Layers, Search } from 'lucide-react';
 import { Course, CourseCategory, ServiceId, Sport } from '../../types';
 import { courseIndexFor, searchCategories, searchCourses } from '../../utils/courseSearch';
+import { isComingSoon } from '../../utils/comingSoon';
 import { markWords } from '../../utils/smartSearch';
 
 const ACADEMY: Record<string, string> = {
@@ -181,7 +182,7 @@ export const CourseSearchBox: React.FC<CourseSearchBoxProps> = ({
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-semibold leading-snug wrap-break-word"><MarkedText text={option.course.title} query={marks} /></span>
                     <span className="block text-[13px] text-[#5E6168] leading-snug wrap-break-word">
-                      {[option.reason, option.course.subcategory, ACADEMY[option.course.serviceId]].filter(Boolean).join(' · ')}
+                      {[isComingSoon(option.course) ? 'Coming soon' : '', option.reason, option.course.subcategory, ACADEMY[option.course.serviceId]].filter(Boolean).join(' · ')}
                     </span>
                   </span>
                 </>

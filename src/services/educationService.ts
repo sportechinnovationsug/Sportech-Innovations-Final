@@ -1,3 +1,4 @@
+import { readyFirst } from '../utils/comingSoon';
 import { countStep } from '../utils/useCounter';
 import { requestMark, waitingRequest, type CheckedRequest } from '../utils/modulePayment';
 import { courseInCategory, courseSubcategories } from '../utils/educationLevels';
@@ -486,7 +487,7 @@ export const educationService = {
         );
       }
 
-      return courses;
+      return readyFirst(courses);
     } catch (err) {
       console.warn('Could not fetch courses:', err);
       return [];

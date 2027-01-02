@@ -50,6 +50,7 @@ import { LiveLectureClassroomModal } from '../components/live/LiveLectureClassro
 import { formatCountdownUntil, formatScheduledDateTime } from '../utils/streamEmbed';
 import { UnitRichContentViewer } from '../components/education/UnitRichContentViewer';
 import { useJoinFirst } from '../components/common/JoinServiceDialog';
+import { isComingSoon } from '../utils/comingSoon';
 import { FreeEnrolDialog } from '../components/education/FreeEnrolDialog';
 import { CourseUnitOrderModal } from '../components/education/CourseUnitOrderModal';
 import { ConfirmDialogModal } from '../components/ConfirmDialogModal';
@@ -387,6 +388,8 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     return module && { ...module, fee: moduleFee(module, course, lessons, accessInfo.ownedUnitIds, rateData.ugxPerUsd) };
   };
   const canViewContent = isEnrolled || hasCourseStaffPrivilege;
+  /** Somebody who could enrol, if the lessons were there. */
+  const soon = isComingSoon(course) && !isEnrolled && !pendingPaymentRequest && !isEducator && !isAdmin;
   // A paid course shows what is inside only to learners who are enrolled, and then step by step.
   const shown = shownModules(payable, course, activeEnrolment, accessInfo.ownedUnitIds, isEducator || isAdmin);
   const shownIds = partIds(shown);
@@ -816,6 +819,14 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                     </button>
                   </div>
                 </div>
+              ) : soon ? (
+                <div className="p-4 rounded-[16px] bg-[#EEF2FF] text-black flex items-start gap-3">
+                  <Clock className="w-5 h-5 shrink-0 text-[#245BFF] mt-0.5" aria-hidden="true" />
+                  <div>
+                    <p className="text-[17px] font-bold leading-snug">Coming soon</p>
+                    <p className="mt-1 text-[15px] leading-relaxed">The lessons of this course are not ready yet. You can enrol as soon as they are here.</p>
+                  </div>
+                </div>
               ) : (
                 (() => {
                   const offerUnits = !isFreeCourse && lessons.length > 0;
@@ -1104,7 +1115,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
       )}
 
       {/* Protected Content Section: Only visible once the user is signed in */}
-      {outlineHidden ? null : !user ? (
+      {outlineHidden ? null : !user || soon ? (
         <div className="p-6 sm:p-8 rounded-[24px] bg-white border border-[#E2E2DC] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-black flex items-center gap-2">
@@ -1147,7 +1158,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           ) : (
             <p className="text-[14px] text-[#6B6B66]">The module list will appear here once it is published.</p>
           )}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          {!soon && <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
             <p className="text-[13px] text-[#6B6B66]">
               Lessons, videos, assignments and quizzes open once you sign in and enrol.
             </p>
@@ -1155,7 +1166,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
               <LogIn className="w-4 h-4" aria-hidden="true" />
               <span>Sign in to start learning</span>
             </button>
-          </div>
+          </div>}
         </div>
       ) : (
         <>

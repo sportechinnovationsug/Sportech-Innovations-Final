@@ -68,6 +68,6 @@ test('the launch checklist', () => {
   assert.equal(new Set(items.map((i) => i.id)).size, items.length);
   for (const i of items) assert.match(i.id, /^[a-z_]{2,40}$/);
   const facts: LaunchFacts = { done: { terms: { by: 'O', at: '2027-01-02' }, courses_full: { by: 'O', at: '2027-01-02' } }, courses: 48, coursesEmpty: 46, coursesNoPrice: 0, products: 0, delivery: 0, episodes: 0, ownerTwoStep: false, team: 0, errors: 0, urgent: 0, security: 0, emailsSent: 0, emailsBad: 0, livePayments: 0, liveRefunds: 0 };
-  // A point that the application checks cannot be ticked by hand: only terms, courses_price, errors, events and urgent are ready.
-  assert.equal(launchScore({ facts, site: null, payments: 'sandbox' }).done, 5);
+  // A point that the application checks cannot be ticked by hand: only terms, courses_full (two courses are open), courses_price, errors, events and urgent are ready.
+  assert.equal(launchScore({ facts, site: null, payments: 'sandbox' }).done, 6);
 });
