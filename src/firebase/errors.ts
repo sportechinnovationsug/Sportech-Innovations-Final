@@ -292,20 +292,6 @@ export function getActionableErrorDetails(
     };
   }
 
-  if (lowerCode === 'auth/app-not-registered' || lowerMsg.includes('not yet registered')) {
-    return {
-      title: 'Academy Registration Required',
-      locationLabel: 'Academy Access · App Selection',
-      message: 'Your account is not registered for this academy yet. Please register for this academy before signing in.',
-      technicalDetails: rawMessage || 'User attempted to sign in to an academy they have not enrolled/registered for.',
-      userTaskPrompt: 'Direct user to register their learner account for the target academy or enroll via 1-Click Enroll.',
-      severity: 'warning',
-      actionType: 'signin',
-      actionLabel: 'Open Registration',
-      dedupeKey: 'auth-app-not-registered',
-    };
-  }
-
   // 3. Specific sign-in error codes
   if (combined.includes('auth/popup-blocked')) {
     return {

@@ -6,7 +6,6 @@ import {
   Mail,
   Lock,
   User,
-  AlertCircle,
   ArrowRight,
   Eye,
   EyeOff,
@@ -217,14 +216,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   };
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [unregisteredNotice, setUnregisteredNotice] = useState<{
-    message: string;
-    targetService: ServiceId;
-    targetPlatform?: string;
-    targetName: string;
-    registeredServices: ServiceId[];
-    registeredNames: string;
-  } | null>(null);
 
   /** Every person starts with the normal form: an earlier under-18 answer on this phone is not remembered. */
   const restartAgeQuestion = () => {
@@ -236,7 +227,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const resetState = () => {
     setError(null);
     setSuccessMsg(null);
-    setUnregisteredNotice(null);
   };
 
   useEffect(() => {
@@ -424,21 +414,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         setError(null);
         return;
       }
-      if (err?.code === 'auth/app-not-registered') {
-        setUnregisteredNotice({
-          message: err.message,
-          targetService: err.targetService,
-          targetPlatform: err.targetPlatform,
-          targetName:
-            err.targetName ||
-            (standalonePlatformName(err.targetPlatform) || getServiceDisplayName(err.targetService)),
-          registeredServices: err.registeredServices || [],
-          registeredNames: err.registeredNames || 'your registered app',
-        });
-        setError(null);
-      } else {
-        reportCaughtAuthError(err, 'Failed to sign in with Google. Please try again.');
-      }
+      reportCaughtAuthError(err, 'Failed to sign in with Google. Please try again.');
     } finally {
       setGoogleSigningIn(false);
       setLoading(false);
@@ -655,21 +631,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         setError(null);
         return;
       }
-      if (err?.code === 'auth/app-not-registered') {
-        setUnregisteredNotice({
-          message: err.message,
-          targetService: err.targetService,
-          targetPlatform: err.targetPlatform,
-          targetName:
-            err.targetName ||
-            (standalonePlatformName(err.targetPlatform) || getServiceDisplayName(err.targetService)),
-          registeredServices: err.registeredServices || [],
-          registeredNames: err.registeredNames || 'your registered app',
-        });
-        setError(null);
-        return;
-      }
-
       let customMsg: string | undefined;
 
       switch (err?.code) {
@@ -1073,54 +1034,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 >
                   {loading ? 'Enrolling...' : '1-Click Enroll'}
                 </button>
-              </div>
-            )}
-
-            {/* Unregistered App Alert */}
-            {unregisteredNotice && (
-              <div className="mb-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs space-y-2 animate-in fade-in">
-                <div className="flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                  <div className="min-w-0">
-                    <h4 className="font-bold text-amber-900 text-xs">
-                      Registration Required for {unregisteredNotice.targetName}
-                    </h4>
-                    <p className="text-[11px] text-amber-800 mt-0.5 leading-snug">
-                      {unregisteredNotice.message}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      switchMode('signup');
-                      setSelectedService(unregisteredNotice.targetService);
-                      if (unregisteredNotice.targetPlatform) {
-                        setSelectedPlatform(unregisteredNotice.targetPlatform);
-                      }
-                      setUnregisteredNotice(null);
-                    }}
-                    className="px-3 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
-                  >
-                    <UserPlus className="w-3 h-3" />
-                    <span>Register</span>
-                  </button>
-
-                  {unregisteredNotice.registeredServices.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedPlatform('sportech-education');
-                        setSelectedService(unregisteredNotice.registeredServices[0]);
-                        setUnregisteredNotice(null);
-                      }}
-                      className="px-3 py-1 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 font-semibold text-[11px] cursor-pointer transition-colors"
-                    >
-                      <span>Switch to {unregisteredNotice.registeredNames}</span>
-                    </button>
-                  )}
-                </div>
               </div>
             )}
 

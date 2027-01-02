@@ -36,8 +36,7 @@ import { useAuth } from '../context/AuthContext';
 import { catalogueSportOptions, courseSportLabel, defaultCatalogueView, NO_SPORT_ID, sportDisplayName } from '../utils/catalogueView';
 import { getCourseCoverImage } from '../utils/courseImages';
 import { resolveCoursePricing, useForexRate } from '../utils/forex';
-import { getReadableErrorMessage } from '../firebase/errors';
-import { dispatchRuntimeNotice } from '../utils/safeHelpers';
+import { academyLabel } from '../utils/academyLabels';
 import { buildCourseSharePayload } from '../utils/shareHelpers';
 import { ShareButton } from '../components/common/ShareButton';
 import {
@@ -58,13 +57,6 @@ import {
   cardAction,
 } from '../components/common/cardStyles';
 
-const ACADEMY_LABELS: Record<string, string> = {
-  'code-academy': 'Code Academy',
-  'athlete-education': 'Athlete Academy',
-  'coach-education': 'Coaches Academy',
-  'referees-academy': 'Referees Academy',
-};
-const academyLabel = (id?: string | null) => (id && ACADEMY_LABELS[id]) || 'Sportech Education';
 
 const countLabel = (n: number) => `${n} ${n === 1 ? 'course' : 'courses'}`;
 
@@ -74,7 +66,7 @@ const fieldControl =
 const focusRing = 'focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[#245BFF]/40';
 
 /** Course picture, or a milky cover with the academy logo when there is none. */
-const CourseCover: React.FC<{ course: Course; dimmed: boolean }> = ({ course, dimmed }) => {
+const CourseCover: React.FC<{ course: Course }> = ({ course }) => {
   const { logo, zoom } = useServiceBrand(course.serviceId);
   const src = getCourseCoverImage(course);
   const [failedSrc, setFailedSrc] = useState('');
@@ -84,7 +76,7 @@ const CourseCover: React.FC<{ course: Course; dimmed: boolean }> = ({ course, di
         src={src}
         alt=""
         onError={() => setFailedSrc(src)}
-        className={`${cardMediaImage} ${dimmed ? 'grayscale-[25%] opacity-90' : ''}`}
+        className={cardMediaImage}
       />
     );
   }
@@ -130,9 +122,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
   initialCategory,
   initialSubcategory,
 }) => {
-  const { user, profile, isAdmin, isEducator, isRegisteredForApp, registerForApp } = useAuth();
-  const [registeringApp, setRegisteringApp] = useState(false);
-  const [registerSuccess, setRegisterSuccess] = useState<string | null>(null);
+  const { user, isAdmin, isEducator } = useAuth();
   const [searchTerm, setTerm] = useState(initialSearchTerm);
   const setSearchTerm = (q: string) => {
     setTerm(q);
@@ -197,51 +187,6 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
         return 'Learn the Laws of the Game, video review and match control.';
       default:
         return 'Find a course from any of our four academies.';
-    }
-  };
-
-  const isUserRegisteredForThisApp = useMemo(() => {
-    if (!activePlatform) return true;
-    if (isAdmin || isEducator) return true;
-    if (!user) return false;
-    return isRegisteredForApp(activePlatform);
-  }, [activePlatform, isAdmin, isEducator, user, isRegisteredForApp, profile]);
-
-  const registeredAppNames = useMemo(() => {
-    if (!profile?.registeredServices || profile.registeredServices.length === 0) {
-      return academyLabel(
-        profile?.targetService && profile.targetService !== 'all' ? profile.targetService : 'code-academy'
-      );
-    }
-    return profile.registeredServices.map((s) => academyLabel(s)).join(', ');
-  }, [profile]);
-
-  const handleRegisterForCurrentApp = async () => {
-    if (!activePlatform) return;
-    if (!user) {
-      if (openAuthModal) {
-        openAuthModal('signup', activePlatform, 'learner');
-      }
-      return;
-    }
-
-    setRegisteringApp(true);
-    try {
-      await registerForApp(activePlatform);
-      setRegisterSuccess(`You have joined ${academyName}. You can now open its courses.`);
-      setTimeout(() => setRegisterSuccess(null), 5000);
-    } catch (err: any) {
-      console.info('App registration handled:', err?.code || 'register-error');
-      dispatchRuntimeNotice({
-        severity: 'warning',
-        title: 'Academy Registration Notice',
-        message: getReadableErrorMessage(err, 'Could not complete academy registration right now.'),
-        userTaskPrompt: 'Confirm you are signed in with a verified account and try clicking Register again.',
-        source: 'CoursesCataloguePage',
-        dedupeKey: 'catalogue-register-error',
-      });
-    } finally {
-      setRegisteringApp(false);
     }
   };
 
@@ -408,14 +353,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
   // Render a Course Card
   const renderCourseCard = (course: Course, Heading: 'h2' | 'h3' | 'h4') => {
     const isElsewhere = Boolean(activePlatform) && course.serviceId !== activePlatform;
-    const isLockedForUser = Boolean(activePlatform) && !isElsewhere && !isUserRegisteredForThisApp;
-    const openCourse = () => {
-      if (isLockedForUser) {
-        handleRegisterForCurrentApp();
-      } else {
-        setSelectedCourse(course);
-      }
-    };
+    const openCourse = () => setSelectedCourse(course);
     const sportName = sportDisplayName(course.sportId, sports);
     const moduleCount = course.lessonCount ? course.modules?.length || course.lessonCount : 0;
     const facts = [
@@ -438,7 +376,7 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
       >
         <div>
           <div className={`${cardMedia} h-44 rounded-none rounded-t-[15px] !bg-[#F3F3EF]`}>
-            <CourseCover course={course} dimmed={isLockedForUser} />
+            <CourseCover course={course} />
 
             <div className="absolute top-3 left-3 right-14 flex gap-1.5 flex-wrap">
               {(!activePlatform || isElsewhere) && <span className={`${cardChipLight} !bg-white`}>{academyLabel(course.serviceId)}</span>}
@@ -513,11 +451,10 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
                 </button>
               )}
               <span className={cardAction}>
-                {isLockedForUser && <Lock className="w-3.5 h-3.5" aria-hidden="true" />}
                 <span>
-                  {isLockedForUser ? 'Join to open' : isAdmin || isEducator ? 'Open Course Workspace' : 'View course'}
+                  {isAdmin || isEducator ? 'Open Course Workspace' : 'View course'}
                 </span>
-                {!isLockedForUser && <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </span>
             </div>
           </div>
@@ -572,54 +509,6 @@ export const CoursesCataloguePage: React.FC<CoursesCataloguePageProps> = ({
           )}
         </div>
       </div>
-
-      {/* Signed in, but not registered for this academy yet */}
-      {activePlatform && user && !isUserRegisteredForThisApp && (
-        <div className="p-5 sm:p-6 rounded-[20px] bg-[#F7F7F2] border border-[#E2E2DC] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="min-w-0">
-            <h2 className="font-bold text-black text-[17px]">Join {academyName} to open its courses</h2>
-            <p className="text-[14px] text-[#5E6168] mt-1 leading-relaxed break-words">
-              You are signed in as <strong className="text-black font-semibold">{user.email}</strong> and registered for{' '}
-              <strong className="text-black font-semibold">{registeredAppNames}</strong>.
-            </p>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap shrink-0">
-            <button
-              type="button"
-              onClick={handleRegisterForCurrentApp}
-              disabled={registeringApp}
-              className="btn-primary min-h-[44px] px-5 text-[14px]"
-            >
-              {registeringApp ? 'Joining…' : `Join ${academyName}`}
-            </button>
-            {openAuthModal && (
-              <button
-                type="button"
-                onClick={() => openAuthModal('signup', activePlatform, 'learner')}
-                className="btn-secondary min-h-[44px] px-5 text-[14px]"
-              >
-                Use the full form
-              </button>
-            )}
-            {onSwitchPlatform && (
-              <button
-                type="button"
-                onClick={onSwitchPlatform}
-                className={`min-h-[44px] px-3 text-[14px] font-semibold text-black hover:underline cursor-pointer rounded-lg ${focusRing}`}
-              >
-                Switch academy
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {registerSuccess && (
-        <div role="status" className="p-4 rounded-[14px] bg-emerald-50 border border-emerald-200 text-emerald-800 text-[14px] font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{registerSuccess}</span>
-        </div>
-      )}
 
       {/* Search and filters */}
       <div className="p-4 sm:p-6 rounded-[20px] bg-[#F7F7F2] border border-[#E2E2DC] space-y-4">

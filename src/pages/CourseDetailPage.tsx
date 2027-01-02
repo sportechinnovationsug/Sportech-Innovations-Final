@@ -49,6 +49,7 @@ import {
 import { LiveLectureClassroomModal } from '../components/live/LiveLectureClassroomModal';
 import { formatCountdownUntil, formatScheduledDateTime } from '../utils/streamEmbed';
 import { UnitRichContentViewer } from '../components/education/UnitRichContentViewer';
+import { useJoinFirst } from '../components/common/JoinServiceDialog';
 import { CourseUnitOrderModal } from '../components/education/CourseUnitOrderModal';
 import { ConfirmDialogModal } from '../components/ConfirmDialogModal';
 import { getCourseCoverImage } from '../utils/courseImages';
@@ -272,6 +273,9 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     });
   };
 
+  // Somebody from another service or academy joins first; then the step they wanted goes on.
+  const { joinFirst, joinDialog } = useJoinFirst(course.serviceId, course.title);
+
   const openOrderModal = (mode: 'full' | 'selected_units', unitIds: string[] = []) => {
     if (!user) {
       openAuthModal();
@@ -285,7 +289,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     setSuccessMsg(null);
     setOrderModalMode(mode);
     setOrderPreselectedUnitIds(unitIds);
-    setOrderModalOpen(true);
+    joinFirst(() => setOrderModalOpen(true));
   };
 
   // Task 8.3: pay for the whole course online with Pesapal. The price comes from the
@@ -304,6 +308,9 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     }
     setErrorMsg(null);
     setSuccessMsg(null);
+    joinFirst(() => void payOnlineNow());
+  };
+  const payOnlineNow = async () => {
     setPayingOnline(true);
     try {
       const url = await startOnlinePayment('course_enrolment', course.id);
@@ -1409,6 +1416,8 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
         </>
       )}
 
+      {joinDialog}
+
       {/* Flexible Unit / Full-Course Order Modal (Learners Only) */}
       {user && !isEducator && !isAdmin && (
         <CourseUnitOrderModal
@@ -1422,8 +1431,8 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           onClose={() => setOrderModalOpen(false)}
           onSuccess={(updatedEnrolment, message) => {
             if (updatedEnrolment) {
-              if (updatedEnrolment.status === 'pending_payment' && isTrialCourse(freeTrial, course.id)) {
-                // Free trial: reload so the database opens the lessons.
+              if (updatedEnrolment.status === 'active' || isTrialCourse(freeTrial, course.id)) {
+                // Reload: the database gives the lessons only after the enrolment.
                 setReloadKey((k) => k + 1);
               }
               if (updatedEnrolment.status === 'active') setActiveEnrolment(updatedEnrolment);

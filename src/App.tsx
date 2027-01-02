@@ -107,7 +107,6 @@ import type { HelpAction } from './help/helpContent';
 import { CertificateVerificationPage } from './components/education/CertificateVerificationPage';
 import { normalizeCertificateId } from './utils/certificateConfig';
 import { isTranscriptCredentialId, normalizeTranscriptId } from './utils/transcriptConfig';
-import { AppAccessGateModal } from './components/modals/AppAccessGateModal';
 import { RuntimeFeedbackModal } from './components/RuntimeFeedbackModal';
 import { PopupMessageNotice } from './components/PopupMessageNotice';
 import { useYouTubeLiveAutoStarter } from './hooks/useYouTubeLiveAutoStarter';
@@ -236,7 +235,6 @@ function AppContent() {
     resendVerificationEmail,
     checkEmailVerification,
     loading: authLoading,
-    registerForApp,
     isRegisteredForApp,
     sessionWarningSecondsRemaining,
     extendSession,
@@ -412,8 +410,6 @@ function AppContent() {
   const [docsModalOpen, setDocsModalOpen] = useState(false);
   const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
   const [brandModalOpen, setBrandModalOpen] = useState(false);
-  const [accessGateModalOpen, setAccessGateModalOpen] = useState(false);
-  const [pendingSwitchService, setPendingSwitchService] = useState<ServiceId | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [navHistory, setNavHistory] = useState<NavSnapshot[]>([]);
   const [backArrowMenuOpen, setBackArrowMenuOpen] = useState(false);
@@ -463,8 +459,6 @@ function AppContent() {
       setBackArrowMenuOpen(false);
       setAccountSettingsOpen(false);
       setBrandModalOpen(false);
-      setAccessGateModalOpen(false);
-      setPendingSwitchService(null);
       setAuthModalOpen(false);
       setAuthModalTargetPlatform('sportech-education');
       if (typeof window !== 'undefined') {
@@ -1218,25 +1212,6 @@ function AppContent() {
   };
 
   const handleSelectPlatform = (serviceId: ServiceId | null, targetView: string = 'platform-home') => {
-    // Requirement 2:
-    // Once you click on the links of different apps with in a given app, the platform should not take the user to another app before signing up or signing in for that platform or app
-    if (activePlatform && serviceId && serviceId !== activePlatform && !isAdmin) {
-      if (!user) {
-        // Visitor / Guest: must sign up or sign in for target platform before entering
-        setPendingSwitchService(serviceId);
-        setAccessGateModalOpen(true);
-        return;
-      }
-
-      // Authenticated user: check if registered or assigned to this specific academy
-      const hasAppAccess = isRegisteredForApp(serviceId);
-      if (!hasAppAccess) {
-        setPendingSwitchService(serviceId);
-        setAccessGateModalOpen(true);
-        return;
-      }
-    }
-
     doSwitchPlatform(serviceId, targetView);
   };
 
@@ -1262,13 +1237,6 @@ function AppContent() {
     }
     setSelectedCourse(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleConfirmRegisterAndSwitch = async (target: ServiceId) => {
-    if (user) {
-      await registerForApp(target);
-    }
-    doSwitchPlatform(target, 'platform-home');
   };
 
   const handleAuthSuccess = (
@@ -2008,9 +1976,7 @@ function AppContent() {
                 initialTalkId={deepLinkTalkId}
                 initialShowcaseId={deepLinkShowcaseId}
                 onBackToInnovations={() => handleSetCurrentView('innovations')}
-                onEnterEducation={
-                  hasDualPlatformAccess ? () => handleSelectPlatform(null, 'gateway') : undefined
-                }
+                onEnterEducation={() => handleSelectPlatform(null, 'gateway')}
                 onEnterShop={() => handleSetCurrentView('sportech-shop')}
                 onOpenDashboard={
                   hasDualPlatformAccess
@@ -2436,18 +2402,6 @@ function AppContent() {
       />
 
       <SurveyHost userId={user?.uid} calm={CALM_VIEWS.includes(currentView)} />
-
-      <AppAccessGateModal
-        isOpen={accessGateModalOpen}
-        onClose={() => setAccessGateModalOpen(false)}
-        currentService={activePlatform}
-        targetService={pendingSwitchService}
-        onConfirmRegisterAndSwitch={handleConfirmRegisterAndSwitch}
-        onOpenAuth={(mode, service) => openAuth(mode, service, 'learner')}
-        user={user}
-        profile={profile}
-        isEducator={isEducator}
-      />
 
       <RuntimeFeedbackModal
         alerts={runtimeAlerts}

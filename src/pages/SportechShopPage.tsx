@@ -1,3 +1,4 @@
+import { useJoinFirst } from '../components/common/JoinServiceDialog';
 import { countPage, countStep, useSearchCount } from '../utils/useCounter';
 import { PRODUCT_FIELDS } from '../utils/shopSearch';
 import { smartFilter } from '../utils/smartSearch';
@@ -107,14 +108,17 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
   useEffect(() => { if (selectedProduct) { countPage(`product:${selectedProduct.id}`); countStep('product_open'); } }, [selectedProduct]);
   useEffect(() => { if (isCheckoutOpen) countStep('checkout_open'); }, [isCheckoutOpen]);
   const [checkoutAfterSignIn, setCheckoutAfterSignIn] = useState(false);
+  const { joinFirst, joinDialog } = useJoinFirst('sportech-shop');
 
   // A visitor who pressed "Go to checkout" signs in first; open checkout once they have.
   useEffect(() => {
-    if (user && checkoutAfterSignIn) {
+    if (user && profile && checkoutAfterSignIn) {
       setCheckoutAfterSignIn(false);
-      setIsCheckoutOpen(true);
+      joinFirst(() => setIsCheckoutOpen(true));
     }
-  }, [user, checkoutAfterSignIn]);
+    // joinFirst reads the newest profile.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, profile, checkoutAfterSignIn]);
 
   const goToCheckout = () => {
     if (!user) {
@@ -122,7 +126,7 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
       onOpenAuthModal('Sign in or create a free account to check out. Your bag is kept.');
       return;
     }
-    setIsCheckoutOpen(true);
+    joinFirst(() => setIsCheckoutOpen(true));
   };
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState<ShopOrder | null>(null);
@@ -617,6 +621,7 @@ export const SportechShopPage: React.FC<SportechShopPageProps> = ({
         onClose={() => setSelectedProduct(null)}
       />
 
+      {joinDialog}
       <ShopCheckoutModal
         isOpen={isCheckoutOpen}
         onClose={() => setIsCheckoutOpen(false)}

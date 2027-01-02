@@ -21,6 +21,7 @@ import {
   cardTitle,
 } from '../components/common/cardStyles';
 import { EmptyState } from '../components/common/EmptyState';
+import { useJoinFirst } from '../components/common/JoinServiceDialog';
 import { BrandMedallion, MilkTexture, useServiceBrand } from '../components/common/BrandSurfaces';
 import {
   Mic,
@@ -226,23 +227,12 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
     isStaff || (Boolean(user) && isRegisteredForApp('code-academy', 'sportech-podcast'));
   const hasPodcastAccess =
     isStaff || (Boolean(user) && !requiresEmailVerification && hasPodcastRegistration);
-  const isRegisteredForEducation = Boolean(
-    user &&
-      !requiresEmailVerification &&
-      (isSuperAdmin ||
-        (isAdmin &&
-          (!profile?.assignedPlatforms?.length ||
-            profile.assignedPlatforms.includes('all') ||
-            profile.assignedPlatforms.includes('sportech-education'))) ||
-        (['code-academy', 'athlete-education', 'coach-education', 'referees-academy'] as ServiceId[]).some(
-          (sid) => isRegisteredForApp(sid, 'sportech-education')
-        ))
-  );
-  const canJumpToEducation = Boolean(hasPodcastAccess && isRegisteredForEducation);
+  // Everybody may look. Somebody who is signed in but not in the Podcast yet is asked to join when they play something.
+  const canPlay = hasPodcastAccess || Boolean(user && !requiresEmailVerification);
+  const { joinFirst, joinDialog } = useJoinFirst('sportech-podcast');
 
   const [checkingVerify, setCheckingVerify] = useState(false);
   const [resendingVerify, setResendingVerify] = useState(false);
-  const [activatingPodcast, setActivatingPodcast] = useState(false);
   const [gateFeedback, setGateFeedback] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -349,10 +339,6 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
   const navigatePodcastDirectoryFromMenu = (applyFilter: () => void) => {
     applyFilter();
     closeAllHeaderMenus();
-    if (!hasPodcastAccess) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
     setTimeout(() => {
       const el = document.getElementById('sportech-talks-directory');
       if (el) {
@@ -420,7 +406,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
 
   const consumedDeepLinkRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!hasPodcastAccess) return;
+    if (!canPlay || !profile) return;
     const key = initialTalkId
       ? `talk:${initialTalkId}`
       : initialShowcaseId
@@ -432,16 +418,18 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
       const matched = talks.find((t) => t.id === initialTalkId);
       if (matched) {
         consumedDeepLinkRef.current = key;
-        setActiveTalk(matched);
+        joinFirst(() => setActiveTalk(matched));
       }
     } else if (initialShowcaseId && showcaseItems.length > 0) {
       const matched = showcaseItems.find((s) => s.id === initialShowcaseId);
       if (matched) {
         consumedDeepLinkRef.current = key;
-        setActiveShowcase(matched);
+        joinFirst(() => setActiveShowcase(matched));
       }
     }
-  }, [hasPodcastAccess, initialTalkId, initialShowcaseId, talks, showcaseItems]);
+    // joinFirst reads the newest profile; the key above lets this run once for each link.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canPlay, profile, initialTalkId, initialShowcaseId, talks, showcaseItems]);
 
   const { sportFilterList, techFilterList } = useMemo(() => {
     const sportsSet = new Set<string>(registeredSportNames);
@@ -1007,11 +995,9 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
   const heroIsUpcoming = Boolean(currentHeroSlide && isUpcomingSlide(currentHeroSlide));
   const heroButtonLabel = !heroHasTarget
     ? 'See all episodes'
-    : !hasPodcastAccess && user
-    ? requiresEmailVerification
-      ? 'Verify your email first'
-      : 'Add Podcast to your account'
-    : !hasPodcastAccess
+    : !canPlay && user
+    ? 'Verify your email first'
+    : !canPlay
     ? currentHeroSlide.isAudio
       ? 'Sign in to listen'
       : 'Sign in to watch'
@@ -1030,36 +1016,33 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
     (t) => t.publicationStatus === 'published' && inferTalkMediaKind(t) === 'audio'
   ).length;
 
-  /** True when episodes may be opened. If not, takes the person to the step they still need. */
-  const passPodcastGate = (): boolean => {
-    if (hasPodcastAccess) return true;
+  /** Goes on with a step when episodes may be opened. If not, takes the person to what they still need. */
+  const passPodcastGate = (step: () => void) => {
+    if (canPlay) return joinFirst(step);
     if (user) {
-      // Already signed in: go to the box above that adds the Podcast or checks the email.
+      // Already signed in: go to the box above that checks the email.
       gateRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       gateRef.current?.focus({ preventScroll: true });
     } else {
       onOpenAuthModal?.('signup');
     }
-    return false;
   };
 
   /** A card's action wording: `ready` for listeners, otherwise the step still needed. */
   const accessLabel = (ready: string, verb: 'listen' | 'watch' | 'join'): string => {
-    if (hasPodcastAccess) return ready;
-    if (!user) return `Sign in to ${verb}`;
-    return requiresEmailVerification ? `Verify your email to ${verb}` : `Add Podcast to ${verb}`;
+    if (canPlay) return ready;
+    return user ? `Verify your email to ${verb}` : `Sign in to ${verb}`;
   };
 
   const openGuardedTalk = (talk: SportechTalk) => {
-    if (passPodcastGate()) setActiveTalk(talk);
+    passPodcastGate(() => setActiveTalk(talk));
   };
 
   const openGuardedShowcase = (item: SportechTalkShowcaseItem) => {
-    if (passPodcastGate()) setActiveShowcase(item);
+    passPodcastGate(() => setActiveShowcase(item));
   };
 
   const handleOpenSlide = (slide?: HeroSlide) => {
-    if (!passPodcastGate()) return;
     const target = slide || currentHeroSlide;
     if (!target) return;
     if (target.showcaseRef) {
@@ -1438,7 +1421,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             {renderCardTitle(item.title, () => (linkedTalk ? openGuardedTalk(linkedTalk) : openGuardedShowcase(item)))}
             {item.speakerName && <p className={cardMeta}>{item.speakerName}</p>}
           </div>
-          {!hasPodcastAccess && (
+          {!canPlay && (
             <span className={`${cardAction} !whitespace-normal`}>
               <span>{accessLabel('Watch', 'watch')}</span>
             </span>
@@ -1691,7 +1674,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         onClose={closeAllHeaderMenus}
                         onMyAccount={onOpenMyAccount}
                         onSettings={onOpenAccountSettings}
-                        onEducation={canJumpToEducation ? onEnterEducation : undefined}
+                        onEducation={onEnterEducation}
                         onShop={onEnterShop}
                         onInnovations={onBackToInnovations}
                         onSignOut={() => void logout()}
@@ -1750,10 +1733,10 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             {
               key: 'platform',
               label: 'Platform Navigation',
-              subtitle: canJumpToEducation
+              subtitle: onEnterEducation
                 ? 'Innovations, Education, enquiry & docs'
                 : 'Back to Sportech Innovations, enquiry & docs',
-              countLabel: canJumpToEducation ? '4 links' : '3 links',
+              countLabel: onEnterEducation ? '4 links' : '3 links',
               icon: Compass,
               group: 'Main Directory',
             },
@@ -2049,7 +2032,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                       <Home className="w-4 h-4 text-[#245BFF] shrink-0" />
                       <span>Podcast Home</span>
                     </button>
-                    {canJumpToEducation && onEnterEducation && (
+                    {onEnterEducation && (
                       <button
                         type="button"
                         onClick={() => {
@@ -2452,11 +2435,11 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               </button>
             </div>
           </section>
-        ) : user && !hasPodcastAccess ? (
+        ) : user && !canPlay ? (
           <section
             ref={gateRef}
             tabIndex={-1}
-            aria-label={requiresEmailVerification ? 'Verify your email' : 'Start listening'}
+            aria-label="Verify your email"
             className="rounded-[28px] overflow-hidden border border-[#E2E2DC] bg-white flex flex-col sm:flex-row focus:outline-none focus:ring-[3px] focus:ring-[#245BFF]/40"
           >
             <div className="relative shrink-0 h-32 sm:h-auto sm:w-56 lg:w-72 bg-[#F3F3EF] overflow-hidden flex items-center justify-center">
@@ -2471,21 +2454,12 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             <div className="flex-1 min-w-0 p-5 sm:p-8 space-y-4">
               <div className="space-y-2">
                 <h2 className="text-[24px] sm:text-[30px] font-extrabold text-black tracking-tight leading-[1.15]">
-                  {requiresEmailVerification ? 'Verify your email' : 'Start listening'}
+                  Verify your email
                 </h2>
                 <p className="text-[15px] text-[#5E6168] leading-relaxed max-w-[60ch]">
-                  {requiresEmailVerification ? (
-                    <>
-                      Open the link we sent to{' '}
-                      <span className="font-semibold text-black [overflow-wrap:anywhere]">{user.email}</span>, then continue here to
-                      start listening.
-                    </>
-                  ) : (
-                    <>
-                      Add Sportech Podcast to your account,{' '}
-                      <span className="font-semibold text-black [overflow-wrap:anywhere]">{user.email}</span>. It&apos;s free.
-                    </>
-                  )}
+                  Open the link we sent to{' '}
+                  <span className="font-semibold text-black [overflow-wrap:anywhere]">{user.email}</span>, then continue here to
+                  start listening.
                 </p>
               </div>
 
@@ -2503,7 +2477,6 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               )}
 
               <div className="flex flex-wrap items-center gap-2.5">
-                {requiresEmailVerification ? (
                   <>
                     <button
                       type="button"
@@ -2565,33 +2538,6 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                       {resendingVerify ? 'Sending…' : 'Resend email'}
                     </button>
                   </>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={activatingPodcast}
-                    onClick={async () => {
-                      setGateFeedback(null);
-                      setActivatingPodcast(true);
-                      try {
-                        await registerForApp('code-academy', 'Sportech Podcast Member', 'sportech-podcast');
-                        setGateFeedback({
-                          type: 'success',
-                          text: 'Sportech Podcast is now on your account.',
-                        });
-                      } catch (err: any) {
-                        setGateFeedback({
-                          type: 'error',
-                          text: err?.message || 'Could not add Sportech Podcast right now. Please try again.',
-                        });
-                      } finally {
-                        setActivatingPodcast(false);
-                      }
-                    }}
-                    className="btn-primary min-h-[44px] px-5 text-[14px]"
-                  >
-                    {activatingPodcast ? 'Adding…' : 'Start listening'}
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={() => void logout()}
@@ -3167,7 +3113,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    if (hasPodcastAccess) {
+                    if (user) {
                       scrollToCatalogue();
                     } else {
                       onOpenAuthModal?.('signup');
@@ -3175,7 +3121,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   }}
                   className="px-5 py-2.5 rounded-xl bg-[#245BFF] hover:bg-[#1A46D6] text-white font-bold text-xs sm:text-sm transition-colors shadow-sm inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
                 >
-                  <span>{hasPodcastAccess ? 'Browse Episodes Directory' : 'Join Podcast Portal'}</span>
+                  <span>{user ? 'Browse Episodes Directory' : 'Join Podcast Portal'}</span>
                   <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
                 {onOpenEnquiryModal && (
@@ -3268,7 +3214,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   </button>
                 </li>
               )}
-              {canJumpToEducation && onEnterEducation && (
+              {onEnterEducation && (
                 <li>
                   <button
                     type="button"
@@ -3304,13 +3250,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               <li>
                 <button
                   type="button"
-                  onClick={() => {
-                    if (hasPodcastAccess) {
-                      scrollToCatalogue();
-                    } else {
-                      onOpenAuthModal?.('signup');
-                    }
-                  }}
+                  onClick={scrollToCatalogue}
                   className="text-left text-white font-bold hover:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   Episodes Directory
@@ -3417,7 +3357,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   Publish live YouTube episodes, highlights &amp; upcoming posters
                 </p>
               </button>
-            ) : onOpenAuthModal && !hasPodcastAccess ? (
+            ) : onOpenAuthModal && !canPlay ? (
               <button
                 type="button"
                 onClick={() => onOpenAuthModal('signin')}
@@ -3426,7 +3366,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 <div className="flex items-center justify-between gap-2 text-xs font-bold text-white">
                   <span className="flex items-center gap-1.5">
                     <Radio className="w-3.5 h-3.5 text-[#245BFF]" />
-                    <span>{user ? 'Unlock Podcast Access' : 'Get started'}</span>
+                    <span>Get started</span>
                   </span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#245BFF]" />
                 </div>
@@ -3543,6 +3483,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
           if (!deletingShowcase) setDeleteShowcaseTarget(null);
         }}
       />
+      {joinDialog}
       <LegalPolicyModal
         isOpen={legalModalOpen}
         initialTab={legalTab}

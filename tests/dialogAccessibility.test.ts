@@ -13,7 +13,7 @@ const WINDOWS = [
   'src/components/EnquiryModal.tsx',
   'src/components/AccountSettingsModal.tsx',
   'src/components/modals/PlatformChooserModal.tsx',
-  'src/components/modals/AppAccessGateModal.tsx',
+  'src/components/common/JoinServiceDialog.tsx',
   'src/components/modals/LegalPolicyModal.tsx',
   'src/components/common/ShareContentModal.tsx',
   'src/components/shop/ShopCartDrawer.tsx',

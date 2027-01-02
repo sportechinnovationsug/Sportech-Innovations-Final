@@ -70,7 +70,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'what-is-sportech', topic: 'account', title: 'What can I do with Sportech?',
     summary: 'Education, Podcast and Shop with one account', words: 'about services academy start new begin',
     body: [
-      { p: 'Sportech Innovations has three services. You use the same email address and password for all of them. The first time you enter another service or academy, we may ask you to join it.' },
+      { p: 'Sportech Innovations has three services. You use the same email address and password for all of them. You can look around in all of them. The first time you use another service or academy, we ask you to join it. That is free and takes one press.' },
       { list: [
         '**Sportech Education:** courses in four academies: Code, Athlete, Coach and Referees.',
         '**Sportech Podcast:** talks about sport and technology, to watch or listen to.',
@@ -193,7 +193,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'join-course', topic: 'learning', title: 'Join a course',
     summary: 'Free and paid courses, whole or by module', words: 'enrol enroll start class study academy request unlock',
     body: [
-      { steps: ['Open **Sportech Education** and choose an academy.', 'Open a course and read what it is about and **What you need**.', 'Sign in, if you have not yet.', 'Free course: press **Enrol for free**. It opens at once.', 'Paid course: choose the whole course, or press **Pay per module** to start with the first module. A module comes with everything inside it.'] },
+      { steps: ['Open **Sportech Education** and choose an academy.', 'Open a course and read what it is about and **What you need**.', 'Sign in, if you have not yet.', 'Is it your first course in this academy? Then press **Join and continue** once. It is free, and you sign in the same way as before.', 'Free course: press **Enrol for free**. It opens at once.', 'Paid course: choose the whole course, or press **Pay per module** to start with the first module. A module comes with everything inside it.'] },
       { p: 'In a paid course you see what is inside after you are enrolled. If you pay module by module, you see the modules you have and the next one. The module after that shows once the next one is open.' },
       { p: 'After you send a request for a paid course, we confirm your payment with you. Then the course or the modules open, and you get an email.' },
       { p: 'You find your courses under **My courses**.' },
@@ -776,7 +776,7 @@ const WITH_FITNESS: Record<string, Partial<HelpArticle>> = {
   'what-is-sportech': {
     summary: 'Education, Podcast, Shop and Fitness with one account',
     body: [
-      { p: 'Sportech Innovations has four services. You use the same email address and password for all of them. The first time you enter another service or academy, we may ask you to join it.' },
+      { p: 'Sportech Innovations has four services. You use the same email address and password for all of them. You can look around in all of them. The first time you use another service or academy, we ask you to join it. That is free and takes one press.' },
       { list: [
         '**Sportech Education:** courses in four academies: Code, Athlete, Coach and Referees.',
         '**Sportech Podcast:** talks about sport and technology, to watch or listen to.',
