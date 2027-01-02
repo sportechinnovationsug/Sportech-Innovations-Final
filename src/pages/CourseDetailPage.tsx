@@ -49,6 +49,8 @@ import {
 import { LiveLectureClassroomModal } from '../components/live/LiveLectureClassroomModal';
 import { formatCountdownUntil, formatScheduledDateTime } from '../utils/streamEmbed';
 import { UnitRichContentViewer } from '../components/education/UnitRichContentViewer';
+import { JoinEducationDialog } from '../components/education/JoinEducationDialog';
+import { inEducation } from '../utils/standalonePlatforms';
 import { CourseUnitOrderModal } from '../components/education/CourseUnitOrderModal';
 import { ConfirmDialogModal } from '../components/ConfirmDialogModal';
 import { getCourseCoverImage } from '../utils/courseImages';
@@ -90,6 +92,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     isAdmin,
     isSuperAdmin,
     requiresEmailVerification,
+    registerForApp,
   } = useAuth();
   const rbacCtx: RbacContext = {
     uid: user?.uid,
@@ -272,6 +275,10 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     });
   };
 
+  // Somebody who came through another service joins Education first; then the step they wanted goes on.
+  const [afterJoining, setAfterJoining] = useState<(() => void) | null>(null);
+  const asMember = (step: () => void) => (inEducation(profile) ? step() : setAfterJoining(() => step));
+
   const openOrderModal = (mode: 'full' | 'selected_units', unitIds: string[] = []) => {
     if (!user) {
       openAuthModal();
@@ -285,7 +292,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     setSuccessMsg(null);
     setOrderModalMode(mode);
     setOrderPreselectedUnitIds(unitIds);
-    setOrderModalOpen(true);
+    asMember(() => setOrderModalOpen(true));
   };
 
   // Task 8.3: pay for the whole course online with Pesapal. The price comes from the
@@ -304,6 +311,9 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     }
     setErrorMsg(null);
     setSuccessMsg(null);
+    asMember(() => void payOnlineNow());
+  };
+  const payOnlineNow = async () => {
     setPayingOnline(true);
     try {
       const url = await startOnlinePayment('course_enrolment', course.id);
@@ -1409,6 +1419,18 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
         </>
       )}
 
+      {afterJoining && user && (
+        <JoinEducationDialog
+          courseTitle={course.title}
+          onClose={() => setAfterJoining(null)}
+          onJoin={async () => {
+            await registerForApp(course.serviceId);
+            setAfterJoining(null);
+            afterJoining();
+          }}
+        />
+      )}
+
       {/* Flexible Unit / Full-Course Order Modal (Learners Only) */}
       {user && !isEducator && !isAdmin && (
         <CourseUnitOrderModal
@@ -1422,8 +1444,8 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           onClose={() => setOrderModalOpen(false)}
           onSuccess={(updatedEnrolment, message) => {
             if (updatedEnrolment) {
-              if (updatedEnrolment.status === 'pending_payment' && isTrialCourse(freeTrial, course.id)) {
-                // Free trial: reload so the database opens the lessons.
+              if (updatedEnrolment.status === 'active' || isTrialCourse(freeTrial, course.id)) {
+                // Reload: the database gives the lessons only after the enrolment.
                 setReloadKey((k) => k + 1);
               }
               if (updatedEnrolment.status === 'active') setActiveEnrolment(updatedEnrolment);

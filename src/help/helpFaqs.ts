@@ -35,7 +35,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     id: 'education', title: 'Education', topic: 'learning',
     faqs: list('education', [
       ['Which academies are there?', 'Four: Code, Athlete, Coach and Referees. You can learn in more than one.', 'what-is-sportech'],
-      ['Are there free courses?', 'A course can be free or paid. The price is on the course page. A free course opens as soon as you enrol.', 'join-course'],
+      ['Are there free courses?', 'A course can be free or paid. The price is on the course page. Everybody can see what a free course is about; it opens as soon as you enrol.', 'join-course'],
       ['Can I try a paid course first?', 'New learners can study chosen paid courses free for 7 days. Look for the button “Start free trial”.', 'free-trial'],
       ['Am I charged when the free 7 days are over?', 'No. Nothing is charged by itself. To go on, you pay for the course.', 'free-trial'],
       ['Can I pay for only a part of a course?', 'Yes. Choose “Pay per module” on a paid course. You start with the first module, with all its sub-modules, and add the next one when you are ready.', 'pay-course'],
