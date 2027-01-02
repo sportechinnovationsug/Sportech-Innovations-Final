@@ -1,7 +1,7 @@
 /**
  * Shared look of the Sportech top bar (design direction v2, task 3.3).
  * Every service's top bar uses these classes, so a design change is made once.
- * Black capsule, white text, Sportech Blue for the main action and the open menu,
+ * Milky glass with a blue edge (`st-milk-glass` in index.css, like the sign-in window), black text, Sportech Blue for the main action and the open menu,
  * touch targets of 36 px on phones under 360 px, 40 px up to 413 px and 44 px from 414 px up
  * (sized so a signed-in bar with every button fits without overlap).
  */
@@ -14,9 +14,9 @@ export const topBarWrapper = (overlayHero?: boolean) =>
 export const topBarInset = (overlayHero?: boolean) =>
   `w-full px-2 min-[380px]:px-3 sm:px-5 lg:px-10 pt-2 sm:pt-3 lg:pt-3.5${overlayHero ? '' : ' pb-1.5'}`;
 
-/** The black capsule itself. */
+/** The milky capsule itself. */
 export const topBarCapsule =
-  'pointer-events-auto relative z-50 mx-auto max-w-[1440px] rounded-full bg-black text-white shadow-[0_14px_34px_-12px_rgba(0,0,0,0.5)] pl-2.5 pr-1.5 min-[360px]:pl-3.5 min-[414px]:pl-4 sm:pl-5 sm:pr-2 lg:pl-7';
+  'pointer-events-auto relative z-50 mx-auto max-w-[1440px] rounded-full st-milk-glass text-black shadow-[0_14px_34px_-14px_rgba(0,0,0,0.35)] pl-2.5 pr-1.5 min-[360px]:pl-3.5 min-[414px]:pl-4 sm:pl-5 sm:pr-2 lg:pl-7';
 
 /** Row inside the capsule. */
 export const topBarRow =
@@ -27,16 +27,16 @@ const focusRing =
 
 /** Round icon-only button (search toggle, help on phones). */
 export const topBarIconButton =
-  `w-[36px] h-[36px] min-[360px]:w-[40px] min-[360px]:h-[40px] min-[414px]:w-[44px] min-[414px]:h-[44px] shrink-0 rounded-full flex items-center justify-center text-white hover:bg-[#1C1C1F] transition-colors cursor-pointer ${focusRing}`;
+  `w-[36px] h-[36px] min-[360px]:w-[40px] min-[360px]:h-[40px] min-[414px]:w-[44px] min-[414px]:h-[44px] shrink-0 rounded-full flex items-center justify-center text-black hover:bg-black/[0.06] transition-colors cursor-pointer ${focusRing}`;
 
 /** Text button without a fill (Enquire, Help Desk, Bag). Has no display value: add `inline-flex`, or e.g. `hidden md:inline-flex`. */
 export const topBarGhostButton =
-  `min-w-[36px] min-h-[36px] min-[360px]:min-w-[40px] min-[360px]:min-h-[40px] min-[414px]:min-w-[44px] min-[414px]:min-h-[44px] shrink-0 px-2.5 lg:px-3.5 rounded-full items-center justify-center gap-1.5 text-[13px] lg:text-sm font-semibold text-white hover:bg-[#1C1C1F] transition-colors cursor-pointer whitespace-nowrap ${focusRing}`;
+  `min-w-[36px] min-h-[36px] min-[360px]:min-w-[40px] min-[360px]:min-h-[40px] min-[414px]:min-w-[44px] min-[414px]:min-h-[44px] shrink-0 px-2.5 lg:px-3.5 rounded-full items-center justify-center gap-1.5 text-[13px] lg:text-sm font-semibold text-black hover:bg-black/[0.06] transition-colors cursor-pointer whitespace-nowrap ${focusRing}`;
 
 /** Explore / menu trigger: outlined, turns blue while its menu is open. */
 export const topBarMenuButton = (open: boolean) =>
   `min-w-[36px] min-h-[36px] min-[360px]:min-w-[40px] min-[360px]:min-h-[40px] min-[414px]:min-w-[44px] min-[414px]:min-h-[44px] shrink-0 px-2.5 sm:px-4 rounded-full inline-flex items-center justify-center gap-1.5 text-[13px] lg:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${focusRing} ${
-    open ? 'bg-[#245BFF] text-white' : 'text-white shadow-[inset_0_0_0_1.5px_#3A3B40] hover:bg-[#1C1C1F]'
+    open ? 'bg-[#245BFF] text-white' : 'text-black bg-white/70 shadow-[inset_0_0_0_1.5px_#B9BAB4] hover:bg-white'
   }`;
 
 /** The blue main action (Get started / Join). */
@@ -45,7 +45,7 @@ export const topBarPrimaryButton =
 
 /** Signed-in account button (avatar, name on wide screens). */
 export const topBarAccountButton =
-  `min-w-[36px] min-[360px]:min-w-[40px] min-[414px]:min-w-[44px] min-h-[36px] min-[360px]:min-h-[40px] min-[414px]:min-h-[44px] shrink-0 pl-1 pr-1 xl:pr-3 rounded-full inline-flex items-center gap-2 text-white hover:bg-[#1C1C1F] transition-colors cursor-pointer ${focusRing}`;
+  `min-w-[36px] min-[360px]:min-w-[40px] min-[414px]:min-w-[44px] min-h-[36px] min-[360px]:min-h-[40px] min-[414px]:min-h-[44px] shrink-0 pl-1 pr-1 xl:pr-3 rounded-full inline-flex items-center gap-2 text-black hover:bg-black/[0.06] transition-colors cursor-pointer ${focusRing}`;
 
 /** Avatar circle inside the account button. */
 export const topBarAvatar =
@@ -53,11 +53,11 @@ export const topBarAvatar =
 
 /** Count badge on a bar button (Shop bag). Sits on the button's corner; the button needs `relative`. */
 export const topBarBadge =
-  'absolute -top-0.5 -right-0.5 bg-[#245BFF] text-white text-[11px] font-bold min-w-[20px] h-[20px] px-1 rounded-full flex items-center justify-center tabular-nums ring-2 ring-black';
+  'absolute -top-0.5 -right-0.5 bg-[#245BFF] text-white text-[11px] font-bold min-w-[20px] h-[20px] px-1 rounded-full flex items-center justify-center tabular-nums ring-2 ring-white';
 
 /** Search field inside the bar (wide screens). */
 export const topBarSearchInput =
-  'w-full min-h-11 pl-10 pr-20 bg-[#1C1C1F] border border-[#2E2F33] rounded-full text-sm text-white placeholder-[#9A9DA4] focus:outline-none focus:ring-2 focus:ring-[#245BFF] transition-colors';
+  'w-full min-h-11 pl-10 pr-20 bg-white border border-[#B9BAB4] rounded-full text-sm text-black placeholder-[#5E6168] focus:outline-none focus:ring-2 focus:ring-[#245BFF] transition-colors';
 
 /** Search submit button inside the field. */
 export const topBarSearchSubmit =
@@ -65,11 +65,11 @@ export const topBarSearchSubmit =
 
 /** Panel that drops under the bar on phones (search drawer). */
 export const topBarDrawer =
-  'pointer-events-auto mx-auto max-w-[1440px] mt-2 rounded-[20px] bg-black text-white shadow-[0_14px_34px_-12px_rgba(0,0,0,0.5)] p-2.5';
+  'pointer-events-auto relative mx-auto max-w-[1440px] mt-2 rounded-[20px] st-milk-glass text-black shadow-[0_14px_34px_-14px_rgba(0,0,0,0.35)] p-2.5';
 
 /** Search field inside the phone drawer. */
 export const topBarDrawerInput =
-  'w-full min-h-11 pl-10 pr-16 bg-[#1C1C1F] border border-[#2E2F33] rounded-[14px] text-sm text-white placeholder-[#9A9DA4] focus:outline-none focus:ring-2 focus:ring-[#245BFF]';
+  'w-full min-h-11 pl-10 pr-16 bg-white border border-[#B9BAB4] rounded-[14px] text-sm text-black placeholder-[#5E6168] focus:outline-none focus:ring-2 focus:ring-[#245BFF]';
 
 /* ---------- Phone Explore menu (task 3.3d): covers the whole screen below md ---------- */
 
@@ -77,16 +77,16 @@ export const topBarDrawerInput =
 export const topBarPhoneMenu =
   'md:hidden fixed inset-0 z-[60] pointer-events-auto bg-[#F7F7F2] text-black overflow-y-auto overscroll-contain';
 
-/** Black header of the phone menu, echoing the top bar. */
+/** Milky header of the phone menu, echoing the top bar. */
 export const topBarPhoneMenuHeader =
-  'sticky top-0 z-10 bg-black text-white px-4 min-[390px]:px-5 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] min-h-[64px] flex items-center justify-between gap-3';
+  'sticky top-0 z-10 st-milk-glass st-milk-glass-under text-black px-4 min-[390px]:px-5 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] min-h-[64px] flex items-center justify-between gap-3';
 
 /** Title block in the header: "EXPLORE" in the scoreboard font, the service below it. */
 export const topBarPhoneMenuTitle = 'min-w-0 flex flex-col gap-0.5';
 
 /** Close button in the header (44 px). */
 export const topBarPhoneMenuClose =
-  `w-[44px] h-[44px] shrink-0 rounded-full flex items-center justify-center text-white shadow-[inset_0_0_0_1.5px_#3A3B40] hover:bg-[#1C1C1F] transition-colors cursor-pointer ${focusRing}`;
+  `w-[44px] h-[44px] shrink-0 rounded-full flex items-center justify-center text-black bg-white/70 shadow-[inset_0_0_0_1.5px_#B9BAB4] hover:bg-white transition-colors cursor-pointer ${focusRing}`;
 
 /** Body under the header that holds the sections. */
 export const topBarPhoneMenuBody =

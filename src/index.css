@@ -235,6 +235,32 @@
   }
 }
 
+/* Milky glass with the blue left edge of the pop-up messages (PopupMessageNotice; owner's wish, 2 Jan 2027): the top bar of every service, in the look of the sign-in
+   window. It is drawn behind the content: a blur on the bar itself would move the menus that are fixed to the screen. */
+/* The element itself is `relative` or `sticky`. */
+.st-milk-glass {
+  isolation: isolate;
+}
+.st-milk-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  border: 1px solid #E6E6E0;
+  border-left: 4px solid #245BFF;
+  background:
+    url('/assets/milk-glass.svg') center / cover no-repeat,
+    linear-gradient(180deg, rgb(255 255 255 / 0.96) 0%, rgb(249 249 246 / 0.94) 55%, rgb(241 241 237 / 0.95) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  pointer-events: none;
+}
+/* The header of the phone menu goes from side to side: blue on the left, a thin line below. */
+.st-milk-glass-under::before {
+  border-width: 0 0 1px 4px;
+}
+
 @keyframes partner-marquee-rtl {
   0% {
     transform: translate3d(0, 0, 0);

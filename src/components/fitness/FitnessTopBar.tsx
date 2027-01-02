@@ -85,7 +85,7 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
         <header className={topBarCapsule}>
           <div className={topBarRow}>
             <div className="flex min-w-0 shrink items-center gap-1.5 min-[360px]:gap-2.5 min-[414px]:gap-3 sm:gap-4 lg:gap-5">
-              <SportechInnovationsLogo variant="dark" size="nav" format="rectangular" showBorder={false} onClick={go(nav.onInnovations)} ariaLabel="Sportech Innovations Home" />
+              <SportechInnovationsLogo variant="light" size="nav" format="rectangular" showBorder={false} onClick={go(nav.onInnovations)} ariaLabel="Sportech Innovations Home" />
               <div className="relative">
                 <button type="button" onClick={toggle('explore')} aria-expanded={menu === 'explore'} aria-label="Explore" className={topBarMenuButton(menu === 'explore')}>
                   <Compass className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
@@ -166,7 +166,7 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
             <div className={topBarPhoneMenuHeader}>
               <div className={topBarPhoneMenuTitle}>
                 <span className="font-scoreboard text-[15px] tracking-[0.04em]">EXPLORE</span>
-                <span className="text-[12px] text-[#9A9DA4]">Sportech Fitness</span>
+                <span className="text-[12px] text-[#4A4B50]">Sportech Fitness</span>
               </div>
               <button type="button" onClick={close} aria-label="Close menu" className={topBarPhoneMenuClose}><X className="h-5 w-5" aria-hidden="true" /></button>
             </div>

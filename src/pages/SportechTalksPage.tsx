@@ -1495,7 +1495,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
             <div className="flex items-center gap-1.5 min-[360px]:gap-2.5 min-[414px]:gap-3 sm:gap-4 lg:gap-5 shrink min-w-0">
               <div className="shrink-0 flex items-center">
                 <SportechInnovationsLogo
-                  variant="dark"
+                  variant="light"
                   size="nav"
                   format="rectangular"
                   showBorder={false}
@@ -1511,7 +1511,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 />
               </div>
 
-              <span className="hidden xl:inline-block h-6 w-px bg-[#2E2F33] shrink-0" aria-hidden="true" />
+              <span className="hidden xl:inline-block h-6 w-px bg-[#B9BAB4] shrink-0" aria-hidden="true" />
 
               {/* Organized Top Explore Mega-Menu Trigger */}
               <button
@@ -1582,7 +1582,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                   <HelpCircle className="w-[18px] h-[18px]" />
                   <span className="hidden lg:inline">Help</span>
                   <ChevronDown
-                    className={`hidden lg:block w-3.5 h-3.5 text-[#9A9DA4] transition-transform ${
+                    className={`hidden lg:block w-3.5 h-3.5 text-[#4A4B50] transition-transform ${
                       helpDropdownOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -1650,13 +1650,13 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                         'U'
                       )}
                     </div>
-                    <span className="text-sm font-semibold text-white max-w-[130px] min-w-0 wrap-anywhere hidden xl:inline">
+                    <span className="text-sm font-semibold text-black max-w-[130px] min-w-0 wrap-anywhere hidden xl:inline">
                       {profile?.displayName?.split(' ')[0] ||
                         user.displayName?.split(' ')[0] ||
                         user.email?.split('@')[0]}
                     </span>
                     <ChevronDown
-                      className={`hidden xl:block w-3.5 h-3.5 text-[#9A9DA4] transition-transform ${
+                      className={`hidden xl:block w-3.5 h-3.5 text-[#4A4B50] transition-transform ${
                         userDropdownOpen ? 'rotate-180' : ''
                       }`}
                     />
@@ -2345,7 +2345,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                     <div className={topBarPhoneMenuHeader}>
                       <div className={topBarPhoneMenuTitle}>
                         <span className="font-scoreboard text-base tracking-[0.03em]">Explore</span>
-                        <span className="text-xs font-semibold text-[#9A9DA4] min-w-0 wrap-break-word">Sportech Podcast</span>
+                        <span className="text-xs font-semibold text-[#4A4B50] min-w-0 wrap-break-word">Sportech Podcast</span>
                       </div>
                       <button
                         type="button"

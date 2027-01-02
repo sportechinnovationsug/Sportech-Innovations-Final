@@ -1153,7 +1153,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
             <div className="flex items-center gap-1.5 min-[360px]:gap-2.5 min-[414px]:gap-3 sm:gap-4 lg:gap-5 shrink min-w-0">
               <div className="shrink-0 flex items-center">
                 <SportechInnovationsLogo
-                  variant="dark"
+                  variant="light"
                   size="nav"
                   format="rectangular"
                   showBorder={false}
@@ -1162,7 +1162,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 />
               </div>
 
-              <span className="hidden xl:inline-block h-6 w-px bg-[#2E2F33] shrink-0" aria-hidden="true" />
+              <span className="hidden xl:inline-block h-6 w-px bg-[#B9BAB4] shrink-0" aria-hidden="true" />
 
               <button
                 ref={menuToggleRef}
@@ -1195,16 +1195,16 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               </button>
 
               {activeMenuPage && (
-                <div className="hidden xl:flex items-center gap-2 text-xs text-[#9A9DA4] pl-2.5 border-l border-[#2E2F33] min-w-0">
+                <div className="hidden xl:flex items-center gap-2 text-xs text-[#4A4B50] pl-2.5 border-l border-[#B9BAB4] min-w-0">
                   <button
                     type="button"
                     onClick={navigateToOverview}
-                    className="hover:text-white transition-colors cursor-pointer whitespace-nowrap font-medium"
+                    className="hover:text-black transition-colors cursor-pointer whitespace-nowrap font-medium"
                   >
                     Overview
                   </button>
                   <ChevronRight className="w-3.5 h-3.5 text-[#5E6168] shrink-0" />
-                  <span className="text-white font-bold min-w-0 wrap-break-word max-w-[160px]">{activeMenuPage.label}</span>
+                  <span className="text-black font-bold min-w-0 wrap-break-word max-w-[160px]">{activeMenuPage.label}</span>
                 </div>
               )}
             </div>
@@ -1259,7 +1259,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   <HelpCircle className="w-[18px] h-[18px]" />
                   <span className="hidden lg:inline">Help</span>
                   <ChevronDown
-                    className={`hidden lg:block w-3.5 h-3.5 text-[#9A9DA4] transition-transform ${
+                    className={`hidden lg:block w-3.5 h-3.5 text-[#4A4B50] transition-transform ${
                       helpDropdownOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -1275,7 +1275,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                     closeAllHeaderMenus();
                     onOpenAdminEditor();
                   }}
-                  className={`hidden xl:inline-flex ${topBarGhostButton} shadow-[inset_0_0_0_1.5px_#3A3B40]`}
+                  className={`hidden xl:inline-flex ${topBarGhostButton} shadow-[inset_0_0_0_1.5px_#B9BAB4]`}
                 >
                   <Edit3 className="w-4 h-4 shrink-0" />
                   <span>Edit in Admin</span>
@@ -1320,13 +1320,13 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                         'U'
                       )}
                     </div>
-                    <span className="text-sm font-semibold text-white max-w-[130px] min-w-0 wrap-anywhere hidden xl:inline">
+                    <span className="text-sm font-semibold text-black max-w-[130px] min-w-0 wrap-anywhere hidden xl:inline">
                       {profile?.displayName?.split(' ')[0] ||
                         user.displayName?.split(' ')[0] ||
                         user.email?.split('@')[0]}
                     </span>
                     <ChevronDown
-                      className={`hidden xl:block w-3.5 h-3.5 text-[#9A9DA4] transition-transform ${
+                      className={`hidden xl:block w-3.5 h-3.5 text-[#4A4B50] transition-transform ${
                         userDropdownOpen ? 'rotate-180' : ''
                       }`}
                     />
@@ -1530,7 +1530,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                   <div className={topBarPhoneMenuHeader}>
                     <div className={topBarPhoneMenuTitle}>
                       <span className="font-scoreboard text-base tracking-[0.03em]">Explore</span>
-                      <span className="text-xs font-semibold text-[#9A9DA4] min-w-0 wrap-break-word">
+                      <span className="text-xs font-semibold text-[#4A4B50] min-w-0 wrap-break-word">
                         {activeMenuPage ? activeMenuPage.label : 'Sportech Innovations'}
                       </span>
                     </div>
