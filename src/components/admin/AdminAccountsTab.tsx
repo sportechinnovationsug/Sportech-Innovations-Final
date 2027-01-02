@@ -1,3 +1,4 @@
+import { allServices, MONITORING_NAME, MONITORING_PLATFORM, scopeHas, toggleScope } from '../../utils/monitoring';
 import React, { useState, useMemo } from 'react';
 import {
   ShieldCheck,
@@ -159,6 +160,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
           hint: svc.tagline || 'Platform Service',
         });
       });
+    list.push({ id: MONITORING_PLATFORM, label: MONITORING_NAME, hint: 'Watches health, people and errors. No other admin work' });
     return list;
   }, [innovationsServices]);
 
@@ -190,17 +192,11 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
   }, [admins, currentUserEmail, currentUserUid]);
 
   const togglePlatform = (platformId: string) => {
-    setAssignedPlatforms((prev) => {
-      const cleaned = prev.filter((p) => p !== 'all');
-      if (cleaned.includes(platformId)) {
-        return cleaned.filter((p) => p !== platformId);
-      }
-      return [...cleaned, platformId];
-    });
+    setAssignedPlatforms((prev) => toggleScope(prev, platformId));
   };
 
   const selectAllPlatforms = () => {
-    setAssignedPlatforms(['all']);
+    setAssignedPlatforms(allServices);
   };
 
   const includesEducationInCreate =
@@ -248,9 +244,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
           ? ['all']
           : editScopeServices
         : ['all'];
-      const normalizedPlatforms = editScopePlatforms.includes('all')
-        ? ['all']
-        : editScopePlatforms;
+      const normalizedPlatforms = editScopePlatforms.includes('all') ? allServices(editScopePlatforms) : editScopePlatforms;
 
       await educationService.updateAdminScope(admin.id, normalizedPlatforms, normalizedServices);
       setTabFeedback(
@@ -317,7 +311,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
           ? ['all']
           : assignedServices
         : ['all'];
-      const normalizedPlatforms = assignedPlatforms.includes('all') ? ['all'] : assignedPlatforms;
+      const normalizedPlatforms = assignedPlatforms.includes('all') ? allServices(assignedPlatforms) : assignedPlatforms;
 
       const res = await createAdminAccount({
         displayName: displayName.trim(),
@@ -358,9 +352,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
       admin.assignedPlatforms && admin.assignedPlatforms.length > 0
         ? admin.assignedPlatforms
         : ['sportech-education'];
-    const platformLabel = plats.includes('all')
-      ? 'All Sportech Platforms'
-      : plats.map(resolvePlatformName).join(', ');
+    const platformLabel = plats.map(resolvePlatformName).join(', ');
     const hasEdu = plats.includes('all') || plats.includes('sportech-education');
     const scopeLabel = !hasEdu
       ? 'N/A'
@@ -656,7 +648,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
               </div>
               <div className="space-y-1.5">
                 {platformOptions.map((plat) => {
-                  const checked = assignedPlatforms.includes('all') || assignedPlatforms.includes(plat.id);
+                  const checked = scopeHas(assignedPlatforms, plat.id);
                   const Icon = plat.id === 'sportech-innovations' ? Building2 : Layers;
                   return (
                     <button
@@ -963,7 +955,7 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
                         <span className="font-bold text-slate-900">Edit Platform Assignment</span>
                         <button
                           type="button"
-                          onClick={() => setEditScopePlatforms(['all'])}
+                          onClick={() => setEditScopePlatforms(allServices)}
                           className="text-[10px] font-bold text-blue-700 hover:underline cursor-pointer"
                         >
                           Grant All Platforms
@@ -971,20 +963,13 @@ export const AdminAccountsTab: React.FC<AdminAccountsTabProps> = ({
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {platformOptions.map((plat) => {
-                          const active =
-                            editScopePlatforms.includes('all') ||
-                            editScopePlatforms.includes(plat.id);
+                          const active = scopeHas(editScopePlatforms, plat.id);
                           return (
                             <button
                               key={plat.id}
                               type="button"
                               onClick={() =>
-                                setEditScopePlatforms((prev) => {
-                                  const cleaned = prev.filter((p) => p !== 'all');
-                                  return cleaned.includes(plat.id)
-                                    ? cleaned.filter((p) => p !== plat.id)
-                                    : [...cleaned, plat.id];
-                                })
+                                setEditScopePlatforms((prev) => toggleScope(prev, plat.id))
                               }
                               className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer ${
                                 active
