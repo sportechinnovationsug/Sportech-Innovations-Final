@@ -5,6 +5,8 @@
  * styles written on every element, no pictures from outside and a plain-text copy.
  * Everything that came from a person is escaped before it goes into the design.
  */
+import { securityText } from './security';
+
 export interface EmailMessage {
   subject: string;
   html: string;
@@ -405,6 +407,59 @@ export function deskAlertEmail(a: HelpDeskEmailData, site: string): EmailMessage
     paragraphs: [`${about} ${a.yours ? 'is with you' : 'is not with anybody yet'} and waits for an answer.`, 'To protect people, the message is not in this email. Sign in as administrator and choose Monitoring Centre, then Help desk.'],
     button: { label: 'Open the website', url: `${site}/?section=sportech-education` },
     reason: 'You received this email because you work in the Monitoring Centre of Sportech.',
+    internal: true,
+  });
+}
+
+export interface SecurityEmailData {
+  event?: string;
+  /** Two letters, such as UG. */
+  country?: string;
+  /** Somebody who works here, or 'A learner'. */
+  who?: string;
+  by?: string | null;
+}
+
+/** To the person whose account was paused or opened again. The reason is not in it. */
+export function accountNoticeEmail(paused: boolean, site: string): EmailMessage {
+  return build({
+    service: 'Sportech Innovations',
+    subject: paused ? 'Your Sportech account is paused' : 'Your Sportech account is open again',
+    heading: paused ? 'Your account is paused' : 'Your account is open again',
+    paragraphs: paused
+      ? ['Our team paused your account while we look at something. You cannot sign in for now. Your courses, results and orders are safe.', 'If you think this is a mistake, please write to us. A person of our team will read it.']
+      : ['Our team looked at your account and opened it again. You can sign in as before.', 'If somebody else may know your password, please choose a new one under Forgot password.'],
+    button: paused ? { label: 'Write to us', url: `${site}/?help=contact` } : { label: 'Open Sportech', url: site },
+    reason: 'You received this email because of a change to your account on Sportech.',
+  });
+}
+
+const toMonitoring = (site: string) => ({ label: 'Open the website', url: `${site}/?section=sportech-education` });
+const IN_MONITORING = 'Sign in, open the admin page and choose Monitoring Centre, then Security.';
+
+export function ownerPauseEmail(a: SecurityEmailData, site: string): EmailMessage {
+  return build({
+    service: 'Monitoring Centre',
+    subject: 'An account was paused',
+    heading: 'An account was paused',
+    paragraphs: [`${a.by || 'Your monitoring team'} paused an account. The reason is written in the Monitoring Centre, and you can open the account again there.`, IN_MONITORING],
+    button: toMonitoring(site),
+    reason: 'You received this email because you are the super admin of Sportech.',
+    internal: true,
+  });
+}
+
+/** Only events that the owner should know at once (private.tell_owner_security). */
+export function ownerSecurityEmail(a: SecurityEmailData, site: string): EmailMessage | null {
+  const event = securityText({ kind: a.event || '', country: a.country || null, times: 1, who: a.who || null });
+  if (!event) return null;
+  return build({
+    service: 'Monitoring Centre',
+    subject: `Security: ${event.title}`,
+    heading: event.title,
+    paragraphs: [a.event === 'new_right' ? 'If you did this yourself, all is well. If not, choose a new password for your own account now, and pause that account.' : event.advice, IN_MONITORING],
+    button: toMonitoring(site),
+    reason: 'You received this email because you are the super admin of Sportech.',
     internal: true,
   });
 }

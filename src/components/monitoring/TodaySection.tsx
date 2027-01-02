@@ -10,7 +10,7 @@ const URGENCY: Record<Urgency, { word: string; icon: React.ElementType; look: st
 };
 
 /** What works, what needs a person now, and who came and went today. */
-export const TodaySection: React.FC<{ today: MonitorToday; site: SiteCheck | null; onOpen: (section: 'errors' | 'help' | 'people') => void }> = ({ today, site, onOpen }) => {
+export const TodaySection: React.FC<{ today: MonitorToday; site: SiteCheck | null; onOpen: (section: 'errors' | 'help' | 'people' | 'security') => void }> = ({ today, site, onOpen }) => {
   const list = needsAttention(today, site);
   const urgent = list.filter((a) => a.urgency === 'urgent').length;
   const parts: { name: string; ok: boolean | null; bad: string }[] = [
@@ -49,7 +49,7 @@ export const TodaySection: React.FC<{ today: MonitorToday; site: SiteCheck | nul
                   <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3.5">
                     <span className={`inline-flex w-24 shrink-0 items-center gap-1.5 text-sm font-bold ${look}`}><Icon className="h-4 w-4 shrink-0" aria-hidden="true" />{word}</span>
                     <span className="min-w-0 flex-1 basis-56"><span className="block text-sm font-semibold text-black">{a.text}</span>{!a.open && <span className={quiet}>{a.where}</span>}</span>
-                    {a.open && <button type="button" onClick={() => onOpen(a.open!)} className={plainButton}>{a.open === 'errors' ? 'Open errors' : 'Open help desk'}</button>}
+                    {a.open && <button type="button" onClick={() => onOpen(a.open!)} className={plainButton}>{{ errors: 'Open errors', help: 'Open help desk', security: 'Open security' }[a.open]}</button>}
                   </li>
                 );
               })}

@@ -2,6 +2,7 @@ import { badgeIssuer, makeBadge, publicBadgeKey, readBadgeCertificate } from './
 import { readSiteStatus } from './src/utils/siteStatus';
 import { sendQueuedEmails } from './src/utils/emailQueue';
 import { PUBLIC_SITE_ORIGIN } from './src/utils/siteOrigin';
+import { noteSecurity } from './src/utils/securityEvents';
 import { answerParentRequest, runParentRules } from './src/utils/parentRequests';
 import { watchSite } from './src/utils/siteAlerts';
 import type { AlertMemory } from './src/utils/siteAlerts';
@@ -613,6 +614,9 @@ export async function handleWorkerRequest(
           })
         );
       }
+
+      // For the Monitoring Centre. The sign-in never waits long for it and never fails because of it.
+      await noteSecurity(env, { action, outcome, identifierHash, reason: result.reason, verifiedUid, country: request.cf?.country });
 
       return jsonResponse(
         { ok: result.allowed, ...result },
