@@ -4,7 +4,7 @@ import { REFUND_RULE } from '../../services/fitness/refundRule';
 /** Sportech Fitness, piece F17a: its parts of the Privacy Policy and the Terms. Shown only to people who can open Fitness. */
 export const FitnessPrivacyText: React.FC = () => (
   <>
-    <h3 className="text-base font-bold text-slate-950">8. Sportech Fitness</h3>
+    <h3 className="text-base font-bold text-slate-950">9. Sportech Fitness</h3>
     <p>
       <strong className="text-slate-950">Health questions.</strong> Before the first training we ask 7 questions about health.
       The answers stay on the screen of your phone or computer: we do not receive or save them. We keep only the date when the

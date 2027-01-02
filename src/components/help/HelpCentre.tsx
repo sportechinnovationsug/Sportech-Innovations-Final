@@ -1,3 +1,4 @@
+import { useSearchCount } from '../../utils/useCounter';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle, ArrowLeft, BookOpen, Briefcase, ChevronRight, Dumbbell, GraduationCap, LifeBuoy, MessageCircleQuestion, Mic, Search,
@@ -111,6 +112,7 @@ export const HelpCentre: React.FC<Props> = ({ page, service, showFitness, onGo, 
 
   const results = useMemo(() => searchHelp(query, faqs, showFitness), [query, faqs, showFitness]);
   const searching = query.trim().length > 1;
+  useSearchCount('help', query, results.articles.length + results.faqs.length);
   const isContact = page === 'contact' || page.startsWith('contact-');
   const groups = faqGroups(showFitness);
   const allowed = <T,>(found: T | undefined, about: HelpTopicId | undefined) => (about && mayRead(about, showFitness) ? found : undefined);

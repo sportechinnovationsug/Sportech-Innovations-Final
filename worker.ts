@@ -2,6 +2,7 @@ import { badgeIssuer, makeBadge, publicBadgeKey, readBadgeCertificate } from './
 import { readSiteStatus } from './src/utils/siteStatus';
 import { sendQueuedEmails } from './src/utils/emailQueue';
 import { PUBLIC_SITE_ORIGIN } from './src/utils/siteOrigin';
+import { saveCounters } from './src/utils/appUseServer';
 import { noteSecurity } from './src/utils/securityEvents';
 import { answerParentRequest, runParentRules } from './src/utils/parentRequests';
 import { watchSite } from './src/utils/siteAlerts';
@@ -397,6 +398,20 @@ export async function handleWorkerRequest(
     }
 
     // Client error & problem telemetry endpoint -> captured in Cloudflare Workers Observability Logs
+    // Counters of how the application is used (Monitoring Centre). Nothing about the visitor is passed on.
+    if (url.pathname === '/api/use') {
+      if (request.method !== 'POST') return jsonResponse({ ok: false, error: 'Method not allowed' }, 405, allowedOrigin, { Allow: 'POST' });
+      const originCheck = validateApiOriginAndCsrf({ method: 'POST', headers: request.headers, requestOrigin: url.origin, extraTrustedOrigins: extraOrigins, requireJsonOnMutation: true });
+      if (!originCheck.ok) return jsonResponse({ ok: false, error: originCheck.error }, originCheck.status, null);
+      // Many phones in Uganda share one address, so the limit is generous.
+      const rate = await checkRate(env.RL_GENERAL, { ip: resolveWorkerClientIp(request), route: 'use', limit: 120, windowMs: 60_000 });
+      if (!rate.allowed) return jsonResponse({ ok: false, error: 'Too many requests.' }, 429, allowedOrigin, { 'Retry-After': String(Math.max(1, rate.retryAfterSeconds)) });
+      const parsed = parseAndValidateJsonText(await request.text(), { maxBytes: 8192, maxDepth: 4, maxKeys: 130, maxStringLength: 120 });
+      if (!parsed.ok) return jsonResponse({ ok: false, error: parsed.error }, parsed.status, allowedOrigin);
+      await saveCounters(env, parsed.data);
+      return jsonResponse({ ok: true }, 200, allowedOrigin);
+    }
+
     if (url.pathname === '/api/error-report') {
       if (request.method === 'OPTIONS') {
         const originCheck = validateApiOriginAndCsrf({

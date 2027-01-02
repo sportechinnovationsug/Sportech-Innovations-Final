@@ -1,3 +1,4 @@
+import { useSearchCount } from '../utils/useCounter';
 import { searchFields, smartFilter } from '../utils/smartSearch';
 import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
 import { ReadMore } from '../components/common/ReadMore';
@@ -502,6 +503,7 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
       return true;
     });
   }, [baseFilteredTalks, streamMode, podcastFormatFilter, episodeSearch]);
+  useSearchCount('podcast', episodeSearch, visibleTalks.length, baseFilteredTalks.length > 0);
 
   // While somebody searches, one list with the best episode first.
   const groupBy = chosenGroupBy ?? (episodeSearch.trim() ? 'none' : null) ?? defaultEpisodeGrouping(

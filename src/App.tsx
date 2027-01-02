@@ -1,3 +1,5 @@
+import { pageKey } from './utils/appUse';
+import { allowCounting, countPage, countStep } from './utils/useCounter';
 import { useCallback, useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { startTextMotion } from './utils/textMotion';
 import { NOTIFICATION_NAVIGATE_EVENT } from './components/common/NotificationBell';
@@ -1162,6 +1164,16 @@ function AppContent() {
     setMeta('meta[property="og:title"]', nextTitle);
     setMeta('meta[property="og:description"]', nextDesc);
   }, [currentView, selectedCourse, activePlatform, verifyCertId, canOpenFitness]);
+
+  // How the application is used, in numbers only (src/utils/useCounter.ts). The staff is not counted.
+  useEffect(() => allowCounting(authLoading ? null : !isAdmin && !isEducator), [authLoading, isAdmin, isEducator]);
+  const countedPage = pageKey(currentView, activePlatform, selectedCourse?.id);
+  useEffect(() => {
+    if (!countedPage) return;
+    countPage(countedPage);
+    if (countedPage.startsWith('course:')) countStep('course_open');
+  }, [countedPage]);
+  useEffect(() => { if (authModalOpen) countStep('join_open'); }, [authModalOpen]);
 
   // Anyone without the right to open Fitness lands on the start page instead.
   useEffect(() => {

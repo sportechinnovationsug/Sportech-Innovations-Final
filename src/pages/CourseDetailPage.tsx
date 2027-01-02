@@ -1,3 +1,4 @@
+import { countStep } from '../utils/useCounter';
 import { placementLines } from '../utils/educationLevels';
 import { normalizeSpecLines } from '../utils/curriculumQuality';
 import React, { useEffect, useState } from 'react';
@@ -315,6 +316,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
   const payOnlineLabel = `Pay now online · ${resolveCoursePricing(course).ugxFormatted}`;
 
   const handleEnrol = async () => {
+    countStep('enrol_open');
     if (!user) {
       openAuthModal();
       return;
@@ -1430,6 +1432,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                 updatedEnrolment.paymentOrders?.some((o) => o.status === 'requested') ? updatedEnrolment : null
               );
             }
+            countStep('enrol_done');
             // A paid-course request shows the "Awaiting payment confirmation" notice instead.
             if (!updatedEnrolment || updatedEnrolment.status === 'active') setSuccessMsg(message);
             onEnrolSuccess();

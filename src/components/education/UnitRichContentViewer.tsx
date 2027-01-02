@@ -1,3 +1,4 @@
+import { countStep } from '../../utils/useCounter';
 import { orderedModules, partNumber, wordFor } from '../../utils/academicStructure';
 import { ReadMore } from '../common/ReadMore';
 import React, { useState, useEffect, useMemo } from 'react';
@@ -126,6 +127,7 @@ export const UnitRichContentViewer: React.FC<UnitRichContentViewerProps> = ({
     window.setTimeout(() => document.getElementById(`note-${part.id}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
   };
   const canDownload = useContentDownloads();
+  useEffect(() => { if (!isStaffView) countStep('lesson_open'); }, [isStaffView]);
   usePrintGuard(!canDownload);
   const [openPdf, setOpenPdf] = useState<{ parts: NotePart[]; isWholeTopic: boolean } | null>(null);
   const module = orderedModules(course).find((m) => m.id === lesson.moduleId);

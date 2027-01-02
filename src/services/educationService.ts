@@ -1,3 +1,4 @@
+import { countStep } from '../utils/useCounter';
 import { requestMark, waitingRequest, type CheckedRequest } from '../utils/modulePayment';
 import { courseInCategory, courseSubcategories } from '../utils/educationLevels';
 import { categoryInAcademy } from '../utils/categoryAcademies';
@@ -875,6 +876,7 @@ export const educationService = {
     const verifiedUid = assertAuthenticatedUidMatch(auth.currentUser?.uid, userId, 'update lesson progress');
     const progressId = `${verifiedUid}_${courseId}_${lessonId}`;
     const ref = doc(db, 'progress', progressId);
+    if (completed) countStep('lesson_done');
 
     try {
       const data = cleanFirestorePayload({

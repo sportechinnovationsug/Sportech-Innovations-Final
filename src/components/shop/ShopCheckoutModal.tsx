@@ -1,3 +1,4 @@
+import { countStep } from '../../utils/useCounter';
 import React, { useState, useEffect, useRef } from 'react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import {
@@ -193,6 +194,7 @@ export const ShopCheckoutModal: React.FC<ShopCheckoutModalProps> = ({
       };
 
       const placedOrder = await placeShopOrder(newOrder);
+      countStep('order_done');
       clearCart();
       setIsSubmitting(false);
       onOrderSuccess(placedOrder);

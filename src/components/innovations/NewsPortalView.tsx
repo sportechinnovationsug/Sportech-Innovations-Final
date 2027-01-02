@@ -1,3 +1,4 @@
+import { useSearchCount } from '../../utils/useCounter';
 import { searchFields, smartFilter } from '../../utils/smartSearch';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ReadMore } from '../common/ReadMore';
@@ -147,6 +148,7 @@ export const NewsPortalView: React.FC<NewsPortalViewProps> = ({
 
   const isFilteredView =
     selectedCategoryId !== 'all' || selectedTemplate !== 'all' || searchTerm.trim().length > 0;
+  useSearchCount('news', searchTerm, filteredArticles.length, publishedArticles.length > 0);
 
   // 3-Tier Editorial Salience Split
   const leadStory = useMemo(() => {
