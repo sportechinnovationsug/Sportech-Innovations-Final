@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Activity, Bug, RefreshCw, Users } from 'lucide-react';
+import { Activity, Bug, LifeBuoy, RefreshCw, Users } from 'lucide-react';
 import { monitoringService } from '../../services/monitoringService';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { MONITORING_NAME, type MonitorToday, type SiteCheck } from '../../utils/monitoring';
 import { ErrorsSection } from './ErrorsSection';
+import { HelpDeskSection } from './HelpDeskSection';
 import { PeopleSection } from './PeopleSection';
 import { TodaySection } from './TodaySection';
 import { Loading, plainButton, Problem, quiet, when } from './monitoringUi';
 
-const SECTIONS = [{ id: 'today', label: 'Today', icon: Activity }, { id: 'people', label: 'People', icon: Users }, { id: 'errors', label: 'Errors', icon: Bug }] as const;
+const SECTIONS = [{ id: 'today', label: 'Today', icon: Activity }, { id: 'help', label: 'Help desk', icon: LifeBuoy }, { id: 'people', label: 'People', icon: Users }, { id: 'errors', label: 'Errors', icon: Bug }] as const;
 type Section = (typeof SECTIONS)[number]['id'];
 const EVERY = 60_000;
 
@@ -35,6 +36,7 @@ export const MonitoringCentre: React.FC<{ switcher?: React.ReactNode }> = ({ swi
     const timer = setInterval(() => { if (!document.hidden) void look(); }, EVERY);
     return () => clearInterval(timer);
   }, [look]);
+  const waiting: Partial<Record<Section, number>> = { errors: today?.errors.open, help: today?.messages.waiting };
   const open = (id: Section) => { setSection(id); window.scrollTo({ top: 0 }); };
   const refresh = () => { setRefreshKey((n) => n + 1); void look(); };
   return (
@@ -47,19 +49,20 @@ export const MonitoringCentre: React.FC<{ switcher?: React.ReactNode }> = ({ swi
         </div>
         <button type="button" onClick={refresh} disabled={busy} className={plainButton}><RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />Check now</button>
       </header>
-      <nav aria-label="Monitoring sections" className="flex flex-wrap gap-1 border-b border-[#E3E5EA]">
+      <nav aria-label="Monitoring sections" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-1 sm:border-b sm:border-[#E3E5EA]">
         {SECTIONS.map(({ id, label, icon: Icon }) => (
-          <button key={id} type="button" aria-current={section === id ? 'page' : undefined} onClick={() => open(id)} className={`-mb-px inline-flex min-h-12 items-center gap-2 border-b-[3px] px-3 text-sm font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-[#245BFF] sm:px-4 ${section === id ? 'border-[#245BFF] text-[#1A46D6]' : 'border-transparent text-[#4A4B50] hover:text-black'}`}>
-            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />{label}{id === 'errors' && today && today.errors.open > 0 && <span className="tabular-nums">({today.errors.open})</span>}
+          <button key={id} type="button" aria-current={section === id ? 'page' : undefined} onClick={() => open(id)} className={`inline-flex min-h-12 items-center gap-2 px-3 text-sm font-semibold cursor-pointer focus-visible:outline-2 focus-visible:outline-[#245BFF] max-sm:rounded-xl max-sm:border sm:-mb-px sm:border-b-[3px] sm:px-4 ${section === id ? 'border-[#245BFF] text-[#1A46D6] max-sm:bg-[#E9EFFF]' : 'text-[#4A4B50] hover:text-black max-sm:border-[#E3E5EA] max-sm:bg-white sm:border-transparent'}`}>
+            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />{label}{waiting[id] ? <span className="tabular-nums">({waiting[id]})</span> : null}
           </button>
         ))}
       </nav>
       {section === 'today' && (
         <>
           {problem && <Problem text={problem} onRetry={look} />}
-          {today ? <TodaySection today={today} site={site} onOpenErrors={() => open('errors')} onOpenPeople={() => open('people')} /> : !problem && <Loading what="today" />}
+          {today ? <TodaySection today={today} site={site} onOpen={open} /> : !problem && <Loading what="today" />}
         </>
       )}
+      {section === 'help' && <HelpDeskSection refreshKey={`${refreshKey}-${today?.messages.waiting ?? 0}`} onChanged={look} />}
       {section === 'people' && <PeopleSection refreshKey={refreshKey} />}
       {section === 'errors' && <ErrorsSection refreshKey={refreshKey} onChanged={look} />}
     </div>

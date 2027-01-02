@@ -6,6 +6,7 @@ export const mainButton = `${button} bg-[#245BFF] text-white hover:bg-[#1A46D6]`
 export const plainButton = `${button} border border-[#CDD2DC] bg-white text-black hover:bg-[#F1F4FF]`;
 export const panel = 'rounded-2xl border border-[#E3E5EA] bg-white p-4 sm:p-6';
 export const panelTitle = 'text-lg font-bold text-black';
+export const field = 'block min-h-11 w-full rounded-xl border border-[#CDD2DC] bg-white px-3 py-2.5 text-base font-normal text-black placeholder-[#5E6168] focus:border-[#245BFF] focus:outline-none focus:ring-2 focus:ring-[#245BFF]/20 sm:text-sm';
 export const quiet = 'text-sm text-[#4A4B50]';
 
 /** One choice out of a few, as a row of buttons. */

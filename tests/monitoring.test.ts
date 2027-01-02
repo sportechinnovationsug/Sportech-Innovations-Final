@@ -5,7 +5,7 @@ import { allServices, canOpenMonitoring, MONITORING_PLATFORM, needsAttention, ro
 
 const admin = (assignedPlatforms: string[], status = 'active') => ({ uid: 'u1', email: 'a@example.com', emailVerified: true, role: 'admin', status, assignedPlatforms, isAdminFlag: true });
 const none = { waiting: 0, late: 0, oldest: null };
-const quiet: MonitorToday = { at: '2027-01-02T09:00:00Z', errors: { open: 0, serious: 0, today: 0 }, messages: none, questions: none, parents: none, payments: { stuck: 0, failed: 0, refunds: 0 }, emails: { stuck: 0, failed: 0 }, people: { total: 2, joined: 0, left: 0 } };
+const quiet: MonitorToday = { at: '2027-01-02T09:00:00Z', errors: { open: 0, serious: 0, today: 0 }, messages: { ...none, urgent: 0 }, questions: none, parents: none, payments: { stuck: 0, failed: 0, refunds: 0 }, emails: { stuck: 0, failed: 0 }, people: { total: 2, joined: 0, left: 0 } };
 const works = { database: true, signIn: true, recentErrors: 0 };
 
 test('only the super admin and the people named for it open the Monitoring Centre', () => {
@@ -25,7 +25,7 @@ test('"all services" never ticks monitoring by itself, and keeps it when it was 
 
 test('what needs attention: the most urgent first, and nothing when all is well', () => {
   assert.deepEqual(needsAttention(quiet, works), []);
-  const list = needsAttention({ ...quiet, errors: { open: 3, serious: 1, today: 1 }, messages: { waiting: 4, late: 1, oldest: null }, payments: { stuck: 0, failed: 1, refunds: 0 } }, { ...works, signIn: false });
+  const list = needsAttention({ ...quiet, errors: { open: 3, serious: 1, today: 1 }, messages: { waiting: 4, late: 1, urgent: 0, oldest: null }, payments: { stuck: 0, failed: 1, refunds: 0 } }, { ...works, signIn: false });
   assert.deepEqual(list.map((a) => a.urgency), ['urgent', 'urgent', 'urgent', 'late', 'waiting', 'waiting']);
   assert.equal(list[0].text, 'People cannot sign in');
   assert.ok(list.some((a) => a.text === '1 message has waited more than 2 working days') && list.some((a) => a.text === '3 messages are waiting for an answer'));

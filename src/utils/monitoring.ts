@@ -22,7 +22,7 @@ interface Waiting { waiting: number; late: number; oldest: string | null }
 export interface MonitorToday {
   at: string;
   errors: { open: number; serious: number; today: number };
-  messages: Waiting;
+  messages: Waiting & { urgent: number };
   questions: Waiting;
   parents: Waiting;
   payments: { stuck: number; failed: number; refunds: number };
@@ -33,7 +33,7 @@ export interface MonitorToday {
 export interface SiteCheck { database: boolean; signIn: boolean; recentErrors: number | null }
 
 export type Urgency = 'urgent' | 'late' | 'waiting';
-export interface Attention { id: string; urgency: Urgency; text: string; where: string; open?: 'errors' }
+export interface Attention { id: string; urgency: Urgency; text: string; where: string; open?: 'errors' | 'help' }
 
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -48,12 +48,14 @@ export function needsAttention(today: MonitorToday, site: SiteCheck | null): Att
   add(payments.stuck > 0, { id: 'pay-stuck', urgency: 'urgent', text: `${count(payments.stuck, 'payment has', 'payments have')} waited more than an hour`, where: 'Payments of the service' });
   add(emails.stuck + emails.failed > 0, { id: 'emails', urgency: 'urgent', text: `${count(emails.stuck + emails.failed, 'email has', 'emails have')} not gone out`, where: 'Tell the super admin now' });
   add(errors.serious > 0, { id: 'errors', urgency: 'urgent', text: `${count(errors.serious, 'serious error is', 'serious errors are')} not fixed`, where: 'Errors', open: 'errors' });
-  const queue = (id: string, q: Waiting, one: string, many: string, where: string) => {
-    add(q.late > 0, { id: `${id}-late`, urgency: 'late', text: `${count(q.late, `${one} has`, `${many} have`)} waited more than 2 working days`, where });
-    add(q.waiting - q.late > 0, { id, urgency: 'waiting', text: `${count(q.waiting - q.late, `${one} is`, `${many} are`)} waiting for an answer`, where });
+  const { messages } = today;
+  add(messages.urgent > 0, { id: 'messages-urgent', urgency: 'urgent', text: `${count(messages.urgent, 'urgent message is', 'urgent messages are')} waiting for an answer`, where: 'Help desk', open: 'help' });
+  const queue = (id: string, q: Waiting, one: string, many: string, where: string, open?: 'help') => {
+    add(q.late > 0, { id: `${id}-late`, urgency: 'late', text: `${count(q.late, `${one} has`, `${many} have`)} waited more than 2 working days`, where, open });
+    add(q.waiting - q.late > 0, { id, urgency: 'waiting', text: `${count(q.waiting - q.late, `${one} is`, `${many} are`)} waiting for an answer`, where, open });
   };
   queue('parents', today.parents, 'parent request', 'parent requests', 'Education, Educators');
-  queue('messages', today.messages, 'message', 'messages', 'Enquiries of the service');
+  queue('messages', { ...messages, waiting: messages.waiting - messages.urgent }, 'message', 'messages', 'Help desk', 'help');
   queue('questions', today.questions, 'question of a learner', 'questions of learners', 'Education, Learner questions');
   add(payments.refunds > 0, { id: 'refunds', urgency: 'waiting', text: `${count(payments.refunds, 'refund is', 'refunds are')} waiting`, where: 'Payments of the service' });
   add(errors.open - errors.serious > 0, { id: 'errors-small', urgency: 'waiting', text: `${count(errors.open - errors.serious, 'small error is', 'small errors are')} still open`, where: 'Errors', open: 'errors' });

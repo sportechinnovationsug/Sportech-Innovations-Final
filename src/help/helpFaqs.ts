@@ -28,7 +28,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       ['I forgot my password. What can I do?', 'Press “Forgot password?” when you sign in. We email you a link to choose a new one.', 'reset-password'],
       ['Is my information safe?', 'Your account is protected by your password, and you can add a code from your phone (2FA). We do not keep card numbers or mobile money PINs. The Privacy Policy explains what we keep.', 'my-data'],
       ['How do I delete my account?', 'In Profile and settings, under Security & 2FA. This cannot be undone.', 'delete-account'],
-      ['How do I reach a person at Sportech?', 'Press “Contact us” in this Help Centre. Our team answers by email.'],
+      ['How do I reach a person at Sportech?', 'Press “Contact us” in this Help Centre. Our team answers by email. To answer us, press “Write back” in that email.'],
     ]),
   },
   {
