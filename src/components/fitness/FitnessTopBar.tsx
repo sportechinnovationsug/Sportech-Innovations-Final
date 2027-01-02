@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Activity, ArrowRight, Building2, ChevronDown, ClipboardList, Compass, Dumbbell, GraduationCap, HelpCircle, Mic, ShieldCheck, ShoppingBag, Timer, UserPlus, X, type LucideIcon } from 'lucide-react';
+import { Activity, ArrowRight, Building2, ChevronDown, ClipboardList, Dumbbell, GraduationCap, HelpCircle, Mic, ShieldCheck, ShoppingBag, Timer, UserPlus, X, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useIsFitnessAdmin } from '../../hooks/useCanOpenFitness';
-import { buildFitnessSharePayload } from '../../utils/shareHelpers';
-import { ShareButton } from '../common/ShareButton';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from '../common/AccountMenuParts';
 import { NotificationBell } from '../common/NotificationBell';
 import {
@@ -11,6 +9,7 @@ import {
   topBarMenuLink, topBarMenuPanel, topBarMenuSection, topBarPhoneMenu, topBarPhoneMenuBody, topBarPhoneMenuClose,
   topBarPrimaryButton, topBarPhoneMenuHeader, topBarPhoneMenuRow, topBarPhoneMenuSection, topBarPhoneMenuTitle, topBarRow, topBarWrapper,
 } from '../common/topBarStyles';
+import { ExploreIcon } from '../common/ExploreIcon';
 import { HelpMenuPanel } from '../help/HelpMenu';
 import { SportechInnovationsLogo } from '../SportechInnovationsLogo';
 
@@ -88,7 +87,7 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
               <SportechInnovationsLogo variant="light" size="nav" format="rectangular" showBorder={false} onClick={go(nav.onInnovations)} ariaLabel="Sportech Innovations Home" />
               <div className="relative">
                 <button type="button" onClick={toggle('explore')} aria-expanded={menu === 'explore'} aria-label="Explore" className={topBarMenuButton(menu === 'explore')}>
-                  <Compass className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+                  <ExploreIcon />
                   <span className="hidden sm:inline">Explore</span>
                   <ChevronDown className={`hidden h-3.5 w-3.5 shrink-0 transition-transform sm:block ${menu === 'explore' ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
@@ -110,7 +109,6 @@ export const FitnessTopBar: React.FC<{ nav: FitnessNavigation; onProgrammes: () 
             </div>
 
             <div className="flex shrink-0 items-center gap-0.5 min-[360px]:gap-1 min-[414px]:gap-1.5 sm:gap-2 lg:gap-2.5">
-              <ShareButton payload={buildFitnessSharePayload()} variant="topbar" title="Share Sportech Fitness" />
               <div className="relative">
                 <button type="button" onClick={toggle('help')} aria-expanded={menu === 'help'} aria-label="Help" className={`inline-flex ${topBarGhostButton}`}>
                   <HelpCircle className="h-[18px] w-[18px]" aria-hidden="true" /><span className="hidden lg:inline">Help</span>

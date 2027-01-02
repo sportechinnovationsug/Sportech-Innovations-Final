@@ -156,6 +156,7 @@ import {
   topBarMenuPanel,
   topBarMenuLink,
 } from '../components/common/topBarStyles';
+import { ExploreIcon } from '../components/common/ExploreIcon';
 
 const EPISODE_FIELDS = searchFields<SportechTalk>(
   [10, (t) => t.title], [6, (t) => [t.speakerName, t.seriesName]], [5, (t) => [t.topicTheme, t.sportTopic, t.tags, t.podcastCategory, t.language]],
@@ -1530,8 +1531,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
                 aria-label="Explore"
                 className={`min-[414px]:ml-0.5 sm:ml-1 ${topBarMenuButton(exploreOpen)}`}
               >
-                <Compass className="w-[18px] h-[18px] shrink-0" />
-                {/* Phones show the compass only, so the top bar fits without overlapping */}
+                <ExploreIcon />
+                {/* Phones show the three lines only, so the top bar fits without overlapping */}
                 <span className="hidden sm:inline">Explore</span>
                 <ChevronDown
                   className={`hidden sm:block w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-200 shrink-0 ${
@@ -1541,13 +1542,8 @@ export const SportechTalksPage: React.FC<SportechTalksPageProps> = ({
               </button>
             </div>
 
-            {/* Right Zone: Share + Quick Utilities + Help Desk + Auth/Account (Matches Sportech Education) */}
+            {/* Right Zone: Quick Utilities + Help Desk + Auth/Account (Matches Sportech Education) */}
             <div className="flex items-center gap-0.5 min-[360px]:gap-1 min-[414px]:gap-1.5 sm:gap-2 lg:gap-2.5 shrink-0">
-              <ShareButton
-                payload={portalSharePayload}
-                variant="topbar"
-                title="Share Sportech Podcast"
-              />
 
               {onOpenEnquiryModal && (
                 <button

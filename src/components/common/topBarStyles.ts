@@ -57,7 +57,7 @@ export const topBarBadge =
 
 /** Search field inside the bar (wide screens). */
 export const topBarSearchInput =
-  'w-full min-h-11 pl-10 pr-20 bg-white border border-[#CDD2DC] hover:border-[#245BFF] rounded-[12px] text-sm text-black placeholder-[#5E6168] focus:outline-none focus:ring-2 focus:ring-[#245BFF] transition-colors';
+  'w-full min-h-11 pl-10 pr-20 placeholder-shown:pr-11 bg-white border border-[#CDD2DC] hover:border-[#245BFF] rounded-[12px] text-sm text-black placeholder-[#5E6168] focus:outline-none focus:ring-2 focus:ring-[#245BFF] transition-colors';
 
 /** Search submit button inside the field. */
 export const topBarSearchSubmit =

@@ -82,6 +82,7 @@ import {
   topBarMenuPanel,
   topBarMenuLink,
 } from './common/topBarStyles';
+import { ExploreIcon } from './common/ExploreIcon';
 import { SportIcon } from './SportIcon';
 import type { AdminTab } from '../pages/AdminPage';
 
@@ -607,8 +608,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
               aria-label="Explore"
               className={`min-[414px]:ml-0.5 sm:ml-1 ${topBarMenuButton(exploreOpen)}`}
             >
-              <Compass className="w-4 h-4 shrink-0" />
-              {/* Narrow phones show the compass only, so the top bar fits without overlapping */}
+              <ExploreIcon />
+              {/* Narrow phones show the three lines only, so the top bar fits without overlapping */}
               <span className="hidden sm:inline">Explore</span>
               <ChevronDown
                 className={`hidden sm:block w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform duration-200 shrink-0 ${
