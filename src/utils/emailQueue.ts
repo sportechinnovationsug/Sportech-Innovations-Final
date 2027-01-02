@@ -1,4 +1,6 @@
 /** Sends the waiting emails about orders, courses, Fitness, parents and questions (tasks 10.6b, 10.5b, 10.7b, Fitness F16a). Runs on the server's timer. */
+import { ownerLeakEmail, ownerWeekEmail } from './weekEmail';
+import type { WeekEmailData } from './weekEmail';
 import { accountNoticeEmail, childGrownEmail, courseEmail, deskAlertEmail, fitnessEmail, orderEmail, ownerCourseEmail, ownerFitnessEmail, ownerOrderEmail, ownerParentEmail, ownerPauseEmail, ownerQuestionEmail, ownerSecurityEmail, parentEmail, questionAnswerEmail, questionReceivedEmail } from './emailTemplates';
 import type { CourseEmailData, EmailMessage, FitnessEmailData, FitnessEmailKind, HelpDeskEmailData, OrderEmailData, OrderEmailKind, ParentEmailData, QuestionEmailData, SecurityEmailData } from './emailTemplates';
 import { SUPER_ADMIN_EMAIL } from './rbac';
@@ -17,7 +19,7 @@ interface QueuedEmail {
   id: string;
   kind: string;
   to_email: string | null;
-  details: OrderEmailData & CourseEmailData & ParentEmailData & QuestionEmailData & FitnessEmailData & HelpDeskEmailData & SecurityEmailData;
+  details: OrderEmailData & CourseEmailData & ParentEmailData & QuestionEmailData & FitnessEmailData & HelpDeskEmailData & SecurityEmailData & WeekEmailData;
 }
 
 export const emailsConfigured = (env: EmailEnv): boolean =>
@@ -44,6 +46,10 @@ export function designFor(mail: Pick<QueuedEmail, 'kind' | 'details'>, site: str
       return accountNoticeEmail(mail.kind === 'account_paused', site);
     case 'owner_pause':
       return ownerPauseEmail(mail.details, site);
+    case 'owner_week':
+      return ownerWeekEmail(mail.details, site);
+    case 'owner_leak':
+      return ownerLeakEmail(mail.details, site);
     case 'owner_security':
       return ownerSecurityEmail(mail.details, site);
     case 'owner_parent':

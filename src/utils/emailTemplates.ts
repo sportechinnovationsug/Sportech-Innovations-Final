@@ -89,7 +89,7 @@ interface Layout {
   internal?: boolean;
 }
 
-function build(l: Layout): EmailMessage {
+export function build(l: Layout): EmailMessage {
   const p = (text: string) =>
     `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:${INK}">${escapeHtml(text)}</p>`;
   const rows = (l.rows || [])

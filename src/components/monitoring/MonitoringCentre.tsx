@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Activity, BarChart3, Bug, LifeBuoy, MessageSquareText, RefreshCw, ShieldAlert, Users } from 'lucide-react';
+import { Activity, BarChart3, Bug, ClipboardList, LifeBuoy, MessageSquareText, RefreshCw, ShieldAlert, Users } from 'lucide-react';
 import { monitoringService } from '../../services/monitoringService';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { MONITORING_NAME, type MonitorToday, type SiteCheck } from '../../utils/monitoring';
@@ -7,12 +7,13 @@ import { AppUseSection } from './AppUseSection';
 import { ErrorsSection } from './ErrorsSection';
 import { HelpDeskSection } from './HelpDeskSection';
 import { PeopleSection } from './PeopleSection';
+import { ReportsSection } from './ReportsSection';
 import { SecuritySection } from './SecuritySection';
 import { SurveysSection } from './SurveysSection';
 import { TodaySection } from './TodaySection';
 import { Loading, plainButton, Problem, quiet, when } from './monitoringUi';
 
-const SECTIONS = [{ id: 'today', label: 'Today', icon: Activity }, { id: 'help', label: 'Help desk', icon: LifeBuoy }, { id: 'people', label: 'People', icon: Users }, { id: 'use', label: 'App use', icon: BarChart3 }, { id: 'surveys', label: 'Surveys', icon: MessageSquareText }, { id: 'security', label: 'Security', icon: ShieldAlert }, { id: 'errors', label: 'Errors', icon: Bug }] as const;
+const SECTIONS = [{ id: 'today', label: 'Today', icon: Activity }, { id: 'help', label: 'Help desk', icon: LifeBuoy }, { id: 'people', label: 'People', icon: Users }, { id: 'use', label: 'App use', icon: BarChart3 }, { id: 'surveys', label: 'Surveys', icon: MessageSquareText }, { id: 'security', label: 'Security', icon: ShieldAlert }, { id: 'errors', label: 'Errors', icon: Bug }, { id: 'reports', label: 'Reports', icon: ClipboardList }] as const;
 type Section = (typeof SECTIONS)[number]['id'];
 const EVERY = 60_000;
 
@@ -71,6 +72,7 @@ export const MonitoringCentre: React.FC<{ switcher?: React.ReactNode }> = ({ swi
       {section === 'surveys' && <SurveysSection refreshKey={refreshKey} />}
       {section === 'security' && <SecuritySection refreshKey={refreshKey} onChanged={look} />}
       {section === 'errors' && <ErrorsSection refreshKey={refreshKey} onChanged={look} />}
+      {section === 'reports' && <ReportsSection refreshKey={refreshKey} site={site} />}
     </div>
   );
 };
