@@ -1,6 +1,6 @@
 /** Sends the waiting emails about orders, courses, Fitness, parents and questions (tasks 10.6b, 10.5b, 10.7b, Fitness F16a). Runs on the server's timer. */
-import { childGrownEmail, courseEmail, fitnessEmail, orderEmail, ownerCourseEmail, ownerFitnessEmail, ownerOrderEmail, ownerParentEmail, ownerQuestionEmail, parentEmail, questionReceivedEmail } from './emailTemplates';
-import type { CourseEmailData, EmailMessage, FitnessEmailData, FitnessEmailKind, OrderEmailData, OrderEmailKind, ParentEmailData, QuestionEmailData } from './emailTemplates';
+import { childGrownEmail, courseEmail, deskAlertEmail, fitnessEmail, orderEmail, ownerCourseEmail, ownerFitnessEmail, ownerOrderEmail, ownerParentEmail, ownerQuestionEmail, parentEmail, questionAnswerEmail, questionReceivedEmail } from './emailTemplates';
+import type { CourseEmailData, EmailMessage, FitnessEmailData, FitnessEmailKind, HelpDeskEmailData, OrderEmailData, OrderEmailKind, ParentEmailData, QuestionEmailData } from './emailTemplates';
 import { SUPER_ADMIN_EMAIL } from './rbac';
 import { PUBLIC_SITE_ORIGIN } from './siteOrigin';
 import { sendBatch } from './smtpClient';
@@ -17,7 +17,7 @@ interface QueuedEmail {
   id: string;
   kind: string;
   to_email: string | null;
-  details: OrderEmailData & CourseEmailData & ParentEmailData & QuestionEmailData & FitnessEmailData;
+  details: OrderEmailData & CourseEmailData & ParentEmailData & QuestionEmailData & FitnessEmailData & HelpDeskEmailData;
 }
 
 export const emailsConfigured = (env: EmailEnv): boolean =>
@@ -35,6 +35,10 @@ export function designFor(mail: Pick<QueuedEmail, 'kind' | 'details'>, site: str
       return ownerQuestionEmail(mail.details, site);
     case 'question_received':
       return questionReceivedEmail(site);
+    case 'question_answer':
+      return questionAnswerEmail(mail.details, site);
+    case 'desk_alert':
+      return deskAlertEmail(mail.details, site);
     case 'owner_parent':
       return ownerParentEmail(site);
     case 'parent_ask':

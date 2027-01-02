@@ -23,6 +23,7 @@ export const HelpCentreHost: React.FC<{ service: HelpService; showFitness: boole
     if (readPage() !== next) {
       const url = new URL(window.location.href);
       url.searchParams.set('help', next);
+      url.searchParams.delete('case');
       window.history.pushState({ ...(window.history.state || {}), helpDepth: depth() + 1 }, '', url.toString());
     }
     setPage(next);
@@ -55,6 +56,7 @@ export const HelpCentreHost: React.FC<{ service: HelpService; showFitness: boole
       const url = new URL(window.location.href);
       if (url.searchParams.has('help')) {
         url.searchParams.delete('help');
+        url.searchParams.delete('case');
         window.history.replaceState(window.history.state, '', url.toString());
       }
       setPage(null);

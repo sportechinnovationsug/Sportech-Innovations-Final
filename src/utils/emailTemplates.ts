@@ -316,7 +316,7 @@ export function ownerQuestionEmail(q: QuestionEmailData, site: string): EmailMes
       heading: 'Please read a message about safety or privacy',
       paragraphs: [
         'Someone wrote to Sportech and chose “Safety and privacy”. A person may need help, so please read it as soon as you can.',
-        'To protect people, the message is not in this email. Sign in as administrator, open the admin page and choose Enquiries.',
+        'To protect people, the message is not in this email. Sign in as administrator and choose Monitoring Centre, then Help desk.',
         ...more,
       ],
       button,
@@ -331,7 +331,7 @@ export function ownerQuestionEmail(q: QuestionEmailData, site: string): EmailMes
       subject: `New question: ${line(q.subject, 110) || 'no subject'}`,
       heading: 'Someone wrote to you',
       paragraphs: [
-        'Press Reply to answer. Your answer goes to the address below. Then mark the question as “Responded” under Enquiries in the admin page.',
+        'The best way to answer is in the admin page: choose Monitoring Centre, then Help desk. There your team sees it too. You can also press Reply; then mark the question as “Responded” under Enquiries.',
         'The text was typed by a visitor, so be careful with links in it, and never send a password or PIN.',
         ...more,
       ],
@@ -358,6 +358,47 @@ export function questionReceivedEmail(site: string): EmailMessage {
     ],
     button: { label: 'Open the Help Centre', url: `${site}/?help=home` },
     reason: 'You received this email because someone used this address in a form on our website. If that was not you, you can ignore it.',
+  });
+}
+
+export interface HelpDeskEmailData {
+  name?: string;
+  answer?: string;
+  number?: number;
+  /** The private key of the conversation. */
+  writeBack?: string;
+  urgent?: boolean;
+  /** The message was given to the person who gets this email. */
+  yours?: boolean;
+}
+
+/** An answer of the help desk. Written by a person of the team, for the person who asked. */
+export function questionAnswerEmail(a: HelpDeskEmailData, site: string): EmailMessage | null {
+  const answer = lines(a.answer, 4000);
+  if (!answer || !/^[a-f0-9]{64}$/.test(a.writeBack || '')) return null;
+  return build({
+    service: 'Sportech Innovations',
+    subject: `Our answer to your message (number ${Number(a.number) || 0})`,
+    heading: 'Our answer to your message',
+    paragraphs: [`Hello ${firstName(a.name || '')}, thank you for writing to Sportech. This is our answer:`],
+    message: answer,
+    button: { label: 'Write back', url: `${site}/?help=write-back&case=${a.writeBack}` },
+    reason: 'Do you want to answer? Press “Write back”, so that the same team reads it. Sportech never asks for your password or your mobile money PIN. You received this email because this address was used in a form on our website.',
+    internal: true,
+  });
+}
+
+/** For the team of the help desk: something waits. Not a word of the message is in it. */
+export function deskAlertEmail(a: HelpDeskEmailData, site: string): EmailMessage {
+  const about = `Message number ${Number(a.number) || 0}`;
+  return build({
+    service: 'Monitoring Centre',
+    subject: a.urgent ? `Urgent: ${about.toLowerCase()} is waiting in the help desk` : `${about} is waiting in the help desk`,
+    heading: a.urgent ? 'An urgent message is waiting' : 'A message is waiting',
+    paragraphs: [`${about} ${a.yours ? 'is with you' : 'is not with anybody yet'} and waits for an answer.`, 'To protect people, the message is not in this email. Sign in as administrator and choose Monitoring Centre, then Help desk.'],
+    button: { label: 'Open the website', url: `${site}/?section=sportech-education` },
+    reason: 'You received this email because you work in the Monitoring Centre of Sportech.',
+    internal: true,
   });
 }
 

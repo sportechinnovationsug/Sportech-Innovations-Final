@@ -12,7 +12,9 @@ import {
 } from '../../help/helpContent';
 import { faqGroups } from '../../help/helpFaqs';
 import { searchHelp, type ShopFaq } from '../../help/helpSearch';
+import { WRITE_BACK_PAGE } from '../../services/helpCaseService';
 import { HelpContactForm } from './HelpContactForm';
+import { WriteBackForm } from './WriteBackForm';
 
 const TOPIC_ICONS: Record<HelpTopicId, React.ComponentType<{ className?: string }>> = {
   account: UserRound, learning: GraduationCap, shop: ShoppingBag, payments: Wallet, podcast: Mic,
@@ -64,7 +66,7 @@ const Block: React.FC<{ block: HelpBlock }> = ({ block }) => {
 };
 
 interface Props {
-  /** home, topic-…, faq, faq-…, contact, contact-…, or the id of an answer. */
+  /** home, topic-…, faq, faq-…, contact, contact-…, write-back, or the id of an answer. */
   page: string;
   service: HelpService;
   /** False until Fitness opens: its answers do not exist for visitors. */
@@ -117,7 +119,8 @@ export const HelpCentre: React.FC<Props> = ({ page, service, showFitness, onGo, 
   const foundTopic = page.startsWith('topic-') ? findTopic(page.slice(6)) : undefined;
   const topic = allowed(foundTopic, foundTopic?.id);
   const faqGroup = page === 'faq' ? groups[0] : page.startsWith('faq-') ? groups.find((g) => g.id === page.slice(4)) : undefined;
-  const isHome = !isContact && !article && !topic && !faqGroup;
+  const isWriteBack = page === WRITE_BACK_PAGE;
+  const isHome = !isContact && !isWriteBack && !article && !topic && !faqGroup;
   const topics = HELP_TOPICS.filter((t) => mayRead(t.id, showFitness)).sort((a, b) => Number(b.id === FIRST_TOPIC[service]) - Number(a.id === FIRST_TOPIC[service]));
 
   const row = (raw: HelpArticle) => {
@@ -157,7 +160,7 @@ export const HelpCentre: React.FC<Props> = ({ page, service, showFitness, onGo, 
 
   const contactAbout = isContact ? page.slice(8) : '';
   const contactTopic = findTopic(contactAbout.replace(/^topic-/, ''))?.id || FIRST_TOPIC[service];
-  const title = isContact ? 'Contact us' : article?.title || topic?.title || (faqGroup ? 'Frequently asked questions' : '') || 'How can we help?';
+  const title = isContact ? 'Contact us' : isWriteBack ? 'Write back to our team' : article?.title || topic?.title || (faqGroup ? 'Frequently asked questions' : '') || 'How can we help?';
 
   return (
     <div ref={box} role="dialog" aria-modal="true" aria-label="Help Centre" className="fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-[#F7F7F2] text-black">
@@ -181,7 +184,7 @@ export const HelpCentre: React.FC<Props> = ({ page, service, showFitness, onGo, 
           )}
           <h1 ref={heading} tabIndex={-1} data-autofocus className={`outline-none ${isHome ? 'scoreboard-section !text-white' : 'text-[24px] font-bold leading-tight sm:text-[30px]'}`}>{title}</h1>
           {isHome && <p className="mt-2.5 text-[15px] text-[#C9CAC4]">Answers for Education, Podcast, Shop{showFitness ? ', Fitness' : ''} and your account.</p>}
-          {!isContact && (
+          {!isContact && !isWriteBack && (
             <div className="relative mt-5" role="search">
               <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5E6168]" aria-hidden="true" />
               <input type="text" inputMode="search" enterKeyHint="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search the Help Centre" placeholder="Search, for example: cancel order" className="block h-[52px] w-full rounded-[14px] border border-[#C9CAC4] bg-white pl-12 pr-12 text-[16px] text-black placeholder:text-[#6B6E75] focus:border-[#245BFF] focus:outline-none focus:ring-[3px] focus:ring-[#245BFF]/40" />
@@ -204,6 +207,8 @@ export const HelpCentre: React.FC<Props> = ({ page, service, showFitness, onGo, 
           </>
         ) : isContact ? (
           <HelpContactForm key={page} showFitness={showFitness} topic={contactTopic} aboutId={contactAbout} />
+        ) : isWriteBack ? (
+          <WriteBackForm onContact={() => onGo('contact')} />
         ) : article ? (
           <>
             <article className={`${card} space-y-4 p-5 text-[16px] leading-relaxed text-[#3A3B40] sm:p-8`}>
