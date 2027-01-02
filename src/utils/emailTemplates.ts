@@ -80,6 +80,8 @@ interface Layout {
   /** A longer text somebody wrote, shown in a box with its line breaks. */
   message?: string;
   button: { label: string; url: string };
+  /** A second, quieter link under the button. */
+  link?: { label: string; url: string };
   reason: string;
   /** Emails to Sportech itself: no "reply to this email". */
   internal?: boolean;
@@ -113,7 +115,8 @@ ${l.paragraphs.map(p).join('\n')}
 ${rows ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;border-bottom:1px solid ${LINE}">${rows}</table>` : ''}
 ${details}
 ${l.message ? `<p style="margin:0 0 6px;font-size:13px;color:${GREY}">Message</p><div style="margin:0 0 18px;padding:14px 16px;background:#F5F5F0;border-radius:12px;font-size:16px;line-height:1.55;color:${INK};white-space:pre-line;word-break:break-word">${escapeHtml(l.message)}</div>` : ''}
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0 4px"><tr><td style="background:${BLUE};border-radius:12px"><a href="${escapeHtml(l.button.url)}" style="display:inline-block;padding:13px 22px;font-size:16px;font-weight:600;color:#FFFFFF;text-decoration:none">${escapeHtml(l.button.label)}</a></td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:16px 0 4px"><tr><td style="background:${BLUE};border-radius:12px"><a href="${escapeHtml(l.button.url)}" style="display:inline-block;padding:13px 22px;font-size:16px;font-weight:600;color:#FFFFFF;text-decoration:none">${escapeHtml(l.button.label)}</a></td></tr></table>${l.link ? `
+<p style="margin:16px 0 0;font-size:15px;line-height:1.5"><a href="${escapeHtml(l.link.url)}" style="color:${BLUE};font-weight:600">${escapeHtml(l.link.label)}</a></p>` : ''}
 </td></tr>
 <tr><td style="padding:16px 24px 20px;border-top:1px solid ${LINE};font-size:13px;line-height:1.5;color:${GREY}">${escapeHtml(l.reason)}<br>${l.internal ? '' : 'Questions? Reply to this email.<br>'}Sportech Innovations, Kampala, Uganda</td></tr>
 </table></td></tr></table>
@@ -128,6 +131,7 @@ ${l.message ? `<p style="margin:0 0 6px;font-size:13px;color:${GREY}">Message</p
     ...(l.details?.length ? [''] : []),
     ...(l.message ? ['Message:', l.message, ''] : []),
     `${l.button.label}: ${l.button.url}`,
+    ...(l.link ? [`${l.link.label}: ${l.link.url}`] : []),
     '',
     l.reason,
     ...(l.internal ? [] : ['Questions? Reply to this email.']),
@@ -367,6 +371,8 @@ export interface HelpDeskEmailData {
   number?: number;
   /** The private key of the conversation. */
   writeBack?: string;
+  /** The survey about our help is on. */
+  rate?: boolean;
   urgent?: boolean;
   /** The message was given to the person who gets this email. */
   yours?: boolean;
@@ -383,6 +389,7 @@ export function questionAnswerEmail(a: HelpDeskEmailData, site: string): EmailMe
     paragraphs: [`Hello ${firstName(a.name || '')}, thank you for writing to Sportech. This is our answer:`],
     message: answer,
     button: { label: 'Write back', url: `${site}/?help=write-back&case=${a.writeBack}` },
+    ...(a.rate ? { link: { label: 'Did we help you? Tell us in one minute', url: `${site}/?survey=${a.writeBack}` } } : {}),
     reason: 'Do you want to answer? Press “Write back”, so that the same team reads it. Sportech never asks for your password or your mobile money PIN. You received this email because this address was used in a form on our website.',
     internal: true,
   });

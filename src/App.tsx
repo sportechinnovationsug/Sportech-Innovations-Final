@@ -99,6 +99,8 @@ import {
   Clock,
 } from 'lucide-react';
 import { HelpCentreHost } from './components/help/HelpCentreHost';
+import { SurveyHost } from './components/surveys/SurveyHost';
+import { CALM_VIEWS } from './utils/surveys';
 import type { HelpAction } from './help/helpContent';
 import { CertificateVerificationPage } from './components/education/CertificateVerificationPage';
 import { normalizeCertificateId } from './utils/certificateConfig';
@@ -2420,6 +2422,8 @@ function AppContent() {
         showFitness={canOpenFitness}
         onAction={handleHelpAction}
       />
+
+      <SurveyHost userId={user?.uid} calm={CALM_VIEWS.includes(currentView)} />
 
       <AppAccessGateModal
         isOpen={accessGateModalOpen}

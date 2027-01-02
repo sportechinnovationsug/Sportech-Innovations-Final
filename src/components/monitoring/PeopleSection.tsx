@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { monitoringService } from '../../services/monitoringService';
 import { roundTop, stepName, type MonitorPeople, type PeopleStep, type PeopleUnit } from '../../utils/monitoring';
 import { getReadableErrorMessage } from '../../firebase/errors';
-import { Choice, Loading, panel, panelTitle, Problem, quiet } from './monitoringUi';
+import { Choice, Loading, panel, panelTitle, Problem, quiet, plainButton } from './monitoringUi';
 
 const UNITS = [{ id: 'day', label: 'By day' }, { id: 'month', label: 'By month' }, { id: 'year', label: 'By year' }] as const;
 const SPAN: Record<PeopleUnit, string> = { day: 'the last 30 days', month: 'the last 12 months', year: 'the last 5 years' };
@@ -51,7 +51,7 @@ const PeopleChart: React.FC<{ steps: PeopleStep[]; unit: PeopleUnit }> = ({ step
   );
 };
 
-export const PeopleSection: React.FC<{ refreshKey: number }> = ({ refreshKey }) => {
+export const PeopleSection: React.FC<{ refreshKey: number; onSurveys: () => void }> = ({ refreshKey, onSurveys }) => {
   const [unit, setUnit] = useState<PeopleUnit>('day');
   const [data, setData] = useState<MonitorPeople | null>(null);
   const [problem, setProblem] = useState('');
@@ -91,6 +91,10 @@ export const PeopleSection: React.FC<{ refreshKey: number }> = ({ refreshKey }) 
           </table>
         </details>
         <p className={`mt-3 ${quiet}`}>A person leaves when the account is deleted. Accounts deleted before this page existed are not counted.</p>
+      </section>
+      <section className={`${panel} flex flex-wrap items-center justify-between gap-3`}>
+        <p className="text-sm text-black">Why do people leave? Read what they say in <strong>Why are you leaving?</strong></p>
+        <button type="button" onClick={onSurveys} className={plainButton}>Open surveys</button>
       </section>
     </div>
   );

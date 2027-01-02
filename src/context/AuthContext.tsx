@@ -387,7 +387,8 @@ interface AuthContextType {
   unenrollMfaFactor: (factorUid: string) => Promise<void>;
   reauthenticateUser: (currentPassword?: string) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
-  deleteOwnAccount: (currentPassword?: string) => Promise<void>;
+  /** `why`: the answers to "Why are you leaving?", if any. */
+  deleteOwnAccount: (currentPassword?: string, why?: Record<string, unknown>) => Promise<void>;
   sessionWarningSecondsRemaining: number | null;
   extendSession: () => void;
   logoutReason: string | null;
@@ -2016,7 +2017,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     emitAuthSecurityEvent('password_changed', 'low', { uid: current.uid });
   };
 
-  const deleteOwnAccount = async (currentPassword?: string): Promise<void> => {
+  const deleteOwnAccount = async (currentPassword?: string, why?: Record<string, unknown>): Promise<void> => {
     const current = auth.currentUser;
     if (!current) {
       throw new Error('You must be signed in to delete your account.');
@@ -2043,7 +2044,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!isSuperAdmin) {
       await deleteDoc(doc(db, 'users', targetUid)).catch(() => {});
     }
-    await deleteUser(current);
+    await deleteUser(current, why);
 
     emitAuthSecurityEvent('account_deleted_by_user', 'medium', { uid: targetUid });
     scrubSensitiveAuthStorage(targetUid);
