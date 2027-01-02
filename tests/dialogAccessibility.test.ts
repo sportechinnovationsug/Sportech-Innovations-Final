@@ -14,6 +14,7 @@ const WINDOWS = [
   'src/components/AccountSettingsModal.tsx',
   'src/components/modals/PlatformChooserModal.tsx',
   'src/components/common/JoinServiceDialog.tsx',
+  'src/components/education/FreeEnrolDialog.tsx',
   'src/components/modals/LegalPolicyModal.tsx',
   'src/components/common/ShareContentModal.tsx',
   'src/components/shop/ShopCartDrawer.tsx',

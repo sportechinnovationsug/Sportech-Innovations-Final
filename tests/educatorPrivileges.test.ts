@@ -95,7 +95,8 @@ describe('Educator Course Access & Role Privileges', () => {
     assert.match(detailSrc, /!canViewContent && !isEducator && !isAdmin/);
     assert.match(detailSrc, /!canAccessThisUnit && !\(isEducator \|\| isAdmin\)/);
     assert.match(detailSrc, /isStaffView=\{Boolean\(isEducator \|\| isAdmin\)\}/);
-    assert.match(detailSrc, /\{user && !isEducator && !isAdmin && \(\s*<CourseUnitOrderModal/);
+    assert.match(detailSrc, /\{!isFreeCourse && user && !isEducator && !isAdmin && \(\s*<CourseUnitOrderModal/);
+    assert.match(detailSrc, /\{orderModalOpen && isFreeCourse && user && !isEducator && !isAdmin && \(\s*<FreeEnrolDialog/);
 
     const viewerSrc = readWorkspaceFile('src/components/education/UnitRichContentViewer.tsx');
     assert.match(viewerSrc, /isStaffView\?: boolean/);

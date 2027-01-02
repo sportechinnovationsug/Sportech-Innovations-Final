@@ -50,6 +50,7 @@ import { LiveLectureClassroomModal } from '../components/live/LiveLectureClassro
 import { formatCountdownUntil, formatScheduledDateTime } from '../utils/streamEmbed';
 import { UnitRichContentViewer } from '../components/education/UnitRichContentViewer';
 import { useJoinFirst } from '../components/common/JoinServiceDialog';
+import { FreeEnrolDialog } from '../components/education/FreeEnrolDialog';
 import { CourseUnitOrderModal } from '../components/education/CourseUnitOrderModal';
 import { ConfirmDialogModal } from '../components/ConfirmDialogModal';
 import { getCourseCoverImage } from '../utils/courseImages';
@@ -331,6 +332,25 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     openOrderModal('full', []);
   };
 
+  /** After an enrolment or a request for a paid course. */
+  const handleEnrolled = (updatedEnrolment: Enrolment | undefined, message: string) => {
+    if (updatedEnrolment) {
+      if (updatedEnrolment.status === 'active' || isTrialCourse(freeTrial, course.id)) {
+        // Reload: the database gives the lessons only after the enrolment.
+        setReloadKey((k) => k + 1);
+      }
+      if (updatedEnrolment.status === 'active') setActiveEnrolment(updatedEnrolment);
+      setIsEnrolled(updatedEnrolment.status === 'active');
+      setPendingPaymentRequest(
+        updatedEnrolment.paymentOrders?.some((o) => o.status === 'requested') ? updatedEnrolment : null
+      );
+    }
+    countStep('enrol_done');
+    // A paid-course request shows the "Awaiting payment confirmation" notice instead.
+    if (!updatedEnrolment || updatedEnrolment.status === 'active') setSuccessMsg(message);
+    onEnrolSuccess();
+  };
+
   const handleConfirmUnenrol = async () => {
     if (!user) return;
     setUnenrolling(true);
@@ -356,6 +376,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
   };
 
   const unitAllocations = resolveUnitFeeAllocations(course, lessons, rateData.ugxPerUsd);
+  const isFreeCourse = unitAllocations.coursePricing.isFree;
   const numberAt = (i: number) => (lessons[i] ? unitNumber(lessons[i].id, lessons, course) : String(i + 1));
   const accessInfo = getEnrolmentUnitAccess(activeEnrolment, lessons, hasCourseStaffPrivilege);
   const payable = payableModules(lessons, course);
@@ -797,7 +818,6 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
                 </div>
               ) : (
                 (() => {
-                  const isFreeCourse = resolveCoursePricing(course, rateData.ugxPerUsd).isFree;
                   const offerUnits = !isFreeCourse && lessons.length > 0;
                   const offersTrial = !isFreeCourse && isTrialCourse(freeTrial, course.id) && !pendingPaymentRequest;
                   const paidOffer = !isFreeCourse && !pendingPaymentRequest;
@@ -1418,8 +1438,19 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
 
       {joinDialog}
 
-      {/* Flexible Unit / Full-Course Order Modal (Learners Only) */}
-      {user && !isEducator && !isAdmin && (
+      {orderModalOpen && isFreeCourse && user && !isEducator && !isAdmin && (
+        <FreeEnrolDialog
+          course={course}
+          lessons={lessons}
+          userId={user.uid}
+          ugxPerUsd={rateData.ugxPerUsd}
+          onClose={() => setOrderModalOpen(false)}
+          onSuccess={handleEnrolled}
+        />
+      )}
+
+      {/* The order window of a paid course: single modules or the whole course (learners only) */}
+      {!isFreeCourse && user && !isEducator && !isAdmin && (
         <CourseUnitOrderModal
           isOpen={orderModalOpen}
           course={course}
@@ -1429,23 +1460,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
           initialMode={orderModalMode}
           preselectedUnitIds={orderPreselectedUnitIds}
           onClose={() => setOrderModalOpen(false)}
-          onSuccess={(updatedEnrolment, message) => {
-            if (updatedEnrolment) {
-              if (updatedEnrolment.status === 'active' || isTrialCourse(freeTrial, course.id)) {
-                // Reload: the database gives the lessons only after the enrolment.
-                setReloadKey((k) => k + 1);
-              }
-              if (updatedEnrolment.status === 'active') setActiveEnrolment(updatedEnrolment);
-              setIsEnrolled(updatedEnrolment.status === 'active');
-              setPendingPaymentRequest(
-                updatedEnrolment.paymentOrders?.some((o) => o.status === 'requested') ? updatedEnrolment : null
-              );
-            }
-            countStep('enrol_done');
-            // A paid-course request shows the "Awaiting payment confirmation" notice instead.
-            if (!updatedEnrolment || updatedEnrolment.status === 'active') setSuccessMsg(message);
-            onEnrolSuccess();
-          }}
+          onSuccess={handleEnrolled}
         />
       )}
 
