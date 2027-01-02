@@ -130,6 +130,8 @@ import {
   getCachedSiteContent,
   resolveInnovationsImage,
 } from '../utils/siteContent';
+import { MonitoringCentre } from '../components/monitoring/MonitoringCentre';
+import { canOpenMonitoring, MONITORING_NAME, MONITORING_PLATFORM } from '../utils/monitoring';
 import { FitnessAdminTab } from '../components/admin/FitnessAdminTab';
 import { SportechFitnessLogo } from '../components/fitness/SportechFitnessLogo';
 import { LogosSlogansAdminTab } from '../components/admin/LogosSlogansAdminTab';
@@ -162,7 +164,7 @@ import {
   STANDARD_SEMESTERS,
 } from '../utils/academicStructure';
 
-export type AdminTab = 'approvals' | 'admin-accounts' | 'educator-courses' | 'materials' | 'grading' | 'courses' | 'categories' | 'sports' | 'educators' | 'password-security' | 'logos-slogans' | 'partner-logos' | 'sport-logos' | 'service-carousels' | 'page-editor' | 'innovations-cms' | 'company-cms' | 'news-cms' | 'podcast-cms' | 'shop-admin' | 'fitness-admin' | 'platform-service-admin' | 'enquiries' | 'interactions' | 'suggestions' | 'enrolments' | 'certificates' | 'progress-reports' | 'live-lectures' | 'sportech-talks' | 'error-reports' | 'documentation' | 'overview';
+export type AdminTab = 'approvals' | 'admin-accounts' | 'educator-courses' | 'materials' | 'grading' | 'courses' | 'categories' | 'sports' | 'educators' | 'password-security' | 'logos-slogans' | 'partner-logos' | 'sport-logos' | 'service-carousels' | 'page-editor' | 'innovations-cms' | 'company-cms' | 'news-cms' | 'podcast-cms' | 'shop-admin' | 'fitness-admin' | 'monitoring' | 'platform-service-admin' | 'enquiries' | 'interactions' | 'suggestions' | 'enrolments' | 'certificates' | 'progress-reports' | 'live-lectures' | 'sportech-talks' | 'error-reports' | 'documentation' | 'overview';
 
 export const LEAD_INSTRUCTOR_ROLES = [
   'Course Lead Instructor',
@@ -250,6 +252,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
   const canPurgeDb = canManageSystemPurge(rbacCtx);
   const canAccessEducationAdmin = isEducator || hasPlatformAdminAccess(rbacCtx, 'sportech-education');
   const canAccessInnovationsAdmin = hasPlatformAdminAccess(rbacCtx, 'sportech-innovations');
+  const mayMonitor = canOpenMonitoring(rbacCtx);
 
   // Active Admin Service Workspace (Code Academy, Athlete Education, Coach Education, or All)
   const [selectedAdminService, setSelectedAdminService] = useState<ServiceId | 'all'>(() => {
@@ -794,8 +797,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           serviceItem: svc,
         });
       });
+    if (mayMonitor) base.push({ id: MONITORING_PLATFORM, label: MONITORING_NAME, subtitle: 'Health, people and errors of the whole application' });
     return base;
-  }, [innovationsServices]);
+  }, [innovationsServices, mayMonitor]);
 
   const allowedAdminPlatforms = useMemo(() => {
     return getAllowedAdminPlatforms(
@@ -862,6 +866,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       setActiveTab('shop-admin');
     } else if (platformId === 'sportech-fitness') {
       setActiveTab('fitness-admin');
+    } else if (platformId === MONITORING_PLATFORM) {
+      setActiveTab('monitoring');
     } else {
       setActiveTab('platform-service-admin');
     }
@@ -888,6 +894,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({
           ? 'shop-admin'
           : effectiveAdminPlatform === 'sportech-fitness'
           ? 'fitness-admin'
+          : effectiveAdminPlatform === MONITORING_PLATFORM
+          ? 'monitoring'
           : 'platform-service-admin'
       );
       return;
@@ -931,8 +939,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({
       if (activeTab !== 'fitness-admin' && activeTab !== 'enquiries') {
         setActiveTab('fitness-admin');
       }
+    } else if (effectiveAdminPlatform === MONITORING_PLATFORM) {
+      if (activeTab !== 'monitoring') setActiveTab('monitoring');
     } else if (effectiveAdminPlatform === 'sportech-education') {
       if (
+        activeTab === 'monitoring' ||
         activeTab === 'innovations-cms' ||
         activeTab === 'company-cms' ||
         activeTab === 'platform-service-admin' ||
@@ -2490,6 +2501,77 @@ export const AdminPage: React.FC<AdminPageProps> = ({
 
   const innovationsCopyBranding = getCachedSiteContent().innovations || DEFAULT_INNOVATIONS_PAGE_CONTENT;
 
+  /* ADMIN PLATFORM CONSOLE SWITCHER BAR */
+  const platformSwitcher = isAdmin && (
+        <div className="p-4 bg-slate-900 text-white rounded-2xl border border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Active Platform Console:
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-white font-bold text-xs border border-white/15 flex items-center gap-1.5">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  effectiveAdminPlatform === 'sportech-innovations'
+                    ? 'bg-rose-400'
+                    : effectiveAdminPlatform === 'sportech-education'
+                    ? 'bg-blue-400'
+                    : effectiveAdminPlatform === 'sportech-podcast'
+                    ? 'bg-indigo-400'
+                    : effectiveAdminPlatform === 'sportech-shop' || effectiveAdminPlatform === 'sportech-fitness'
+                    ? 'bg-sky-400'
+                    : 'bg-emerald-400'
+                }`}
+              />
+              {activePlatformMeta.label}
+            </span>
+          </div>
+
+          {allowedAdminPlatforms.length > 1 ? (
+            <div className="flex items-center gap-1.5 flex-wrap w-full md:w-auto pb-0.5 md:pb-0">
+              {adminPlatformOptions
+                .filter((p) => allowedAdminPlatforms.includes(p.id))
+                .map((p) => {
+                  const isCurrent = effectiveAdminPlatform === p.id;
+                  const activeBg =
+                    p.id === 'sportech-innovations'
+                      ? 'bg-rose-600 text-white'
+                      : p.id === 'sportech-education'
+                      ? 'bg-blue-600 text-white'
+                      : p.id === 'sportech-podcast'
+                      ? 'bg-indigo-600 text-white'
+                      : p.id === 'sportech-shop' || p.id === 'sportech-fitness'
+                      ? 'bg-[#245BFF] text-white'
+                      : 'bg-emerald-600 text-white';
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => handleSwitchAdminPlatform(p.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                        isCurrent
+                          ? `${activeBg} shadow-xs`
+                          : 'bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 hover:text-white'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  );
+                })}
+            </div>
+          ) : (
+            <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5">
+              <Lock className="w-3 h-3 text-slate-400" />
+              <span>Assigned Platform Scope</span>
+            </span>
+          )}
+        </div>
+  );
+
+  // The Monitoring Centre is a page of its own, without the tools of the services.
+  if (isAdmin && canAccessConsole && !accountSuspended && effectiveAdminPlatform === MONITORING_PLATFORM && mayMonitor && activeTab !== 'admin-accounts') {
+    return <MonitoringCentre switcher={allowedAdminPlatforms.length > 1 ? platformSwitcher : undefined} />;
+  }
+
   return (
     <div className="space-y-6 sm:space-y-8 pb-20 sm:pb-24 max-w-[1680px] 3xl:max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 2xl:px-12 pt-5 sm:pt-8 bg-white text-slate-900">
 
@@ -2700,71 +2782,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
         </div>
       </div>
 
-      {/* ADMIN PLATFORM CONSOLE SWITCHER BAR */}
-      {isAdmin && (
-        <div className="p-4 bg-slate-900 text-white rounded-2xl border border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-xs">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Active Platform Console:
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-white font-bold text-xs border border-white/15 flex items-center gap-1.5">
-              <span
-                className={`w-2 h-2 rounded-full ${
-                  effectiveAdminPlatform === 'sportech-innovations'
-                    ? 'bg-rose-400'
-                    : effectiveAdminPlatform === 'sportech-education'
-                    ? 'bg-blue-400'
-                    : effectiveAdminPlatform === 'sportech-podcast'
-                    ? 'bg-indigo-400'
-                    : effectiveAdminPlatform === 'sportech-shop' || effectiveAdminPlatform === 'sportech-fitness'
-                    ? 'bg-sky-400'
-                    : 'bg-emerald-400'
-                }`}
-              />
-              {activePlatformMeta.label}
-            </span>
-          </div>
-
-          {allowedAdminPlatforms.length > 1 ? (
-            <div className="flex items-center gap-1.5 flex-wrap w-full md:w-auto pb-0.5 md:pb-0">
-              {adminPlatformOptions
-                .filter((p) => allowedAdminPlatforms.includes(p.id))
-                .map((p) => {
-                  const isCurrent = effectiveAdminPlatform === p.id;
-                  const activeBg =
-                    p.id === 'sportech-innovations'
-                      ? 'bg-rose-600 text-white'
-                      : p.id === 'sportech-education'
-                      ? 'bg-blue-600 text-white'
-                      : p.id === 'sportech-podcast'
-                      ? 'bg-indigo-600 text-white'
-                      : p.id === 'sportech-shop' || p.id === 'sportech-fitness'
-                      ? 'bg-[#245BFF] text-white'
-                      : 'bg-emerald-600 text-white';
-                  return (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => handleSwitchAdminPlatform(p.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                        isCurrent
-                          ? `${activeBg} shadow-xs`
-                          : 'bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 hover:text-white'
-                      }`}
-                    >
-                      {p.label}
-                    </button>
-                  );
-                })}
-            </div>
-          ) : (
-            <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5">
-              <Lock className="w-3 h-3 text-slate-400" />
-              <span>Assigned Platform Scope</span>
-            </span>
-          )}
-        </div>
-      )}
+      {platformSwitcher}
 
       {/* SERVICE WORKSPACE SWITCHER - SHOWN FOR EDUCATION ADMIN OR EDUCATORS */}
       {isAdmin ? (

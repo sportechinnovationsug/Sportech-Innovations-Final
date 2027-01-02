@@ -8,6 +8,7 @@ import { openHelp } from '../help/openHelp';
 import { AccountMenuCommon, AccountMenuHeader, accountRoleLabel } from './common/AccountMenuParts';
 import { NotificationBell } from './common/NotificationBell';
 import {
+  Activity,
   Search,
   UserPlus,
   ChevronDown,
@@ -180,14 +181,16 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         p !== 'sportech-innovations' &&
         p !== 'sportech-podcast' &&
         p !== 'sportech-shop' &&
-        p !== 'sportech-fitness'
+        p !== 'sportech-fitness' &&
+        p !== 'sportech-monitoring'
     ) ||
     (isSuperAdmin &&
     activeAdminPlatform !== 'sportech-education' &&
     activeAdminPlatform !== 'sportech-innovations' &&
     activeAdminPlatform !== 'sportech-podcast' &&
     activeAdminPlatform !== 'sportech-shop' &&
-    activeAdminPlatform !== 'sportech-fitness'
+    activeAdminPlatform !== 'sportech-fitness' &&
+    activeAdminPlatform !== 'sportech-monitoring'
       ? activeAdminPlatform
       : null);
 
@@ -210,7 +213,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
     !isViewingInnovationsAdmin &&
     !isViewingPodcastAdmin &&
     !isViewingShopAdmin &&
-    !isViewingFitnessAdmin;
+    !isViewingFitnessAdmin &&
+    effectiveNavAdminPlatform !== 'sportech-monitoring';
   const isPodcastContext =
     currentView === 'sportech-podcast' ||
     currentView === 'sportech-talks' ||
@@ -348,6 +352,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
         setActiveAdminPlatform('sportech-shop');
       } else if (tab === 'fitness-admin') {
         setActiveAdminPlatform('sportech-fitness');
+      } else if (tab === 'monitoring') {
+        setActiveAdminPlatform('sportech-monitoring');
       } else if (tab === 'platform-service-admin' && customAdminPlatformId) {
         setActiveAdminPlatform(customAdminPlatformId);
       } else if (
@@ -1662,6 +1668,9 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                         : []),
                       ...(isViewingFitnessAdmin
                         ? [{ tab: 'fitness-admin' as AdminTab, label: 'Sportech Fitness', icon: Dumbbell }]
+                        : []),
+                      ...(isSuperAdmin || (isAdmin && profile?.assignedPlatforms?.includes('sportech-monitoring'))
+                        ? [{ tab: 'monitoring' as AdminTab, label: 'Monitoring Centre', icon: Activity }]
                         : []),
                       ...(isViewingCustomAdmin
                         ? [

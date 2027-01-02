@@ -1285,6 +1285,8 @@ function AppContent() {
         ? 'shop-admin'
         : resolvedAdminPlatform === 'sportech-fitness'
         ? 'fitness-admin'
+        : resolvedAdminPlatform === 'sportech-monitoring'
+        ? 'monitoring'
         : 'platform-service-admin';
 
     const currentAuthUser = auth.currentUser;

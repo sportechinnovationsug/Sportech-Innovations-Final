@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useDialogA11y } from '../hooks/useDialogA11y';
 import {
+  Activity,
   X,
   Mail,
   Lock,
@@ -370,6 +371,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         icon: Layers,
       });
     });
+    base.push({ id: 'sportech-monitoring', label: 'Monitoring Centre', badge: 'Team', icon: Activity });
     return base;
   }, [customServices]);
 
