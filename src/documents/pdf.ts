@@ -72,14 +72,14 @@ function paint(doc: jsPDF, s: Shape, pictures: Map<string, string>): void {
   }
 }
 
-export async function documentPdf(pages: PaperPage[], about: { title: string; subject: string; number: string }): Promise<jsPDF> {
+export async function documentPdf(pages: PaperPage[], about: { title: string; subject: string; number: string; author?: string }): Promise<jsPDF> {
   const first = pages[0];
   const doc = new jsPDF({ unit: 'mm', format: [first.width, first.height], orientation: first.width > first.height ? 'landscape' : 'portrait', compress: true });
   for (const font of DOCUMENT_FONTS) {
     doc.addFileToVFS(`${style(font.weight)}.ttf`, await fontData(font.url));
     doc.addFont(`${style(font.weight)}.ttf`, FAMILY, style(font.weight), undefined, 'Identity-H');
   }
-  doc.setProperties({ title: about.title, subject: about.subject, author: 'Sportech Education', creator: 'Sportech Education', keywords: about.number });
+  doc.setProperties({ title: about.title, subject: about.subject, author: about.author || 'Sportech Education', creator: about.author || 'Sportech Education', keywords: about.number });
   doc.setLanguage('en-GB');
   const pictures = new Map<string, string>();
   for (const s of pages.flatMap((p) => p.shapes)) if (s.kind === 'image' && s.href.startsWith('/') && !pictures.has(s.href)) pictures.set(s.href, await pictureData(s.href));

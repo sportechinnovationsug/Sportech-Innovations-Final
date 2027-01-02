@@ -133,6 +133,12 @@ async function trimmedLogo(src: string | undefined, wide: number, strengths: num
   }
 }
 
+/** The logo of Sportech Innovations for the papers of the company. */
+export async function loadCompanyLogo(): Promise<Picture | null> {
+  const innovations = getCustomBranding()['sportech-innovations'] || DEFAULT_BRANDING['sportech-innovations'];
+  return (await trimmedLogo(innovations.logoUrl, 480, [1]))[0];
+}
+
 export async function loadNoteLogos(serviceId: ServiceId): Promise<NoteLogos> {
   const { academy, global } = resolveCertificateBranding(serviceId);
   const all = getCustomBranding();
