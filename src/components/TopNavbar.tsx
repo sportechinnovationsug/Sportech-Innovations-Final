@@ -567,7 +567,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   return (
     <div className={topBarWrapper(overlayHero)}>
       <div className={topBarInset(overlayHero)}>
-        {/* Shared Sportech top bar (milky capsule); styles live in common/topBarStyles.ts */}
+        {/* Shared Sportech top bar (milky glass); styles live in common/topBarStyles.ts */}
         <header className={topBarCapsule}>
           <div className={topBarRow}>
           {/* Left Zone: Sportech Innovations Parent Brand Logo + Explore Trigger */}
@@ -582,8 +582,6 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                 ariaLabel="Sportech Innovations Home"
               />
             </div>
-
-            <span className="hidden xl:inline-block h-6 w-px bg-[#B9BAB4] shrink-0" aria-hidden="true" />
 
             {/* Organized Top Explore Mega-Menu Trigger */}
             <button
@@ -830,7 +828,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
           </div>
         </header>
 
-        {/* Collapsible Mobile Search Drawer (Floats cleanly beneath the rounded-full capsule) */}
+        {/* Collapsible Mobile Search Drawer (Floats cleanly beneath the bar) */}
         {mobileSearchOpen && (
           <div
             ref={mobileSearchPanelRef}

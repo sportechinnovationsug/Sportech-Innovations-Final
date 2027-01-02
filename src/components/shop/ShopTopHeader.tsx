@@ -589,7 +589,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
   return (
     <div className={topBarWrapper(overlayHero)}>
       <div className={topBarInset(overlayHero)}>
-        {/* Shared Sportech top bar (milky capsule); styles live in common/topBarStyles.ts */}
+        {/* Shared Sportech top bar (milky glass); styles live in common/topBarStyles.ts */}
         <header className={topBarCapsule}>
           <div className={topBarRow}>
             {/* Left Zone: Sportech Innovations Logo + Divider + Explore Mega-Menu Trigger + Breadcrumb */}
@@ -611,11 +611,6 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   ariaLabel="Sportech Innovations Home"
                 />
               </div>
-
-              <span
-                className="hidden xl:inline-block h-6 w-px bg-[#B9BAB4] shrink-0"
-                aria-hidden="true"
-              />
 
               <button
                 ref={exploreTriggerRef}
@@ -647,7 +642,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
               </button>
 
               {activeScreen !== 'home' && (
-                <div className="hidden xl:flex items-center gap-2 text-[13px] text-[#4A4B50] pl-2.5 border-l border-[#B9BAB4] min-w-0">
+                <div className="hidden xl:flex items-center gap-2 text-[13px] text-[#4A4B50] pl-2.5 border-l border-[#CDD2DC] min-w-0">
                   <button
                     type="button"
                     onClick={() => handleNavigateScreen('home')}
@@ -745,7 +740,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                   aria-expanded={isHelpDropdownOpen}
                   aria-label="Help"
                   className={`inline-flex ${topBarGhostButton} ${
-                    isHelpDropdownOpen ? 'bg-black/[0.06]' : ''
+                    isHelpDropdownOpen ? 'bg-[#E9EFFF]' : ''
                   }`}
                 >
                   <HelpCircle className="w-[18px] h-[18px] shrink-0" />
@@ -787,7 +782,7 @@ export const ShopTopHeader: React.FC<ShopTopHeaderProps> = ({
                     closeAllMenus();
                     onOpenAdmin();
                   }}
-                  className={`hidden xl:inline-flex ${topBarGhostButton} shadow-[inset_0_0_0_1.5px_#B9BAB4]`}
+                  className={`hidden xl:inline-flex ${topBarGhostButton} shadow-[inset_0_0_0_1px_#CDD2DC]`}
                 >
                   <ShieldCheck className="w-4 h-4 shrink-0" />
                   <span>Shop Admin</span>

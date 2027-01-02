@@ -1162,8 +1162,6 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                 />
               </div>
 
-              <span className="hidden xl:inline-block h-6 w-px bg-[#B9BAB4] shrink-0" aria-hidden="true" />
-
               <button
                 ref={menuToggleRef}
                 type="button"
@@ -1195,7 +1193,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
               </button>
 
               {activeMenuPage && (
-                <div className="hidden xl:flex items-center gap-2 text-xs text-[#4A4B50] pl-2.5 border-l border-[#B9BAB4] min-w-0">
+                <div className="hidden xl:flex items-center gap-2 text-xs text-[#4A4B50] pl-2.5 border-l border-[#CDD2DC] min-w-0">
                   <button
                     type="button"
                     onClick={navigateToOverview}
@@ -1275,7 +1273,7 @@ export const SportechInnovationsPage: React.FC<SportechInnovationsPageProps> = (
                     closeAllHeaderMenus();
                     onOpenAdminEditor();
                   }}
-                  className={`hidden xl:inline-flex ${topBarGhostButton} shadow-[inset_0_0_0_1.5px_#B9BAB4]`}
+                  className={`hidden xl:inline-flex ${topBarGhostButton} shadow-[inset_0_0_0_1px_#CDD2DC]`}
                 >
                   <Edit3 className="w-4 h-4 shrink-0" />
                   <span>Edit in Admin</span>
