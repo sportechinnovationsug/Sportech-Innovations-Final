@@ -19,7 +19,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
     faqs: list('general', [
       ['What is Sportech?', 'Sportech Innovations brings sport and technology together. It has three services: Education (courses), Podcast (talks) and Shop (sports gear).', 'what-is-sportech'],
       ['Does an account cost anything?', 'No. An account is free. You pay only for paid courses and for what you order in the Shop.', 'create-account'],
-      ['Do I need a new account for each service?', 'No. You use one email address and password everywhere. The first time you enter another service or academy, we may ask you to join it.', 'create-account'],
+      ['Do I need a new account for each service?', 'No. You use one email address and password everywhere. The first time you use another service or academy, we ask you to join it. That is free and takes one press.', 'create-account'],
       ['Can I look around without an account?', 'Yes. You need an account to join a course, play an episode or place an order.', 'what-is-sportech'],
       ['Do I have to install an app?', 'No. Sportech works in the browser of your phone, tablet or computer.'],
       ['Can people under 18 join?', 'Yes, after a parent or guardian agrees and Sportech has phoned them.', 'under-18-join'],

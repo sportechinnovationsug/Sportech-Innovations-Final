@@ -49,8 +49,7 @@ import {
 import { LiveLectureClassroomModal } from '../components/live/LiveLectureClassroomModal';
 import { formatCountdownUntil, formatScheduledDateTime } from '../utils/streamEmbed';
 import { UnitRichContentViewer } from '../components/education/UnitRichContentViewer';
-import { JoinEducationDialog } from '../components/education/JoinEducationDialog';
-import { inEducation } from '../utils/standalonePlatforms';
+import { useJoinFirst } from '../components/common/JoinServiceDialog';
 import { CourseUnitOrderModal } from '../components/education/CourseUnitOrderModal';
 import { ConfirmDialogModal } from '../components/ConfirmDialogModal';
 import { getCourseCoverImage } from '../utils/courseImages';
@@ -92,7 +91,6 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     isAdmin,
     isSuperAdmin,
     requiresEmailVerification,
-    registerForApp,
   } = useAuth();
   const rbacCtx: RbacContext = {
     uid: user?.uid,
@@ -275,9 +273,8 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     });
   };
 
-  // Somebody who came through another service joins Education first; then the step they wanted goes on.
-  const [afterJoining, setAfterJoining] = useState<(() => void) | null>(null);
-  const asMember = (step: () => void) => (inEducation(profile) ? step() : setAfterJoining(() => step));
+  // Somebody from another service or academy joins first; then the step they wanted goes on.
+  const { joinFirst, joinDialog } = useJoinFirst(course.serviceId, course.title);
 
   const openOrderModal = (mode: 'full' | 'selected_units', unitIds: string[] = []) => {
     if (!user) {
@@ -292,7 +289,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     setSuccessMsg(null);
     setOrderModalMode(mode);
     setOrderPreselectedUnitIds(unitIds);
-    asMember(() => setOrderModalOpen(true));
+    joinFirst(() => setOrderModalOpen(true));
   };
 
   // Task 8.3: pay for the whole course online with Pesapal. The price comes from the
@@ -311,7 +308,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
     }
     setErrorMsg(null);
     setSuccessMsg(null);
-    asMember(() => void payOnlineNow());
+    joinFirst(() => void payOnlineNow());
   };
   const payOnlineNow = async () => {
     setPayingOnline(true);
@@ -1419,17 +1416,7 @@ export const CourseDetailPage: React.FC<CourseDetailPageProps> = ({
         </>
       )}
 
-      {afterJoining && user && (
-        <JoinEducationDialog
-          courseTitle={course.title}
-          onClose={() => setAfterJoining(null)}
-          onJoin={async () => {
-            await registerForApp(course.serviceId);
-            setAfterJoining(null);
-            afterJoining();
-          }}
-        />
-      )}
+      {joinDialog}
 
       {/* Flexible Unit / Full-Course Order Modal (Learners Only) */}
       {user && !isEducator && !isAdmin && (

@@ -44,7 +44,7 @@ import {
 } from '../types';
 import { educationService, cleanFirestorePayload } from '../services/educationService';
 import { getReadableErrorMessage } from '../firebase/errors';
-import { firstStandaloneName, isStandalonePlatform, standalonePlatformName } from '../utils/standalonePlatforms';
+import { isStandalonePlatform, standalonePlatformName } from '../utils/standalonePlatforms';
 import {
   SIGNED_OUT_EVENT,
   dispatchRuntimeNotice,
@@ -783,7 +783,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             new Set([
               ...existingPlatforms,
               ...(userRegs.length > 0 ? ['sportech-education'] : []),
-              ...(fallbackPlatform ? [fallbackPlatform] : []),
             ])
           );
 
@@ -1601,7 +1600,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       actualPrivilege === 'learner' &&
       (isStandalonePlatform(targetPlatform))
     ) {
-      const platformLabel = standalonePlatformName(targetPlatform);
+      // Signing in never sends somebody away: the first step in a new service asks them to join it (useJoinFirst).
       const userPlatforms = prof.registeredPlatforms || [];
       if (!userPlatforms.includes(targetPlatform)) {
         if (allowRegisterForNewApp) {
@@ -1625,27 +1624,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           prof = updatedProf;
           setProfile(updatedProf);
           writeCachedUserProfile(updatedProf);
-        } else {
-          await signOut(auth).catch(() => {});
-          setUser(null);
-          setProfile(null);
-          setEmailVerified(false);
-
-          const registeredNames =
-            (prof.registeredServices || []).map(getAppDisplayName).join(', ') ||
-            firstStandaloneName(userPlatforms) ||
-            'Sportech Education';
-          const notRegErr = new Error(
-            `Your account is registered for ${registeredNames}, but has not been activated for ${platformLabel} yet. Click Register below to unlock ${platformLabel}.`
-          );
-          (notRegErr as any).code = 'auth/app-not-registered';
-          (notRegErr as any).targetService = service || 'code-academy';
-          (notRegErr as any).targetPlatform = targetPlatform;
-          (notRegErr as any).targetName = platformLabel;
-          (notRegErr as any).registeredServices = prof.registeredServices || [];
-          (notRegErr as any).registeredNames = registeredNames;
-          (notRegErr as any).email = authUser.email;
-          throw notRegErr;
         }
       }
     } else if (actualPrivilege === 'learner' && service) {
@@ -1685,28 +1663,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           prof = updatedProf;
           setProfile(updatedProf);
           writeCachedUserProfile(updatedProf);
-        } else {
-          await signOut(auth).catch(() => {});
-          setUser(null);
-          setProfile(null);
-          setEmailVerified(false);
-
-          const registeredNames =
-            userServices.map(getAppDisplayName).join(', ') ||
-            firstStandaloneName(prof.registeredPlatforms) ||
-            'another application';
-          const targetName = getAppDisplayName(service);
-
-          const notRegErr = new Error(
-            `Your login details exist, but your account is registered for ${registeredNames}. You have not yet registered for ${targetName}. Please register for ${targetName} first before signing into it.`
-          );
-          (notRegErr as any).code = 'auth/app-not-registered';
-          (notRegErr as any).targetService = service;
-          (notRegErr as any).targetName = targetName;
-          (notRegErr as any).registeredServices = userServices;
-          (notRegErr as any).registeredNames = registeredNames;
-          (notRegErr as any).email = authUser.email;
-          throw notRegErr;
         }
       }
     }

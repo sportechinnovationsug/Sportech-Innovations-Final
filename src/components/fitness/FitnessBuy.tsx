@@ -8,6 +8,7 @@ import { startOnlinePayment } from '../../services/paymentsService';
 import { REFUND_RULE } from '../../services/fitness/refundRule';
 import { formatUGX } from '../../services/shop/shopFormat';
 import { cardSurface } from '../common/cardStyles';
+import { useJoinFirst } from '../common/JoinServiceDialog';
 import { fieldLabel, fieldSelect } from '../common/formStyles';
 import { OnlinePaymentComingSoon, PaymentTestNotice, useOnlinePayment } from '../common/PaymentTestNotice';
 
@@ -22,6 +23,7 @@ export const FitnessBuy: React.FC<{ page: ProgrammePage }> = ({ page }) => {
   const [forWhom, setForWhom] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const { joinFirst, joinDialog } = useJoinFirst('sportech-fitness', page.name);
 
   useEffect(() => {
     if (isChild) return;
@@ -59,6 +61,7 @@ export const FitnessBuy: React.FC<{ page: ProgrammePage }> = ({ page }) => {
 
   return (
     <section aria-label="Buy this programme" className={`${cardSurface} space-y-4 p-5 sm:p-6`}>
+      {joinDialog}
       <div>
         <h3 className="text-[20px] font-extrabold">{page.mine ? 'Buy it for your child too' : 'Open the whole programme'}</h3>
         <p className="mt-1 text-[28px] font-extrabold leading-tight">{formatUGX(page.priceUgx)}<span className="ml-2 text-[15px] font-medium text-[#5E6168]">paid once</span></p>
@@ -80,7 +83,7 @@ export const FitnessBuy: React.FC<{ page: ProgrammePage }> = ({ page }) => {
       {online === 'open' && (
         <div className="space-y-2">
           <PaymentTestNotice />
-          <button type="button" disabled={busy} onClick={() => void pay()} className="btn-primary min-h-[50px] w-full gap-2 px-6 text-[16px] disabled:opacity-60 sm:w-auto"><CreditCard className="h-5 w-5" aria-hidden="true" />{busy ? 'Opening Pesapal…' : `Pay now online · ${formatUGX(page.priceUgx)}`}</button>
+          <button type="button" disabled={busy} onClick={() => joinFirst(() => void pay())} className="btn-primary min-h-[50px] w-full gap-2 px-6 text-[16px] disabled:opacity-60 sm:w-auto"><CreditCard className="h-5 w-5" aria-hidden="true" />{busy ? 'Opening Pesapal…' : `Pay now online · ${formatUGX(page.priceUgx)}`}</button>
           <p className="text-[13px] text-[#5E6168]">Mobile money or card through Pesapal. The programme opens as soon as the payment is confirmed.</p>
         </div>
       )}

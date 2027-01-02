@@ -10,6 +10,7 @@ import { PROGRAMME_AUDIENCES, PROGRAMME_GOALS, programmeSize, type PlanDay } fro
 import { PAYMENT_PAID_EVENT } from '../../services/paymentsService';
 import { formatUGX } from '../../services/shop/shopFormat';
 import { cardSurface } from '../common/cardStyles';
+import { useJoinFirst } from '../common/JoinServiceDialog';
 import { useIsFitnessAdmin } from '../../hooks/useCanOpenFitness';
 import { buildFitnessSharePayload } from '../../utils/shareHelpers';
 import { ShareButton } from '../common/ShareButton';
@@ -49,6 +50,7 @@ export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack
       // The plan still works; only the "Done" marks are missing until the next visit.
     }
   }, [id]);
+  const { joinFirst, joinDialog } = useJoinFirst('sportech-fitness');
   const begin = (day: PlanDay, title: string) => {
     unlock();
     const kept = keptTraining(uid, Date.now());
@@ -184,7 +186,7 @@ export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack
                 </button>
                 {open && mayTrain && (
                   <div className="border-t border-[#E6E6E0] bg-[#F7F7F2] px-3 pt-3 sm:px-4 sm:pt-4">
-                    <button type="button" disabled={health === undefined} onClick={() => (health ? begin(day, dayTitle) : setAskHealthFor({ day, title: dayTitle }))} className="btn-primary min-h-[52px] w-full gap-2 text-[16px] disabled:opacity-60"><Play className="h-5 w-5" aria-hidden="true" />{going ? 'Continue training' : doneAt ? 'Train again' : 'Start training'}</button>
+                    <button type="button" disabled={health === undefined} onClick={() => joinFirst(() => (health ? begin(day, dayTitle) : setAskHealthFor({ day, title: dayTitle })))} className="btn-primary min-h-[52px] w-full gap-2 text-[16px] disabled:opacity-60"><Play className="h-5 w-5" aria-hidden="true" />{going ? 'Continue training' : doneAt ? 'Train again' : 'Start training'}</button>
                     {doneAt && <p className="mt-2 text-center text-[13px] text-[#5E6168]">Last done on {new Date(doneAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</p>}
                   </div>
                 )}
@@ -206,6 +208,7 @@ export const FitnessProgrammeView: React.FC<{ id: string; backTo: string; onBack
           {joinNote && <p role="status" className="mt-3 text-[14px] text-[#5E6168]">This is a preview. For visitors, this button opens the sign-up window.</p>}
         </section>
       )}
+      {joinDialog}
       {askHealthFor && (
         <FitnessHealthDialog
           onClose={() => setAskHealthFor(null)}

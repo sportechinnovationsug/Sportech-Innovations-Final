@@ -6,6 +6,7 @@ import { fitnessTestsService, type FitnessTest } from '../../services/fitness/fi
 import { changeText, isBetter, numberOf, resultProblem, resultText, testProgress, timeOf, type TestResult } from '../../services/fitness/testResults';
 import { ConfirmDialogModal } from '../ConfirmDialogModal';
 import { cardSurface } from '../common/cardStyles';
+import { useJoinFirst } from '../common/JoinServiceDialog';
 import { fieldInput, fieldLabel } from '../common/formStyles';
 import { FitnessHealthCard, type HealthDate } from './FitnessHealthCard';
 import { FitnessHealthDialog } from './FitnessHealthDialog';
@@ -26,6 +27,7 @@ export const FitnessTestView: React.FC<{ id: string; backTo: string; onBack: () 
   const [failed, setFailed] = useState('');
   const [health, setHealth] = useState<HealthDate>(undefined);
   const [askHealth, setAskHealth] = useState(false);
+  const { joinFirst, joinDialog } = useJoinFirst('sportech-fitness');
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -86,12 +88,16 @@ export const FitnessTestView: React.FC<{ id: string; backTo: string; onBack: () 
     setAskHealth(true);
     return false;
   };
-  const save = async (e: React.FormEvent) => {
+  const save = (e: React.FormEvent) => {
     e.preventDefault();
     const value = isTime ? timeOf(form.minutes, form.seconds) : numberOf(form.value);
     const problem = resultProblem(test.measure, value);
     if (problem || value === null) return setError(problem);
-    if (!healthFirst()) return;
+    joinFirst(() => {
+      if (healthFirst()) void keep(value);
+    });
+  };
+  const keep = async (value: number) => {
     if (sending.current.value !== value || !sending.current.id) sending.current = { id: crypto.randomUUID(), value };
     setBusy(true);
     setError('');
@@ -168,12 +174,12 @@ export const FitnessTestView: React.FC<{ id: string; backTo: string; onBack: () 
               measure={test.measure}
               limit={test.timeLimit}
               disabled={health === undefined}
-              mayStart={() => { setSaved(null); return healthFirst(); }}
+              mayStart={() => { let ok = false; setSaved(null); joinFirst(() => { ok = healthFirst(); }); return ok; }}
               onTime={(s) => change({ minutes: s >= 60 ? String(Math.floor(s / 60)) : '', seconds: String(Math.round((s % 60) * 10) / 10) })}
               onEnd={() => resultField.current?.focus({ preventScroll: true })}
             />
           )}
-          <form noValidate onSubmit={(e) => void save(e)} className="space-y-3">
+          <form noValidate onSubmit={save} className="space-y-3">
             <h4 className="text-[16px] font-bold">Your result</h4>
             <div className="flex gap-3">
               {isTime ? <>{field('minutes', 'Minutes', true)}{field('seconds', 'Seconds', false)}</> : field('value', test.measure === 'times' ? 'How many times' : 'Metres', test.measure === 'times')}
@@ -211,6 +217,7 @@ export const FitnessTestView: React.FC<{ id: string; backTo: string; onBack: () 
         </section>
       </div>
 
+      {joinDialog}
       {askHealth && <FitnessHealthDialog onClose={() => setAskHealth(false)} onDone={(d) => { setHealth(d); setAskHealth(false); }} />}
       <ConfirmDialogModal
         isOpen={ask !== null}

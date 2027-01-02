@@ -66,7 +66,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
   const [username, setUsername] = useState(profile?.username || '');
   const [phoneNumber, setPhoneNumber] = useState(profile?.phoneNumber || '');
   const [bio, setBio] = useState(profile?.bio || '');
-  const [targetService, setTargetService] = useState<ServiceId>((profile?.targetService as ServiceId) || 'code-academy');
+  const [targetService, setTargetService] = useState<ServiceId | ''>((profile?.targetService as ServiceId) || '');
 
   const [saving, setSaving] = useState(false);
   const [verifyingAction, setVerifyingAction] = useState(false);
@@ -163,7 +163,7 @@ export const AccountSettingsModal: React.FC<AccountSettingsModalProps> = ({ isOp
         username: username.trim().toLowerCase(),
         phoneNumber: phoneNumber.trim() || undefined,
         bio: bio.trim() || undefined,
-        targetService,
+        ...(targetService ? { targetService } : {}),
       });
 
       if (targetService && !isAdmin && !isEducator) {
