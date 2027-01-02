@@ -129,6 +129,8 @@ export interface Course extends Omit<CurriculumQualitySpec, 'prerequisites'> {
   instructorEmail?: string;
   lessonCount?: number;
   isFree?: boolean; // True when course is free (UGX 0 / $0.00)
+  /** False while the course has no lesson content: "Coming soon". The database writes it (migration 91). */
+  lessonsReady?: boolean;
   includedInTrial?: boolean; // Paid course that new learners may study free during their 7-day trial
   priceUgx?: number; // Tuition fee in Uganda Shilling (UGX)
   priceUsd?: number; // Equivalent tuition fee in USD calculated via live FOREX

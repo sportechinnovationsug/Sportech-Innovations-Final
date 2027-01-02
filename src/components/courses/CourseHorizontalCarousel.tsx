@@ -5,6 +5,7 @@ import { BrandMedallion, useServiceBrand } from '../common/BrandSurfaces';
 import { BookOpen, ChevronLeft, ChevronRight, Plus, Star } from 'lucide-react';
 import { Course, ServiceId } from '../../types';
 import { useAuth } from '../../context/AuthContext';
+import { isComingSoon } from '../../utils/comingSoon';
 import { getCourseCoverImage } from '../../utils/courseImages';
 import { convertUgxToUsd, formatUsd, useForexRate } from '../../utils/forex';
 import {
@@ -18,6 +19,7 @@ import {
   cardMediaImage,
   cardPrice,
   cardPriceNote,
+  cardSoonTag,
   cardSurface,
   cardTitle,
 } from '../common/cardStyles';
@@ -293,7 +295,8 @@ export const CourseHorizontalCarousel: React.FC<CourseHorizontalCarouselProps> =
 
                         {/* Price section in Uganda Shillings & Live FOREX USD Equivalent */}
                         <div className={`pt-3 mt-3 space-y-1 ${cardDivider}`}>
-                          {isFree ? (
+                          {isComingSoon(course.courseRef) && <span className={cardSoonTag}>Coming soon</span>}
+                          {isComingSoon(course.courseRef) && isFree ? null : isFree ? (
                             <div className="space-y-1">
                               <span className={cardFreeTag}>
                                 Free course

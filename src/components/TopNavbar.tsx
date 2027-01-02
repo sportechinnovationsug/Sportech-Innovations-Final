@@ -1,3 +1,4 @@
+import { isComingSoon } from '../utils/comingSoon';
 import { courseCategories, courseInCategory, courseInSubcategory, courseSubcategories } from '../utils/educationLevels';
 import { categoryInAcademy } from '../utils/categoryAcademies';
 import { useCanOpenFitness } from '../hooks/useCanOpenFitness';
@@ -2215,7 +2216,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
                                             </div>
                                             <div className="text-[11px] text-slate-500 min-w-0 wrap-break-word mt-0.5">
                                               {course.level} · {course.duration}
-                                              {course.isFree ? ' · Free' : ''}
+                                              {isComingSoon(course) ? ' · Coming soon' : course.isFree ? ' · Free' : ''}
                                             </div>
                                           </button>
                                         ))}

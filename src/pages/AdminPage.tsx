@@ -1,3 +1,4 @@
+import { isComingSoon } from '../utils/comingSoon';
 import { ModulePricesDialog } from '../components/admin/ModulePricesDialog';
 import { ReadMore } from '../components/common/ReadMore';
 import { ConfirmPaymentDialog } from '../components/admin/ConfirmPaymentDialog';
@@ -4479,7 +4480,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                   : 'bg-slate-100 text-slate-600 border-slate-200'
                               }`}
                             >
-                              {course.publicationStatus}
+                              {course.publicationStatus === 'published' && isComingSoon(course) ? 'coming soon' : course.publicationStatus}
                             </span>
                           </div>
 
@@ -5187,7 +5188,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({
                                   : 'bg-slate-100 text-slate-600 border-slate-200'
                               }`}
                             >
-                              {course.publicationStatus}
+                              {course.publicationStatus === 'published' && isComingSoon(course) ? 'coming soon' : course.publicationStatus}
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-right">

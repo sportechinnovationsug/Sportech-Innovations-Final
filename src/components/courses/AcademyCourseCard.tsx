@@ -3,6 +3,7 @@ import { ReadMore } from '../common/ReadMore';
 import { ArrowRight, BookOpen, Clock } from 'lucide-react';
 import { Course } from '../../types';
 import { resolveCoursePricing } from '../../utils/forex';
+import { isComingSoon } from '../../utils/comingSoon';
 import {
   cardAction,
   cardChip,
@@ -16,6 +17,7 @@ import {
   cardMeta,
   cardPrice,
   cardPriceNote,
+  cardSoonTag,
   cardSurface,
   cardText,
   cardTitle,
@@ -106,9 +108,11 @@ export const AcademyCourseCard: React.FC<AcademyCourseCardProps> = ({
         {pricing.isFree ? (
           <div className="flex items-center justify-between gap-2">
             <span className={cardFreeTag}>Free</span>
+            {isComingSoon(course) && <span className={cardSoonTag}>Coming soon</span>}
           </div>
         ) : (
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            {isComingSoon(course) && <span className={cardSoonTag}>Coming soon</span>}
             <span className={cardPrice}>{pricing.ugxFormatted}</span>
             <span className={cardPriceNote}>&asymp; {pricing.usdFormatted} USD</span>
           </div>

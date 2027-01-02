@@ -9,5 +9,4 @@ test('a free course has its own window without order or price words; a paid cour
   const free = readFileSync('src/components/education/FreeEnrolDialog.tsx', 'utf8');
   for (const word of ['% of fee', 'Order Summary', 'UGX 0']) assert.ok(!free.includes(word), word);
   assert.match(free, /mode: 'full'/);
-  assert.match(free, /not ready yet/, 'an empty course says so');
 });

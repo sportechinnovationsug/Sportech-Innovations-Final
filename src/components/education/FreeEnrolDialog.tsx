@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Award, BookOpen, FolderOpen, Info } from 'lucide-react';
+import { Award, BookOpen, FolderOpen } from 'lucide-react';
 import { useDialogA11y } from '../../hooks/useDialogA11y';
 import { getReadableErrorMessage } from '../../firebase/errors';
 import { educationService } from '../../services/educationService';
@@ -43,17 +43,11 @@ export const FreeEnrolDialog: React.FC<{
     }
   };
 
-  const points =
-    lessons.length > 0
-      ? ([
-          [BookOpen, `The whole course: ${modulesLabel(lessons, course)}`],
-          [FolderOpen, 'It is kept for you under My courses'],
-          [Award, 'A certificate when you have finished everything'],
-        ] as const)
-      : ([
-          [Info, 'The lessons of this course are not ready yet'],
-          [FolderOpen, 'You can enrol now and find it under My courses'],
-        ] as const);
+  const points = [
+    [BookOpen, `The whole course: ${modulesLabel(lessons, course)}`],
+    [FolderOpen, 'It is kept for you under My courses'],
+    [Award, 'A certificate when you have finished everything'],
+  ] as const;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65">

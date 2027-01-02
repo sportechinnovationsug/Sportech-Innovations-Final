@@ -97,6 +97,10 @@ export const cardPriceNote = 'text-[12px] font-semibold text-[#5E6168]';
 export const cardFreeTag =
   'inline-flex items-center px-2.5 py-[3px] rounded-full bg-[#10803F]/10 text-[#0D7036] text-[11px] font-bold uppercase tracking-wide';
 
+/** "Coming soon", on a course without lesson content. */
+export const cardSoonTag =
+  'inline-flex items-center px-2.5 py-[3px] rounded-full bg-[#245BFF]/10 text-[#1A46D6] text-[11px] font-bold uppercase tracking-wide';
+
 /** Text link for the card's main action ("View syllabus →"). */
 export const cardAction =
   'inline-flex items-center gap-1 text-[13px] font-semibold text-[#245BFF] transition-transform group-hover:translate-x-0.5';
